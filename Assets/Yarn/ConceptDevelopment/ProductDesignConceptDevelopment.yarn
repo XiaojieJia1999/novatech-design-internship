@@ -1,0 +1,135 @@
+title: ProductDesign_ConceptDevelopment_Open
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Welcome to Concept Development. In this lab, we will explore how to implement the subfunctions established in the approved function model from the previous lab.
+Mentor: We will begin with the operating foundation: the Physical subfunctions that create the required physical effects and the Control subfunctions that engage, regulate, position, or secure those mechanisms.
+
+<<SetDialogueSpeaker You>>
+You: So I first compare concrete mechanisms and select every suitable implementation method for those foundational subfunctions.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. After that foundation is established, we will add the Data subfunctions that give the system its intelligent behavior.
+Mentor: Those choices will then be combined into complete concepts. You will review the concepts and finally select one by comparing its measurable performance with the requirements.
+===
+
+title: ProductDesign_ConceptDevelopment_ScoringExplanation
+---
+<<SetDialogueSpeaker You>>
+You: Several methods might do the same job. I don't want to settle on one before I've seen the alternatives.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: That's a good reason to begin with the subfunctions. We can explore the possibilities before choosing a complete concept.
+Mentor: You'll get feedback on your method selections, then see how the methods come together in different concepts.
+
+<<SetDialogueSpeaker You>>
+You: Then I can compare the complete concepts against the requirements before choosing one.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Your method choices and that final selection form the lab result. I'll explain how each contributes.
+<<ShowProductDesignScoringExplanation>>
+Mentor: The lab is worth 10 points: 6 for selecting implementation methods and up to 4 for the final concept selection. Concept generation is instructional and does not add a separate score.
+Mentor: The 12 subfunctions share the 6 implementation-method points equally. A correct result on the first or second attempt earns the full share, a correct third attempt earns half, and three unsuccessful attempts earn 0.
+Mentor: The final concept contributes 1, 2, or 4 points according to how well its evidence fits the requirements.
+Mentor: A scored section is Mastered when you earn at least half of its available points. Need Review does not stop the lab from passing.
+
+<<SetDialogueSpeaker You>>
+You: So the total score decides whether I pass the lab. A score of 5 out of 10 or more passes, and Marry reviews the result afterward.
+<<HideProductDesignScoringExplanation>>
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Now let's begin with the physical foundation. Read the first subfunction and compare the methods that could implement it.
+===
+
+title: ProductDesign_ConceptDevelopment_DataTransition
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have now explored the physical foundation and the mechanisms that control its actions.
+Mentor: Those subfunctions establish how the system acts, but they are not enough to satisfy information-dependent requirements such as identification, decision-making, monitoring, status updates, and traceability.
+
+<<SetDialogueSpeaker You>>
+You: To meet those requirements, the system now needs intelligent functions that work with the mechanical foundation already explored.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Correct. We will now implement the Data subfunctions.
+Mentor: Compare how each method performs Data collection, Data communication, Data processing, or Data storage, and select every method that can perform the stated subfunction reliably.
+===
+
+title: ProductDesign_ConceptDevelopment_ConceptGenerationTransition
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have explored concrete methods for the full function model: the physical mechanisms, their mechanical controls, and the intelligent Data functions needed for identification, decisions, monitoring, communication, and traceability.
+
+<<SetDialogueSpeaker You>>
+You: The implementation methods are now available, but I need to see the complete method space before they become system proposals.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. First, the retained methods will be organized as a morphological box, with each subfunction forming one row of implementation alternatives.
+Mentor: Methods from those rows will then be combined in three different ways to form three complete concepts. The concepts remain fixed for comparison, and each one will show the methods it takes from the box.
+Mentor: Review each method combination, physical implementation, control implementation, Data architecture, and Industry 4.0 integration. The following activity will ask you to compare the concepts' measured performance with the requirements.
+===
+
+title: ProductDesign_ConceptDevelopment_RequirementTransition
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have reviewed three complete concepts and seen how each one combines physical mechanisms, action controls, and intelligent Data functions into a different system architecture.
+
+<<SetDialogueSpeaker You>>
+You: Now I need to move from understanding the alternatives to deciding which complete concept best fits the requirements.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. The next activity places the complete requirement set beside every concept's concrete performance indicators. Compare each target with the reported value or supported capability, without treating any one indicator in isolation.
+Mentor: Select the concept that provides the strongest overall requirement fit. After you submit, the expert panel will review the evidence and requirement priorities before we reveal and compare the complete evaluations for all three concepts.
+===
+
+title: ProductDesign_ConceptDevelopment_ExpertEvaluation
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: The expert panel has completed its review and discussion, weighing the available evidence against the project's requirement priorities.
+
+<<SetDialogueSpeaker You>>
+You: So the final decision reflects how well each concept addresses the most important requirements, rather than relying on one attractive result in isolation.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. The panel has now reached a final decision.
+Mentor: Let us compare all three concepts across Fixed Requirements, Minimum Requirements, and Desired Demands. The complete evaluation will show where each concept succeeds or falls short, and make the reasoning behind the expert choice clear.
+===
+
+title: ProductDesign_ConceptDevelopment_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Good to see you in the concept development lab.
+Mentor: Before we compare design concepts, tell me what you want to do.
+<<SetDialogueSpeaker You>>
+-> I want to start Concept Development.
+    You: I want to start Concept Development.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: I like the momentum, but I cannot start Concept Development with you yet.
+    Mentor: Concept development depends on an approved function model, and that sign-off is not in your record.
+    <<SetDialogueSpeaker You>>
+    You: Because the concepts should implement the functions, not just sound interesting.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Exactly. Complete Function Modeling first, have Marry confirm the result, and then we will compare concepts on a real foundation.
+    <<SetNextInstruction GameManager "Finish Function Modeling, ask Marry to confirm the result, then return to Concept Development.">>
+-> I want to check what I need before this lab.
+    You: I want to check what I need before this lab.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: First complete Function Modeling, then ask Marry to approve that result.
+    Mentor: After that, we can develop and compare concepts from a sound function model.
+    <<SetNextInstruction GameManager "Finish Function Modeling, ask Marry to confirm the result, then return to Concept Development.">>
+===
+
+title: ProductDesign_ConceptDevelopment_Close
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Good work. You used the function model to think about possible implementation methods.
+Mentor: Then you compared full concepts using requirement thresholds instead of vague impressions.
+
+<<SetDialogueSpeaker You>>
+You: The final concept decision came from concrete evidence: metrics, thresholds, and requirement fit.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: That is the center of concept development: generate alternatives, compare them against requirements, and choose with evidence.
+Mentor: If your choice matched the expert answer, congratulations: your requirement-based reasoning reached the same concept decision.
+Mentor: If your choice was different, that comparison is still valuable. The expert answer will now be adopted as the system concept for the following development activity.
+Mentor: Press ESC to return to the Project area, then check in with Marry before entering the next lab.
+===

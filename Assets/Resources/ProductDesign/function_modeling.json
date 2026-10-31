@@ -1,0 +1,883 @@
+{
+  "taskId": "function_modeling_luggage",
+  "projectTitle": "Luggage Handling System for Airports",
+  "projectContext": "Use the requirements generated in the airport stakeholder meeting to build a function model before choosing physical components.",
+  "instruction": "Establish the overall function, select the needed subfunctions, then connect the subfunctions into a function model.",
+  "requirements": [
+    {
+      "requirementId": "req_peak_bags_per_hour",
+      "text": "At peak, the system shall process 3,000 bags/hour with 0.8 m spacing for 99%."
+    },
+    {
+      "requirementId": "req_weekly_bottleneck_analysis",
+      "text": "The system should rank three transfer points weekly using 30 days of delay and jam data."
+    },
+    {
+      "requirementId": "req_status_update_30_seconds",
+      "text": "The system shall show 99% of checkpoint updates within 30 seconds."
+    },
+    {
+      "requirementId": "req_delay_guidance_60_seconds",
+      "text": "The system should show the cause and next step within 60 seconds for 95% of delays."
+    },
+    {
+      "requirementId": "req_manual_lifting_reduction",
+      "text": "At peak, the system shall reduce lifts of bags over 23 kg by 50%."
+    },
+    {
+      "requirementId": "req_safe_access_restart_interlock",
+      "text": "The system shall stop during access and shall restart only after safety approval."
+    },
+    {
+      "requirementId": "req_fault_detect_60_seconds",
+      "text": "The system shall locate the faulty section within 60 seconds in 95% of tests."
+    },
+    {
+      "requirementId": "req_failure_warning_quality",
+      "text": "On new data, 90% of failures should be predicted 24 hours early with at most 5% false alarms."
+    },
+    {
+      "requirementId": "req_routing_accuracy_995",
+      "text": "In a 10,000-bag test, the system shall route at least 99.5% correctly."
+    },
+    {
+      "requirementId": "req_invalid_route_exception",
+      "text": "The system shall divert bags with missing or conflicting route data from flight routes."
+    },
+    {
+      "requirementId": "req_complete_chain_of_custody",
+      "text": "The system shall record each bag hand-off (ID, place, time) and flag missing or changed records."
+    },
+    {
+      "requirementId": "req_flagged_bag_isolate_30_seconds",
+      "text": "In a security test, the system shall isolate 95% of flagged bags within 30 seconds."
+    }
+  ],
+  "overallFunctionOptions": [
+    {
+      "optionId": "overall_luggage_system",
+      "text": "Handle passenger baggage.",
+      "isCorrect": true,
+      "feedback": "Correct. This states the whole system function without naming specific components."
+    },
+    {
+      "optionId": "overall_dashboard",
+      "text": "A modern staff dashboard.",
+      "isCorrect": false,
+      "feedback": "This is a noun phrase, not a Verb + Object function. It also focuses on an interface rather than the whole system function."
+    },
+    {
+      "optionId": "overall_happy_passengers",
+      "text": "Passengers feel less worried.",
+      "isCorrect": false,
+      "feedback": "This describes a desired user state, not what the system does in Verb + Object form."
+    },
+    {
+      "optionId": "overall_replace_staff",
+      "text": "Complete automation with conveyors.",
+      "isCorrect": false,
+      "feedback": "This is an implementation idea, not a solution-neutral Verb + Object overall function."
+    }
+  ],
+  "inputs": [
+    "Checked baggage",
+    "Handling energy",
+    "Motion energy",
+    "Baggage data",
+    "Operator command",
+    "Routing energy",
+    "Operation data"
+  ],
+  "outputs": [
+    "Routed baggage",
+    "Exception or isolated baggage",
+    "Status, reports and alerts"
+  ],
+  "subfunctionOptions": [
+    {
+      "functionId": "receive_baggage",
+      "label": "Receive baggage",
+      "functionType": "physical",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_peak_bags_per_hour"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/receive_baggage",
+      "imageTitle": "Receive baggage",
+      "description": "Defines the entry point from an arriving bag to baggage ready for the next operation."
+    },
+    {
+      "functionId": "transport_baggage",
+      "label": "Move baggage",
+      "functionType": "physical",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_peak_bags_per_hour",
+        "req_manual_lifting_reduction",
+        "req_safe_access_restart_interlock"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/transport_baggage",
+      "imageTitle": "Move baggage",
+      "description": "Changes the bag's location while retaining the same item and its identity."
+    },
+    {
+      "functionId": "sort_baggage",
+      "label": "Route baggage",
+      "functionType": "physical",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_peak_bags_per_hour",
+        "req_routing_accuracy_995",
+        "req_invalid_route_exception",
+        "req_flagged_bag_isolate_30_seconds"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/sort_baggage",
+      "imageTitle": "Route baggage",
+      "description": "Directs physical baggage toward one of the available destinations."
+    },
+    {
+      "functionId": "isolate_flagged_baggage",
+      "label": "Isolate baggage",
+      "functionType": "physical",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_invalid_route_exception",
+        "req_flagged_bag_isolate_30_seconds"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/isolate_flagged_baggage",
+      "imageTitle": "Isolate baggage",
+      "description": "Separates designated baggage from the onward baggage stream."
+    },
+    {
+      "functionId": "engage_transfer_assistance",
+      "label": "Assist handling",
+      "functionType": "control",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_manual_lifting_reduction"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/engage_transfer_assistance",
+      "imageTitle": "Assist handling",
+      "description": "Regulates assistance during a handling action without choosing a particular mechanism."
+    },
+    {
+      "functionId": "start_stop_transport_motion",
+      "label": "Control motion",
+      "functionType": "control",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_peak_bags_per_hour",
+        "req_safe_access_restart_interlock",
+        "req_fault_detect_60_seconds"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/start_stop_transport_motion",
+      "imageTitle": "Control motion",
+      "description": "Changes the motion state in response to operating and safety commands."
+    },
+    {
+      "functionId": "set_routing_path",
+      "label": "Control routing",
+      "functionType": "control",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_routing_accuracy_995",
+        "req_invalid_route_exception",
+        "req_flagged_bag_isolate_30_seconds"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/set_routing_path",
+      "imageTitle": "Control routing",
+      "description": "Applies a routing decision to set the path state for a subsequent transfer."
+    },
+    {
+      "functionId": "identify_baggage",
+      "label": "Identify baggage",
+      "functionType": "data",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_routing_accuracy_995",
+        "req_invalid_route_exception",
+        "req_complete_chain_of_custody",
+        "req_flagged_bag_isolate_30_seconds"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/identify_baggage",
+      "imageTitle": "Identify baggage",
+      "description": "Associates an item with identity and destination information, independently of the reading technology."
+    },
+    {
+      "functionId": "determine_route_handling_mode",
+      "label": "Decide handling",
+      "functionType": "data",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_peak_bags_per_hour",
+        "req_delay_guidance_60_seconds",
+        "req_manual_lifting_reduction",
+        "req_safe_access_restart_interlock",
+        "req_routing_accuracy_995",
+        "req_invalid_route_exception",
+        "req_flagged_bag_isolate_30_seconds"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/determine_route_handling_mode",
+      "imageTitle": "Decide handling",
+      "description": "Interprets baggage and operating information to produce a handling instruction."
+    },
+    {
+      "functionId": "monitor_diagnose_operation",
+      "label": "Monitor operation",
+      "functionType": "data",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_peak_bags_per_hour",
+        "req_weekly_bottleneck_analysis",
+        "req_delay_guidance_60_seconds",
+        "req_safe_access_restart_interlock",
+        "req_fault_detect_60_seconds",
+        "req_failure_warning_quality"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/monitor_diagnose_operation",
+      "imageTitle": "Monitor operation",
+      "description": "Interprets operational observations to locate an abnormal condition and describe its state."
+    },
+    {
+      "functionId": "update_store_records",
+      "label": "Manage records",
+      "functionType": "data",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_weekly_bottleneck_analysis",
+        "req_status_update_30_seconds",
+        "req_failure_warning_quality",
+        "req_invalid_route_exception",
+        "req_complete_chain_of_custody",
+        "req_flagged_bag_isolate_30_seconds"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/update_store_records",
+      "imageTitle": "Manage records",
+      "description": "Maintains a sequence of baggage events with identity, place and time."
+    },
+    {
+      "functionId": "present_status_fault",
+      "label": "Present information",
+      "functionType": "data",
+      "isCorrect": true,
+      "requirementIds": [
+        "req_weekly_bottleneck_analysis",
+        "req_status_update_30_seconds",
+        "req_delay_guidance_60_seconds",
+        "req_fault_detect_60_seconds",
+        "req_failure_warning_quality",
+        "req_invalid_route_exception",
+        "req_complete_chain_of_custody"
+      ],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/present_status_fault",
+      "imageTitle": "Present information",
+      "description": "Makes current state and relevant guidance available to the person who needs it."
+    },
+    {
+      "functionId": "cycle_all_routing_paths",
+      "label": "Continuously cycle all routing paths",
+      "functionType": "control",
+      "isCorrect": false,
+      "requirementIds": [],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/cycle_all_routing_paths",
+      "imageTitle": "Continuously cycle all routing paths",
+      "description": "Repeats every routing-path state in a fixed sequence."
+    },
+    {
+      "functionId": "nice_dashboard",
+      "label": "Customize dashboard layout",
+      "functionType": "data",
+      "isCorrect": false,
+      "requirementIds": [],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/nice_dashboard",
+      "imageTitle": "Customize dashboard layout",
+      "description": "Changes the arrangement of interface elements without changing the displayed data."
+    },
+    {
+      "functionId": "paint_carts",
+      "label": "Paint luggage carts blue",
+      "functionType": "physical",
+      "isCorrect": false,
+      "requirementIds": [],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/paint_carts",
+      "imageTitle": "Paint luggage carts blue",
+      "description": "Changes the visible finish of a baggage cart."
+    },
+    {
+      "functionId": "delete_logs",
+      "label": "Delete traceability logs daily",
+      "functionType": "data",
+      "isCorrect": false,
+      "requirementIds": [],
+      "imageResourcePath": "ProductDesign/FunctionModelingVisuals/delete_logs",
+      "imageTitle": "Delete traceability logs daily",
+      "description": "Removes stored traceability entries at a recurring daily boundary."
+    }
+  ],
+  "diagramBlocks": [
+    {
+      "functionId": "receive_baggage",
+      "label": "Receive\nbaggage",
+      "width": 130,
+      "height": 66,
+      "defaultPosition": {
+        "x": -0.88,
+        "y": 0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "identify_baggage",
+      "label": "Identify\nbaggage",
+      "width": 130,
+      "height": 66,
+      "defaultPosition": {
+        "x": -0.88,
+        "y": -0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "monitor_diagnose_operation",
+      "label": "Monitor\noperation",
+      "width": 140,
+      "height": 78,
+      "defaultPosition": {
+        "x": -0.44,
+        "y": -0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        },
+        {
+          "portId": "out_2",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "determine_route_handling_mode",
+      "label": "Decide\nhandling",
+      "width": 140,
+      "height": 92,
+      "defaultPosition": {
+        "x": 0,
+        "y": -0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        },
+        {
+          "portId": "in_2",
+          "label": "IN"
+        },
+        {
+          "portId": "in_3",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        },
+        {
+          "portId": "out_2",
+          "label": "OUT"
+        },
+        {
+          "portId": "out_3",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "update_store_records",
+      "label": "Manage\nrecords",
+      "width": 140,
+      "height": 66,
+      "defaultPosition": {
+        "x": 0.44,
+        "y": -0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "engage_transfer_assistance",
+      "label": "Assist\nhandling",
+      "width": 135,
+      "height": 78,
+      "defaultPosition": {
+        "x": -0.55,
+        "y": 0
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        },
+        {
+          "portId": "in_2",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "start_stop_transport_motion",
+      "label": "Control\nmotion",
+      "width": 140,
+      "height": 78,
+      "defaultPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        },
+        {
+          "portId": "in_2",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "set_routing_path",
+      "label": "Control\nrouting",
+      "width": 140,
+      "height": 78,
+      "defaultPosition": {
+        "x": 0.55,
+        "y": 0
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        },
+        {
+          "portId": "in_2",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        },
+        {
+          "portId": "out_2",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "transport_baggage",
+      "label": "Move\nbaggage",
+      "width": 130,
+      "height": 92,
+      "defaultPosition": {
+        "x": -0.3,
+        "y": 0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        },
+        {
+          "portId": "in_2",
+          "label": "IN"
+        },
+        {
+          "portId": "in_3",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "sort_baggage",
+      "label": "Route\nbaggage",
+      "width": 130,
+      "height": 78,
+      "defaultPosition": {
+        "x": 0.3,
+        "y": 0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        },
+        {
+          "portId": "in_2",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        },
+        {
+          "portId": "out_2",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "isolate_flagged_baggage",
+      "label": "Isolate\nbaggage",
+      "width": 135,
+      "height": 78,
+      "defaultPosition": {
+        "x": 0.88,
+        "y": 0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        },
+        {
+          "portId": "in_2",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        }
+      ]
+    },
+    {
+      "functionId": "present_status_fault",
+      "label": "Present\ninformation",
+      "width": 140,
+      "height": 66,
+      "defaultPosition": {
+        "x": 0.88,
+        "y": -0.68
+      },
+      "inputPorts": [
+        {
+          "portId": "in_1",
+          "label": "IN"
+        }
+      ],
+      "outputPorts": [
+        {
+          "portId": "out_1",
+          "label": "OUT"
+        }
+      ]
+    }
+  ],
+  "diagramConnections": [
+    {
+      "fromFunctionId": "input_checked_baggage",
+      "fromPortId": "out",
+      "toFunctionId": "receive_baggage",
+      "toPortId": "in_1",
+      "flowType": "material",
+      "flowLabel": "Checked baggage",
+      "feedbackHint": "Begin the material path by turning arriving baggage into baggage ready for transport.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "input_baggage_data",
+      "fromPortId": "out",
+      "toFunctionId": "identify_baggage",
+      "toPortId": "in_1",
+      "flowType": "signal",
+      "flowLabel": "Baggage data",
+      "feedbackHint": "Before any route is chosen, turn raw baggage data into a reliable identity.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "input_operation_data",
+      "fromPortId": "out",
+      "toFunctionId": "monitor_diagnose_operation",
+      "toPortId": "in_1",
+      "flowType": "signal",
+      "flowLabel": "Operation data",
+      "feedbackHint": "Operational readings first need to be interpreted for state, delay, and fault evidence.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "input_operator_command",
+      "fromPortId": "out",
+      "toFunctionId": "determine_route_handling_mode",
+      "toPortId": "in_1",
+      "flowType": "signal",
+      "flowLabel": "Operator command",
+      "feedbackHint": "Treat the operator command as decision input; it should not actuate equipment directly.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "input_handling_energy",
+      "fromPortId": "out",
+      "toFunctionId": "engage_transfer_assistance",
+      "toPortId": "in_1",
+      "flowType": "energy",
+      "flowLabel": "Handling energy",
+      "feedbackHint": "Handling energy belongs to the action that assists heavy-bag handling.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "input_motion_energy",
+      "fromPortId": "out",
+      "toFunctionId": "start_stop_transport_motion",
+      "toPortId": "in_1",
+      "flowType": "energy",
+      "flowLabel": "Motion energy",
+      "feedbackHint": "Motion energy belongs to the control action that starts or stops transport.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "input_routing_energy",
+      "fromPortId": "out",
+      "toFunctionId": "set_routing_path",
+      "toPortId": "in_1",
+      "flowType": "energy",
+      "flowLabel": "Routing energy",
+      "feedbackHint": "Routing energy belongs to the control action that establishes a path.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "identify_baggage",
+      "fromPortId": "out_1",
+      "toFunctionId": "determine_route_handling_mode",
+      "toPortId": "in_2",
+      "flowType": "signal",
+      "flowLabel": "Baggage identity",
+      "feedbackHint": "Identity from Identify baggage is unused. Which decision role needs it before commands?",
+      "prefilled": false
+    },
+    {
+      "fromFunctionId": "monitor_diagnose_operation",
+      "fromPortId": "out_1",
+      "toFunctionId": "determine_route_handling_mode",
+      "toPortId": "in_3",
+      "flowType": "signal",
+      "flowLabel": "Operating state",
+      "feedbackHint": "Decide handling lacks operating state. Which function observes delays and faults?",
+      "prefilled": false
+    },
+    {
+      "fromFunctionId": "determine_route_handling_mode",
+      "fromPortId": "out_1",
+      "toFunctionId": "engage_transfer_assistance",
+      "toPortId": "in_2",
+      "flowType": "signal",
+      "flowLabel": "Assistance command",
+      "feedbackHint": "An assistance command should trigger support actuation before it reaches baggage movement.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "determine_route_handling_mode",
+      "fromPortId": "out_2",
+      "toFunctionId": "start_stop_transport_motion",
+      "toPortId": "in_2",
+      "flowType": "signal",
+      "flowLabel": "Motion command",
+      "feedbackHint": "Decide handling has an unused motion command. Which control starts or stops transport?",
+      "prefilled": false
+    },
+    {
+      "fromFunctionId": "determine_route_handling_mode",
+      "fromPortId": "out_3",
+      "toFunctionId": "set_routing_path",
+      "toPortId": "in_2",
+      "flowType": "signal",
+      "flowLabel": "Routing command",
+      "feedbackHint": "Decide handling has an unused routing command. Which control establishes the path?",
+      "prefilled": false
+    },
+    {
+      "fromFunctionId": "monitor_diagnose_operation",
+      "fromPortId": "out_2",
+      "toFunctionId": "update_store_records",
+      "toPortId": "in_1",
+      "flowType": "signal",
+      "flowLabel": "Status and events",
+      "feedbackHint": "Manage records lacks status and events. Which function observes operation and faults?",
+      "prefilled": false
+    },
+    {
+      "fromFunctionId": "update_store_records",
+      "fromPortId": "out_1",
+      "toFunctionId": "present_status_fault",
+      "toPortId": "in_1",
+      "flowType": "signal",
+      "flowLabel": "Information",
+      "feedbackHint": "Recorded information should be turned into staff-facing status, reports, and alerts.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "receive_baggage",
+      "fromPortId": "out_1",
+      "toFunctionId": "transport_baggage",
+      "toPortId": "in_3",
+      "flowType": "material",
+      "flowLabel": "Received baggage",
+      "feedbackHint": "Once accepted, baggage remains material and should continue into the movement path.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "engage_transfer_assistance",
+      "fromPortId": "out_1",
+      "toFunctionId": "transport_baggage",
+      "toPortId": "in_1",
+      "flowType": "energy",
+      "flowLabel": "Handling assistance",
+      "feedbackHint": "Handling assistance is actuation for movement, not a signal or a baggage flow.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "start_stop_transport_motion",
+      "fromPortId": "out_1",
+      "toFunctionId": "transport_baggage",
+      "toPortId": "in_2",
+      "flowType": "energy",
+      "flowLabel": "Controlled motion",
+      "feedbackHint": "Move baggage has material but no controlled drive. Which control starts or stops motion?",
+      "prefilled": false
+    },
+    {
+      "fromFunctionId": "transport_baggage",
+      "fromPortId": "out_1",
+      "toFunctionId": "sort_baggage",
+      "toPortId": "in_2",
+      "flowType": "material",
+      "flowLabel": "Moved baggage",
+      "feedbackHint": "Moved baggage must pass through physical routing before it can leave the system.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "set_routing_path",
+      "fromPortId": "out_1",
+      "toFunctionId": "sort_baggage",
+      "toPortId": "in_1",
+      "flowType": "energy",
+      "flowLabel": "Route actuation",
+      "feedbackHint": "Route actuation must drive the physical routing action, not the identity path.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "sort_baggage",
+      "fromPortId": "out_1",
+      "toFunctionId": "output_routed_baggage",
+      "toPortId": "in",
+      "flowType": "material",
+      "flowLabel": "Routed baggage",
+      "feedbackHint": "Baggage accepted by normal routing should leave through the normal baggage result.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "sort_baggage",
+      "fromPortId": "out_2",
+      "toFunctionId": "isolate_flagged_baggage",
+      "toPortId": "in_2",
+      "flowType": "material",
+      "flowLabel": "Exception baggage",
+      "feedbackHint": "Exception baggage leaves Route baggage, but its path ends before exception handling.",
+      "prefilled": false
+    },
+    {
+      "fromFunctionId": "set_routing_path",
+      "fromPortId": "out_2",
+      "toFunctionId": "isolate_flagged_baggage",
+      "toPortId": "in_1",
+      "flowType": "energy",
+      "flowLabel": "Isolation actuation",
+      "feedbackHint": "Isolate baggage has the bag but lacks the actuation needed to divert it.",
+      "prefilled": false
+    },
+    {
+      "fromFunctionId": "isolate_flagged_baggage",
+      "fromPortId": "out_1",
+      "toFunctionId": "output_exception_or_isolated_baggage",
+      "toPortId": "in",
+      "flowType": "material",
+      "flowLabel": "Exception or isolated baggage",
+      "feedbackHint": "After exception handling, that material should leave through the exception result.",
+      "prefilled": true
+    },
+    {
+      "fromFunctionId": "present_status_fault",
+      "fromPortId": "out_1",
+      "toFunctionId": "output_status_reports_and_alerts",
+      "toPortId": "in",
+      "flowType": "signal",
+      "flowLabel": "Status, reports and alerts",
+      "feedbackHint": "Presented information should leave as staff-visible status, reports, and alerts.",
+      "prefilled": true
+    }
+  ],
+  "boundaryImageResourcePath": "ProductDesign/FunctionModelingVisuals/system_boundary",
+  "boundaryImageTitle": "System inputs and outputs"
+}

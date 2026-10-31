@@ -1,0 +1,120 @@
+title: ProductDesign_Result
+---
+<<declare $productDesignLevelId = "" as String>>
+<<declare $productDesignLevelNumber = 0 as Number>>
+<<declare $productDesignLevelName = "" as String>>
+<<declare $productDesignScore = 0 as Number>>
+<<declare $productDesignMaxScore = 0 as Number>>
+<<declare $productDesignFeedback = "" as String>>
+<<declare $productDesignReviewFocus = "" as String>>
+<<declare $productDesignBadgeUnlocked = false as Bool>>
+<<declare $productDesignPreviouslySignedOff = false as Bool>>
+<<declare $productDesignNewSignOff = false as Bool>>
+<<declare $productDesignNextLevelName = "" as String>>
+<<declare $productDesignNextTriggerName = "" as String>>
+<<declare $productDesignCanEnterNext = false as Bool>>
+<<declare $productDesignLockedReason = "" as String>>
+<<declare $completedProductDesignLevelCount = 0 as Number>>
+<<declare $allProductDesignLevelsComplete = false as Bool>>
+<<LoadLatestProductDesignResult>>
+<<SetDialogueSpeaker Marry>>
+<<if $productDesignFeedback == "">>
+Marry: I do not have a product design result from you yet.
+Marry: Finish one product design lab first, then come back and I will review the result with you.
+<<else>>
+Marry: Here is your Level {$productDesignLevelNumber} report: {$productDesignLevelName}. #line:tts_product_report
+Marry: Score: {$productDesignScore} / {$productDesignMaxScore}. #line:tts_product_score
+Marry: {$productDesignFeedback} #line:tts_product_feedback
+Marry: {$productDesignReviewFocus} #line:tts_product_review_focus
+<<if $productDesignPreviouslySignedOff>>
+Marry: I already signed off {$productDesignLevelName} earlier in your project record. #line:tts_product_signed
+<<if $productDesignBadgeUnlocked>>
+Marry: Your project report now shows this latest full learning result and its review needs. Your historical best score is shown separately and still counts toward your official total.
+<<else>>
+Marry: Your project report shows this latest result. Your earlier sign-off and best official score are kept. You can revisit the weak steps or complete the stage again later.
+<<endif>>
+Marry: You do not need to wait for the next working day for this review. Continue with your current main assignment when you are ready.
+<<RefreshInternshipGuidance GameManager>>
+<<if $allProductDesignLevelsComplete>>
+<<RequestBlinkInScene GameScene EnterHRDepartmentTrigger>>
+<<StartBlink ExitTrigger>>
+<<endif>>
+<<else>>
+<<if $productDesignBadgeUnlocked>>
+Marry: Badge earned. This lab is signed off.
+<<if $allProductDesignLevelsComplete>>
+Marry: You have completed all five product design levels, and your final product design report is approved.
+Marry: From the technical side, your internship work is now signed off.
+Marry: That completes your two-week internship training from the technical side.
+Marry: The final step is formal confirmation from NovaTech Human Resources.
+Marry: Leave the project area and go directly to the HR Department. They will review your internship record and complete your final certification.
+<<RefreshInternshipGuidance GameManager>>
+<<RequestBlinkInScene GameScene EnterHRDepartmentTrigger>>
+<<StartBlink ExitTrigger>>
+<<else>>
+Marry: Good work today. I will sign off this project practice record. Tomorrow, continue with {$productDesignNextLevelName}. #line:tts_product_tomorrow
+Marry: After the transition, return to the project area and enter {$productDesignNextLevelName}. #line:tts_product_next
+<<RefreshInternshipGuidance GameManager>>
+<<if $productDesignLevelNumber == 6>>
+<<RequestBlinkInScene GameSceneProject EnterRequirementGenerationTrigger>>
+<<endif>>
+<<if $productDesignLevelNumber == 7>>
+<<RequestBlinkInScene GameSceneProject EnterFunctionModelingTrigger>>
+<<endif>>
+<<if $productDesignLevelNumber == 8>>
+<<RequestBlinkInScene GameSceneProject EnterConceptDevelopmentTrigger>>
+<<endif>>
+<<if $productDesignLevelNumber == 9>>
+<<RequestBlinkInScene GameSceneProject EnterConceptTestingTrigger>>
+<<endif>>
+<<EndInternshipDay project_continue>>
+<<endif>>
+<<else>>
+Marry: Before I update your next step, tell me what you want to do now.
+-> I want to move on to the next product design level.
+    You: I want to move on to the next product design level.
+    <<SetDialogueSpeaker Marry>>
+    Marry: I understand, but I cannot sign off this result yet.
+    Marry: {$productDesignLockedReason} #line:tts_product_locked_move
+    Marry: Please go back into {$productDesignLevelName} and do this task again. Bring me the revised result when you are ready. #line:tts_product_retry
+    <<SetNextInstruction GameManager "Return to {$productDesignLevelName} and redo the task before moving on.">>
+    <<if $productDesignLevelNumber == 6>>
+    <<StartBlink EnterProjectIntroductionTrigger>>
+    <<endif>>
+    <<if $productDesignLevelNumber == 7>>
+    <<StartBlink EnterRequirementGenerationTrigger>>
+    <<endif>>
+    <<if $productDesignLevelNumber == 8>>
+    <<StartBlink EnterFunctionModelingTrigger>>
+    <<endif>>
+    <<if $productDesignLevelNumber == 9>>
+    <<StartBlink EnterConceptDevelopmentTrigger>>
+    <<endif>>
+    <<if $productDesignLevelNumber == 10>>
+    <<StartBlink EnterConceptTestingTrigger>>
+    <<endif>>
+-> I want to know what needs improvement.
+    You: I want to know what needs improvement.
+    <<SetDialogueSpeaker Marry>>
+    Marry: {$productDesignLockedReason} #line:tts_product_locked_feedback
+    Marry: Use that feedback to revise {$productDesignLevelName}, then return to me for another review. #line:tts_product_revise
+    <<SetNextInstruction GameManager "Return to {$productDesignLevelName} and redo the task before moving on.">>
+    <<if $productDesignLevelNumber == 6>>
+    <<StartBlink EnterProjectIntroductionTrigger>>
+    <<endif>>
+    <<if $productDesignLevelNumber == 7>>
+    <<StartBlink EnterRequirementGenerationTrigger>>
+    <<endif>>
+    <<if $productDesignLevelNumber == 8>>
+    <<StartBlink EnterFunctionModelingTrigger>>
+    <<endif>>
+    <<if $productDesignLevelNumber == 9>>
+    <<StartBlink EnterConceptDevelopmentTrigger>>
+    <<endif>>
+    <<if $productDesignLevelNumber == 10>>
+    <<StartBlink EnterConceptTestingTrigger>>
+    <<endif>>
+<<endif>>
+<<endif>>
+<<endif>>
+===

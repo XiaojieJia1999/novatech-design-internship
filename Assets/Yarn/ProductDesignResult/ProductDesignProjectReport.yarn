@@ -1,0 +1,23 @@
+title: ProductDesign_ProjectReportTerminal
+---
+<<declare $projectReportHasAny = false as Bool>>
+<<declare $projectReportRecordedCount = 0 as Number>>
+<<declare $projectReportSignedCount = 0 as Number>>
+<<declare $projectReportStatus = "Official approval in progress" as String>>
+<<declare $projectReportOpenRequested = false as Bool>>
+Project Terminal: NovaTech project records terminal ready.
+<<if $projectReportHasAny == false>>
+Project Terminal: No product design project report is available yet.
+Project Terminal: Complete Project Introduction to create the first project record.
+<<else>>
+Project Terminal: {$projectReportRecordedCount} of 5 project stages are recorded. {$projectReportSignedCount} stages have technical sign-off. #line:tts_project_recorded
+Project Terminal: Current report status: {$projectReportStatus}. #line:tts_project_status
+-> Open the project report.
+    You: Open the current project report.
+    <<set $projectReportOpenRequested = true>>
+    Project Terminal: Project report prepared.
+-> Leave the report closed.
+    You: I will review it later.
+    Project Terminal: Request cancelled.
+<<endif>>
+===

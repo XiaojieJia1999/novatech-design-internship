@@ -1,0 +1,318 @@
+{
+  "taskId": "project_introduction",
+  "projectName": "Check-in Conveyor Merge System",
+  "projectTitle": "Project Introduction: Check-in Conveyor Merge System",
+  "projectContext": "In the airport departure hall, passengers check in luggage at three separate counters. Counter A, Counter B, and Counter C each have a short local conveyor belt, around 4 m long, and all three belts transfer luggage onto one common conveyor leading to the main baggage handling system for sorting, screening, and distribution. The current system is simple and only partly automated, so the product design task begins with understanding the merge layout, luggage variety, operational pressure, and missing feedback information.",
+  "projectGoal": "Design a check-in-to-common-conveyor luggage handling product system that transfers bags from three counter conveyors onto one common conveyor safely, reliably, and with useful operating information. The system should support collision-free merging, stable transport, peak throughput, clear status and alarms, traceability, and data-based performance improvement.",
+  "instruction": "First understand what the conveyor merge system is, where luggage flows, and what design problems the project must solve.",
+  "finalTakeaway": "Project Introduction is complete. The next stage is Requirement Generation, where the project goals and stakeholder needs become measurable engineering requirements.",
+  "situationPoints": [
+    "Three check-in counters feed luggage from local conveyor belts onto one common conveyor that leads to sorting, screening, and distribution.",
+    "Each counter belt is a short local conveyor, while the common conveyor runs perpendicular or angled to the three incoming belts.",
+    "The three transfer points are the most critical areas because several luggage streams meet the same main flow.",
+    "Typical luggage can weigh up to about 32 kg, with occasional oversize or overweight items.",
+    "Standard bags, soft duffel bags, backpacks, semi-rigid bags, and hard-shell luggage behave differently on the belt.",
+    "Bags can collide or jam where the three counter conveyors merge into the common belt.",
+    "Inconsistent spacing makes luggage harder to track, sort, and transfer reliably.",
+    "Occasional misalignment or tipping can cause stops, manual intervention, and departure delays.",
+    "The current system has limited sensing and feedback about blockages, overload, and belt status.",
+    "Minimal logging makes it hard to analyze root causes of disruptions or optimize throughput."
+  ],
+  "goalPoints": [
+    "Transfer luggage from three check-in conveyors to the common conveyor without collisions.",
+    "Keep bags stable so they do not tip, jam, or fall during transport.",
+    "Maintain suitable spacing between bags on the common conveyor.",
+    "Reach peak-operation throughput while reducing stops and manual intervention.",
+    "Detect luggage presence, position, jams, overload, and belt status at transfer points.",
+    "Provide clear status and alarms for operators and maintenance staff.",
+    "Use operating data to analyze disruptions, study performance, and suggest improvements."
+  ],
+  "visuals": [
+    {
+      "visualId": "isometric_view",
+      "title": "Project context",
+      "caption": "<b>Where the product works</b>\nPassengers check in luggage at three separate counters.\n\nEach counter has its own short conveyor, and all three conveyors feed one common conveyor.\n\nThe common conveyor then carries luggage toward the main baggage handling system for sorting, screening, and distribution.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/project_context_v3_labeled"
+    },
+    {
+      "visualId": "top_view",
+      "title": "System layout",
+      "caption": "<b>How luggage moves</b>\nCounter A, Counter B, and Counter C each send luggage through one local conveyor belt.\n\nThe three streams meet the common conveyor at three transfer points.\n\nThese transfer points define the main product boundary for the design work.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/system_layout_v3_labeled"
+    },
+    {
+      "visualId": "merge_collision_problem",
+      "title": "Problem: collision and jamming",
+      "caption": "<b>Why the merge is risky</b>\nAt a transfer point, luggage from a counter conveyor must enter a moving common conveyor.\n\nIf two bags arrive too close together, or if the merge timing is not controlled, bags can collide or jam.\n\nA jam at one transfer point can stop the local counter flow and disturb the common conveyor flow.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/merge_collision_problem_v3_labeled"
+    },
+    {
+      "visualId": "spacing_tracking_problem",
+      "title": "Problem: inconsistent spacing",
+      "caption": "<b>Why spacing matters</b>\nAfter the three streams merge, luggage should not form clusters or long unpredictable gaps.\n\nUneven spacing makes downstream tracking, sorting, screening, and transfer less reliable.\n\nThe project must consider how the product creates a predictable luggage flow on the common conveyor.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/spacing_tracking_problem_v3_labeled"
+    },
+    {
+      "visualId": "luggage_stability_problem",
+      "title": "Problem: varied luggage stability",
+      "caption": "<b>Why luggage is hard to handle</b>\nThe system must handle standard suitcases, soft duffel bags, backpacks, hard-shell luggage, and occasional oversize or overweight items.\n\nDifferent shapes and stiffness can lead to misalignment, tipping, falling, or belt stops.\n\nThe product design must support stable and safe transport across this luggage variety.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/luggage_stability_problem_v3_labeled"
+    },
+    {
+      "visualId": "sensing_diagnostics_problem",
+      "title": "Problem: limited feedback and diagnostics",
+      "caption": "<b>Why operators need information</b>\nThe current system has limited sensing for luggage presence, position, jams, overload, and belt status.\n\nOperators and maintenance staff need clear status and alarms, for example when a transfer point is blocked.\n\nWithout useful logs, it is difficult to analyze repeated disruptions or improve throughput.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/sensing_diagnostics_problem_v3_labeled"
+    },
+    {
+      "visualId": "merge_detail",
+      "title": "Critical transfer area",
+      "caption": "<b>What must be understood</b>\nThe merging point is where luggage changes from a local conveyor into the common conveyor.\n\nSide supports, rollers, belt surfaces, and guide geometry all influence whether the bag enters smoothly.\n\nThis area is where many project requirements will later become measurable.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/transfer_area_detail_v3_labeled"
+    },
+    {
+      "visualId": "conveyor_detail",
+      "title": "Product elements",
+      "caption": "<b>What the product includes</b>\nThe conveyor product includes a belt, motor, rollers, side supports, side channels, bottom structure, and safety cover.\n\nThe design work will decide how these elements should support safe motion, stable luggage handling, operator information, maintenance, and reliable operation.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/conveyor_module_detail_v3_labeled"
+    }
+  ],
+  "stakeholders": [
+    {
+      "stakeholderId": "operations_management",
+      "role": "Airport Operations Management",
+      "need": "Reliable peak throughput, punctual departures, passenger service quality, and integration with upstream and downstream systems.",
+      "developmentStepConnection": "Requirement Generation will convert throughput, reliability, and integration needs into measurable requirements."
+    },
+    {
+      "stakeholderId": "ground_handling_agents",
+      "role": "Check-in Staff and Ground Handling Agents",
+      "need": "Clear belt status indicators and reliable movement of luggage from counters during continuous use.",
+      "developmentStepConnection": "Function Modeling will include operator information, belt status, start-stop behavior, and transfer functions."
+    },
+    {
+      "stakeholderId": "airline_baggage_services",
+      "role": "Airline Operations and Baggage Services",
+      "need": "Timely baggage delivery, fewer mishandled bags, and traceability for lost, delayed, or damaged luggage incidents.",
+      "developmentStepConnection": "Concept Development and Concept Test will compare tracking, spacing, monitoring, and incident evidence concepts."
+    },
+    {
+      "stakeholderId": "maintenance_staff",
+      "role": "Operators and Maintenance Staff",
+      "need": "Clear status and alarms such as jam location, overloaded belt, or transfer point failure.",
+      "developmentStepConnection": "Concept Test will verify alarm clarity, fault localization, and response evidence."
+    }
+  ],
+  "concepts": [
+    {
+      "conceptId": "mechatronics",
+      "label": "Mechatronics",
+      "definition": "Mechatronics combines mechanical parts, electronics, sensors, actuators, and control into one product system.",
+      "focus": "Integrated physical product architecture",
+      "examples": [
+        "An automatic door that senses people and drives a motorized mechanism.",
+        "A robot arm that combines joints, motors, sensors, and a controller.",
+        "A smart machine module that combines mechanical motion with embedded control."
+      ],
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_concept_mechatronics"
+    },
+    {
+      "conceptId": "cps",
+      "label": "CPS",
+      "definition": "A Cyber-Physical System links digital computation with physical behavior through monitoring, decisions, and feedback control.",
+      "focus": "Digital-physical feedback and control",
+      "examples": [
+        "A thermostat that measures temperature and controls heating.",
+        "A production cell that adjusts machine behavior based on sensor feedback.",
+        "A vehicle assistance system that monitors distance and changes braking behavior."
+      ],
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_concept_cps"
+    },
+    {
+      "conceptId": "iot",
+      "label": "IoT",
+      "definition": "IoT connects physical devices so they can collect, exchange, and share status data through a network.",
+      "focus": "Connected sensing and status sharing",
+      "examples": [
+        "A smart meter sending energy use data to a dashboard.",
+        "Machines reporting live status to a maintenance app.",
+        "Asset trackers sharing location and condition data."
+      ],
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_concept_iot"
+    },
+    {
+      "conceptId": "big_data",
+      "label": "Big Data",
+      "definition": "Big Data concerns data whose volume, arrival speed, or variety exceeds the practical limits of ordinary storage, processing, or integration tools. Suitable data engineering and analytics turn trustworthy records into evidence for decisions.",
+      "focus": "Data engineering at scale and evidence-based analysis",
+      "examples": [
+        "Analyzing many production records to find repeated bottlenecks.",
+        "Using maintenance history to predict failures.",
+        "Comparing many sensor logs to improve operating settings."
+      ],
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_concept_big_data"
+    }
+  ],
+  "opportunities": [
+    {
+      "itemId": "controlled_merging_without_collision",
+      "title": "Collision-free merging from three counters",
+      "projectProblem": "Bags can collide or jam where the three counter conveyor belts merge onto the common conveyor.",
+      "conceptOpportunity": "Design a controlled transfer and spacing solution that coordinates the local conveyors and the common conveyor.",
+      "evidence": "The project brief describes three short counter belts feeding one common belt, with collision and jamming at the transfer points.",
+      "correctConceptIds": [
+        "mechatronics",
+        "cps"
+      ],
+      "correctFeedback": "Correct. Mechatronics is needed for the physical transfer architecture, and CPS is needed for feedback-based control of merging and spacing.",
+      "wrongFeedback": "The needed concepts are Mechatronics and CPS. The solution must combine physical conveyor design with digital feedback control for the merge points.",
+      "designValue": "The later design work can define transfer timing, belt speed coordination, spacing logic, and physical guide features.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_opportunity_controlled_merging_without_collision",
+      "imageTitle": "Conflicting arrivals at a merge"
+    },
+    {
+      "itemId": "sensing_status_and_jam_alarm",
+      "title": "Sensing, status, and jam alarms",
+      "projectProblem": "The current system has limited sensing and feedback about belt status, blockages, overload, and transfer point jams.",
+      "conceptOpportunity": "Add luggage presence, position, and jam detection at each transfer point, plus clear status and alarms for operators and maintenance staff.",
+      "evidence": "The brief explicitly asks for sensing at each transfer point and alarms such as jam at Counter B transfer.",
+      "correctConceptIds": [
+        "cps",
+        "iot"
+      ],
+      "correctFeedback": "Correct. IoT is needed to connect sensing and status data, and CPS is needed when the system monitors physical belt behavior and responds to faults.",
+      "wrongFeedback": "The needed concepts are IoT and CPS. The problem requires connected status data and a monitored feedback relationship with the physical conveyor process.",
+      "designValue": "The project can specify sensor placement, status indicators, alarm conditions, and fault response behavior.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_opportunity_sensing_status_and_jam_alarm",
+      "imageTitle": "Unclear transfer-point status"
+    },
+    {
+      "itemId": "stable_transport_for_varied_luggage",
+      "title": "Stable transport for varied luggage",
+      "projectProblem": "Standard bags, duffel bags, backpacks, soft luggage, hard-shell luggage, and occasional oversize or overweight items can misalign, tip, jam, or fall off the belts.",
+      "conceptOpportunity": "Design the physical handling product so luggage remains stable and safe across the expected range of weight, dimensions, shape, and rigidity.",
+      "evidence": "The brief lists luggage up to about 32 kg, standard dimensions, irregular shapes, and varying rigidity.",
+      "correctConceptIds": [
+        "mechatronics"
+      ],
+      "correctFeedback": "Correct. Mechatronics is needed because the main challenge is the integrated physical product design of belts, guides, supports, sensors, and actuation.",
+      "wrongFeedback": "The needed concept is Mechatronics. The problem is centered on stable physical handling of varied luggage types.",
+      "designValue": "The later concept stage can compare belt geometry, side guides, transfer surfaces, sensor placement, and assisted alignment concepts.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_opportunity_stable_transport_for_varied_luggage",
+      "imageTitle": "Luggage stability at transfer"
+    },
+    {
+      "itemId": "peak_throughput_and_spacing",
+      "title": "Peak throughput with appropriate spacing",
+      "projectProblem": "The system must reach target throughput during peak operation while keeping luggage appropriately spaced on the common conveyor.",
+      "conceptOpportunity": "Use monitored conveyor behavior to control release timing, transfer order, and belt coordination between the three counter streams.",
+      "evidence": "The brief asks for controlled merging of the three streams so luggage is appropriately spaced on the common belt.",
+      "correctConceptIds": [
+        "cps"
+      ],
+      "correctFeedback": "Correct. CPS is needed because the digital control logic must monitor the physical conveyor state and adjust merging behavior.",
+      "wrongFeedback": "The needed concept is CPS. The key issue is feedback-based control of the physical conveyor process during peak operation.",
+      "designValue": "The function model can include detect gap, decide release, synchronize belt, confirm spacing, and handle overload.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_opportunity_peak_throughput_and_spacing",
+      "imageTitle": "Uneven common-conveyor flow"
+    },
+    {
+      "itemId": "diagnostics_and_performance_analysis",
+      "title": "Diagnostics and performance improvement",
+      "projectProblem": "Minimal logging and diagnostic information make it hard to analyze root causes of disruptions or optimize throughput.",
+      "conceptOpportunity": "Use system data such as luggage flow, jams, delays, and conveyor usage to analyze operational issues and suggest improvements.",
+      "evidence": "The brief asks the design team to use provided system data to perform data analysis, study system performance, and suggest improvements.",
+      "correctConceptIds": [
+        "big_data",
+        "iot"
+      ],
+      "correctFeedback": "Correct. IoT connects operational data sources. The Big Data and analytics lesson provides methods for finding patterns in flow, jam, delay, and usage histories. Choose processing tools according to data volume, arrival speed, and variety; ordinary operational logs alone do not require a Big Data platform.",
+      "wrongFeedback": "The needed concepts are Big Data and IoT. The project needs connected operational data and analysis of many records to identify issues.",
+      "designValue": "The project can define what data to log, how to structure diagnostics, and how analysis supports future throughput and reliability improvements.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_opportunity_diagnostics_and_performance_analysis",
+      "imageTitle": "Incomplete operational evidence"
+    }
+  ],
+  "roadmap": [
+    {
+      "step": "Step 1",
+      "title": "Requirement Generation",
+      "task": "Turn stakeholder needs and project goals into measurable engineering requirements.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_roadmap_requirements",
+      "outputLabel": "A traceable requirement list"
+    },
+    {
+      "step": "Step 2",
+      "title": "Function Modeling",
+      "task": "Model the system functions and flows for merging, spacing, sensing, status, and fault response.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_roadmap_functions",
+      "outputLabel": "A function and flow model"
+    },
+    {
+      "step": "Step 3",
+      "title": "Concept Development",
+      "task": "Choose implementation methods and compare complete conveyor merge and monitoring concepts.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_roadmap_concepts",
+      "outputLabel": "Comparable implementation concepts"
+    },
+    {
+      "step": "Step 4",
+      "title": "Concept Test",
+      "task": "Verify the adopted concept against collision-free transfer, stable transport, throughput, alarms, and diagnostic evidence.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_roadmap_test",
+      "outputLabel": "An evidence-based test record"
+    }
+  ],
+  "briefImageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_brief_system_boundary",
+  "goals": [
+    {
+      "goalId": "collision_free",
+      "title": "Collision-free transfer",
+      "currentProblem": "Bags arrive together at the merge.",
+      "desiredState": "Transfer bags into the common flow without collisions.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_goal_collision_free"
+    },
+    {
+      "goalId": "stable_transport",
+      "title": "Stable luggage transport",
+      "currentProblem": "Different bag shapes can tip, jam, or fall.",
+      "desiredState": "Keep the expected range of luggage stable and safe.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_goal_stable_transport"
+    },
+    {
+      "goalId": "appropriate_spacing",
+      "title": "Appropriate baggage spacing",
+      "currentProblem": "Clusters and unpredictable gaps disturb the common flow.",
+      "desiredState": "Maintain suitable separation between successive bags.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_goal_appropriate_spacing"
+    },
+    {
+      "goalId": "peak_flow",
+      "title": "Reliable peak flow",
+      "currentProblem": "Stops and manual intervention interrupt busy periods.",
+      "desiredState": "Maintain peak flow with fewer interruptions.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_goal_peak_flow"
+    },
+    {
+      "goalId": "physical_state",
+      "title": "Understand physical state",
+      "currentProblem": "Presence, position, blockages, overload, and belt state are unclear.",
+      "desiredState": "Make the condition of each transfer point known.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_goal_physical_state"
+    },
+    {
+      "goalId": "clear_status",
+      "title": "Clear status and alarms",
+      "currentProblem": "Staff cannot quickly tell what happened or where.",
+      "desiredState": "Give operators and maintenance staff clear status and alarm information.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_goal_clear_status"
+    },
+    {
+      "goalId": "performance_evidence",
+      "title": "Useful operating evidence",
+      "currentProblem": "Sparse logs make repeated disruptions difficult to explain.",
+      "desiredState": "Use operating data to study disruptions and improve performance.",
+      "imageResourcePath": "ProductDesign/ProjectIntroductionVisuals/l6_goal_performance_evidence"
+    }
+  ]
+}

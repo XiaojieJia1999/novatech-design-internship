@@ -1,0 +1,73 @@
+﻿title: StartRoom2
+position: -1163,-499
+color: red
+---
+<<declare $scoreRoom2 = 0 as Number>>
+
+
+Welcome to NovaTech.
+
+You are a newly hired engineer starting your second day.
+
+As part of your onboarding training, you will learn deeper concepts used in intelligent systems than yesterday.
+
+You will face a series of decision-making scenarios with pictures.
+
+Your goal is to choose the best answers and learn from feedback.
+
+Let's begin your training.
+<<jump Concept_Q1>>
+===
+
+title: Concept_Q1
+position: -862,-498
+color: blue
+---
+Question 1:
+You are designing an automatic door for a shopping mall. The door should open when a person approaches. Which system design is correct?
+<<ShowPicture Engineer "Picture/picture1">>
+-> Sensor → Controller → Motor 
+    Correct. 
+    <<set $scoreRoom2 = $scoreRoom2 + 1>>
+-> Motor → Sensor → Door
+    Not correct.
+-> Controller → Sensor → Motor 
+    Not correct.
+<<jump Concept_Q2>>
+===
+
+title: Concept_Q2
+position: -511,-500
+color: blue
+---
+Question 2:
+You are designing a lawn irrigation system.The system should water the lawn when the soil is dry. The system keeps watering even when the soil is already wet. What is the MOST likely problem?
+<<ShowPicture Engineer "Picture/picture2">>
+-> Sensor gives wrong data 
+    Correct. 
+    <<set $scoreRoom2 = $scoreRoom2 + 1>>
+-> Pump is too small
+    Not correct. 
+-> Lawn is too big
+    Not correct.
+<<jump Final_Result2>>
+===
+
+title: Final_Result2
+position: -865,456
+color: red
+---
+Training complete.
+
+Your final score is {$scoreRoom2} out of 8.
+
+<<if $scoreRoom2 >= 2>>
+Excellent work. You have a strong understanding of the differences and relationships among Mechatronics, IoT, CPS, and Big Data.
+<<elseif $scoreRoom2 >= 1>>
+Good job. You understand the main ideas, but some distinctions still need review.
+<<else>>
+You completed the training, but you should review the concepts again and try another round.
+<<endif>>
+
+Thank you for playing this serious game prototype.
+===

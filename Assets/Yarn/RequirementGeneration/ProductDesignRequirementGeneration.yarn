@@ -1,0 +1,105 @@
+title: ProductDesign_Requirement_Open
+---
+<<declare $requirementStakeholderName = "" as String>>
+<<declare $requirementStakeholderRole = "" as String>>
+<<declare $requirementStakeholderIntro = "" as String>>
+<<declare $requirementStakeholderStatement = "" as String>>
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Welcome to the product design meeting.
+Mentor: The project brief has been signed off, so we can begin turning stakeholder input into requirements.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Your first product design step is requirement generation.
+Mentor: Over the past few days, you learned how Mechatronics, IoT, CPS, and Big Data shape modern product systems.
+Mentor: Now you can put that knowledge to work by using it to understand each stakeholder's situation and the outcomes they need.
+Mentor: Listen carefully to each stakeholder statement. First extract the customer need, then turn that need into a clear, measurable engineering requirement.
+
+<<SetDialogueSpeaker You>>
+You: So I should not copy the statement directly. I should find the real need behind it.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Before we start, remember that requirements have three priority types.
+Mentor: A Fixed Requirement must be fulfilled in every case. If it is not met, the solution cannot be accepted.
+Mentor: A Minimum Requirement defines a limit that must be met. Performance beyond that limit makes the solution better.
+Mentor: A Desired Demand is advantageous, but failing to fulfill it does not cause the solution to be rejected.
+
+<<SetDialogueSpeaker You>>
+You: I can use what I learned to understand the context, while keeping each requirement measurable and solution-neutral.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. After everyone speaks, choose the best customer need and requirement for each statement, and pay attention to its priority.
+===
+
+title: ProductDesign_Requirement_ScoringExplanation
+---
+<<SetDialogueSpeaker You>>
+You: I can see how easy it would be to focus on someone's suggested solution and miss what they actually need.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Yes. Keep the need in view, even when the statement points toward a particular solution.
+Mentor: We'll take the statements one at a time, and you'll get feedback on the requirements you choose.
+
+<<SetDialogueSpeaker You>>
+You: Then I can check that I've captured the need, rather than just repeated the wording.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Those choices also make up your result for this lab. Here's how we'll score them.
+<<ShowProductDesignScoringExplanation>>
+Mentor: The 12 stakeholder statements share 10 points equally, so each statement is worth one twelfth of the total score. Its priority does not change that value.
+Mentor: Each statement gives you three attempts. A correct answer on the first or second attempt earns the full share, a correct third attempt earns half, and three unsuccessful attempts earn 0.
+Mentor: A scored section is Mastered when you earn at least half of its available points. Need Review does not stop the lab from passing.
+
+<<SetDialogueSpeaker You>>
+You: So the total score decides whether I pass the lab. A score of 5 out of 10 or more passes, and Marry reviews the result afterward.
+<<HideProductDesignScoringExplanation>>
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Let's hear from the first stakeholder. Listen for the need behind the statement.
+===
+
+title: ProductDesign_Requirement_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Welcome to the requirements lab.
+Mentor: Before I bring in the stakeholder statements, tell me what you want to do here.
+<<SetDialogueSpeaker You>>
+-> I want to start Requirement Generation.
+    You: I want to start Requirement Generation.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: I like the initiative, but I cannot start Requirement Generation with you yet.
+    Mentor: I checked your internship record, and the project briefing has not been signed off.
+    <<SetDialogueSpeaker You>>
+    You: So I should finish Project Introduction and have Marry confirm the result first?
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Exactly. Once that briefing is approved, come back here. We need a clear project brief before we write requirements.
+    <<SetNextInstruction GameManager "Finish Project Introduction, ask Marry to confirm the result, then return to Requirement Generation.">>
+-> I want to check what I need before this lab.
+    You: I want to check what I need before this lab.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: First complete Project Introduction, then ask Marry to sign off the briefing result.
+    Mentor: After that, we can turn the stakeholder statements into requirements.
+    <<SetNextInstruction GameManager "Finish Project Introduction, ask Marry to confirm the result, then return to Requirement Generation.">>
+===
+
+title: ProductDesign_Requirement_StakeholderStatement
+---
+<<if $requirementStakeholderIntro != "">>
+{$requirementStakeholderName}: {$requirementStakeholderIntro} #line:tts_stakeholder_intro
+<<endif>>
+{$requirementStakeholderName}: {$requirementStakeholderStatement} #line:tts_stakeholder_statement
+===
+
+title: ProductDesign_Requirement_Close
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Good work. You turned stakeholder statements into customer needs and testable engineering requirements.
+
+<<SetDialogueSpeaker You>>
+You: The statements were informal, but the requirements needed measurable targets and verification methods.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Requirement generation gives the product design team a clear foundation.
+Mentor: Next, we will use those requirements to build a function model for the product system.
+Mentor: Press ESC to return to the Project area, then check in with Marry before entering the next lab.
+===

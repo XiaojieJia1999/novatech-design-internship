@@ -1,0 +1,33 @@
+# Coplay MCP Connection Troubleshooting on Windows
+
+[Chinese original](../../91_%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/Coplay%20MCP%E8%BF%9E%E6%8E%A5%E6%8E%92%E6%9F%A5%E8%AF%B4%E6%98%8E.md)
+
+## Connection Structure
+
+Coplay connects to the Editor through an MCP client, Python MCP server, and the project's `com.coplaydev.coplay` Unity plugin. Project dependencies are in `Packages/manifest.json` and `Packages/packages-lock.json`. Client connection settings belong to the developer's own Codex configuration, not game runtime resources.
+
+First distinguish the failing stage: MCP tools not loaded, loaded tools unable to find Unity, or Editor compilation/reloading. These have different causes. A successful standalone Python-client handshake does not prove the current Codex session is connected.
+
+## UTF-8 Startup Log Issue
+
+This project previously encountered `handshaking with MCP server failed: connection closed: initialize response`, accompanied by client log `stream did not contain valid UTF-8`. Python startup logs containing box-drawing characters and emoji were emitted to stderr with a non-UTF-8 encoding. The client closed the pipe, causing a subsequent server initialization error.
+
+With the same encoding evidence, merge `PYTHONIOENCODING = "utf-8"` into the existing `[mcp_servers.coplay_mcp]` `env` table in local configuration. An example local path is `C:/Users/51710/.codex/config.toml`; other computers use their own user directories.
+
+Preserve existing command, args, timeouts, permissions, and other environment variables. Do not replace the whole configuration with an old documentation snippet. Keep a copy before editing; rollback should undo this setting first rather than overwrite other connection changes with an old file. A plugin upgrade does not replace this encoding fix.
+
+## Verification and Common Branches
+
+1. Reestablish the client connection and confirm Coplay tools are discoverable. An existing session may cache the earlier failure; writing settings does not mean the old connection reloaded.
+2. Point `set_unity_project_root` at the current project, then call read-only `get_unity_editor_state` and check returned project, scene, and Play Mode state.
+3. If it reports that the project's Unity Editor is not running, confirm the correct project is open. This is not evidence of UTF-8 or project-script failure.
+4. Compilation/domain reload may briefly time out tools. Wait for completion, reread state, and inspect compilation errors. Do not reset the project or tool permissions after one timeout.
+5. Connection verification needs only state/log reads, not scene saving, installers, or Play Mode.
+
+## Versions and Maintenance
+
+The Python MCP package, Unity plugin, and FastMCP framework have separate versions. Handshake `serverInfo.version` may show the framework version and cannot alone identify the Coplay package version. Use the imported plugin's `package.json` and project lockfile for Unity plugin versions; remote beta branches and historical documentation do not establish the installed version.
+
+Preserve scenes and unsaved edits while troubleshooting. Assess upgrades separately only when dependency versions are relevant. After upgrading, recheck connection, compilation, and scene bindings without combining connection repair with scene reconstruction.
+
+Reference entry points: [Coplay MCP package](https://pypi.org/project/coplay-mcp-server/), [Unity plugin beta metadata](https://github.com/CoplayDev/coplay-unity-plugin/blob/beta/package.json), and [Codex MCP documentation](https://developers.openai.com/codex/mcp). These are external lookup sources, not a claim that historical checks describe the latest versions.

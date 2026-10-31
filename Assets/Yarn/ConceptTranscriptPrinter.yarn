@@ -1,0 +1,54 @@
+title: ConceptTranscript_Printer
+---
+<<declare $conceptTranscriptHasAny = false as Bool>>
+<<declare $conceptTranscriptLatestRoomName = "" as String>>
+<<declare $conceptTranscriptAvailableRooms = "" as String>>
+<<declare $conceptTranscriptHasMechatronics = false as Bool>>
+<<declare $conceptTranscriptHasIoT = false as Bool>>
+<<declare $conceptTranscriptHasCps = false as Bool>>
+<<declare $conceptTranscriptHasBigData = false as Bool>>
+<<declare $conceptTranscriptPrinted = false as Bool>>
+<<declare $conceptTranscriptPrintedRoomName = "" as String>>
+<<declare $conceptTranscriptPrintMessage = "" as String>>
+<<LoadConceptTranscriptPrinterState>>
+Printer: NovaTech library printer ready.
+<<if $conceptTranscriptHasAny == false>>
+Printer: No concept-lab transcript is available yet.
+Printer: Complete a concept lab and ask Marry to review the result first. After that, this printer can produce an official record.
+<<else>>
+Printer: Saved concept transcripts found: {$conceptTranscriptAvailableRooms}. #line:tts_printer_available
+Printer: What would you like to print?
+-> Print the latest transcript ({$conceptTranscriptLatestRoomName}).
+    Printer: Printing now.
+    <<PrintLatestConceptTranscript>>
+    <<if $conceptTranscriptPrinted == false>>
+    Printer: {$conceptTranscriptPrintMessage} #line:tts_printer_latest
+    <<endif>>
+-> Print Mechatronics transcript.
+    Printer: Printing now.
+    <<PrintConceptTranscript mechatronics>>
+    <<if $conceptTranscriptPrinted == false>>
+    Printer: {$conceptTranscriptPrintMessage} #line:tts_printer_mechatronics
+    <<endif>>
+-> Print IoT transcript.
+    Printer: Printing now.
+    <<PrintConceptTranscript iot>>
+    <<if $conceptTranscriptPrinted == false>>
+    Printer: {$conceptTranscriptPrintMessage} #line:tts_printer_iot
+    <<endif>>
+-> Print CPS transcript.
+    Printer: Printing now.
+    <<PrintConceptTranscript cps>>
+    <<if $conceptTranscriptPrinted == false>>
+    Printer: {$conceptTranscriptPrintMessage} #line:tts_printer_cps
+    <<endif>>
+-> Print Big Data transcript.
+    Printer: Printing now.
+    <<PrintConceptTranscript big_data>>
+    <<if $conceptTranscriptPrinted == false>>
+    Printer: {$conceptTranscriptPrintMessage} #line:tts_printer_big_data
+    <<endif>>
+-> Do not print anything.
+    Printer: Print request cancelled.
+<<endif>>
+===

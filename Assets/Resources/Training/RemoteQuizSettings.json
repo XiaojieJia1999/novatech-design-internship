@@ -1,0 +1,1127 @@
+{
+  "enabled": true,
+  "baseUrl": "https://seriousgame.polandcentral.cloudapp.azure.com",
+  "timeoutSeconds": 8,
+  "rooms": [
+    {
+      "roomId": "mechatronics",
+      "curriculumVersion": "995541e3db4f8c7f43e54d8e4efb2b4f73a480bb5a3251e3abe792ec26e4a3f9",
+      "contentVersion": "4ae8eb4464c2415ea3ccd157edf2b5ed95e5707921171074976bf94662c1bf3a",
+      "compatibilityContract": {
+        "schemaVersion": 1,
+        "roomId": "mechatronics",
+        "compatibilityRevision": 1,
+        "tasks": [
+          {
+            "taskId": "sequence_mech_overview",
+            "pointValue": 1,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_mech_sensors",
+            "pointValue": 0.14285715,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_sensors_proximity_target_material",
+            "pointValue": 0.14285715,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_sensors_force_pressure_sensor_selection",
+            "pointValue": 0.14285715,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_sensors_highest_accuracy_temperature",
+            "pointValue": 0.14285715,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_sensors_furnace_range_ruggedness",
+            "pointValue": 0.14285715,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_sensors_position_linear_displacement",
+            "pointValue": 0.14285715,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_sensors_light_fast_precise",
+            "pointValue": 0.14285715,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_mech_actuators_selection_profiles",
+            "pointValue": 1.0,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_control_feedback",
+            "pointValue": 0.5,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_control_pid_oscillation",
+            "pointValue": 0.5,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_adc",
+            "pointValue": 0.5,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_signals_sampling_rate",
+            "pointValue": 0.5,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_requirements",
+            "pointValue": 0.5,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_requirements_operating_conditions",
+            "pointValue": 0.5,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_testing",
+            "pointValue": 0.5,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_mech_testing_constant_offset",
+            "pointValue": 0.5,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "assembly_mech_control_loop",
+            "pointValue": 3,
+            "coachYarnNode": ""
+          }
+        ],
+        "objectives": [
+          {
+            "objectiveId": "mech_overview",
+            "segments": [
+              {
+                "teachingNode": "Room_Mechatronics_Topic_1_Overview",
+                "testTaskIds": [
+                  "sequence_mech_overview"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "mech_sensors",
+            "segments": [
+              {
+                "teachingNode": "Room_Mechatronics_Topic_2_Sensors_Signal",
+                "testTaskIds": [
+                  "hotspot_mech_sensors"
+                ]
+              },
+              {
+                "teachingNode": "Room_Mechatronics_Topic_2_Sensors_ChoiceReview",
+                "testTaskIds": []
+              },
+              {
+                "teachingNode": "Room_Mechatronics_Topic_2_Sensors_Temperature",
+                "testTaskIds": [
+                  "choice_mech_sensors_highest_accuracy_temperature",
+                  "choice_mech_sensors_furnace_range_ruggedness"
+                ]
+              },
+              {
+                "teachingNode": "Room_Mechatronics_Topic_2_Sensors_Position",
+                "testTaskIds": [
+                  "choice_mech_sensors_position_linear_displacement"
+                ]
+              },
+              {
+                "teachingNode": "Room_Mechatronics_Topic_2_Sensors_Proximity",
+                "testTaskIds": [
+                  "choice_mech_sensors_proximity_target_material"
+                ]
+              },
+              {
+                "teachingNode": "Room_Mechatronics_Topic_2_Sensors_ForcePressure",
+                "testTaskIds": [
+                  "choice_mech_sensors_force_pressure_sensor_selection"
+                ]
+              },
+              {
+                "teachingNode": "Room_Mechatronics_Topic_2_Sensors_Light",
+                "testTaskIds": [
+                  "choice_mech_sensors_light_fast_precise"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "mech_actuators",
+            "segments": [
+              {
+                "teachingNode": "Room_Mechatronics_Topic_3_Actuators",
+                "testTaskIds": [
+                  "hotspot_mech_actuators_selection_profiles"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "mech_control",
+            "segments": [
+              {
+                "teachingNode": "Room_Mechatronics_Topic_4_Control_OpenClosedLoop",
+                "testTaskIds": [
+                  "choice_mech_control_feedback"
+                ]
+              },
+              {
+                "teachingNode": "Room_Mechatronics_Topic_4_Control_PID",
+                "testTaskIds": [
+                  "choice_mech_control_pid_oscillation"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "mech_signals",
+            "segments": [
+              {
+                "teachingNode": "Room_Mechatronics_Topic_5_Signals",
+                "testTaskIds": [
+                  "choice_mech_adc",
+                  "choice_mech_signals_sampling_rate"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "mech_requirements",
+            "segments": [
+              {
+                "teachingNode": "Room_Mechatronics_Topic_6_Requirements",
+                "testTaskIds": [
+                  "choice_mech_requirements",
+                  "choice_mech_requirements_operating_conditions"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "mech_testing",
+            "segments": [
+              {
+                "teachingNode": "Room_Mechatronics_Topic_7_Testing",
+                "testTaskIds": [
+                  "choice_mech_testing",
+                  "choice_mech_testing_constant_offset"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "mech_system_final",
+            "segments": [
+              {
+                "teachingNode": "Room_Mechatronics_Final_System",
+                "testTaskIds": [
+                  "assembly_mech_control_loop"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "compatibleVersions": [
+        "438c932089d360135db4d15e25ce8a10ae730fa77ca195ceb8e106c840316397",
+        "65bd48790d66e630250058690f9a38a4ee760b2aa02a91302ceb32d5ced987a0",
+        "d0c4a095778e2739450dcf9e6215016c2f569809f4373ee440d4e192ff0c16e3"
+      ]
+    },
+    {
+      "roomId": "iot",
+      "curriculumVersion": "290c1aacb05f22cdef73824209d0e5517dc1d312cb791ab1c683484533cdcafe",
+      "contentVersion": "3f6fb218c4126f5027c77baef178c82e0c7c8580df759db74cd6467e4c03903b",
+      "compatibilityContract": {
+        "schemaVersion": 1,
+        "roomId": "iot",
+        "compatibilityRevision": 1,
+        "tasks": [
+          {
+            "taskId": "sequence_iot_overview_flow",
+            "pointValue": 0.875,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_iot_device_components",
+            "pointValue": 0.4375,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_iot_connectivity_requirements",
+            "pointValue": 0.4375,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_edge",
+            "pointValue": 0.2916667,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_cloud",
+            "pointValue": 0.2916667,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_edge_feature_extraction",
+            "pointValue": 0.2916667,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_mqtt",
+            "pointValue": 0.2916667,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_rest_coap",
+            "pointValue": 0.2916667,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_tls_auth",
+            "pointValue": 0.2916667,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_dashboard",
+            "pointValue": 0.4375,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "sequence_iot_cloud_event_flow",
+            "pointValue": 0.4375,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "sequence_iot_process_sequencing",
+            "pointValue": 0.875,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_requirements",
+            "pointValue": 0.4375,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_requirements_latency",
+            "pointValue": 0.4375,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_iot",
+            "pointValue": 0.4375,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_iot_testing_latency_verification",
+            "pointValue": 0.4375,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "assembly_iot",
+            "pointValue": 3,
+            "coachYarnNode": ""
+          }
+        ],
+        "objectives": [
+          {
+            "objectiveId": "iot_overview",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Topic_1_Overview",
+                "testTaskIds": [
+                  "sequence_iot_overview_flow"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "iot_connectivity",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Topic_2_DeviceArchitecture",
+                "testTaskIds": [
+                  "hotspot_iot_device_components"
+                ]
+              },
+              {
+                "teachingNode": "Room_IoT_Topic_2_Connectivity",
+                "testTaskIds": [
+                  "hotspot_iot_connectivity_requirements"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "iot_edge_cloud",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Topic_3_EdgeCloud",
+                "testTaskIds": [
+                  "choice_iot_edge",
+                  "choice_iot_cloud",
+                  "choice_iot_edge_feature_extraction"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "iot_protocols",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Topic_4_Protocols_MQTT",
+                "testTaskIds": [
+                  "choice_iot_mqtt"
+                ]
+              },
+              {
+                "teachingNode": "Room_IoT_Topic_4_Protocols_RestCoap",
+                "testTaskIds": [
+                  "choice_iot_rest_coap"
+                ]
+              },
+              {
+                "teachingNode": "Room_IoT_Topic_4_Protocols_DataSecurity",
+                "testTaskIds": [
+                  "choice_iot_tls_auth"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "iot_cloud_dashboard",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Topic_5_Dashboard",
+                "testTaskIds": [
+                  "choice_iot_dashboard",
+                  "sequence_iot_cloud_event_flow"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "iot_architecture",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Topic_6_Architecture",
+                "testTaskIds": [
+                  "sequence_iot_process_sequencing"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "iot_requirements",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Topic_7_Requirements",
+                "testTaskIds": [
+                  "choice_iot_requirements",
+                  "choice_iot_requirements_latency"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "iot_testing",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Topic_8_Testing",
+                "testTaskIds": [
+                  "hotspot_iot",
+                  "choice_iot_testing_latency_verification"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "iot_system_final",
+            "segments": [
+              {
+                "teachingNode": "Room_IoT_Final_System",
+                "testTaskIds": [
+                  "assembly_iot"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "compatibleVersions": [
+        "27e242001b75b4d8c9c6273e59ac8f8e70fd60cbddf50fc8962050d49af9a652",
+        "b7b26c37ab9c7f827e199f898fb7c155ac7b13ea2e0e2414750e646f4380246a",
+        "ebd12bba306e39e59fb9cd48b0d4e4afce48e2dc81e9cd47d6055f12e3f1a896"
+      ]
+    },
+    {
+      "roomId": "cps",
+      "curriculumVersion": "c2a5042fc6420e5461fe1c718fccc2ff865803f3375b5f13c9455fead84fb3eb",
+      "contentVersion": "b020fac3c5ef1e9200d7eacdbfc88f47c65059e6d6129102c0a473f04da73652",
+      "compatibilityContract": {
+        "schemaVersion": 1,
+        "roomId": "cps",
+        "compatibilityRevision": 1,
+        "tasks": [
+          {
+            "taskId": "sequence_cps_loop",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_cps_system_scope",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_cps",
+            "pointValue": 0.5384615384615384,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_discrete",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_nyquist",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_cps_fsm_concepts",
+            "pointValue": 0.5384615384615384,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_hybrid_automaton",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_hysteresis",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_von_neumann",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_fetch_execute",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_twos_complement",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_overflow_diagnosis",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_serial",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_cps_spi_lines",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_timers",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_cps_timer_features",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_interrupts",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "sequence_cps_interrupt_lifecycle",
+            "pointValue": 0.2692307692307692,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_cps_reliability",
+            "pointValue": 0.5384615384615384,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_requirements",
+            "pointValue": 0.5384615384615384,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_cps_hil_safest_test",
+            "pointValue": 0.5384615384615384,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "assembly_cps",
+            "pointValue": 3.0,
+            "coachYarnNode": ""
+          }
+        ],
+        "objectives": [
+          {
+            "objectiveId": "cps_overview",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_1_Overview",
+                "testTaskIds": [
+                  "sequence_cps_loop"
+                ]
+              },
+              {
+                "teachingNode": "Room_CPS_Topic_1_Overview_Boundaries",
+                "testTaskIds": [
+                  "hotspot_cps_system_scope"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_5c",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_2_5C",
+                "testTaskIds": [
+                  "hotspot_cps"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_continuous_discrete",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_3_ContinuousDiscrete",
+                "testTaskIds": [
+                  "choice_cps_discrete"
+                ]
+              },
+              {
+                "teachingNode": "Room_CPS_Topic_3_Sampling",
+                "testTaskIds": [
+                  "choice_cps_nyquist"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_fsm",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_4_FSM_MooreMealy",
+                "testTaskIds": [
+                  "hotspot_cps_fsm_concepts"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_hybrid",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_5_Hybrid",
+                "testTaskIds": [
+                  "choice_cps_hybrid_automaton"
+                ]
+              },
+              {
+                "teachingNode": "Room_CPS_Topic_5_Hysteresis",
+                "testTaskIds": [
+                  "choice_cps_hysteresis"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_computer",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_6_VonNeumann",
+                "testTaskIds": [
+                  "choice_cps_von_neumann"
+                ]
+              },
+              {
+                "teachingNode": "Room_CPS_Topic_6_VonNeumann_Execution",
+                "testTaskIds": [
+                  "choice_cps_fetch_execute"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_numbers",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_7_Numbers",
+                "testTaskIds": [
+                  "choice_cps_twos_complement"
+                ]
+              },
+              {
+                "teachingNode": "Room_CPS_Topic_7_Numbers_Overflow",
+                "testTaskIds": [
+                  "choice_cps_overflow_diagnosis"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_interfaces",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_8_Interfaces",
+                "testTaskIds": [
+                  "choice_cps_serial"
+                ]
+              },
+              {
+                "teachingNode": "Room_CPS_Topic_8_Interfaces_AsyncSPI",
+                "testTaskIds": [
+                  "hotspot_cps_spi_lines"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_timers",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_9_Timers",
+                "testTaskIds": [
+                  "choice_cps_timers"
+                ]
+              },
+              {
+                "teachingNode": "Room_CPS_Topic_9_Timers_CaptureCompare",
+                "testTaskIds": [
+                  "hotspot_cps_timer_features"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_interrupts",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_10_Interrupts",
+                "testTaskIds": [
+                  "choice_cps_interrupts"
+                ]
+              },
+              {
+                "teachingNode": "Room_CPS_Topic_10_Interrupts_Lifecycle",
+                "testTaskIds": [
+                  "sequence_cps_interrupt_lifecycle"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_reliability",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_11_Reliability_Response",
+                "testTaskIds": [
+                  "hotspot_cps_reliability"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_requirements",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_12_Requirements_Specification",
+                "testTaskIds": [
+                  "choice_cps_requirements"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_testing",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Topic_13_Testing_SimulationHIL",
+                "testTaskIds": [
+                  "choice_cps_hil_safest_test"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "cps_system_final",
+            "segments": [
+              {
+                "teachingNode": "Room_CPS_Final_System",
+                "testTaskIds": [
+                  "assembly_cps"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "compatibleVersions": [
+        "081f7d055cd6a8a0be3c85c7c1b3bb37516e36eefd4d2812a2d3339f8e448da3",
+        "2387102b9cdef193ebd07141c225eee4a4395656073518f7d27a61ee34928f43",
+        "5410c97704b50b528952ea3bc5667bd744db2de049c436f721f2f7ce8b26927e"
+      ]
+    },
+    {
+      "roomId": "big_data",
+      "curriculumVersion": "a24df32f9dd25d546b441cd2a4672b9ca8538dc67b1ec2cf91159bf85fecc942",
+      "contentVersion": "d8ea1042dca26b9f02538bf2856474cab501d3c4e2e09cd785bc7558e9d50167",
+      "compatibilityContract": {
+        "schemaVersion": 1,
+        "roomId": "big_data",
+        "compatibilityRevision": 1,
+        "tasks": [
+          {
+            "taskId": "choice_bigdata_5vs",
+            "pointValue": 0.6363636363636364,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_hdfs",
+            "pointValue": 0.21212121212121213,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_mapreduce",
+            "pointValue": 0.21212121212121213,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_spark",
+            "pointValue": 0.21212121212121213,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_sql",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_bigdata_nosql_families",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_graph_model",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_graph_use",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "sequence_bigdata_pipeline",
+            "pointValue": 0.6363636363636364,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_bigdata_tasks",
+            "pointValue": 0.6363636363636364,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_tree_ensembles",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_regression_metric",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_logistic",
+            "pointValue": 0.1590909090909091,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_explainability",
+            "pointValue": 0.1590909090909091,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_classification_metrics",
+            "pointValue": 0.1590909090909091,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_imbalance",
+            "pointValue": 0.1590909090909091,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "sequence_bigdata_kmeans",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_scaling",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_overfitting",
+            "pointValue": 0.6363636363636364,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "choice_bigdata_requirement",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "hotspot_bigdata_tool_selection",
+            "pointValue": 0.3181818181818182,
+            "coachYarnNode": ""
+          },
+          {
+            "taskId": "assembly_bigdata_platform",
+            "pointValue": 3.0,
+            "coachYarnNode": ""
+          }
+        ],
+        "objectives": [
+          {
+            "objectiveId": "bigdata_5vs",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_1_5Vs",
+                "testTaskIds": [
+                  "choice_bigdata_5vs"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_hadoop_spark",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_2_HDFS",
+                "testTaskIds": [
+                  "choice_bigdata_hdfs"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_2_MapReduce",
+                "testTaskIds": [
+                  "choice_bigdata_mapreduce"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_2_Spark",
+                "testTaskIds": [
+                  "choice_bigdata_spark"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_sql_nosql",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_3_SQL",
+                "testTaskIds": [
+                  "choice_bigdata_sql"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_3_NoSQL",
+                "testTaskIds": [
+                  "hotspot_bigdata_nosql_families"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_graph",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_4_Model",
+                "testTaskIds": [
+                  "choice_bigdata_graph_model"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_4_Use",
+                "testTaskIds": [
+                  "choice_bigdata_graph_use"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_pipeline",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_5_Deploy",
+                "testTaskIds": [
+                  "sequence_bigdata_pipeline"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_tasks",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_6_Comparison",
+                "testTaskIds": [
+                  "hotspot_bigdata_tasks"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_regression_models",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_7_XGBoost",
+                "testTaskIds": [
+                  "choice_bigdata_tree_ensembles"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_7_Metrics",
+                "testTaskIds": [
+                  "choice_bigdata_regression_metric"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_classification_models",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_8_Logistic",
+                "testTaskIds": [
+                  "choice_bigdata_logistic"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_8_Trees",
+                "testTaskIds": [
+                  "choice_bigdata_explainability"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_8_Metrics",
+                "testTaskIds": [
+                  "choice_bigdata_classification_metrics"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_8_Imbalance",
+                "testTaskIds": [
+                  "choice_bigdata_imbalance"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_clustering",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_9_Steps",
+                "testTaskIds": [
+                  "sequence_bigdata_kmeans"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_9_Scaling",
+                "testTaskIds": [
+                  "choice_bigdata_scaling"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_evaluation",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_10_Overfitting",
+                "testTaskIds": [
+                  "choice_bigdata_overfitting"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_requirements",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Topic_11_Requirement",
+                "testTaskIds": [
+                  "choice_bigdata_requirement"
+                ]
+              },
+              {
+                "teachingNode": "Room_BigData_Topic_11_Tools",
+                "testTaskIds": [
+                  "hotspot_bigdata_tool_selection"
+                ]
+              }
+            ]
+          },
+          {
+            "objectiveId": "bigdata_system_final",
+            "segments": [
+              {
+                "teachingNode": "Room_BigData_Final_System",
+                "testTaskIds": [
+                  "assembly_bigdata_platform"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "compatibleVersions": [
+        "7ab04b1d60494de06ea24f3057b8e83998788747d8932bd5415db3239b8b9210",
+        "e0aaa5424b46aa4712b4acbad02d46ddb63b6ce91076acc20aba7963b0be76db",
+        "ead0e3e06ed93e60d1b7589514852e88369abf3d6997663a461103010d599beb"
+      ]
+    }
+  ],
+  "trainingSha256": "04bd97676c756d25ed4fcaa19d92089419f63c66997e6a66bea9a22c2d48f38b"
+}

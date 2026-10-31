@@ -1,0 +1,106 @@
+title: HR_Reception
+---
+<<declare $hrHasCertificates = false as Bool>>
+<<declare $hrHasModuleCertificates = false as Bool>>
+<<declare $hrHasFinalCertificate = false as Bool>>
+<<hr_prepare_reception>>
+<<SetDialogueSpeaker Sofia>>
+Sofia: Hello! I'm Sofia. Welcome to HR.
+<<SetDialogueSpeaker You>>
+You: Hi. I wanted to ask about my certificates.
+<<SetDialogueSpeaker Sofia>>
+<<if $hrHasCertificates>>
+    <<if $hrHasFinalCertificate>>
+        Sofia: Marry's sent over her final approval. Congratulations! Your internship certificate is ready.
+    <<else>>
+        Sofia: Of course. Marry's signed off your module work, so I have certificates here for you.
+    <<endif>>
+    Sofia: Would you like to take a look? There's no hurry. I'll keep them here for you, even after your internship ends.
+    <<SetDialogueSpeaker You>>
+    -> Let's take a look.
+        <<SetDialogueSpeaker Sofia>>
+        Sofia: Of course. Here are your certificates.
+        <<hr_open_certificates>>
+    -> I'll come back later.
+        <<SetDialogueSpeaker Sofia>>
+        Sofia: No problem. See you later!
+        <<hr_return_to_office>>
+<<else>>
+    Sofia: I don't have any ready for you just yet. Once Marry's signed off a module, you can collect its certificate here.
+    Sofia: You can carry on with your assignments and come back whenever it suits you.
+    <<SetDialogueSpeaker You>>
+    -> How do I get a certificate for a module?
+        <<SetDialogueSpeaker Sofia>>
+        Sofia: Finish the module, then take your work to Marry. Once she's signed it off, I'll have your certificate here.
+        Sofia: You don't have to collect it straight away. You can even wait until you've finished the whole internship.
+        Sofia: Come back whenever you're ready.
+        <<hr_return_to_office>>
+    -> When can I collect my internship certificate?
+        <<jump HR_AccessDenied>>
+    -> I'll head back to the main office.
+        <<SetDialogueSpeaker Sofia>>
+        Sofia: See you later. Good luck with your work!
+        <<hr_return_to_office>>
+<<endif>>
+===
+title: HR_ModuleCertificate
+---
+<<declare $hrModuleCertificateName = "" as String>>
+<<SetDialogueSpeaker Sofia>>
+Sofia: Ah, {$hrModuleCertificateName}. Marry's signed off your work. Well done! #line:tts_hr_module_certificate
+<<SetDialogueSpeaker You>>
+You: Thank you! Can I keep a copy?
+<<SetDialogueSpeaker Sofia>>
+Sofia: Of course. Here's your certificate. You can save it as a PDF.
+Sofia: And if you ever want to look at it again, just come back and see me.
+===
+title: HR_FinalReview
+---
+<<SetNextInstruction GameManager "NovaTech internship completed. Review your final dashboard or return to the main menu.">>
+
+<<SetDialogueSpeaker Sofia>>
+Sofia: Marry's sent over your final report with her approval. You've officially completed your engineering internship at NovaTech.
+
+<<SetDialogueSpeaker You>>
+You: So that's everything? It feels good to have finished the project.
+
+<<SetDialogueSpeaker Sofia>>
+Sofia: It is. Think back to onboarding and those first Industry 4.0 labs. Now you've seen a whole product design project through.
+
+<<SetDialogueSpeaker You>>
+You: The project helped it all make sense. I had to turn people's needs into requirements, then model what the system needed to do.
+
+<<SetDialogueSpeaker Sofia>>
+Sofia: And you had evidence to explain why you chose one concept over another.
+
+<<SetDialogueSpeaker You>>
+You: Testing helped me check whether the final design actually met those requirements. I feel much more confident making those decisions now.
+
+<<SetDialogueSpeaker Sofia>>
+Sofia: It shows. You've grown into a confident data-driven systems engineer.
+
+<<SetDialogueSpeaker You>>
+You: Thank you. I'd like to take what I've learned here into my next project.
+
+<<SetDialogueSpeaker Sofia>>
+Sofia: I'll look forward to seeing what you do next. For now, here's your internship certificate.
+Sofia: Congratulations! Take a moment to enjoy it.
+
+<<SetNextInstruction GameManager "Internship complete. Congratulations on becoming a confident data-driven systems engineer.">>
+===
+title: HR_AccessDenied
+---
+<<hr_prepare_reception>>
+<<SetDialogueSpeaker Sofia>>
+Sofia: Your internship certificate comes after Marry's approved your final product design report. I haven't received that approval yet.
+Sofia: Just carry on with your current assignment for now. Once she's signed off the final report, I'll have the certificate ready for you.
+<<SetDialogueSpeaker You>>
+-> I'll look at my module certificates. <<if $hrHasModuleCertificates>>
+    <<SetDialogueSpeaker Sofia>>
+    Sofia: Of course. Those are here whenever you want them.
+    <<hr_open_certificates>>
+-> I'll head back to the main office.
+    <<SetDialogueSpeaker Sofia>>
+    Sofia: See you later!
+    <<hr_return_to_office>>
+===

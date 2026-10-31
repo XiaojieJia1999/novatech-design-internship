@@ -1,0 +1,17 @@
+title: InternshipDay_Arrival
+---
+<<declare $currentInternshipDay = 1 as Number>>
+<<declare $currentInternshipDayText = "01" as String>>
+<<declare $currentInternshipWeek = 1 as Number>>
+<<declare $currentInternshipWeekday = "Monday" as String>>
+<<declare $currentInternshipPhase = "Onboarding" as String>>
+<<declare $currentInternshipNextStep = "" as String>>
+
+Marry: Good morning. It is Day {$currentInternshipDayText} of your NovaTech internship, Week {$currentInternshipWeek} - {$currentInternshipWeekday}. #line:tts_day_arrival
+<<if $currentInternshipDay <= 5>>
+Marry: Today is part of your core Industry 4.0 concept training, so keep building your foundation one lab at a time.
+<<else>>
+Marry: Today is part of your project practice week, so you will apply what you learned in the product design workflow.
+<<endif>>
+Marry: Your next assignment is clear: {$currentInternshipNextStep} #line:tts_day_assignment
+===

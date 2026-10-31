@@ -1,0 +1,114 @@
+title: ProductDesign_FunctionModeling_Open
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Welcome to the function modeling activity.
+Mentor: You will create a function structure from the functional requirements that have already been identified.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Follow a systematic process, consider different use cases and modes of operation, and keep the model solution-neutral.
+Mentor: The final workspace contains a partially completed function model. Its locked backbone is correct, but you will need to add the missing flows to complete the model.
+Mentor: Begin by establishing the overall function: the highest-level statement of what the complete system must accomplish.
+Mentor: Express it clearly as Verb plus Object, without naming components or implementation methods.
+
+<<SetDialogueSpeaker You>>
+You: I will define what the complete system must do before breaking that purpose into smaller functions.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Use the functional requirements as evidence, then choose the overall function that best represents the system purpose.
+===
+
+title: ProductDesign_FunctionModeling_ScoringExplanation
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Keep that system purpose in view as the model grows. It's easy to lose sight of it when you start looking at individual functions.
+
+<<SetDialogueSpeaker You>>
+You: So each smaller function should still have a clear part in what the whole system needs to do.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Yes. We'll build up the model in stages, so you can check one part before moving to the next.
+Mentor: You'll get feedback as you go, and a result covering the overall function, subfunctions, and connections.
+Mentor: Let's look at how those three parts contribute to the score.
+<<ShowProductDesignScoringExplanation>>
+Mentor: The lab is worth 10 points: 2 for the overall function, 4 for the subfunctions, and 4 for the connections.
+Mentor: For the overall function and subfunctions, a correct result on the first or second attempt earns the full section score. A correct third attempt earns half, and three unsuccessful attempts earn 0.
+Mentor: Completing all connections within three attempts earns the full 4 points. If the third attempt is still incomplete, those 4 points are awarded in proportion to the correct connections, rounded to one decimal place.
+Mentor: A scored section is Mastered when you earn at least half of its available points. Need Review does not stop the lab from passing.
+
+<<SetDialogueSpeaker You>>
+You: So the total score decides whether I pass the lab. A score of 5 out of 10 or more passes, and Marry reviews the result afterward.
+<<HideProductDesignScoringExplanation>>
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Let's start with the overall function. Read the functional requirements, then choose the statement that captures the system's purpose.
+===
+
+title: ProductDesign_FunctionModeling_AfterOverallFunction
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have established the overall function, so the model now has a clear system-level purpose.
+
+<<SetDialogueSpeaker You>>
+You: The next step is to decompose that overall purpose into the functions needed to achieve it.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Correct. Select the subfunctions that are driven by the functional requirements, while considering the relevant use cases and modes of operation.
+Mentor: Distinguish physical functions that move or change material, control functions that actuate or regulate mechanical behavior, and data functions that sense, interpret, decide, record, or present information.
+Mentor: Treat them as connected layers: data decisions command control functions, control functions drive physical actions, and physical state provides feedback to data functions.
+Mentor: Keep every subfunction solution-neutral. A function category explains its role in the structure; it does not by itself show whether that function is required.
+===
+
+title: ProductDesign_FunctionModeling_AfterSubfunctions
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have decomposed the overall function into a set of physical, control, and data functions.
+
+<<SetDialogueSpeaker You>>
+You: Now I need to show how those functions interact within the system boundary.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Define the system inputs and outputs, then connect the functions in the direction that each flow travels.
+Mentor: Use material flows for substances or objects, energy flows for power or action, and signal or data flows for information and commands.
+Mentor: The workspace is a partially completed model. Keep the locked backbone lines, then complete the missing connections.
+Mentor: For every new line, click one unused OUT port and then one unused IN port. The system assigns Material, Energy, or Signal automatically from the flow definition.
+Mentor: A port can support only one line. A function with several connections uses several identical IN or OUT ports; their positions do not define an order, so focus on connecting the correct pair of functions.
+Mentor: Check that the boundary, interfaces, and connections remain consistent across the use cases and modes of operation represented by the model.
+===
+
+title: ProductDesign_FunctionModeling_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Welcome back to the product design project.
+Mentor: Before we open the function modeling workspace, tell me what you are trying to do.
+<<SetDialogueSpeaker You>>
+-> I want to start Function Modeling.
+    You: I want to start Function Modeling.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Good initiative, but I cannot start Function Modeling with you yet.
+    Mentor: Your Requirement Generation result has not been approved in the internship record.
+    <<SetDialogueSpeaker You>>
+    You: Without approved requirements, the function model would be based on guesses.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Right. Finish Requirement Generation first, check in with Marry for the result sign-off, and then we can model the system properly.
+    <<SetNextInstruction GameManager "Finish Requirement Generation, ask Marry to confirm the result, then return to Function Modeling.">>
+-> I want to check what I need before this lab.
+    You: I want to check what I need before this lab.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Complete Requirement Generation first, then ask Marry to sign off the result.
+    Mentor: Once the requirements are approved, the function model will have a real foundation.
+    <<SetNextInstruction GameManager "Finish Requirement Generation, ask Marry to confirm the result, then return to Function Modeling.">>
+===
+
+title: ProductDesign_FunctionModeling_Close
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have now set the system boundary and connected the inputs, functions, and outputs with material, energy, and signal or data flows.
+Mentor: The completed function structure shows how functional responsibilities interact without prescribing components or implementation methods.
+
+<<SetDialogueSpeaker You>>
+You: The model now explains both what the system must do and how its functions exchange flows.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. This provides a systematic basis for later concept generation, architecture choices, and design evaluation.
+Mentor: Press ESC to return to the Project area, then check in with Marry before entering the next lab.
+===

@@ -1,0 +1,28 @@
+{
+  "enabled": true,
+  "openingLineCount": 5,
+  "bakedRoomLineLimit": 14,
+  "bakedFrequentMinNodes": 3,
+  "bakedFrequentLineLimit": 20,
+  "openingTimeoutSeconds": 60.0,
+  "initialDelaySeconds": 1.0,
+  "betweenRequestsSeconds": 0.1,
+  "logProgress": false,
+  "rooms": [
+    { "scene": "dialogue1", "priorityNodes": ["AdaptiveQuestionFlow"], "nodePrefixes": [], "additionalNodes": ["DisplayConceptIntro", "DisplayQuestion", "ProcessAnswer", "QuizComplete", "Room1_Result"] },
+    { "scene": "GameScene", "priorityNodes": ["InternshipDay_Arrival"], "bakedOpeningNodes": ["InternshipDay_Arrival", "Start_Introduction"], "nodePrefixes": [], "additionalNodes": ["Start_Introduction", "ConceptTranscript_Printer"] },
+    { "scene": "Room1", "priorityNodes": ["AdaptiveQuestionFlow"], "nodePrefixes": [], "additionalNodes": ["DisplayConceptIntro", "DisplayQuestion", "ProcessAnswer", "QuizComplete", "Room1_Result"] },
+    { "scene": "RoomMechantronics", "priorityNodes": ["Room_Mechatronics_Open", "Room_Mechatronics_ScoringExplanation"], "nodePrefixes": ["Room_Mechatronics_"], "additionalNodes": ["ConceptRoom_MultipleChoiceQuestion", "ConceptRoom_MultipleChoiceFeedback", "ConceptRoom_MiniGameFeedback"], "playerNameLineIds": ["line:tts_name_mechatronics_open", "line:tts_name_mechatronics_return"] },
+    { "scene": "RoomIoT", "priorityNodes": ["Room_IoT_Open", "Room_IoT_ScoringExplanation"], "nodePrefixes": ["Room_IoT_"], "additionalNodes": ["ConceptRoom_MultipleChoiceQuestion", "ConceptRoom_MultipleChoiceFeedback", "ConceptRoom_MiniGameFeedback"], "playerNameLineIds": ["line:tts_name_iot_open", "line:tts_name_iot_return"] },
+    { "scene": "RoomCPS", "priorityNodes": ["Room_CPS_Open", "Room_CPS_ScoringExplanation"], "nodePrefixes": ["Room_CPS_"], "additionalNodes": ["ConceptRoom_MultipleChoiceQuestion", "ConceptRoom_MultipleChoiceFeedback", "ConceptRoom_MiniGameFeedback"], "playerNameLineIds": ["line:tts_name_cps_open", "line:tts_name_cps_return"] },
+    { "scene": "RoomBigData", "priorityNodes": ["Room_BigData_Open", "Room_BigData_ScoringExplanation"], "nodePrefixes": ["Room_BigData_"], "additionalNodes": ["ConceptRoom_MultipleChoiceQuestion", "ConceptRoom_MultipleChoiceFeedback", "ConceptRoom_MiniGameFeedback"], "playerNameLineIds": ["line:tts_name_bigdata_open", "line:tts_name_bigdata_return"] },
+    { "scene": "GameScene2", "priorityNodes": ["ConceptRoom_Result"], "nodePrefixes": [], "additionalNodes": [] },
+    { "scene": "ProjectIntroductionRoom", "priorityNodes": ["ProjectIntroduction_Open", "ProjectIntroduction_ScoringExplanation"], "nodePrefixes": ["ProjectIntroduction_"], "additionalNodes": [] },
+    { "scene": "ConferenceRoom", "priorityNodes": ["ProductDesign_Requirement_Open", "ProductDesign_Requirement_ScoringExplanation"], "nodePrefixes": ["ProductDesign_Requirement_"], "additionalNodes": [] },
+    { "scene": "FunctionModelingRoom", "priorityNodes": ["ProductDesign_FunctionModeling_Open", "ProductDesign_FunctionModeling_ScoringExplanation"], "nodePrefixes": ["ProductDesign_FunctionModeling_"], "additionalNodes": [] },
+    { "scene": "ConceptDevelopmentRoom", "priorityNodes": ["ProductDesign_ConceptDevelopment_Open", "ProductDesign_ConceptDevelopment_ScoringExplanation"], "nodePrefixes": ["ProductDesign_ConceptDevelopment_"], "additionalNodes": [] },
+    { "scene": "ConceptTestRoom", "priorityNodes": ["ProductDesign_ConceptTest_Open", "ProductDesign_ConceptTest_ScoringExplanation"], "nodePrefixes": ["ProductDesign_ConceptTest_"], "additionalNodes": [] },
+    { "scene": "GameSceneProject", "priorityNodes": ["ProductDesign_Result"], "nodePrefixes": [], "additionalNodes": ["ProductDesign_ProjectReportTerminal"] },
+    { "scene": "HRDepartment", "priorityNodes": ["HR_FinalReview"], "nodePrefixes": ["HR_"], "additionalNodes": [], "bakeAllFixedLines": true }
+  ]
+}

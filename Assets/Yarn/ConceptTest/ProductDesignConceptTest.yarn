@@ -1,0 +1,127 @@
+title: ProductDesign_ConceptTest_Open
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: The expert concept from concept development has been adopted for testing.
+Mentor: This lab is not about choosing a concept by impression. It is about proving whether each requirement has real verification evidence.
+
+<<SetDialogueSpeaker You>>
+You: So I need to turn requirements into test objectives, methods, metrics, and pass criteria before running the tests.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. A weak test can make a system look verified when the evidence is actually inconclusive.
+Mentor: After the planned tests pass, we will also see what happens when the system fails in a way the planned matrix did not fully expose.
+===
+
+title: ProductDesign_ConceptTest_ScoringExplanation
+---
+<<SetDialogueSpeaker You>>
+You: A passing result could be reassuring, even if the test missed something important.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. We need to understand what the evidence covers before we rely on it.
+Mentor: We'll build the test plan, review it together, and then follow the evidence when a failure appears.
+
+<<SetDialogueSpeaker You>>
+You: That gives me a way to check both the plan and the conclusions I draw from it.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Your feedback will cover the matrix and your diagnosis decisions. Here's how those two parts are scored.
+<<ShowProductDesignScoringExplanation>>
+Mentor: The lab is worth 10 points: 4 for the verification matrix and 6 for failure diagnosis. Test planning and revision do not add separate points, but revision can improve the final matrix result.
+Mentor: The matrix score is proportional to the cells that are correct after revision. The six diagnosis decisions share 6 points equally, and each decision is submitted once.
+Mentor: A scored section is Mastered when you earn at least half of its available points. Need Review does not stop the lab from passing.
+
+<<SetDialogueSpeaker You>>
+You: So the total score decides whether I pass the lab. A score of 5 out of 10 or more passes, and Marry reviews the result afterward.
+<<HideProductDesignScoringExplanation>>
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Let's begin with the first requirement and decide what evidence a test would need to show that it has been met.
+===
+
+title: ProductDesign_ConceptTest_PlanningToMatrix
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have translated every requirement into a test objective, method, metric, and pass criterion.
+
+<<SetDialogueSpeaker You>>
+You: So the individual test plans are complete, but I still need to check whether the evidence works as one verification plan.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Next, review the full verification matrix. Any weak cell means the requirement is not yet supported by reliable evidence, so revise those cells before testing.
+===
+
+title: ProductDesign_ConceptTest_MatrixToTesting
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: The verification matrix now provides a valid evidence path for every requirement. Weak entries have either been revised or replaced by the expert plan.
+
+<<SetDialogueSpeaker You>>
+You: The plan is ready. The next step is to execute the tests and compare the results with the pass criteria.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Correct. Run the matrix now and read the result for each requirement before drawing a conclusion about the concept.
+===
+
+title: ProductDesign_ConceptTest_TestsToDiagnosis
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: The adopted concept passed every planned requirement test. That confirms performance under the conditions represented in the matrix.
+
+<<SetDialogueSpeaker You>>
+You: But passing the planned tests does not prove that the system will behave correctly in every operating condition.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Right. An unexpected failure will now appear outside the explanation provided by the matrix. Use the symptoms and evidence to locate the cause step by step rather than rejecting the whole concept immediately.
+===
+
+title: ProductDesign_ConceptTest_DiagnosisToSummary
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You followed the evidence from the visible symptom to the affected subsystem, root cause, corrective action, and re-test.
+
+<<SetDialogueSpeaker You>>
+You: The diagnosis showed where the concept needed a targeted correction instead of a complete redesign.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Next, review the final engineering conclusion and close the Concept Test with the complete verification and diagnosis story.
+===
+
+title: ProductDesign_ConceptTest_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Welcome to the concept test lab.
+Mentor: Before we open the verification matrix, tell me what you came here to do.
+<<SetDialogueSpeaker You>>
+-> I want to start Concept Test.
+    You: I want to start Concept Test.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: You are a little early for testing, so I cannot start Concept Test with you yet.
+    Mentor: The concept decision has not been signed off, so testing now would not be meaningful.
+    <<SetDialogueSpeaker You>>
+    You: We would be verifying a design that the team has not approved.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Exactly. Complete Concept Development first, check in with Marry for the decision sign-off, and then we will verify the adopted concept properly.
+    <<SetNextInstruction GameManager "Finish Concept Development, ask Marry to confirm the result, then return to Concept Test.">>
+-> I want to check what I need before this lab.
+    You: I want to check what I need before this lab.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Complete Concept Development first, then ask Marry to sign off the adopted concept.
+    Mentor: Once that decision is approved, we can build the verification evidence.
+    <<SetNextInstruction GameManager "Finish Concept Development, ask Marry to confirm the result, then return to Concept Test.">>
+===
+
+title: ProductDesign_ConceptTest_Close
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Good work. You built a verification matrix, corrected weak evidence, and ran the requirement tests.
+Mentor: Then you diagnosed a failure that appeared outside the planned test matrix.
+
+<<SetDialogueSpeaker You>>
+You: The concept was not completely wrong. The fix had to target the weak part revealed by the diagnosis.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: That is the difference between verification and diagnosis. Verification checks whether planned requirements are met; diagnosis explains why the system fails when reality adds pressure.
+Mentor: The repaired concept can now move forward with stronger evidence and a more robust design.
+Mentor: Press ESC to return to the Project area, then check in with Marry for your final product design report.
+===

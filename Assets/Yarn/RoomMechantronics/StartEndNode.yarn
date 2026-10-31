@@ -1,0 +1,2372 @@
+title: Room_Mechatronics_Open
+---
+<<declare $playerDisplayName = "Intern" as String>>
+<<declare $conceptRoomIsRevision = false as Bool>>
+<<SetDialogueSpeaker Mike>>
+Mike: Hi, {$playerDisplayName}. I am Mike, the company mentor responsible for the mechatronics lab. #line:tts_name_mechatronics_open
+Mike: This lab looks busy on purpose. The client systems outside this lab have the same mix of parts, signals, and decisions.
+
+<<SetDialogueSpeaker You>>
+You: I can see motors, sensors, wiring, and control panels. 
+
+<<SetDialogueSpeaker Mike>>
+Mike: Great! Each of these components plays an important role in the overall function of mechatronics systems.
+
+<<SetDialogueSpeaker You>>
+You: So, should I also know the function of each component along with the name?
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. We will start with the overall pattern, then look at what each component contributes.
+===
+
+title: Room_Mechatronics_ScoringExplanation
+---
+<<SetDialogueSpeaker You>>
+You: That helps. I want to see how all these parts become a working system.
+<<SetDialogueSpeaker Mike>>
+Mike: We'll build that picture together. As we go, you'll get to make some of the decisions yourself.
+<<SetDialogueSpeaker You>>
+You: And see whether I've understood how the parts fit together.
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. You'll get feedback on your answers, and they'll contribute to your lab result. Let me explain how that works.
+<<TeachFullScreenStep concept_room_scoring>>
+Mike: The lab is worth 10 points. The ordinary submodules share 7 points, and the final comprehensive challenge is worth 3.
+Mike: Every check gives you up to three attempts. Matching, sequence, and assembly checks give full points on attempts one or two, then half on attempt three; three failed attempts give no points.
+Mike: Multiple choice is stricter: full points on the first attempt, half on the second, and no points on the third even if that answer lets you continue.
+<<SetDialogueSpeaker You>>
+You: So does a submodule marked Needs Review make me fail the whole lab?
+<<SetDialogueSpeaker Mike>>
+Mike: No. The lab passes when your total reaches 5 out of 10. A submodule is Mastered only when its own score is strictly above half; Needs Review is feedback and does not decide the lab result.
+Mike: After the lab is complete, return to Marry so she can review the report and record the result.
+<<HideConceptTeaching>>
+<<SetDialogueSpeaker You>>
+You: Understood. Let's see how those components work together.
+===
+
+title: Room_Mechatronics_Topic_1_Overview
+---
+<<SetDialogueSpeaker Mike>>
+Mike: A mechatronics system is an integrated system that combines the knowledge of mechanical, electronics, control, and computer technology.
+Mike: It monitors, controls, and automates the operation of machines or processes to improve performance, precision, and efficiency.
+<<TeachStep mechatronics_overview_what>>
+Mike: Let's begin with the flow of the mechatronics system. The flow consists of three steps: 1. the system senses a condition, 2. decides what it means, and then 3. acts on the physical world.
+Mike: Each step is fulfilled by a different system part or component. 
+Mike: Sensors measure the physical properties of the system (such as temperature, pressure, position, or light) and convert them into electrical signals.
+
+Mike: The controller decides what the sensed information means by processing sensor signals, comparing them with desired values, and determining the required action.
+
+Mike: Actuators act on the system's physical process by converting the controller's electrical command into physical action (such as rotating a motor, opening a valve, or switching a relay).
+
+<<SetDialogueSpeaker You>>
+You: So, the sensor, controller, and actuator are separate parts. But together they produce overall behavior.
+
+<<SetDialogueSpeaker Mike>>
+<<TeachStep mechatronics_overview_why>>
+Mike: Exactly. That is why they are relevant in Industry 4.0. Smart production needs mechatronics systems that can notice change, respond quickly, and control the process.
+
+<<SetDialogueSpeaker You>>
+You: So mechatronics is what turns ordinary hardware into something that can be controlled.
+
+<<SetDialogueSpeaker Mike>>
+<<TeachStep mechatronics_overview_how>>
+Mike: Right. Now make it concrete. Think about an automatic door.
+
+<<SetDialogueSpeaker You>>
+You: The sensor detects a person, the controller sends the open command, and the motor moves the door.
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. Keep those three steps in mind for the task ahead: sense, decide, then act.
+===
+
+
+title: Room_Mechatronics_Topic_2_Sensors_Signal
+---
+<<SetDialogueSpeaker Mike>>
+Mike: With that process in mind, let's look at sensors. The main objective of sensing is to get an accurate reading.
+Mike: For sensors, remember these three points: 1. What physical quantity is being measured. 2. Why the reading must be accurate for the controller. 3. How the application determines the type of sensor to use.
+<<TeachFullScreenStep sensor_signal>>
+Mike: A sensor is a translator. It turns a physical quantity, like temperature, position, force, light, distance, or speed, into an electrical signal the controller can use. #line:0b9427407d51
+Mike: That is why the table pairs each property with both a physical change and a signal: #line:7120a030c3d5
+Mike: heat may become voltage or resistance, #line:a203142250f3
+Mike: position may become pulses or analog voltage, #line:04fed280d1bd
+Mike: and force may become a strain-bridge signal. #line:ac28d4b07a1e
+<<SetDialogueSpeaker You>>
+You: So sensing is not just naming a device. It is deciding what physical thing needs to become data. #line:6fa99ae5bb9f
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. Think about what each sensor measures. We'll use that to build a checklist for choosing a sensor. #line:7ef018aface0
+
+
+
+
+===
+
+title: Room_Mechatronics_Topic_2_Sensors_ChoiceReview
+---
+<<SetDialogueSpeaker Mike>>
+Mike: We have now considered which physical property each sensor example measures.
+Mike: Before we compare individual sensor families, let’s turn that first decision into a reusable selection checklist.
+<<TeachFullScreenStep sensor_choice>>
+Mike: Start with the property and operating conditions, then compare sensors that can measure it. #line:3df7771c8b6c
+Mike: Range prevents saturation or damage, #line:e6a283dd6f99
+Mike: accuracy controls trust, #line:aa024eb29b0e
+Mike: resolution sets the smallest visible change, #line:5d1155c9240b
+Mike: response time controls reaction speed, #line:208b58e968fa
+Mike: and cost keeps the design practical. #line:78d033258b05
+Mike: The best sensor is not the one with the strongest single specification. It is the one whose tradeoffs fit the requirement. #line:01bc3650ce05
+<<SetDialogueSpeaker You>>
+You: So I first identify what must be measured, then use the requirement and operating conditions to compare suitable sensors. #line:5f6b90e3c14d
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. Keep that checklist in mind; temperature sensors are our first comparison. #line:1b63ba5313a6
+===
+
+title: Room_Mechatronics_Topic_2_Sensors_Temperature
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Let’s compare three temperature-sensing components using those criteria.
+<<TeachFullScreenStep sensor_temperature>>
+Mike: The table shows three types of temperature-measuring sensors: Thermocouples, Resistance Temperature Detectors, and Thermistors. #line:ba343998ef96
+Mike: A thermocouple, a resistance temperature detector, and a thermistor all measure temperature, but the table shows why they are not interchangeable. #line:b7e54ed2ddb9
+Mike: The thermocouple works through the Seebeck effect and is excellent when the range is very wide, the environment is harsh, or the temperature is high. #line:f7fdf5f64123
+Mike: The resistance temperature detector uses the predictable resistance change of a pure metal, so it is the strongest choice when accuracy and stability matter. #line:1048f8af56f6
+Mike: The thermistor uses a semiconductor resistance change. It is low cost and very fast, but it is usually best over a limited temperature range. #line:b7fdfa949db7
+Mike: Take your time and understand how these three sensors differ from each other in terms of working principle, range, resolution, accuracy, response time, cost, and application. #line:6c0e5d478c25
+
+<<SetDialogueSpeaker You>>
+You: Same property, different tools. The best choice depends on what kind of temperature problem we have. #line:08de9322b30c
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. First we will check accuracy, then range and ruggedness, before moving to position sensors. #line:737a4a3b5705
+===
+
+title: Room_Mechatronics_Topic_2_Sensors_Position
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Now, let’s move to the next topic. It’s about position sensors.
+Mike: Temperature tells us how hot something is; position tells the controller where a part actually is.
+Mike: That could be a motor shaft angle, a rotation count, or the straight-line travel of a slider or tool.
+Mike: If the controller cannot trust that position feedback, it cannot stop, align, count, or correct the motion reliably.
+Mike: So before choosing the device, look at the motion type, contact wear, accuracy, speed, cost, and the working environment.
+
+<<TeachFullScreenStep sensor_position>>
+Mike: The table compares an incremental encoder, a linear potentiometer, and a linear variable differential transformer. #line:98970845991b
+Mike: An incremental encoder counts pulses as an optical or magnetic pattern moves, so it is strong for fast, high-resolution rotary feedback. #line:de487e86da33
+Mike: A linear potentiometer turns travel into a changing voltage with a sliding contact, which keeps it simple and low cost but introduces wear. #line:7baba814f475
+Mike: A linear variable differential transformer reads linear displacement without contact by changing magnetic coupling, so it is accurate and rugged in harsh environments. #line:f6758ef4aa15
+Mike: Read across the rows for measurement range, accuracy, response time, cost, and industrial suitability before choosing. #line:f1c9513fe9b0
+
+<<SetDialogueSpeaker You>>
+You: So I should start from the motion first: rotary angle or straight-line travel. #line:2687d485b48e
+You: Then I check whether contact wear, accuracy, and the environment make one sensor a better fit. #line:e7178add3a47
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. Now apply that choice to a requirement, not just to a sensor name. #line:f2747cdc52e4
+===
+
+title: Room_Mechatronics_Topic_2_Sensors_Proximity
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Now think of a part arriving at a machine. How would the machine know it's there?
+Mike: While the position sensors track exact location, proximity sensors answer a slightly different question: is something near, present, or within a certain distance?
+Mike: Machines use that answer to count parts, avoid collisions, detect presence, and know when a moving object has reached a zone.
+
+<<TeachFullScreenStep sensor_proximity>>
+Mike: The table compares inductive, capacitive, ultrasonic, and infrared proximity sensors. They all detect presence or distance, but they react to different physical effects. #line:563350427629
+Mike: Inductive sensors are rugged and strong for metal targets. Capacitive sensors can detect plastics, powders, or liquids, but they can be more sensitive to setup and environment. #line:d318d1e08ea2
+Mike: Ultrasonic sensors measure distance using echo time, so they work with many materials but respond more slowly. Infrared sensors are fast and low cost, but ambient light, dust, or shiny surfaces can matter. #line:04fc67251edc
+Mike: When you read this table, start with the working principle, range, response time, and industrial suitability. #line:5a59facab530
+
+<<SetDialogueSpeaker You>>
+You: So proximity sensing depends heavily on the target material and the environment. #line:c06039fe4f2a
+===
+
+title: Room_Mechatronics_Topic_2_Sensors_ForcePressure
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Let's move to the next topic. It's about force and pressure sensors.
+Mike: While the proximity sensing tells us whether something is there, force and pressure sensing tell us how hard the machine is pushing, pulling, gripping, or loading a process.
+Mike: That matters for safety and quality: a gripper can crush a part, a press can overload a fixture, and a pressure loop can drift out of range.
+
+<<TeachFullScreenStep sensor_force_pressure>>
+Mike: Load cells, strain gauges, and pressure transducers all turn mechanical stress into electrical information, but they are packaged for different jobs. #line:0faabb233acd
+Mike: A load cell is calibrated for force or weight. A strain gauge reads tiny deformation on a structure. A pressure transducer converts gas or liquid pressure into a usable signal. #line:819e270cdf28
+Mike: Read the table as a measurement chain: #line:2cf2e3bd31c1
+Mike: range and accuracy decide whether the sensor fits the load, #line:86f54e60c3f7
+Mike: response time decides whether it can follow the process, #line:e3c44ae1101e
+Mike: and mounting or calibration decide whether the number can be trusted. #line:2fa704bb6aa4
+
+<<SetDialogueSpeaker You>>
+You: So force measurement is not just the sensor. Calibration and mounting also decide whether the reading can be trusted. #line:6c8228648693
+===
+
+title: Room_Mechatronics_Topic_2_Sensors_Light
+---
+<<SetDialogueSpeaker Mike>>
+Mike: We will discuss one more sensor family: light. 
+Mike: The measured signal by light sensor may be brightness, beam interruption, reflection, or a rapid optical change.
+Mike: In timing and object-detection tasks, response time and signal quality are critical. A light sensor that responds too slowly or produces a noisy signal may miss a fast-moving part, miscount objects, or trigger at the wrong time.
+Mike: On this screen, compare speed, sensitivity, precision, simplicity, and cost before choosing the sensor type.
+
+<<TeachFullScreenStep sensor_light>>
+Mike: A photodiode is very fast and can be precise with proper signal conditioning, so it fits high-speed optical counting or rapidly changing light signals. #line:ea6c7970d156
+Mike: A light dependent resistor is cheap and simple, but it responds slowly and is better for basic brightness sensing than high-speed control. #line:6f9d1bc2710b
+Mike: A phototransistor gives an amplified light response, which makes it useful for object detection and switching applications where the circuit should be simple. #line:1f36129a6c32
+
+<<SetDialogueSpeaker You>>
+You: A fast optical count points to a photodiode, while a simple brightness check could use a light dependent resistor. #line:f821dc44b3b2
+
+<<SetDialogueSpeaker Mike>>
+Mike: Use those criteria to decide which light sensor suits the measurement. #line:6656940da6ba
+===
+
+title: Room_Mechatronics_Topic_3_Actuators
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Once the system can measure the world, it has to change the world. That is where actuators come in.
+Mike: First, focus on the type of motion the actuator must produce. The next screen groups common actuators into rotary and linear types and shows the main devices used for each.
+<<TeachFullScreenStep actuator_types>>
+Mike: An actuator turns a control signal into motion or force. First, separate the output into rotary motion and linear motion. #line:a0c41537fb93
+Mike: Electric motors are common for rotation and precise positioning. Servos add feedback, steppers move in precise steps. #line:59ba348f020f
+Mike: And solenoids handle simple on or off movement. Pneumatic cylinders use compressed air and move quickly. Hydraulic cylinders use pressurized oil when very high force matters. #line:f3b44ee0cc07
+Mike: That choice matters because the wrong actuator can miss the required force, move too slowly, overshoot the position, or make the machine unsafe. #line:3185543abd47
+
+<<SetDialogueSpeaker You>>
+You: So if I need to press metal with high force, a tiny direct-current motor is probably the wrong direction. #line:ede0a89dce8d
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. In real project reviews, that is the kind of reasoning I want from an intern: requirement first, component second. #line:4f6a919174b8
+Mike: Now use the comparison table like an engineer: start from the required force or torque, then check speed, precision, and energy source. #line:638baef5815b
+<<TeachFullScreenStep actuator_choice>>
+Mike: Read the rows as tradeoffs: direct-current motors are fast rotary actuators, steppers give precise step-by-step motion, servos add tight feedback control. #line:23da5fdae18b
+Mike: For linear motion,solenoids are mainly on or off. Pneumatic, cylinders are fast with moderate force, while hydraulic cylinders are slower but can deliver very high force. #line:061d1c600ff7
+Mike: The energy source column is not decoration; it tells you what infrastructure the design needs. #line:5ddc6a07d1f4
+
+<<SetDialogueSpeaker You>>
+You: I should choose the actuator by force or torque, speed, precision, and energy source. #line:4f8e5a484a9a
+
+<<SetDialogueSpeaker Mike>>
+Mike: Let the job guide the choice. The actuator needs to suit the motion, force, and precision required, as well as the available power source. #line:873ea38189f2
+===
+
+title: Room_Mechatronics_Topic_4_Control_OpenClosedLoop
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Now, the next step is to gain an understanding of control.
+Mike: We connect sensing and acting through control. This is where the system decides what to do with the measurement.
+Mike: The key difference is feedback. An open-loop system does not check its output, while a closed-loop system uses feedback to correct errors and respond to disturbances. 
+Mike: The system requirements determine which type of control is appropriate.
+<<TeachFullScreenStep control_open_loop>>
+Mike: Open-loop control acts without checking the result. A toaster timer heats for the time you set, but it does not measure whether the toast is actually done. #line:2a6c68aba386
+<<TeachFullScreenStep control_closed_loop>>
+Mike: Closed-loop control measures the output, compares it to the set-point, and corrects the error continuously. A thermostat does this when it keeps room temperature near the desired value. #line:ad90ba7644e1
+
+<<SetDialogueSpeaker You>>
+You: So feedback changes the system from just acting to checking and correcting. #line:6767941a1b71
+
+<<SetDialogueSpeaker Mike>>
+Mike:  Exactly.Does the controller check what happened and adjust, or just carry out its command? Keep that difference in mind here. #line:d1496865ae0f
+===
+
+title: Room_Mechatronics_Topic_4_Control_PID
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Now, let’s zoom in on one common closed-loop controller, called the PID controller. 
+Mike: While open-loop and closed-loop describe the shape of the system, for PID, what matters is correction based on error. 
+Mike: The reason why it matters is due to stability: a poorly tuned feedback system can oscillate and never settle. How we apply it is by adjusting proportional, integral, and derivative action.
+<<TeachFullScreenStep pid_controller>>
+Mike: Proportional action reacts to the current error. Integral action removes long-term error. Derivative action watches how fast the error is changing, which helps reduce overshoot and improve stability. #line:24fd6f73be10
+<<TeachFullScreenStep pid_temperature_example>>
+Mike: In this oven example, the set-point is the target temperature, the sensor measures actual temperature, and the PID controller adjusts heater power to reduce the error. #line:829b18da956a
+
+<<SetDialogueSpeaker You>>
+You: If the temperature keeps cycling around the target, I should tune the controller instead of changing the target. #line:fad54ab8f3b0
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly.If the loop keeps oscillating, think about how tuning could help it settle. #line:cfea56ab9e14
+===
+
+title: Room_Mechatronics_Topic_5_Signals
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Once the control loop is clear, the next topic is the signal path that let it work.
+Mike: Signal interfacing is less visible, but it is where many real prototypes fail.
+Mike: First, follow the signal path from the sensor to the actuator. The next screen shows how sensor signals reach the controller. 
+Mike: After that, we will compare analog and digital signals, signal conditioning, sampling rate, converter resolution, and power-driver requirements.
+<<TeachFullScreenStep signals_interface_flow>>
+Mike: Sensors can output analog or digital signals. A microcontroller or programmable logic controller has to receive those signals in a form it can read. #line:2221d2c8c625
+Mike: For analog signals, an analog-to-digital converter turns voltage or current into numbers before the controller runs its logic. #line:00846c58d34a
+<<TeachFullScreenStep signals_interface_key_ideas>>
+Mike: Before conversion, signal conditioning can amplify weak readings or filter noise. Sampling rate decides how often values are read, and converter resolution decides how finely the input is divided. #line:4a0eceb2b800
+Mike: The table separates the signals too: analog signals are continuous voltage or current, digital signals may be logic levels, pulses, or messages, and the controller side must check voltage level, timing, and protocol. #line:dd48dde37211
+Mike: On the output side, a power driver matters because controller pins are only logic signals. Motors, heaters, relays, and valves need a driver stage that can supply real voltage, current, or switching power. #line:f536c51fcce1
+
+<<SetDialogueSpeaker You>>
+You: And the actuator side may need a power driver because the controller signal is not enough to drive a motor or heater directly. #line:ab3c62d379c2
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. The controller is smart, but it still needs a clean, readable signal and a driver that can supply real actuator power. #line:6cf6f5e9ad64
+
+<<SetDialogueSpeaker You>>
+You: So the interface is the translator between the physical signal and the digital controller, and between the controller and the actuator. #line:bcb605aca51c
+
+<<SetDialogueSpeaker Mike>>
+Mike: Good. Keep that converter role in mind whenever a controller has to read an analog sensor. #line:9c1095ee976d
+===
+
+title: Room_Mechatronics_Topic_6_Requirements
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Now we move from components to requirements. This is where vague requests become engineering targets.
+Mike: For requirements, focus on what makes a need measurable, why that protects design and testing, and how to state quantity, range, tolerance, response time, operating condition, and pass/fail.
+<<TeachFullScreenStep requirements_mechatronics>>
+Mike: A vague need like place parts reliably without crushing them is not enough to design or test against. #line:a751167f8ea2
+Mike: A good mechatronics requirement is specific, measurable, and testable. It names the quantity, range, tolerance or accuracy, response time, and operating condition. #line:edbbe94df863
+<<TeachFullScreenStep requirements_mechatronics_example>>
+
+Mike: The table turns the vague request “keep the oven hot” into measurable targets: maintain the oven air temperature at a set-point of 180 degrees Celsius with a tolerance of plus or minus 2 degrees, reach the set-point within 60 seconds, #line:e0f2728d11b3
+Mike: and keep any post-settling temperature oscillation within the same plus-or-minus-2-degree band. #line:d0597a73d257
+Mike: It also names the operating condition and the verification rule, because a requirement is only useful if another engineer can repeat the test and decide pass or fail from the data. #line:0df70a8dc47d
+
+<<SetDialogueSpeaker You>>
+You: So vague need “be gentle” becomes a grip force limit, and “be accurate” becomes a position tolerance. #line:0214418a79ff
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. The phrase can be friendly, but the requirement has to be measurable. #line:dcccb52a7e86
+
+<<SetDialogueSpeaker You>>
+You: Otherwise we cannot choose hardware, tune control, or prove that the design works. #line:cdb720847a49
+
+<<SetDialogueSpeaker Mike>>
+Mike: That's why the team needs a requirement it can measure and test. A vague wish won't tell us whether the design works. #line:5a4dc829c716
+===
+
+title: Room_Mechatronics_Topic_7_Testing
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Last topic: proving that the system actually meets the requirement. This is where a good prototype earns trust.
+Mike: For testing, keep the checkpoints tight: what evidence is collected, why that evidence proves the requirement, and how each method produces a metric and a pass or fail rule.
+<<TeachFullScreenStep testing_mechatronics_overview>>
+Mike: A test is useful only when it links the requirement to a method, a metric, and a pass or fail rule. #line:303f5db9d684
+Mike: The four core methods are calibration, accuracy and repeatability, step-response with stability, and disturbance or load recovery. #line:8d794b2e9dad
+<<TeachFullScreenStep testing_step_response>>
+Mike: For a step-response test, we suddenly change the input and watch the output. Rise time, overshoot, settling time, and steady-state error tell us whether the control loop behaves well. #line:53e022f91d34
+Mike: Stability matters because a system that reaches the target but keeps oscillating has not really settled. #line:6cf2d0b6786f
+
+<<SetDialogueSpeaker You>>
+You: So for reach 180 C within 60 seconds, I should not just watch once and guess. I should record temperature over time. #line:1fc7d940fb26
+
+<<SetDialogueSpeaker Mike>>
+<<TeachFullScreenStep testing_application>>
+Mike: Right. The four diagrams show how each method produces evidence: calibration finds sensor offset, #line:b1e98adf024a
+Mike: repeated trials show error and spread, step-response reveals stability, #line:acd2e46960a2
+Mike: and disturbance tests recovery. Disturbance and load tests ask a tougher question: if the process is upset, can the loop recover into the allowed band? #line:e4487bba0f85
+
+<<SetDialogueSpeaker You>>
+You: Then the test method and pass rule have to match the requirement and the operating condition. #line:ea92afd65e08
+
+<<SetDialogueSpeaker Mike>>
+Mike: The requirement tells us what the test has to prove. The evidence has to be good enough to decide whether it passed. #line:095a6857c384
+===
+
+title: Room_Mechatronics_Final_System
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Let's bring these parts together in one system for the final task.
+<<TeachStep fryer_loop>>
+Mike: The fryer has a temperature setting, a temperature sensor, a controller, and a heater that acts on the controller's command.
+Mike: The important part is the feedback path. The heater changes the oil temperature, the sensor measures the result, and the controller corrects the next action.
+
+<<SetDialogueSpeaker You>>
+You: So this pulls sensors, control, and actuation into one loop.
+
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. Use the component roles and feedback path in the final task. Then press Continue and we'll review the room together.
+===
+
+title: Room_Mechatronics_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Mike>>
+Mike: Welcome back, {$playerDisplayName}. This is the mechatronics lab. #line:tts_name_mechatronics_return
+Mike: Before I power up the training equipment, let me check your plan for today.
+<<SetDialogueSpeaker You>>
+-> I am ready to start in the Mechatronics lab.
+    You: I am ready to start in the Mechatronics lab.
+    <<SetDialogueSpeaker Mike>>
+    Mike: I like the initiative, but I cannot start this lab with you yet.
+    Mike: Marry has not signed off your onboarding knowledge check yet.
+    <<SetDialogueSpeaker You>>
+    You: So I should finish the onboarding assessment and have Marry confirm the result first?
+    <<SetDialogueSpeaker Mike>>
+    Mike: Exactly. Once that onboarding result is recorded, come back here and we can start the physical control loop safely.
+    <<SetNextInstruction GameManager "Return to Nick, complete the onboarding knowledge check, then ask Marry to confirm the result before starting Mechatronics.">>
+-> I want to check what I need before this lab.
+    You: I want to check what I need before this lab.
+    <<SetDialogueSpeaker Mike>>
+    Mike: Good question. First complete Nick's onboarding knowledge check, then ask Marry to sign off the result.
+    Mike: After that, this lab will be ready for you.
+    <<SetNextInstruction GameManager "Return to Nick, complete the onboarding knowledge check, then ask Marry to confirm the result before starting Mechatronics.">>
+===
+
+title: Room_Mechatronics_DailyReportPending
+---
+<<declare $pendingConceptRoomName = "Concept lab" as String>>
+<<declare $pendingConceptRoomCurrentName = "this concept lab" as String>>
+<<declare $pendingConceptRoomWaitingForMarry = false as Bool>>
+<<declare $pendingConceptRoomInstruction = "" as String>>
+<<SetDialogueSpeaker Mike>>
+Mike: Hold on. Your record already has today's completed concept-lab report: {$pendingConceptRoomName}. #line:tts_pending_mechatronics_report
+Mike: Before we start {$pendingConceptRoomCurrentName}, Marry needs to review that report at the results desk and sign off the day if it is ready. #line:tts_pending_mechatronics_review
+<<SetDialogueSpeaker You>>
+You: So I should go back to Marry first?
+<<SetDialogueSpeaker Mike>>
+Mike: Exactly. Press ESC to return to the lab area, check in with Marry, and come back after the next working-day transition for another lab.
+<<SetNextInstruction GameManager "{$pendingConceptRoomInstruction}">>
+===
+
+title: Room_Mechatronics_Close
+---
+<<SetDialogueSpeaker You>>
+You: We've followed how sensors, a controller, and actuators work together in a loop.
+
+<<SetDialogueSpeaker Mike>>
+Mike: And the requirements guide which parts we choose, how we control them, and how we test the whole system.
+
+<<SetDialogueSpeaker You>>
+You: I also noticed how the later pieces depend on the earlier ones. If the required force, accuracy, or response time changes, the sensor, actuator, controller, and test choices change too.
+
+<<SetDialogueSpeaker Mike>>
+Mike: Strong observation. Remember the principle: reliable intelligence starts with reliable physical foundations.
+Mike: When you enter the networked labs, do not let cloud dashboards distract you from the loop doing real work.
+
+<<SetDialogueSpeaker You>>
+You: Got it. Sense the right property, decide with a clear requirement, act with the right actuator, and prove the loop with a test.
+
+<<SetDialogueSpeaker Mike>>
+<<if $conceptRoomIsRevision>>
+Mike: We'll save your revision after this conversation. Your earlier sign-off will still count.
+Mike: Press ESC to return to the lab area and continue your current internship assignment.
+<<else>>
+Mike: Press ESC to return to the lab area, then find Marry at the results desk.
+Mike: She will review your lab score and tell you where to go next.
+<<endif>>
+===
+
+title: Room_IoT_Open
+---
+<<SetDialogueSpeaker Emily>>
+Emily: Welcome to the network integration lab, {$playerDisplayName}. I am Emily, the company mentor for IoT and cloud communication. #line:tts_name_iot_open
+
+<<SetDialogueSpeaker You>>
+You: This lab feels like every machine is connected to the wider system at once.
+
+<<SetDialogueSpeaker Emily>>
+Emily: That is the right first impression. IoT is about physical devices, but also about the route their data takes and the commands that come back.
+Emily: A good IoT engineer sees both directions at once: what the device reports, and what the system sends back.
+
+<<SetDialogueSpeaker You>>
+You: So I should not stop at "the device is online." I need to understand what the connection is doing.
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. We will follow a reading from the device until it leads to a useful action.
+===
+
+title: Room_IoT_ScoringExplanation
+---
+<<SetDialogueSpeaker You>>
+You: I can follow what a sensor measures. It's everything after that where I start to lose track.
+<<SetDialogueSpeaker Emily>>
+Emily: You won't need to take in the whole path at once. We'll follow it together, then you'll make some choices for yourself.
+<<SetDialogueSpeaker You>>
+You: That should help me connect the pieces.
+<<SetDialogueSpeaker Emily>>
+Emily: I'll use your answers to see how you're getting on and give you feedback. They also make up your lab result, so let me explain the scoring.
+<<TeachFullScreenStep concept_room_scoring>>
+Emily: The lab is worth 10 points. The ordinary submodules share 7 points, and the final comprehensive challenge is worth 3.
+Emily: Every check gives you up to three attempts. Matching, sequence, and assembly checks give full points on attempts one or two, then half on attempt three; three failed attempts give no points.
+Emily: Multiple choice is stricter: full points on the first attempt, half on the second, and no points on the third even if that answer lets you continue.
+<<SetDialogueSpeaker You>>
+You: So does a submodule marked Needs Review make me fail the whole lab?
+<<SetDialogueSpeaker Emily>>
+Emily: No. The lab passes when your total reaches 5 out of 10. A submodule is Mastered only when its own score is strictly above half; Needs Review is feedback and does not decide the lab result.
+Emily: After the lab is complete, return to Marry so she can review the report and record the result.
+<<HideConceptTeaching>>
+<<SetDialogueSpeaker You>>
+You: All right. I'm ready to follow the data from the device.
+===
+
+title: Room_IoT_Topic_1_Overview
+---
+<<SetDialogueSpeaker Emily>>
+Emily: First, let's place that idea in the complete IoT path.
+<<TeachFullScreenStep iot_overview>>
+Emily: IoT connects physical devices, sensors, and networks so they can send data to the cloud and receive commands back. #line:af2a4fb5fbbe
+
+Emily: That connection lets one team monitor and control many machines from anywhere. #line:f983a3be98fa
+Emily: The cloud also keeps a history of what each machine has been doing. #line:e9b55476ea52
+Emily: Follow the blue path on the screen: sense, connect, cloud, then insight and action. #line:8afc91871ffb
+Emily: The orange path carries alerts, settings, or control commands back when action is needed. #line:4474de379e6b
+
+<<SetDialogueSpeaker You>>
+You: So IoT is not just a smart object. It is a data-and-command loop between the machine, the cloud, and the people watching it. #line:16b1665f7720
+
+<<SetDialogueSpeaker Emily>>
+Emily: For this task, follow a sensor reading through the network and cloud to the insight or action it supports. #line:3370e727c518
+===
+
+title: Room_IoT_Topic_2_DeviceArchitecture
+---
+<<SetDialogueSpeaker Emily>>
+Emily: Now, let's look inside the device at the start of that IoT path.
+Emily: An IoT device contains one or more sensors, a small processor, and a network module.
+<<TeachFullScreenStep iot_connectivity>>
+Emily: Sensors measure physical conditions and turn them into readings. #line:5673d0d61f11
+Emily: The processor reads, filters, formats, or applies local logic to those readings. #line:de32976aec66
+Emily: The network module sends data out and receives commands. #line:afedb6f2a3a9
+
+<<SetDialogueSpeaker You>>
+You: So each component has a distinct job: sense the physical world, process the reading, and communicate with the wider system. #line:cf092a6b11b8
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. Inside the device, what gets sensed, what gets processed locally, and what needs to go over the network? #line:c4800bb0c06c
+===
+
+title: Room_IoT_Topic_2_Connectivity
+---
+<<SetDialogueSpeaker Emily>>
+Emily: We have now considered sensing, processing, and communication inside the device.
+Emily: Next, let's examine the connectivity options that carry its data.
+Emily: Once the device has a reading to share, its connection determines how far and how quickly the data can travel, as well as the power and operating cost required.
+<<TeachFullScreenStep iot_connectivity_options>>
+Emily: Wi-Fi and Ethernet provide high data rates over local links. #line:263cc573fda3
+Emily: Cellular supports wide-area or mobile connections; LoRa and NB-IoT suit small, infrequent messages over long-range, low-power links. #line:9299e8bdeca4
+Emily: Zigbee and Bluetooth fit short-range connections. #line:193aec7a9b3d
+<<TeachFullScreenStep iot_connectivity_selection>>
+Emily: The table uses typical planning values. Wi-Fi reaches about 20–50 m indoors, while Ethernet reaches 100 m per copper run at roughly 0.1–1 Gb/s. #line:7c0dd3f7af1e
+Emily: A cellular cell is about 1–10 km here, with 4G around 10–100 Mb/s and 5G around 0.1–1+ Gb/s. #line:043ecf6c9c31
+Emily: LoRa is about 2–15 km at 0.3–50 kb/s, while NB-IoT can reach up to 40 km per cell at 21–150 kb/s. #line:984e45443e6c
+Emily: Zigbee and Bluetooth Low Energy are typically 10–100 m at 250 kb/s and 0.125–2 Mb/s. #line:46026c2652c8
+Emily: Treat those figures as a comparison guide, because hardware, frequency band, obstacles, interference, and network deployment change the real range and rate. #line:2499a557ad25
+Emily: Use the table to compare those numbers with all parameters before choosing a connection. #line:6c607072bb22
+
+<<SetDialogueSpeaker You>>
+You: So connectivity is not a ranking. The right link is the one that fits range, data rate, power, and cost at the same time. #line:bb6c8c01290b
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. Pick the connection to suit the job: how far it must reach, how much data it carries, its power use, and its cost. #line:ce972beed1d5
+===
+
+title: Room_IoT_Topic_3_EdgeCloud
+---
+<<SetDialogueSpeaker Emily>>
+Emily: We have now considered how a connection must fit the device's range, data rate, power, and cost.
+Emily: With that choice clear, let's move to edge and cloud computing.
+Emily: The device now has a link. The next design decision is where computation happens.
+<<TeachFullScreenStep iot_edge_intro>>
+Emily: Edge computing processes data close to the device. On this screen, a sensor reading passes through a local rule or model and becomes a command without first travelling to the cloud. #line:9fcb05044507
+Emily: Edge computing runs locally, so it produces results quickly with low latency. It is well suited to real-time control, critical reactions, and essential behavior that must continue during an internet outage. #line:5b2aa742bd4f
+Emily: However, an edge device has limited storage and processing power, and its local view cannot easily combine long histories from an entire fleet. #line:ee9627bc6f3e
+
+<<TeachFullScreenStep iot_cloud_intro>>
+Emily: That is where cloud computing becomes useful. #line:d2fd557ed4cb
+Emily: With shared computing, the work runs on remote servers and services. #line:2a377ce2f322
+Emily: Cloud scale provides large storage, heavy analytics, and a view across many devices. #line:8aee02df8627
+Emily: That makes the cloud a good place for keeping history, supporting company dashboards, and producing fleet reports. #line:1eed45cde2a1
+Emily: After cloud analysis produces a result, commands or settings can travel back to the devices. #line:62cecaad0ea6
+<<TeachFullScreenStep iot_edge_cloud>>
+Emily: Keep fast, critical, or offline work at the edge. #line:47e5f101a77a
+Emily: Use the cloud for long history, heavy analytics, shared dashboards, and reporting across many devices. #line:759d26e453ef
+
+<<SetDialogueSpeaker You>>
+You: So edge is not a weaker cloud. Edge handles fast or critical local work, while the cloud handles history, large-scale analysis, and shared visibility. #line:f4412f687297
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. Now decide which jobs belong at the edge, which belong in the cloud, and how edge processing can reduce an expensive raw-data stream. #line:bf91c895a6a4
+===
+
+title: Room_IoT_Topic_4_Protocols_MQTT
+---
+<<SetDialogueSpeaker Emily>>
+Emily: Keep the distinction between fast local work and shared cloud work in mind.
+Emily: The next topic is IoT communication protocols.
+Emily: Once the device knows what to send, it needs a protocol: a rule for how messages move between devices, services, and dashboards.
+<<TeachFullScreenStep iot_protocols_mqtt>>
+Emily: MQTT is lightweight and common in IoT. Devices publish messages to topics, and subscribers receive the topics they care about through a broker. #line:e3604a3b70ac
+Emily: MQTT QoS levels matter because they set the delivery guarantee: sometimes speed is enough, sometimes the system needs stronger confirmation. #line:8c3ea3e58856
+
+<<SetDialogueSpeaker You>>
+You: So MQTT is mainly publish and subscribe through topics and a broker. #line:a83411909d39
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. Think about who publishes, who subscribes, and how their messages pass through the broker. #line:2119578c8688
+===
+
+title: Room_IoT_Topic_4_Protocols_RestCoap
+---
+<<SetDialogueSpeaker Emily>>
+Emily: With MQTT, a device publishes a message and others subscribe to the topic.
+Emily: Next, let's compare it with request-and-response protocols.
+<<TeachFullScreenStep iot_protocols_rest_coap>>
+Emily: While MQTT sends messages through topics and a broker, HTTP/REST and CoAP usually organize communication as a request followed by a response. #line:f0ec79598e1d
+Emily: HTTP/REST fits many web and cloud APIs. CoAP keeps the idea compact for constrained devices and smaller messages. #line:b38de6a29d83
+Emily: Before choosing a protocol, compare how MQTT and HTTP/REST organize communication and which jobs each pattern fits. #line:42649d0ec9f3
+<<TeachFullScreenStep iot_protocols_mqtt_rest_comparison>>
+Emily: MQTT fits ongoing telemetry and one-to-many delivery through topics. #line:9ca102b7297c
+Emily: HTTP/REST fits direct requests to resources, configuration, and familiar web or cloud APIs. #line:a28be4ebd1bd
+
+<<SetDialogueSpeaker You>>
+You: So MQTT decouples senders and receivers through topics, while HTTP/REST directly asks a service for a resource or result. CoAP is similar to HTTP/REST, but it keeps request and response compact for constrained devices. #line:d65155566e9f
+
+<<SetDialogueSpeaker Emily>>
+Emily: Right. Now identify the communication pattern used by HTTP/REST or CoAP. #line:b6c31bcca967
+===
+
+title: Room_IoT_Topic_4_Protocols_DataSecurity
+---
+<<SetDialogueSpeaker Emily>>
+Emily: With MQTT, devices publish and subscribe. With HTTP, they send requests and receive responses.
+Emily: We can now look at message format and data security.
+Emily: A protocol moves the message, but the payload and trust rules decide whether the cloud can use it safely.
+<<TeachFullScreenStep iot_protocols_data_security>>
+Emily: The payload is often JSON, so each message has named fields the cloud can parse and store. But readable data is not enough. #line:fb531027b6b7
+Emily: TLS encryption keeps message contents private while they travel. #line:d2344a0e6446
+Emily: Device authentication and unique credentials verify which device sent the message. #line:76554553c6f4
+Emily: Firmware updates help the device remain trusted over time. #line:39d857686fbb
+
+<<SetDialogueSpeaker You>>
+You: So readable data helps the cloud process messages, but authentication and encryption decide whether the system should trust them. #line:92b922823226
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. Encryption protects the connection. Authentication checks which device is communicating. Both have a job in keeping the data safe. #line:d40a8df94c37
+===
+
+title: Room_IoT_Topic_5_Dashboard
+---
+<<SetDialogueSpeaker Emily>>
+Emily: We have now considered how to format, protect, and authenticate a device message.
+Emily: From here, follow that trusted message into cloud services and dashboards.
+Emily: The cloud is not just a screen. It is a pipeline that receives data, keeps history, analyzes it, and supports action.
+<<TeachFullScreenStep iot_cloud_pipeline>>
+Emily: Ingestion receives device messages at the cloud front door. #line:52c5b4bc1849
+Emily: Storage keeps current records and long-term history. #line:bd1ed350509d
+Emily: Processing turns stored data into rules, analytics, or machine learning results. #line:75faca684fcc
+Emily: Dashboards and alerts make those results visible and actionable. #line:6409e38e9d60
+Emily: The cloud can also send a command back to the device. #line:e17956556e97
+Emily: That is the complete route. Now, let's examine its two main sections, beginning with how data enters the cloud and is stored. #line:88ea531f157b
+<<TeachFullScreenStep iot_cloud_ingest_store>>
+Emily: Ingest is the front door, often an IoT hub. #line:70053aee42e7
+Emily: A database keeps structured current records. #line:70c672a651de
+Emily: A data lake keeps larger volumes of long-term history. #line:695647b6e792
+Emily: Once the data has been received and stored, the next question is how the cloud turns it into a useful response. #line:f2782bbe5c90
+<<TeachFullScreenStep iot_cloud_process_action>>
+Emily: Rules turn known conditions into predictable decisions. #line:492dd1c2a11c
+Emily: Analytics and machine learning find patterns in stored data. #line:d9932d8bc3b2
+Emily: Dashboards and alerts make the results visible and actionable. #line:4701294e2428
+Emily: A rule, alert, or dashboard action can trigger a command that travels back to the device. #line:8b30693057b8
+
+<<SetDialogueSpeaker You>>
+You: So the dashboard is the visible part, but the cloud side also handles ingestion, storage, processing, alerts, and command return. #line:b9b42211a957
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. The dashboard is the part we see. Behind it, the cloud receives, stores, and analyzes messages, and can send commands back. #line:4512b989c85d
+===
+
+title: Room_IoT_Topic_6_Architecture
+---
+<<SetDialogueSpeaker Emily>>
+Emily: Keep the cloud path from ingestion to a dashboard, an alert, and a returned command in mind.
+Emily: Next, let's connect the device side and cloud side into one complete IoT architecture.
+Emily: The complete architecture is the route data follows through the whole IoT system.
+<<TeachFullScreenStep iot_architecture_flow>>
+Emily: The route begins at the sensor, then moves through the device and optional edge processing. #line:37725c928cf7
+Emily: The network and protocol carry the prepared message outward. #line:afa965c1c6db
+Emily: Cloud ingestion, storage, analytics, and the dashboard turn that message into useful information. #line:fb02547f852d
+Emily: A command can then travel back through the same architecture to the actuator. #line:ef539b2852f3
+<<TeachFullScreenStep iot_architecture_summary>>
+Emily: Sending every raw reading to the cloud uses the most bandwidth. #line:516ddbb20be8
+Emily: Edge processing can send summarized features instead, saving bandwidth and cost while keeping the useful meaning. #line:3bd98ffb13e6
+Emily: The cloud can use that summary to decide what action returns to the actuator. #line:eec6daef41c5
+
+<<SetDialogueSpeaker You>>
+You: So data goes up in a smaller, more useful form, and commands can still come back down to the physical system. #line:c2ad06fe9fe9
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. Trace both directions: a measurement travels out to produce a result, and a command travels back to the physical system. #line:1e1c082b7644
+===
+
+title: Room_IoT_Topic_7_Requirements
+---
+<<SetDialogueSpeaker Emily>>
+Emily: Keep the two-way route from sensor data to action in mind as we continue.
+Emily: The next step is to turn that architecture into measurable IoT requirements.
+Emily: A useful requirement gives the device, network, edge, cloud, and power teams targets they can design and test against.
+<<TeachFullScreenStep iot_requirements_overview>>
+Emily: Start with the client's vague need. #line:c469bba952dc
+Emily: Identify the device behavior that need implies. #line:0b1a4e6892dc
+Emily: Turn the behavior into measurable targets. #line:d3b476f04345
+Emily: Use those targets to guide design choices. #line:8f9c506044fa
+Emily: A complete IoT requirement must cover more than reporting frequency. The next screen shows the checklist when you formulate requirements. #line:5891f29b5550
+<<TeachFullScreenStep iot_requirements_checklist>>
+Emily: Reporting interval says how often the device creates a message. #line:59a0bfdfca7b
+Emily: Data rate says how much information the connection must carry. #line:61cec11d19e2
+Emily: Latency is the end-to-end delay from creation to arrival or use at the destination. #line:5ca1a2ede8f8
+Emily: Reliability or uptime states how dependable the service must be. #line:02342ef9e87a
+Emily: Security states how the system protects data and verifies device identity. #line:e18faaf9a226
+Emily: Power or battery states how long the device must operate within its energy budget. #line:646cf59c5ae6
+Emily: Offline behavior defines buffering, retrying, and re-synchronization when the connection drops. #line:c97ff7316139
+Emily: Now apply that checklist to specific client needs. #line:d651c87a02f6
+<<TeachFullScreenStep iot_requirements_specification>>
+Emily: "Keep operators updated" becomes reporting every 10 seconds with dashboard data no more than 15 seconds old. #line:fa10ca01142a
+Emily: "React quickly to commands" becomes command delivery within 2 seconds under normal network conditions. #line:0b28741096c2
+Emily: "Be dependable" becomes 99.9 percent monthly reporting uptime. #line:89cfcb8795cc
+Emily: "Keep data safe" becomes encrypted transport with unique device credentials. #line:d97a431110f3
+Emily: "Run without frequent service" becomes six months of battery operation at the required reporting interval. #line:6e2a87e2923f
+Emily: "Survive outages" becomes at least one hour of local buffering followed by re-synchronization. #line:322fb938010b
+
+<<SetDialogueSpeaker You>>
+You: So reporting interval tells me how often data is produced, while latency tells me how long the data or command takes to reach where it is needed. #line:42f8b23281cd
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. Now use the measurable targets here, and remember that latency includes the delay along the whole data or command path. #line:d26b00de6cc6
+===
+
+title: Room_IoT_Topic_8_Testing
+---
+<<SetDialogueSpeaker Emily>>
+Emily: We have now considered how to turn a vague client need into measurable targets.
+Emily: We can now move from requirements to testing the complete IoT system.
+Emily: While requirements state what the system must achieve, testing provides evidence that the complete networked system keeps each measurable promise.
+<<TeachFullScreenStep iot_testing_overview>>
+Emily: Connectivity testing proves that messages reach the cloud. #line:25e26bc82ae4
+Emily: Latency testing proves that data or commands arrive within the time limit. #line:86a4727de213
+Emily: Data integrity testing proves that sequence and payload arrive unchanged. #line:28b7c6ea44ec
+Emily: Failover testing proves that essential behavior survives a lost connection. #line:2ab66e10e733
+Emily: Load testing proves that the service handles the required number of devices and messages. #line:e1d93cee73f9
+Emily: Security testing proves that transport is encrypted and device identities are trusted. #line:e51f94dafe13
+Emily: A message may arrive, arrive too late, be lost or changed, wait in a local buffer, encounter an overloaded service, or come from an untrusted device. One successful check cannot rule out all of those failures. #line:35330425ba1e
+Emily: First, look closely at network and data quality. #line:1590c293a6fa
+<<TeachFullScreenStep iot_testing_network_quality>>
+Emily: Connectivity is proved when a sent message appears at the cloud. #line:28ea36cef2ad
+Emily: Latency is measured from timestamps at the source and destination. #line:a8e8b8f1996f
+Emily: Data integrity is checked by confirming the same sequence and payload arrive unchanged. #line:ecebc5381d9d
+Emily: For a 2-second command requirement, repeat the measurement across many trials and check that the required proportion, such as at least 99 percent, meets the limit. #line:be282504bf4c
+Emily: Next, stress the system beyond normal message delivery. #line:2fad03ca594a
+<<TeachFullScreenStep iot_testing_resilience_security>>
+Emily: Pull the network and confirm that essential edge behavior continues. #line:527b26fd7cd8
+Emily: Confirm that readings wait in a local buffer and re-synchronize after reconnection. #line:4a43963cb9b2
+Emily: Add many devices and watch queues, processor load, and message drops. #line:84cb61db5521
+Emily: Verify that the link uses TLS and accepts only authenticated device identities. #line:c768b9e58ee7
+
+<<SetDialogueSpeaker You>>
+You: So connectivity, latency, integrity, failover, load, and security are separate claims, and each one needs its own evidence and pass rule. #line:18df23b2e08c
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. For each test, ask what it can prove and what evidence you'd need to check the requirement. #line:113ce4ae5141
+===
+
+title: Room_IoT_Final_System
+---
+<<SetDialogueSpeaker Emily>>
+Emily: We have now considered which claim each test can prove.
+Emily: To finish, let's bring the device, network, cloud, and command path together in the final system challenge.
+<<TeachFullScreenStep iot_system_final_intro>>
+Emily: Read the blue path from left to right: the physical sensor sends data to the edge gateway. #line:9e3c3df7613b
+Emily: The edge gateway sends the prepared data through the network to cloud services, where the dashboard makes the result visible. #line:ac3f94f25c9a
+Emily: Then follow the orange path back. A useful command returns through the network and edge gateway to the actuator on the same physical system. #line:a57338638a6a
+Emily: Look at what each part does for the measurements going out and the commands coming back. #line:9787d66a48be
+
+<<SetDialogueSpeaker You>>
+You: So the final system should preserve the whole two-way chain: sensor data travels through the edge and network to the cloud, and a useful command can return to the machine. #line:eec57cb07de6
+
+<<SetDialogueSpeaker Emily>>
+Emily: Follow the measurements and return commands in the final task. Press Continue afterwards and we'll talk through what we covered. #line:0b2108a89374
+===
+
+
+title: Room_IoT_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Emily>>
+Emily: Welcome in, {$playerDisplayName}. This is the network integration lab. #line:tts_name_iot_return
+Emily: Before we power up the network bench, tell me what you want to do here.
+<<SetDialogueSpeaker You>>
+-> I am ready to start in the IoT lab.
+    You: I am ready to start in the IoT lab.
+    <<SetDialogueSpeaker Emily>>
+    Emily: I understand. I cannot start the IoT lab with you yet.
+    Emily: Your onboarding knowledge check has not been signed off by Marry.
+    <<SetDialogueSpeaker You>>
+    You: I need to pass the onboarding assessment before joining the concept understanding labs.
+    <<SetDialogueSpeaker Emily>>
+    Emily: Right. Finish that assessment, let Marry record the result, and then come back here. The network work will make much more sense after that.
+    <<SetNextInstruction GameManager "Return to Nick, complete the onboarding knowledge check, then ask Marry to confirm the result before starting IoT.">>
+-> I want to check what I need before this lab.
+    You: I want to check what I need before this lab.
+    <<SetDialogueSpeaker Emily>>
+    Emily: Start with Nick's onboarding knowledge check, then return to Marry for the sign-off.
+    Emily: Once that is recorded, we can begin the network integration work.
+    <<SetNextInstruction GameManager "Return to Nick, complete the onboarding knowledge check, then ask Marry to confirm the result before starting IoT.">>
+===
+
+title: Room_IoT_DailyReportPending
+---
+<<SetDialogueSpeaker Emily>>
+Emily: Hold on. Your record already has today's completed concept-lab report: {$pendingConceptRoomName}. #line:tts_pending_iot_report
+Emily: Before we start {$pendingConceptRoomCurrentName}, Marry needs to review that report at the results desk and sign off the day if it is ready. #line:tts_pending_iot_review
+<<SetDialogueSpeaker You>>
+You: So I should go back to Marry first?
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. Press ESC to return to the lab area, check in with Marry, and come back after the next working-day transition for another concept lab.
+<<SetNextInstruction GameManager "{$pendingConceptRoomInstruction}">>
+===
+
+title: Room_IoT_Close
+---
+<<SetDialogueSpeaker You>>
+You: We've followed the data up to the cloud and the commands back to the device.
+
+<<SetDialogueSpeaker Emily>>
+Emily: The connection has to meet the system's timing, reliability, and security needs.
+
+<<SetDialogueSpeaker You>>
+You: The tests make more sense now too. Connectivity, latency, failover, load, integrity, and security each prove a different requirement.
+
+<<SetDialogueSpeaker Emily>>
+Emily: Exactly. A good IoT engineer can draw the data path and explain how it behaves when the network is slow, busy, or offline.
+<<if $conceptRoomIsRevision>>
+Emily: We'll save your revision after this conversation. Your earlier sign-off will still count.
+Emily: Press ESC to return to the lab area and continue your current internship assignment.
+<<else>>
+Emily: Press ESC to return to the lab area, then find Marry at the results desk.
+Emily: She will review your IoT result and direct you to the next assignment.
+<<endif>>
+===
+
+title: Room_CPS_Open
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Welcome to the CPS lab, {$playerDisplayName}. I am Jim, the company mentor for cyber-physical systems. #line:tts_name_cps_open
+
+<<SetDialogueSpeaker You>>
+You: Connected machines often seem to fit several labels at once. I am not always sure what makes one a CPS.
+
+<<SetDialogueSpeaker Jim>>
+Jim: That is a good question because the categories can overlap. 
+Jim: To decide whether a system is a CPS, don’t just put it into a fixed category. Instead, look at what the software senses, what decisions it makes, and how it affects the physical world.
+Jim: Once that responsibility is clear, the labels become much easier to compare.
+
+<<SetDialogueSpeaker You>>
+You: So I should follow the relationship between the computation and the process, not just look for a network or a processor.
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. The feedback loop is where we can see that relationship most clearly.
+===
+
+title: Room_CPS_ScoringExplanation
+---
+<<SetDialogueSpeaker You>>
+You: I think I see the connection, but I'm not sure I could recognise it in another system yet.
+<<SetDialogueSpeaker Jim>>
+Jim: That's what we'll work on. We'll look at examples together, then you'll decide how the ideas apply.
+<<SetDialogueSpeaker You>>
+You: That would help me tell whether I've really understood it.
+<<SetDialogueSpeaker Jim>>
+Jim: Yes, and you'll get feedback on those decisions. They also contribute to your lab result, so let me explain how that is worked out.
+<<TeachFullScreenStep concept_room_scoring>>
+Jim: The lab is worth 10 points. The ordinary submodules share 7 points, and the final comprehensive challenge is worth 3.
+Jim: Every check gives you up to three attempts. Matching, sequence, and assembly checks give full points on attempts one or two, then half on attempt three; three failed attempts give no points.
+Jim: Multiple choice is stricter: full points on the first attempt, half on the second, and no points on the third even if that answer lets you continue.
+<<SetDialogueSpeaker You>>
+You: So does a submodule marked Needs Review make me fail the whole lab?
+<<SetDialogueSpeaker Jim>>
+Jim: No. The lab passes when your total reaches 5 out of 10. A submodule is Mastered only when its own score is strictly above half; Needs Review is feedback and does not decide the lab result.
+Jim: After the lab is complete, return to Marry so she can review the report and record the result.
+<<HideConceptTeaching>>
+<<SetDialogueSpeaker You>>
+You: Got it. Let's look at how the software and the physical process affect each other.
+===
+
+title: Room_CPS_Topic_1_Overview
+---
+<<SetDialogueSpeaker Jim>>
+Jim: First, let's begin with the feedback loop at the center of a cyber-physical system.
+Jim: A CPS senses a physical process, computes a decision, and acts back on that same process.
+
+<<TeachFullScreenStep cps_overview_loop>>
+Jim: Picture a smart greenhouse. Temperature, humidity, and soil moisture are not just displayed,
+Jim: The controller uses those measurements to adjust ventilation, heating, and irrigation.
+Jim: Sensors measure the greenhouse environment. #line:a66f0c6e439e
+Jim: The controller algorithm compares those readings with target conditions, #line:dcdc4f8563ec
+Jim: and the actuators apply its decision back to the same environment. #line:76cdfed63f17
+Jim: The changed climate and soil conditions become the next sensor readings, so feedback closes a repeating sense, compute, act loop. #line:2d46dd8b13a7
+
+<<SetDialogueSpeaker You>>
+You: So each command changes the environment that produces the next readings. I cannot separate the software decision from its physical result. #line:161a1c95f885
+
+<<SetDialogueSpeaker Jim>>
+Jim:Right. A late or unsafe decision can affect the physical system. Keep the cycle of sensing, computing, and acting in mind for this task. #line:a956597e0361
+===
+
+title: Room_CPS_Topic_1_Overview_Boundaries
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Keep the repeating sense, compute, act loop in mind as we continue.
+Jim: Next, let's compare a CPS with embedded systems and IoT systems.
+Jim: That closed loop gives us a useful reference point, but the categories can overlap.
+Jim: First consider an embedded system on its own.
+<<TeachFullScreenStep cps_overview_embedded>>
+Jim: An embedded system puts dedicated computation inside a device. Its main engineering focus is the processor, memory, input and output, and the device function they implement. #line:8443c1533d53
+
+<<SetDialogueSpeaker You>>
+You: It may control something physical, but the label mainly tells me that a computer is built into the device. #line:7bdc60063b17
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Now consider a system whose main purpose is moving data between devices and remote services. #line:c3b6afe72e68
+<<TeachFullScreenStep cps_overview_iot>>
+Jim: An IoT system emphasizes connectivity, data exchange, remote monitoring, and cloud or network services. It may report data or send commands, but networking is its defining concern. #line:f27a44c34806
+
+<<SetDialogueSpeaker You>>
+You: A connected sensor can be IoT without forming a tight automatic control loop around a physical process. #line:e604ba63d10d
+
+<<SetDialogueSpeaker Jim>>
+Jim: Correct. With each idea clear, compare their main engineering emphasis. #line:2cfbcf483d79
+<<TeachFullScreenStep cps_overview_comparison>>
+Jim: CPS gives equal weight to computation and coordinated physical feedback. #line:96f4994facc2
+Jim: Embedded systems emphasize the computer inside a device, #line:4332ed192ef2
+Jim: while IoT emphasizes connection and information exchange. #line:deb13a848774
+Jim: The categories are not mutually exclusive. A self-driving car can contain embedded controllers, exchange IoT data, and still be a CPS because its algorithms continuously affect physical motion. #line:35b1ca0c78c4
+
+<<SetDialogueSpeaker You>>
+You: So I should classify a description by its primary responsibility while allowing the technologies to overlap. #line:3852a3e2d951
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Use the closed loop, device focus, and connectivity focus to distinguish the system descriptions. #line:055acbaf7ed6
+===
+
+title: Room_CPS_Topic_2_5C
+---
+<<SetDialogueSpeaker Jim>>
+Jim: CPS focuses on physical feedback, embedded systems on computing, and IoT on connecting devices.
+Jim: Now, let's move from system type to the 5C capability model.
+Jim: The 5C model shows how a manufacturing CPS grows from trustworthy data upward.
+<<TeachFullScreenStep cps_5c_levels>>
+Jim: The 5C model is a capability and dependency model, not a list of 5 independent features. It describes how a CPS turns connected data into progressively stronger understanding and action. #line:92845c47c697
+Jim: Smart Connection uses plug-and-play sensors to collect trustworthy machine data. #line:0a2e0f61affd
+Jim: Data-to-Information turns that raw data into health, degradation, and performance information. #line:cca255693595
+Jim: Cyber uses digital twins and comparison to reveal variation across machines. #line:2e7eb5d82e7c
+Jim: Cognition presents clear visual evidence for collaborative diagnosis and decisions. #line:c6c6c98c642c
+Jim: Configuration enables self-adjustment, optimization, and resilience. #line:69f3f345e598
+Jim: Each level consumes the validated result of the level below. An error in a lower level can therefore propagate upward and affect every decision built on it. #line:8ca908810688
+
+<<SetDialogueSpeaker You>>
+You: So focusing only on the higher levels is not enough. If the supporting evidence is weak, a higher-level result may only automate a bad assumption. #line:ce18aa835579
+
+<<SetDialogueSpeaker Jim>>
+Jim: The pyramid shows more than each level's job. It also shows the evidence that level needs from below. #line:058a306c596a
+<<TeachFullScreenStep cps_5c_pyramid>>
+Jim: The pyramid emphasizes accumulated dependency and increasing decision authority. A higher level does not replace the lower levels; it continues to rely on them while adding another capability. #line:7085a6050b47
+
+<<SetDialogueSpeaker You>>
+You: A system cannot make a sound self-adjustment if the connection, information, model, or diagnosis below it is unreliable. #line:9b7eb0075fd8
+
+<<SetDialogueSpeaker Jim>>
+Jim: Precisely. Each level depends on the one below. #line:260c2a4da1d7
+Jim: Each 5C level builds on the last. Bearing vibration data must become reliable condition information before diagnosis or self-adjustment. #line:6782a322c811
+===
+
+title: Room_CPS_Topic_3_ContinuousDiscrete
+---
+<<SetDialogueSpeaker Jim>>
+Jim: The 5C model can only work when it receives reliable data from the physical process.
+Jim: Before a controller can use that data, we need to distinguish the continuous signal in the physical world from the discrete values stored by the computer.
+Jim: The physical process changes continuously, while the controller records measurements only at selected moments.
+<<TeachFullScreenStep cps_continuous_intro>>
+Jim: A continuous-time signal has a value at every instant and can take any value within its physical range. Even between two stored samples, the real process continues to change. #line:764754022c03
+<<SetDialogueSpeaker You>>
+You: So the physical process keeps changing, while the controller captures only selected measurements of that continuous behavior. #line:430fd4450619
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. A digital computer therefore works with selected values rather than the complete continuous signal. #line:fcde4955c7d2
+<<TeachFullScreenStep cps_discrete_intro>>
+Jim: A discrete representation stores values at selected instants. Sampling selects those instants, #line:d7e6e880901c
+Jim: while quantization maps each measured value to one available digital code. These are two separate approximations. #line:ba71c78c829c
+Jim: Discrete does not automatically mean inaccurate. Accuracy depends on whether the sampling rate is fast enough and the numeric resolution is fine enough for the requirement. #line:0d5e7098f67a
+
+<<SetDialogueSpeaker You>>
+You: Sampling limits when the controller knows something, while numeric resolution limits how precisely it can describe what it saw. #line:98f4a3120c85
+
+<<SetDialogueSpeaker Jim>>
+Jim: Correct. Now compare the two representations using the same dimensions. #line:342c8a74ab73
+<<TeachFullScreenStep cps_continuous_discrete_comparison>>
+Jim: Physical or analog signals change continuously; #line:4874ba37477d
+Jim: digital numbers in memory exist at selected clock ticks and finite stored levels. #line:9a8586b0040b
+Jim: The sensor signal enters the ADC, and the resulting samples drive the control algorithm. #line:a3619830d091
+Jim: Temperature, pressure, position, sound, and vibration are continuous before digitization; #line:18108ed5a26b
+Jim: a short peak between samples may not appear in the stored data. #line:fc7a34064a98
+Jim: Use that distinction to identify how the computer represents the physical world. #line:a79d7c7e8f95
+===
+
+title: Room_CPS_Topic_3_Sampling
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Keep the distinction between a physical signal and its stored discrete representation in mind.
+Jim: Next, let's look at sampling and quantization.
+Jim: These processes provide the bridge from the analog process to digital numbers.
+<<TeachFullScreenStep cps_sampling_quantization_aliasing>>
+Jim: The analog-to-digital converter first samples the signal at regular times. It then quantizes each sample by mapping it to one available digital code. #line:9baa0e4e5856
+Jim: The spacing between samples creates another limit. The Nyquist criterion sets the theoretical minimum at twice the highest signal frequency, although practical designs add margin. #line:eeafe7f0487d
+
+<<SetDialogueSpeaker You>>
+You: If the signal contains frequencies up to 1 kHz, the minimum stated by the Nyquist rule is 2 kHz. #line:a025c491448e
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Sampling more slowly can make a fast signal appear as a false slower pattern. That is aliasing, and the missing detail cannot be recovered from those samples. #line:62f9a68e1764
+Jim: Use the Nyquist rule to work out how the sampling rate needs to relate to the signal's frequency. #line:f550d4310966
+===
+
+title: Room_CPS_Topic_4_FSM_MooreMealy
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Sampling shows how continuous signals become discrete values.
+Jim: The next topic is finite state machines (FSM), which organize discrete behavior over time.
+Jim: A controller uses its current state to remember its operating situation.
+<<TeachFullScreenStep cps_fsm_elements>>
+Jim: The system occupies one state at a time. An input can satisfy a condition on an arrow and cause a transition to another state. #line:d6b18ef0aad2
+Jim: A state graph draws states as labelled nodes and transitions as directed arrows. #line:c2e3f32f89aa
+Jim: Outputs describe what the controller commands while it follows that behavior. #line:6385db2369df
+
+Jim: Now apply those four roles to a concrete traffic-light controller. #line:6a3abb96d287
+<<TeachFullScreenStep cps_fsm_traffic_light_example>>
+Jim: The timed input advances the legal cycle. Each state commands the same three physical lamps; Red plus Amber means those two lamps are on together, not that a fourth lamp exists. #line:2ddc7790c9d9
+
+<<SetDialogueSpeaker You>>
+You: In the traffic-light example, the state nodes record the active phase and the arrows show which event moves the controller to the next phase. #line:bfe6bfce98f4
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. States, inputs, transitions, and outputs are separate roles. FSMs then differ in where their output rule gets its information. Start with a Moore machine. #line:7acb30541061
+<<TeachFullScreenStep cps_fsm_moore>>
+Jim: A Moore machine still uses the current state and input to select the next state. #line:8783e9737dcd
+Jim: In this turnstile, COIN moves LOCKED to UNLOCKED, PUSH moves UNLOCKED to LOCKED, #line:508333cfe4d9
+Jim: and the other input in each state follows a self-loop. #line:f1978d31d7c9
+Jim: Its output depends only on the resulting current state: LOCKED commands LOCK ON and UNLOCKED commands LOCK OFF, so the output is written inside the state node. #line:2ae71318b24b
+
+<<SetDialogueSpeaker You>>
+You: The state acts as a stable contract for the output, so I can verify the command by checking which state the machine occupies. #line:b5920dde47d0
+
+<<SetDialogueSpeaker Jim>>
+Jim: Correct. A Mealy machine includes one more dependency. #line:572cece23212
+<<TeachFullScreenStep cps_fsm_mealy>>
+Jim: A Mealy machine uses the current state and input for both the next-state rule and the output rule. The same turnstile still changes between LOCKED and UNLOCKED through COIN and PUSH. #line:bc7e79f2a6fe
+Jim: Each arrow now states input / output: COIN / UNLOCK PULSE and PUSH / LOCK PULSE change state, #line:4656b642e460
+Jim: while PUSH / ALARM and COIN / RETURN COIN are self-loops. #line:b20f7262ea51
+Jim: Those self-loops show the key feature: the input can produce an output without changing state, so input timing and noise can affect the output path directly. #line:b86c425a4ef1
+
+<<SetDialogueSpeaker You>>
+You: Mealy avoids extra states for an immediate reaction, but the input must be conditioned and timed carefully because it can affect the actuator before the state changes. #line:01a059b61b8d
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Compare both models before choosing one. #line:29dce765c84a
+<<TeachFullScreenStep cps_fsm_moore_mealy_comparison>>
+Jim: Moore output depends only on the current state, while Mealy output depends on both the current state and the current input. #line:4c2db849d314
+Jim: Therefore, a Moore output changes when the machine enters a state with a different output; a Mealy output can change as soon as a relevant input changes, even on a self-loop. #line:d0a7e38f08ac
+Jim: On the graph, Moore puts outputs inside states. Mealy puts input/output on transitions. What does each output depend on? #line:92eb67d10561
+===
+
+title: Room_CPS_Topic_5_Hybrid
+---
+<<SetDialogueSpeaker Jim>>
+Jim: A Moore output depends on the state. A Mealy output can also change with the current input.
+Jim: Now, let's combine discrete modes with continuous physical behavior in a hybrid automaton.
+<<TeachFullScreenStep cps_hybrid_automaton>>
+Jim: An air conditioner can have Cool and Wait modes. Inside Cool, temperature falls according to continuous dynamics; inside Wait, it rises slowly. #line:2bde4ca400a2
+Jim: A guard such as temperature above twenty-five degrees permits the discrete transition from Wait to Cool while temperature itself continues changing. #line:7c9cf32cc6d9
+
+<<SetDialogueSpeaker You>>
+You: The operating mode is discrete, the temperature inside each mode is continuous, and the guard decides when the mode changes. #line:614ddc11a88d
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Use that definition to identify the two kinds of behavior a hybrid automaton combines. #line:e16abd27562c
+===
+
+title: Room_CPS_Topic_5_Hysteresis
+---
+<<SetDialogueSpeaker Jim>>
+Jim: We have now considered the discrete and continuous parts of a hybrid automaton.
+Jim: Next, let's examine what happens when its switching boundary is noisy.
+Jim: A mathematically valid guard can still cause damaging behavior. Imagine using one temperature threshold to turn cooling both on and off.
+<<TeachFullScreenStep cps_hysteresis_thresholds>>
+Jim: Near that single boundary, sensor noise and small temperature changes can make the controller switch repeatedly. The compressor chatters instead of completing a useful cycle. #line:ba70a58aadeb
+
+<<SetDialogueSpeaker You>>
+You: The controller needs different conditions for entering and leaving the Cool mode. #line:4bd2cdfdc5af
+
+<<SetDialogueSpeaker Jim>>
+Jim: Right. Turn cooling on above twenty-five degrees, but return to Wait only below twenty degrees. The deliberate gap between those guards is hysteresis. #line:ce11134175e9
+Jim: The next screen places those guards back into the complete hybrid model and distinguishes a guard from a reset map. #line:afc84d47a68d
+<<TeachFullScreenStep cps_hybrid_hysteresis_summary>>
+Jim: Put those two guards back into the complete hybrid model: the mode is discrete, dynamics describe continuous change inside it, and each guard enables a transition. #line:3193267f07fc
+Jim: A reset map is different from a guard. It changes a variable immediately when the transition occurs; in the bouncing-ball example, impact reverses velocity instead of merely permitting the event. #line:79d6c45ccb15
+
+<<SetDialogueSpeaker You>>
+You: Hysteresis stabilizes when transitions occur, while a reset map defines an immediate value change at a transition. They solve different parts of the hybrid model. #line:3e2debe91b79
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. The two temperature thresholds protect the equipment from chatter; use that behavior to identify why the gap is present. #line:27c35dbd96c9
+===
+
+title: Room_CPS_Topic_6_VonNeumann
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Hysteresis keeps the system from switching rapidly back and forth near the threshold.
+Jim: Now, let's look inside the cyber hardware that reads, calculates, remembers, and issues the command.
+Jim: A common starting model is the Von Neumann architecture.
+<<TeachFullScreenStep cps_von_neumann_architecture>>
+Jim: The CPU contains a control unit and arithmetic-logic unit. Memory stores both program instructions and data, while input and output connect the controller to sensors and actuators. #line:fed53e8836d6
+Jim: Buses carry addresses, data, and control signals between those parts. Program and data share the same memory path in this model. #line:b40033e65621
+
+<<SetDialogueSpeaker You>>
+You: The CPU, shared memory, and input/output are the three main functional blocks, connected by buses. #line:271eade2e9ce
+
+<<SetDialogueSpeaker Jim>>
+Jim: Right. Identify the architecture from those responsibilities. #line:54fe046f1a6d
+===
+
+title: Room_CPS_Topic_6_VonNeumann_Execution
+---
+<<SetDialogueSpeaker Jim>>
+Jim: We have now considered the main blocks of the Von Neumann architecture.
+Jim: Next, let's follow one instruction cycle and see why the shared path can limit performance.
+<<TeachFullScreenStep cps_von_neumann_cycle_bottleneck>>
+Jim: During fetch, the CPU reads the next instruction from memory. #line:da08ba2c3acb
+Jim: During decode, it determines the operation and its operands. #line:2abf0627a89c
+Jim: During execute, it performs the operation and updates the controller state. #line:7bcd0b67e63f
+Jim: It then stores any result and advances to the next instruction. #line:cbc5fd6c2562
+Jim: The diagram shows a single-instruction, single-data flow, or SISD. Because instructions and data share the same transfer path, the CPU may still have to wait at the Von Neumann bottleneck. #line:947fbb2f1fc3
+
+<<SetDialogueSpeaker You>>
+You: Even a fast CPU can wait if the shared path cannot supply instructions and data quickly enough. #line:3531016c7adc
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Think through what the CPU needs to fetch, decode, and execute an instruction, then store the result. #line:7f7b20e9335f
+===
+
+title: Room_CPS_Topic_7_Numbers
+---
+<<SetDialogueSpeaker Jim>>
+Jim: You have seen how the CPU fetches and executes instructions.
+Jim: The measurements and calculation results used by those instructions must be stored in memory as patterns of binary.
+Jim: Let’s begin with how an unsigned integer is represented using bits.
+<<TeachFullScreenStep cps_numbers_unsigned>>
+Jim: An unsigned integer uses every bit pattern for a value from 0 upward. This gives the largest non-negative range for a fixed width, but it cannot represent a negative value. #line:2ee97c8b6e17
+Jim: With 8 bits, the range is 0 through 255, and 0b11111111 represents 255. #line:76239cb41316
+
+<<SetDialogueSpeaker You>>
+You: It uses every available code for a non-negative value, but it cannot represent a negative result. #line:247f7a48a373
+
+<<SetDialogueSpeaker Jim>>
+Jim: Correct. Signed whole-number control values commonly use two's complement. #line:62e53c967a4c
+<<TeachFullScreenStep cps_numbers_twos_complement>>
+Jim: Two's complement gives the most significant bit a negative weight, provides one representation for 0, and preserves ordinary binary addition. The bit width still sets a strict minimum and maximum, and every component must interpret the pattern as signed. #line:4e06eecc1b61
+Jim: This representation lets signed addition and subtraction follow the same binary arithmetic rules. The circuit details are more complex, so we will not discuss them further here. #line:c70c1f9867af
+Jim: With 8 bits, the range is -128 through 127; 0b01100100 represents +100, while 0b10000000 represents -128. #line:e6fb804ea39e
+
+<<SetDialogueSpeaker You>>
+You: The same bits can therefore mean a different value depending on whether the program treats them as signed or unsigned. #line:06201a63deb1
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Measurements with fractional values often use another representation. #line:77788f6f3be8
+<<TeachFullScreenStep cps_numbers_floating_point>>
+Jim: IEEE-754 floating point uses a sign for positive or negative, #line:da28ec90392a
+Jim: an exponent to scale magnitude, #line:c1e5fd1a3b04
+Jim: and a fraction to store significant precision bits. #line:290e9db8cf13
+Jim: It covers fractions and a wide dynamic range, but precision is finite, many values are rounded, and control software must handle its special values. #line:7d66dc4b524b
+Jim: Now compare the 3 choices using their range, sign, fractional precision, cost, and typical use. #line:2bbec778fad8
+<<TeachFullScreenStep cps_numbers_comparison>>
+Jim: First match the format to what the value must represent. Use unsigned for non-negative whole values, two's complement for positive and negative whole values, and floating point when a large range or fractional values are needed. #line:a476863dfa94
+Jim: Next compare their strengths. Unsigned gives the maximum positive range per bit, two's complement keeps signed arithmetic simple with one zero, and floating point provides a wide dynamic range. #line:6535e8de85d6
+Jim: Then check the limits. Unsigned cannot represent negatives, two's complement has fixed range and resolution, and floating point introduces rounding and finite precision. #line:b86d6921a4c7
+
+<<SetDialogueSpeaker You>>
+You: Number format is a design decision, not just a storage detail. #line:de6a7332796d
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. For example, a pulse count can be unsigned, a positive or negative position error can use two's complement, and a fractional model coefficient may use floating point. #line:2c236e57166e
+Jim: Choose using sign, range, precision, speed, memory, and the physical consequence of an error, then prove that normal and fault-case values fit. #line:8ac082ba8988
+Jim: Use the signed-arithmetic property to identify why two's complement is used. #line:e96dc036540f
+===
+
+title: Room_CPS_Topic_7_Numbers_Overflow
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Keep the two's complement representation of signed values in mind as we continue.
+Jim: Next, let's examine what happens when fixed-width arithmetic exceeds its range.
+Jim: Overflow can turn a reasonable command into a dangerous one.
+<<TeachFullScreenStep cps_numbers_overflow_safety>>
+Jim: In UINT8, 255 + 1 produces a carry beyond the stored bits and wraps the stored value to 0. #line:d09273ac7399
+Jim: In signed 8-bit arithmetic, 127 + 1 exceeds the positive range. The wrapped bits can be interpreted as -128, so an actuator command may reverse direction. #line:30da8ba163a1
+
+<<SetDialogueSpeaker You>>
+You: The physical system sees the wrapped command, not the mathematical result I intended. #line:a94e76e6134b
+
+<<SetDialogueSpeaker Jim>>
+Jim: Right. Prevent that by choosing a large enough type, scaling values deliberately, checking ranges, and responding to overflow indicators before commanding the plant. #line:daff3b1b0167
+Jim: Use the sudden sign reversal to diagnose what happened to the signed counter. #line:73a690eb0893
+===
+
+title: Room_CPS_Topic_8_Interfaces
+---
+<<SetDialogueSpeaker Jim>>
+Jim: We have now considered how a fixed-width value can wrap into an unsafe command.
+Jim: Now, let's move from representing bits to transferring data between components.
+Jim: Interfaces organize that transfer in different ways. First, consider a parallel interface.
+<<TeachFullScreenStep cps_interfaces_parallel>>
+Jim: Parallel transfer uses several data wires so multiple bits move during the same transfer. That uses more pins, and timing skew between wires becomes harder to manage over distance. #line:b21c6721e668
+
+<<SetDialogueSpeaker You>>
+You: It trades wiring and pin count for several bits travelling side by side. #line:e8f0026d9fd8
+
+<<SetDialogueSpeaker Jim>>
+Jim: A serial interface organises those bits differently. #line:86c87294295d
+<<TeachFullScreenStep cps_interfaces_serial>>
+Jim: Serial transfer sends bits one after another over fewer signal lines. Its rate depends on the specific interface, so serial is not automatically slower than parallel. #line:d163f56973aa
+
+<<SetDialogueSpeaker You>>
+You: The important distinction is how the bits and wires are organised, not a universal speed ranking. #line:51df868eb678
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Compare both approaches using pin count, transfer organisation, distance limits, timing concerns, and typical use. #line:87a32518293b
+<<TeachFullScreenStep cps_interfaces_serial_parallel_comparison>>
+Jim: Parallel transfer spends more pins to move several bits together and is most practical over short, tightly timed connections. #line:edfee6c94086
+Jim: Serial transfer reduces wiring and is usually easier to route over distance, although its actual speed depends on the protocol. #line:3e1d309d51da
+Jim: Use those trade-offs to identify the serial description. #line:a4559afb9049
+===
+
+title: Room_CPS_Topic_8_Interfaces_AsyncSPI
+---
+<<SetDialogueSpeaker Jim>>
+Jim: We have now considered parallel and serial data transfer.
+Jim: Next, let’s compare Universal Asynchronous Receiver-Transmitter (UART) communication with the Serial Peripheral Interface (SPI).
+<<TeachFullScreenStep cps_interfaces_async_spi>>
+Jim: UART is asynchronous. The sender and receiver agree on a baud rate, and each data unit is marked by a start bit, data bits, optional parity, and stop bits. #line:1b673dbdd665
+Jim: RS-232 is an electrical signalling standard that can be used with UART communication. RS-232 defines the electrical characteristics of the connection, while UART defines how the data is framed. #line:3427c29567f2
+Jim: SPI is synchronous. The master provides the Serial Clock (SCLK), sends data through Master Out Slave In (MOSI), and receives data through Master In Slave Out (MISO). #line:05207ed58a19
+Jim: Each slave has its own Chip Select (CS) line. The master activates the line for the intended slave before starting the transfer. #line:2bf9287d36e7
+Jim: MOSI and MISO can carry data in opposite directions at the same time, so SPI supports full-duplex communication. #line:c8348b5728d0
+
+<<SetDialogueSpeaker You>>
+You: So UART coordinates communication through framing and an agreed baud rate, while SPI uses the master’s clock and a chip-select line. #line:615468bccc90
+
+<<SetDialogueSpeaker Jim>>
+Jim: Which SPI line handles timing, which way does each data line carry data, and how is a device selected? #line:57885b20cd20
+===
+
+title: Room_CPS_Topic_9_Timers
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Keep the roles of the SPI clock, data, and chip-selection lines in mind.
+Jim: Now, let's move from communication to hardware timing.
+Jim: A correct value delivered at the wrong time can still produce the wrong control action.
+Jim: Hardware timers give the controller a dependable time base.
+<<TeachFullScreenStep cps_timers_counter_modes>>
+Jim: A timer is a counter driven by a clock. In one-shot mode, it counts to a target once and then stops, which suits a single delay. #line:575cd442f99a
+Jim: In continuous or auto-reload mode, it restarts after reaching the target and produces a regular repeating tick. #line:254018bb6d94
+
+<<SetDialogueSpeaker You>>
+You: One-shot answers when one delay ends; auto-reload maintains a repeated sampling or scheduling rhythm. #line:a8893798dcb3
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Compare what triggers each mode, what happens after the target, and which timing task it supports. #line:926e6cff4980
+<<TeachFullScreenStep cps_timers_mode_comparison>>
+Jim: One-shot timing ends after a single scheduled event. #line:c9598d3b4f8a
+Jim: Auto-reload immediately begins the next period, so repeated sampling and control updates keep a stable rhythm. #line:1c6e04284451
+Jim: Use that distinction to identify the mode that creates a steady time base. #line:7b61b4638a60
+===
+
+title: Room_CPS_Topic_9_Timers_CaptureCompare
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Keep the timer mode that creates a repeating time base in mind as we continue.
+Jim: Next, let's look at input capture, output compare, and pulse-width modulation.
+Jim: The same counter can connect directly to external events and scheduled output actions.
+<<TeachFullScreenStep cps_timers_capture_compare_pwm>>
+Jim: Input capture copies the current counter value when an input edge arrives, creating a hardware timestamp. #line:b609b33f4e59
+Jim: Output compare checks the counter against a programmed value and changes an output when they match. #line:00f10661cc86
+Jim: PWM repeats compare-controlled edges to create a selected duty cycle. In all 3 cases, the CPU configures and reads the timer, while the peripheral handles the exact event time. #line:d818e87c59be
+
+<<SetDialogueSpeaker You>>
+You: The CPU configures the timing rule and uses the result, but the timer peripheral handles the exact edge so main-loop jitter does not move the measurement or command. #line:cf729b82249c
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. For example, capture can measure a pulse edge, compare can schedule one output edge, and PWM can control average motor power. #line:ae94b5f34eed
+Jim: Which timer feature fits the job: recording an event's time, scheduling an output change, or controlling duty cycle? #line:cc627f7f632c
+===
+
+title: Room_CPS_Topic_10_Interrupts
+---
+<<SetDialogueSpeaker Jim>>
+Jim: We have now considered the jobs of input capture, output compare, and pulse-width modulation.
+Jim: A CPS must react to timed or external events without losing control of its main work.
+Jim: One method is to keep asking whether the event has happened. That is polling.
+<<TeachFullScreenStep cps_interrupts_polling>>
+Jim: Polling follows a loop: read the input, check whether an event is present, do other work if it is not, then return and check again. The program controls this order, but every check consumes CPU time. #line:12f62fe2953a
+Jim: Imagine the CPU checks the input and finds no event, then moves on. If an urgent event arrives one moment later, it has just missed that poll and must wait for the loop to come back. The longer the loop, the longer that detection can be delayed. #line:e94cd0ef65b4
+
+<<SetDialogueSpeaker You>>
+You: So the CPU spends time checking when nothing has changed, yet an event that arrives just after a check can still wait for the next pass. #line:6e81f54d07f5
+
+<<SetDialogueSpeaker Jim>>
+<<TeachFullScreenStep cps_interrupts_irq>>
+Jim: An interrupt request closes that polling gap by letting the event announce itself instead of waiting for the next check. #line:4d2e5b4863a4
+Jim: A peripheral raises an interrupt request (IRQ) when service is needed, so the CPU can continue useful work until a real event requests attention. #line:231eb0d0709f
+
+<<SetDialogueSpeaker You>>
+You: The main program can keep running until an event actually needs attention. #line:323808b82794
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Now follow what happens after the request reaches the CPU. #line:a18d9b77c032
+
+Jim: First, an event sets the IRQ. The CPU finishes its current instruction, pauses the main program, saves the required context, and runs the selected ISR. #line:b48ef5022b85
+Jim: When the ISR finishes, the CPU restores that context and resumes the main program at the point it left. #line:8d130220ff6b
+
+<<SetDialogueSpeaker You>>
+You: Saving and restoring context is what lets the urgent routine borrow the CPU without destroying the original computation. #line:96ed1db14d0f
+
+<<SetDialogueSpeaker Jim>>
+Jim: Correct. With both mechanisms clear, compare polling and interrupts by who initiates attention, how CPU time is spent, reaction time, and implementation complexity. #line:b6472acda938
+<<TeachFullScreenStep cps_interrupts_polling_irq_comparison>>
+Jim: Polling suits simple or deliberately scheduled checks. #line:3406bb16a83f
+Jim: An interrupt suits an urgent asynchronous event, but its Interrupt service routine (ISR), priority, saved context, and shared data must be designed carefully. #line:ae015d4b221c
+Jim: How does the CPU make time for incoming events while calculations are running? Think about polling and interrupts. #line:0c454c090ae3
+===
+
+title: Room_CPS_Topic_10_Interrupts_Lifecycle
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Polling checks for events. Interrupts let an event call for the CPU's attention.
+Jim: Next, compare how a CPS decides when interrupt-driven work begins and how it selects the correct handler.
+<<TeachFullScreenStep cps_interrupts_architectures>>
+Jim: A reactive design acts when external IRQ events arrive. #line:8d4ec89a8820
+Jim: A timer-triggered interactive design uses periodic timer IRQs to decide when the control task runs, even if no new external event has arrived at that instant. #line:5fcf4ee6e0b8
+Jim: Reactive control suits irregular event-driven response. #line:8723b21db0c2
+Jim: Timer-triggered control suits a regular sampling and decision schedule; many CPS combine both. #line:1be5bb667cb3
+Jim: A vectored interrupt controller answers a different question: after an IRQ arrives, it identifies the source and uses the vector table to route the CPU directly to the matching ISR. #line:3c2a5cee7f5f
+
+<<SetDialogueSpeaker You>>
+You: Reactive and timer-triggered designs determine when work starts; vectored IRQ handling determines which source-specific service routine runs. #line:e098aab74136
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Reactive and timer-triggered designs answer when work begins; the interrupt vector answers which source-specific ISR runs. #line:a77e76a11c21
+Jim: Follow the interrupt from the event to the chosen handler, then back to the program that was interrupted. #line:6237dd82f9de
+===
+
+title: Room_CPS_Topic_11_Reliability_Response
+---
+<<SetDialogueSpeaker Jim>>
+Jim: We have now considered interrupt structures and service order.
+Jim: Now, let's move to reliability and fault response.
+Jim: If data or logic is no longer correct, a CPS fault can travel to a wrong command and then to a physical hazard.
+<<TeachFullScreenStep cps_reliability_unused_state_codes>>
+Jim: If noise pushes an FSM into an unused state code, #line:190c729ffe81
+Jim: the controller must detect it and enter a defined error or safe state instead of leaving behavior undefined. #line:724233a2a1ff
+Jim: Every unused encoding needs an explicit recovery transition, because an undefined actuator command can become a physical hazard. #line:883d80a50d3e
+Jim: A different fault can corrupt a stored or transmitted word. The next screen shows how an even-parity check reveals a mismatch. #line:5c3cda19d3b8
+<<TeachFullScreenStep cps_reliability_parity_error_codes>>
+Jim: This screen uses even parity. Data 1010 contains 2 ones, so the transmitted parity bit is 0. #line:040c075c6f8c
+Jim: After one data bit flips, 1110 contains 3 ones, so the recomputed parity bit is 1 while the received parity remains 0; #line:5299fd73f5cb
+Jim: that mismatch reveals corruption. #line:5cac1262cf24
+Jim: Parity reliably detects a single flipped bit and other odd numbers of flips, but some even-numbered changes can escape detection. It identifies a suspect word; it does not locate or correct the damaged bit. #line:5c078526b29b
+
+<<SetDialogueSpeaker You>>
+You: Illegal-state handling protects control logic, while parity checks stored or transmitted information. They detect different fault symptoms. #line:f106c16f0e36
+
+<<SetDialogueSpeaker Jim>>
+Jim: Correct. Detection is useful only if the design also defines what happens next. The next screen shows Triple Modular Redundancy, which runs three independent replicas and votes on their outputs. #line:26b64b74fd9d
+<<TeachFullScreenStep cps_reliability_tmr>>
+Jim: If one replica produces a different command, a two-of-three majority can mask that single replica fault. TMR does not protect against every common cause that makes all three copies wrong. #line:464b0a5d25e7
+
+<<TeachFullScreenStep cps_reliability_fail_safe>>
+Jim: If continued operation can no longer be trusted, the next screen shows the fail-safe alternative. #line:7b3789b2d531
+Jim: Fail-safe behavior moves the process to a predefined physical safe state, such as a controlled stop or removal of hazardous power, within a specified deadline. #line:593a1493aa9f
+
+<<SetDialogueSpeaker You>>
+You: TMR tolerates a qualified fault so operation can continue; fail-safe contains the hazard when continued operation cannot be trusted. #line:1b4ec6847378
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Now see how illegal-state recovery, error detection, redundancy, and fail-safe containment each act on a different part of the fault path. #line:d3d948ed0a6d
+Jim: Think about which faults illegal-state handling, parity, TMR, and fail-safe behavior can each deal with. #line:33a3fd4b9b60
+===
+
+title: Room_CPS_Topic_12_Requirements_Specification
+---
+<<SetDialogueSpeaker Jim>>
+Jim: We have now considered the defined response for each fault scenario.
+Jim: Next, let's turn those safety expectations into measurable CPS requirements.
+Jim: A vague need such as "react quickly and stay safe" cannot guide a CPS design until its limits and conditions are measurable.
+<<TeachFullScreenStep cps_requirements_dimensions>>
+Jim: A CPS requirement must constrain the digital decision and the physical result. Sampling rate, response deadline, accuracy, numeric range, and fault behavior describe different limits, so each needs its own measurable condition. #line:e21565dab2bc
+Jim: A deadline limits decision or action latency. #line:fe900556892b
+Jim: The sampling rate follows the fastest relevant signal. #line:fb4d48ba6b20
+Jim: Accuracy limits measurement or control error. #line:e106a7390352
+Jim: The numeric range must contain normal and fault-case values without overflow. #line:92b005bae50b
+Jim: Every value also needs a quantity, limit, operating condition, and constrained behavior. #line:cb56add98a44
+
+<<SetDialogueSpeaker You>>
+You: Those clauses tell the team how often data arrives, how soon a decision is needed, and how close the physical result must be. #line:d1f21568723e
+
+<<SetDialogueSpeaker Jim>>
+Jim: Correct. Requirements must also define how much authority the system has and what happens when confidence is lost. #line:4a7b5e8ec008
+<<TeachFullScreenStep cps_requirements_autonomy_safety>>
+Jim: Autonomy defines who may decide and act during normal operation. Safety behavior defines what the system must do when sensing or control can no longer be trusted. These are related, but they answer different questions. #line:4ff88dddbe42
+Jim: Monitor reports state while a person decides and acts. #line:cdbd09383ac7
+Jim: Advise recommends an action for human authorization. #line:b358de36f3a9
+Jim: Auto-act lets the controller decide and change the process. #line:153376db7832
+Jim: Fail-safe names the safe condition and the deadline for reaching it. #line:ce089fc65ebb
+
+<<SetDialogueSpeaker You>>
+You: A numeric deadline is part of correct behavior, and a named safe response removes ambiguity during a fault. #line:17fcf7c7129e
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. This screen separates the normal authority level, monitor, advise, or auto-act, from the fail-safe response required when trust is lost. The trigger, safe state, and deadline must all be explicit. #line:a41cfe18b4f5
+Jim: Now apply those requirement dimensions to one dangerous-vibration need. #line:152460a2bbf5
+<<TeachFullScreenStep cps_requirements_need_to_spec>>
+Jim: A specification turns each vague need into a requirement that names the measured quantity, its limit, the operating condition, and the required response. Those values must come from process dynamics and hazard analysis, not from convenient guesses. #line:c0cd47d82324
+Jim: The vague need "Track dangerous vibration" becomes the measurable requirement: measure vibration components up to 1 kHz using a sample rate of at least 2 kHz. #line:2f896c6ef604
+Jim: The vague need "React quickly" becomes the measurable requirement: complete each control decision within 5 ms. #line:e321cc7618b2
+Jim: The vague need "Hold accurate position" becomes the measurable requirement: keep absolute position error within 0.1 mm over the stated load range. #line:1f1c01b18bc4
+Jim: The vague need "Do not overflow" becomes the measurable requirement: every counter value shall remain within the selected 16-bit range. #line:c5670e983805
+Jim: The vague need "Stop safely if sensing fails" becomes the measurable requirement: enter Safe Stop within 10 ms after confirmed sensor loss. #line:ca66e5052a9e
+
+<<SetDialogueSpeaker You>>
+You: The original need becomes a set of quantities and explicit behaviors that the design can follow. #line:a92bf38e0c55
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Now make the CPS requirements something we can check: signal limits, sample rates, deadlines, and what happens during a fault. #line:42eb12daac32
+===
+
+title: Room_CPS_Topic_13_Testing_SimulationHIL
+---
+<<SetDialogueSpeaker Jim>>
+Jim: We have now considered how to replace a vague safety need with measurable limits.
+Jim: Now, let's move from requirements to simulation, Hardware-in-the-Loop, and evidence.
+Jim: A specification is useful only when the project can collect evidence for every important clause.
+<<TeachFullScreenStep cps_testing_evidence_methods>>
+Jim: Verification creates a traceable link from requirement to test method, measured metric, and pass limit. The method must be capable of exposing the failure described by that requirement; otherwise a pass is weak evidence. #line:f5df2364565a
+Jim: Logic testing drives every state and transition, including illegal inputs. #line:d46279e80263
+Jim: Timing testing measures deadlines and interrupt latency under load. #line:26ea1162d63e
+Jim: Range testing reaches numeric and physical limits. #line:72dd9b01899b
+Jim: Fault injection removes a sensor or bus and checks the defined fail-safe response. #line:a7f57dca557c
+
+<<SetDialogueSpeaker You>>
+You: So each risk needs evidence designed to expose it, rather than repeating the easiest normal operating test. #line:55da3ebe7a95
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. The metric and acceptance limit keep those tests tied to the requirements rather than to a general feeling that the controller worked. #line:0d7588d61afd
+Jim: For example, a 10 ms Safe Stop requirement needs an injected fault and a measured response time, not only a successful normal run. Before collecting that evidence on real machinery, begin with a model-based environment. #line:6f71c6d630ff
+<<TeachFullScreenStep cps_testing_simulation>>
+Jim: Simulation represents the controller logic and plant behavior in software. It gives fast, repeatable coverage of normal and extreme scenarios without risking hardware, but model errors can hide real timing, I/O, and hardware effects. #line:a1398ba036da
+
+<<SetDialogueSpeaker You>>
+You: It is a safe and flexible early stage, but it may not expose real controller timing or electrical interfaces. #line:5a04df663be2
+
+<<SetDialogueSpeaker Jim>>
+
+<<TeachFullScreenStep cps_testing_hil>>
+Jim: Correct. Hardware-in-the-Loop (HIL) adds that controller hardware while keeping the plant simulated. #line:15bfa0352bd1
+Jim: HIL uses the real controller hardware, production code, #line:66ee24ab191e
+Jim: and I/O timing, while plant dynamics, sensors, loads, #line:66f770e070ab
+Jim: and injected faults remain a real-time simulation. #line:112ad2585fa5
+Jim: It measures closed-loop behavior against requirement limits without yet exposing the physical machine. #line:1ea83f6e2c8c
+
+<<SetDialogueSpeaker You>>
+You: The controller is real, the plant is simulated, and the test can measure whether their closed-loop interaction meets the requirement. #line:4829e20d7877
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Compare the two methods before choosing the evidence path. #line:a133acde8086
+<<TeachFullScreenStep cps_testing_simulation_hil_comparison>>
+Jim: Simulation may use a software controller and simulated plant for early logic and scenario exploration, but it leaves model and hardware gaps. #line:9f96068890a2
+Jim: HIL keeps the plant simulated while adding the real controller for I/O, timing, integration, and safe fault tests. #line:776d0e261403
+Jim: The real plant and final installation still require separate verification. #line:9bb97f61bd03
+Jim: Testing new code with HIL keeps failures away from the real plant. Ask what the evidence tells you about deployment risk. #line:ae9031320aea
+===
+
+title: Room_CPS_Final_System
+---
+<<SetDialogueSpeaker Jim>>
+Jim: In hardware-in-the-loop testing, the real controller connects to a simulated plant before live deployment.
+Jim: To finish, let's bring the physical process, hardware and clock together in one closed CPS control loop.
+<<TeachFullScreenStep cps_system_final_intro>>
+Jim: The physical process produces a measurable condition. A sensor and analog-to-digital converter provide samples to the microcontroller, which computes a command for the driver and actuator. #line:770f74e64d88
+Jim: The actuator changes the same physical process, closing feedback to the sensor. #line:6a3fc7dcc4d1
+Jim: A timer or clock establishes when sampling and control updates occur. #line:89e71b85a493
+
+<<SetDialogueSpeaker You>>
+You: The main path closes process, sensing, computation, and actuation, while the timer controls the sampling rhythm. #line:adfbf4ed7604
+
+<<SetDialogueSpeaker Jim>>
+Jim: Bring the feedback loop and its timing together in this last task. Then press Continue and we'll go over the room together. #line:aa0f0f5454af
+===
+
+
+title: Room_CPS_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Jim>>
+Jim: {$playerDisplayName}, this is the right place for CPS. Good to see you here. #line:tts_name_cps_return
+Jim: Before we start, what are you trying to do in this lab?
+<<SetDialogueSpeaker You>>
+-> I am ready to start in the CPS lab.
+    You: I am ready to start in the CPS lab.
+    <<SetDialogueSpeaker Jim>>
+    Jim: I cannot start the CPS lab with you yet.
+    Jim: The onboarding assessment has not been signed off in your internship record.
+    <<SetDialogueSpeaker You>>
+    You: So I should complete the onboarding check before this lab starts?
+    <<SetDialogueSpeaker Jim>>
+    Jim: Exactly. Pass that check, have Marry record it, and then return. CPS builds on that basic training foundation.
+    <<SetNextInstruction GameManager "Return to Nick, complete the onboarding knowledge check, then ask Marry to confirm the result before starting CPS.">>
+-> I want to check what I need before this lab.
+    You: I want to check what I need before this lab.
+    <<SetDialogueSpeaker Jim>>
+    Jim: Complete Nick's onboarding check first, then have Marry record the result.
+    Jim: After that, we can start connecting the cyber side and the physical side.
+    <<SetNextInstruction GameManager "Return to Nick, complete the onboarding knowledge check, then ask Marry to confirm the result before starting CPS.">>
+===
+
+title: Room_CPS_DailyReportPending
+---
+<<SetDialogueSpeaker Jim>>
+Jim: Hold on. Your record already has today's completed concept-lab report: {$pendingConceptRoomName}. #line:tts_pending_cps_report
+Jim: Before we start {$pendingConceptRoomCurrentName}, Marry needs to review that report at the results desk and sign off the day if it is ready. #line:tts_pending_cps_review
+<<SetDialogueSpeaker You>>
+You: So I should go back to Marry first?
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. Press ESC to return to the lab area, check in with Marry, and come back after the next working-day transition for another concept lab.
+<<SetNextInstruction GameManager "{$pendingConceptRoomInstruction}">>
+===
+
+title: Room_CPS_Close
+---
+<<SetDialogueSpeaker You>>
+You: We've followed a physical change through sensing and timed control, then back into action.
+
+<<SetDialogueSpeaker Jim>>
+Jim: For a CPS, we need evidence that the design meets its safety requirements.
+
+<<SetDialogueSpeaker You>>
+You: The pieces depend on each other. A correct algorithm can still fail through poor sampling, overflow, late response, a bad interface, or an undefined fault path.
+
+<<SetDialogueSpeaker Jim>>
+Jim: Exactly. CPS is unforgiving that way: models, numbers, states, timing, evidence, and physical response all have to stay aligned.
+<<if $conceptRoomIsRevision>>
+Jim: We'll save your revision after this conversation. Your earlier sign-off will still count.
+Jim: Press ESC to return to the lab area and continue your current internship assignment.
+<<else>>
+Jim: Press ESC to return to the lab area, then find Marry at the results desk.
+Jim: She will review your CPS result before assigning the next lab.
+<<endif>>
+===
+
+title: Room_BigData_Open
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Welcome to the data analytics center, {$playerDisplayName}. I am Chris, the company mentor for Big Data and Analytics. #line:tts_name_bigdata_open
+
+<<SetDialogueSpeaker You>>
+You: The work here is less visible than a machine, but its conclusions can still change maintenance, quality, and production decisions.
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. This lab introduces two connected subjects. Big Data is the engineering challenge of storing, processing, combining, and trusting data that ordinary tools cannot handle in time.
+Chris: Data analytics is the work of preparing those records and using them to summarize what happened, predict what may happen, discover groups, and support a decision.
+Chris: We will cover the features of big data, distributed storage and processing, relational and NoSQL databases, the analytics pipeline, model types, evaluation, and measurable requirements.
+Chris: We will work through short examples, starting with what makes a Big Data problem different from ordinary data work.
+===
+
+title: Room_BigData_ScoringExplanation
+---
+<<SetDialogueSpeaker You>>
+You: That's a lot to take in. It helps to have somewhere specific to start.
+<<SetDialogueSpeaker Chris>>
+Chris: We will take the topics one at a time. You will see an example, then have a chance to use the idea yourself.
+<<SetDialogueSpeaker You>>
+You: That sounds manageable. I can build up the picture as we go.
+<<SetDialogueSpeaker Chris>>
+Chris: And we can see which ideas are clear and which need another look. Your answers will contribute to a lab result; let me explain how we put that together.
+<<TeachFullScreenStep concept_room_scoring>>
+Chris: The lab is worth 10 points. The ordinary submodules share 7 points, and the final comprehensive challenge is worth 3.
+Chris: Every check gives you up to three attempts. Matching, sequence, and assembly checks give full points on attempts one or two, then half on attempt three; three failed attempts give no points.
+Chris: Multiple choice is stricter: full points on the first attempt, half on the second, and no points on the third even if that answer lets you continue.
+<<SetDialogueSpeaker You>>
+You: So does a submodule marked Needs Review make me fail the whole lab?
+<<SetDialogueSpeaker Chris>>
+Chris: No. The lab passes when your total reaches 5 out of 10. A submodule is Mastered only when its own score is strictly above half; Needs Review is feedback and does not decide the lab result.
+Chris: After the lab is complete, return to Marry so she can review the report and record the result.
+<<HideConceptTeaching>>
+<<SetDialogueSpeaker You>>
+You: That makes sense. Let's start with what makes a Big Data problem.
+===
+
+title: Room_BigData_Topic_1_5Vs
+---
+<<SetDialogueSpeaker Chris>>
+Chris: We will begin by distinguishing Big Data engineering from data analytics.
+Chris: Big Data is the engineering problem of storing, processing, and combining data beyond the practical limits of ordinary tools.
+Chris: Data analytics prepares usable, trustworthy records and turns them into evidence for decisions.
+Chris: The first screen shows three pressures that can make ordinary tools impractical, followed by the role of data analytics.
+<<TeachFullScreenStep bigdata_overview_definition>>
+Chris: Read the first three cards as reasons ordinary tools can fail: too much data for one computer, data arriving faster than it can be handled, or incompatible forms that cannot be combined reliably. #line:0690f6095962
+Chris: The fourth card is the response, not another size problem. Data analytics uses cleaned, defined records to summarize, compare, predict, or group them and produce evidence for a decision. #line:3fa84157147f
+
+<<SetDialogueSpeaker You>>
+You: So the definition depends on a practical storage, processing, or integration limit, not one universal file-size boundary. #line:be6b5d396b12
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. Now let's use the 5 Vs to describe data pressure, trustworthiness, and usefulness. #line:cc3195f7d4be
+Chris: The next screen defines each V, gives a factory example, and explains why it matters. #line:604990ac29b5
+<<TeachFullScreenStep bigdata_overview_5vs>>
+Chris: Volume is the amount of data and its growth, such as years of sensor readings, logs, and images that exceed one computer's capacity. #line:883ed140d5b8
+Chris: Velocity is how quickly records arrive and how soon a response is required, such as thousands of events per second that must trigger an alert before a backlog forms. #line:df82c159e565
+Chris: Variety is the mix of tables, logs, maintenance text, and images whose fields, units, and timestamps must be made consistent. #line:3c4d727d99b6
+Chris: Veracity is whether those records are complete, accurate, and trustworthy. Missing, duplicated, invalid, or biased records can support a convincing but wrong conclusion. #line:4d1534dbecf3
+Chris: Value is the useful decision or action produced, such as scheduling maintenance before a failure. Processing data has little value if nobody can use the result. #line:78928fe10193
+
+<<SetDialogueSpeaker You>>
+You: The first three describe data pressure, while Veracity and Value decide whether the result can be trusted and used. #line:6662444d255b
+
+<<SetDialogueSpeaker Chris>>
+Chris: Good. Before we move on, complete a short check that asks you to recognize and interpret the 5 Vs. #line:43a3380a8412
+===
+
+title: Room_BigData_Topic_2_HDFS
+---
+<<SetDialogueSpeaker Chris>>
+Chris: When one machine isn't enough, a cluster shares the work of storing and processing the data.
+<<TeachFullScreenStep bigdata_cluster_distribution>>
+Chris: The first screen shows a coordinator assigning separate partitions to worker nodes and combining their partial results. #line:8bbe82b972b9
+
+Chris: The dataset is partitioned, several machines process different partitions at the same time, #line:f1f4f45c3468
+Chris: and the system coordinates the partial results. #line:a38ae3990940
+Chris: A cluster does not require every machine to hold one complete copy of everything. #line:1a6b5306d0a6
+
+<<SetDialogueSpeaker You>>
+You: Distribution lets the system scale beyond one machine, but storage and processing still need separate responsibilities. #line:970db4aecc73
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. Now let's focus on persistent storage. #line:179a61d2e650
+<<TeachFullScreenStep bigdata_hdfs_blocks>>
+Chris: The next screen shows how the Hadoop Distributed File System (HDFS) divides a large file into numbered blocks, distributes them across storage nodes, and keeps replicas on other nodes. #line:3bd5e6e8df10
+
+Chris: Replicas on different nodes allow a failed node's blocks to remain available elsewhere. #line:6648cbacce41
+
+<<SetDialogueSpeaker You>>
+You: Block distribution provides scale, and replication provides fault tolerance. #line:3fa4ae215347
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. The next check asks you to identify the distributed storage component and explain why its blocks are replicated. #line:32a04cae1f91
+===
+
+title: Room_BigData_Topic_2_MapReduce
+---
+<<SetDialogueSpeaker Chris>>
+Chris: A cluster can keep replicated blocks available. Now, let's see how MapReduce distributes processing across those records.
+Chris: MapReduce organizes distributed work into Map, Shuffle, and Reduce stages.
+Chris: The next screen follows a word-count example through Input, Map, Shuffle, Reduce, and Output.
+<<TeachFullScreenStep bigdata_mapreduce_flow>>
+Chris: Map tasks process separate partitions and produce intermediate results. Shuffle groups related results, and Reduce combines them into the requested output. #line:ec8c31336561
+Chris: In the example, each partition turns every word into a word-and-one pair. Shuffle gathers identical words, and Reduce adds their ones, so two motor records become motor: 2. #line:aebb3e12bcf2
+
+<<SetDialogueSpeaker You>>
+You: The work is local and parallel first, then the partial results are brought together. #line:50de1b955388
+
+<<SetDialogueSpeaker Chris>>
+Chris: Right. Complete the next check by identifying what the Map, Shuffle, and Reduce stages do in a distributed job. #line:644677306783
+===
+
+title: Room_BigData_Topic_2_Spark
+---
+<<SetDialogueSpeaker Chris>>
+Chris: MapReduce established a staged workflow. Apache Spark is the next processing approach to compare.
+Chris: MapReduce is a staged processing model, while Apache Spark is a general processing engine for batch work, iterative analytics, interactive queries, streaming, and machine learning.
+Chris: The first screen follows an iterative Spark job from persistent storage through preparation, optional caching, repeated passes, and its final result.
+<<TeachFullScreenStep bigdata_spark_iteration>>
+Chris: Read the arrows from persistent storage to prepared partitions, then into the iteration loop. Spark may cache the prepared partitions and reuse them for pass 1, pass 2, and pass 3 instead of rebuilding the same input every time. #line:c35c2d2fc63a
+Chris: Each pass reads the cached partitions, performs distributed computation, and updates the model. If the stop condition is not met, the arrow returns to another pass; only after convergence or the iteration limit does the flow exit to save the result. #line:8ffa48e6eb6f
+Chris: Spark can still spill data to disk. Caching is an optional optimization for reusable data, not a promise that every job remains in memory or becomes faster. #line:00bab7cc61e6
+Chris: Now compare Spark with MapReduce by processing role, treatment of intermediate data, workload fit, and storage responsibility. #line:3422ad9f26c8
+<<TeachFullScreenStep bigdata_mapreduce_spark_comparison>>
+Chris: The table compares their processing role. MapReduce commonly writes intermediate results between jobs; #line:2a9c4be069de
+Chris: Apache Spark can keep reusable partitions in memory and supports more kinds of workloads through its engine. #line:f2508269ea70
+Chris: Neither one is the persistent storage system. Both can read data from the Hadoop Distributed File System, which remains responsible for stored blocks and replicas. #line:56601c579acb
+
+<<SetDialogueSpeaker You>>
+You: So MapReduce is a staged processing model, Apache Spark is a broader processing engine, and the Hadoop Distributed File System is a separate storage layer. #line:00e297d42b2e
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. The next check asks you to identify why Apache Spark is useful for repeated analytics while keeping its processing role separate from persistent storage. #line:4dca0ae92bd1
+===
+
+title: Room_BigData_Topic_3_SQL
+---
+<<SetDialogueSpeaker Chris>>
+Chris: With persistent storage and distributed processing separated, we can move to databases, beginning with the relational model.
+Chris: A database provides an organized model for retrieving, updating, and querying records.
+<<TeachFullScreenStep bigdata_sql_tables>>
+Chris: A relational database stores one kind of record in each table. Rows are individual records, columns are defined fields, and the schema states what each field means and which values are allowed. #line:5033453ebb07
+Chris: Structured Query Language is the language used to define, query, and update relational tables; it is not the database itself. MySQL and PostgreSQL are relational database systems that use this language. #line:0665b1be8444
+Chris: A primary key identifies one row. A foreign key stores the primary-key value of a related row, and a join follows that declared relationship. #line:4c85ee381dd2
+Chris: Here machine M-17 contains a line identifier. Joining it to the Lines table returns the exact area Packaging for that machine. #line:11ae3c6aa4c2
+
+<<SetDialogueSpeaker You>>
+You: That fits stable fields, exact queries, and relationships expressed through keys and joins. #line:9d2dd8b771a7
+
+<<SetDialogueSpeaker Chris>>
+Chris: Yes. Complete the next check by identifying the relational database properties shown by the tables, keys, and join. #line:3e82a091ded1
+===
+
+title: Room_BigData_Topic_3_NoSQL
+---
+<<SetDialogueSpeaker Chris>>
+Chris: We have now considered how relational databases use tables, keys, and joins. NoSQL is not one competing model; it is an umbrella for several structured models built around different access patterns.
+<<TeachFullScreenStep bigdata_nosql_families>>
+Chris: Read each row from left to right: model, stored shape, and best question. Redis, MongoDB, Cassandra, and Neo4j are example technologies, not the definitions. #line:081f81919197
+Chris: Key-value means, "The exact key is known, so return the complete value." Document means, "Understand and filter fields inside one nested record." Even if both values look JSON-like, the required query separates them. #line:85fd2f1230df
+Chris: Column-family means, "Use a partition such as machine plus day, then read selected columns over a time range." Graph means, "Follow Supplier -> Part -> Batch -> Machine across several stored relationships." #line:07f70761f3a0
+
+<<SetDialogueSpeaker You>>
+You: The shortcut is exact key, nested fields, partition-key range, or multi-hop path. Product name or dataset size alone does not choose the family. #line:30615d77b7cf
+
+<<SetDialogueSpeaker Chris>>
+Chris: Right. Now compare those specialized access patterns with the relational model. #line:c57b5bcb249e
+<<TeachFullScreenStep bigdata_sql_nosql_comparison>>
+Chris: Relational databases favor declared tables, keys, joins, and transaction rules. #line:d826649ab402
+Chris: NoSQL families favor other stored shapes and direct access patterns. One system may use both. #line:e742ca3fc020
+
+<<SetDialogueSpeaker You>>
+You: The choice follows the question and constraints, not a rule that one category is always better. #line:bdc7f9955195
+
+<<SetDialogueSpeaker Chris>>
+Chris: Think about the records you need to store and the questions you'll ask of them. Which NoSQL family fits? #line:e18f96462c9c
+===
+
+title: Room_BigData_Topic_4_Model
+---
+<<SetDialogueSpeaker Chris>>
+Chris: We have now considered the access patterns each NoSQL family supports.
+<<TeachFullScreenStep bigdata_graph_model>>
+Chris: Now focus on how the relationship-first model stores connected data; Neo4j is a common graph database system. #line:f328ebe11751
+
+Chris: Supplier, Part, Batch, and Machine are nodes. SUPPLIES, USED_IN, and PROCESSED_BY are named, directed relationships; each arrow states who connects to whom. #line:e0a36e4e01ac
+Chris: Supplier.name = Atlas Co. is a node property. #line:e3b833091ec1
+Chris: SUPPLIES.quantity = 120 is a relationship property, so quantity describes that specific Supplier-to-Part connection, not either node by itself. #line:3716eb53bf82
+
+<<SetDialogueSpeaker You>>
+You: So relationship names and directions define the connection, and every property must belong either to a node or to a specific relationship. #line:43a30b60eb17
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. In the next check, identify the nodes, directed relationships, and properties in the graph model. #line:6cac18ab281f
+===
+
+title: Room_BigData_Topic_4_Use
+---
+<<SetDialogueSpeaker Chris>>
+Chris: We have now considered how a graph database represents connected data.
+Chris: Now, let’s decide when that representation is useful.
+<<TeachFullScreenStep bigdata_graph_use_cases>>
+Chris: A graph database is a strong choice when relationships or multi-step connection paths are central to the question. #line:8221d6791665
+Chris: Examples include which machines feed another machine, which supplier’s part appears in a batch, and which downstream stations may be affected if Pump A fails. #line:32c35cdb074e
+Chris: Graph databases also suit recommendation networks, fraud rings, social networks, dependency tracing, and fault propagation. #line:eec0fb162f36
+Chris: Answering these questions with relational tables can require many joins. A graph stores the connections directly, so following a path is more natural and can be more efficient. #line:53cccbc3bef1
+Chris: In this example, Station B is one relationship away from Pump A, while Station C is two relationships away. Traversing the path reveals which stations may be affected by the failed pump. #line:47210a3c08dd
+Chris: A calculation such as the average value of one sensor does not depend on relationships, so it does not require a graph database. #line:3a56e165bdff
+
+<<SetDialogueSpeaker You>>
+You: So I should use a graph database when the answer depends on what is connected and how a path continues across several relationships. #line:8e435804b3e1
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. When the question depends on links between records, a graph database can follow those links. #line:05e700500fb4
+===
+
+title: Room_BigData_Topic_5_Deploy
+---
+<<SetDialogueSpeaker Chris>>
+Chris: A graph database follows the relationships stored between records to answer a query.
+Chris: Next, let’s follow collected data through the complete data analytics pipeline.
+<<TeachFullScreenStep bigdata_pipeline_quality>>
+Chris: After data is collected, it must be cleaned before it can be used. #line:194d1c7d00e8
+Chris: Cleaning includes correcting errors, handling missing values, and investigating outliers according to clear rules. #line:90302d1022b2
+Chris: This step is essential because poor-quality data produces unreliable results: garbage in, garbage out. #line:a99a20b4cfe6
+Chris: Once the data is clean, store it in an appropriate system, such as a database or data lake. #line:3a1370f1280a
+
+<<SetDialogueSpeaker You>>
+You: So collected data must be cleaned before it is stored and used for analysis. #line:02544a423e92
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. With clean data available, we can explore it and prepare it for modeling. #line:459f0353c54f
+<<TeachFullScreenStep bigdata_pipeline_modeling>>
+Chris: Data exploration helps us understand patterns, relationships, and any remaining quality problems. #line:9287422e204b
+Chris: Feature engineering then transforms the available data into useful inputs for a model, such as combining measurements or calculating changes over time. #line:8af4b42a373a
+Chris: Use these features to train and improve the model with development data. #line:f8b3987eef79
+Chris: Once the model is finalized, evaluate it on separate test data that it has not learned from. #line:a6518a072005
+
+<<SetDialogueSpeaker You>>
+You: So we explore the clean data, create useful features, train the model, and then evaluate it on unseen data. #line:97be8360a60d
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. If the model meets the evaluation requirements, it can move into operation. #line:420e3ed1611b
+<<TeachFullScreenStep bigdata_pipeline_deploy_monitor>>
+Chris: Deployment makes the model available to produce predictions or support decisions with new data. #line:77be2e40d5a8
+Chris: The pipeline does not end at deployment. Monitor the incoming data and the model’s performance because real operating conditions can change. #line:81a044b1360e
+Chris: If performance declines, investigate the cause, update the data or model, and evaluate it again before redeployment. #line:3ef74f612af8
+
+<<SetDialogueSpeaker You>>
+You: The complete pipeline is collection, clean, store, explore, engineer features, train, evaluate, deploy, and monitor. #line:fd89010e1874
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. Each stage needs something from the one before it. Think about what must be ready, and what you need to check before deployment. #line:e57e4abd1bce
+===
+title: Room_BigData_Topic_6_Comparison
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Before choosing a model, be clear about what you want it to produce.
+Chris: Choose the model from the output you need: a number, one known category, or groups discovered without predefined labels.
+<<TeachFullScreenStep bigdata_task_regression>>
+Chris: If we want to use input features to predict a continuous numerical value, regression is suitable. #line:9d6735f967d5
+Chris: Regression is supervised, so each training example pairs its inputs with the correct numeric target. #line:23dee46a463c
+
+<<TeachFullScreenStep bigdata_task_classification>>
+<<SetDialogueSpeaker Chris>>
+Chris: If we want to use input features to decide which known label or category a record belongs to, classification is suitable. #line:907d91582e73
+Chris: Classification is supervised. Each training example includes the correct category, allowing the model to learn how the known categories differ. #line:6a71967a7078
+Chris: In the single-label task shown here, the model returns one category from the defined set. It chooses one category rather than producing a number or returning all categories. #line:16a41a77b29f
+<<TeachFullScreenStep bigdata_task_clustering>>
+<<SetDialogueSpeaker Chris>>
+Chris: If we have input records with no target labels and want to discover which records are similar, clustering is suitable. It outputs groups and is unsupervised. #line:c87ffffef016
+
+Chris: The groups are discovered from patterns in the input data. Their meaning is not predefined, so people must interpret them afterward. #line:bf12630ad789
+
+<<SetDialogueSpeaker You>>
+You: Regression predicts a number and classification predicts a known label. Both are supervised and need labeled data, while clustering finds groups without labels and is unsupervised. #line:d698bd85ddcb
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. To choose a suitable model, first identify the required output and then check whether a target is available. #line:6d92cab188ab
+<<TeachFullScreenStep bigdata_task_comparison>>
+Chris: Start with the required output: use regression for a continuous number, classification for a known label or category, and clustering for discovered groups. #line:fcd78b1e6347
+Chris: Then match the problem: estimate a quantity with regression, assign a known category with classification, or discover similarity structure with clustering. #line:dc905a920a41
+Chris: Next check the training target: regression requires a numeric target, classification requires a category target, and clustering requires no target label. #line:a56e95e0f4aa
+Chris: Therefore, regression and classification are supervised, while clustering is unsupervised. #line:64bb0d30cb89
+Chris: The practical rule is simple: predict a number, choose one known category, or find groups in unlabeled data. #line:de9b92fb8973
+
+<<SetDialogueSpeaker You>>
+You: Regression predicts a number, classification predicts a label, and clustering finds groups. The first two are supervised, while clustering is unsupervised. #line:e743100f2b84
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. Now use the output you need and the labels you have to decide whether the problem calls for regression, classification, or clustering. #line:2dc6e5be50f4
+===
+
+title: Room_BigData_Topic_7_XGBoost
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Once the required output identifies a regression task, the next step is to compare three numeric-prediction models.
+Chris: The first screen shows Linear Regression as an explainable fitted relationship, including its coefficient, residual, strength, and limitation.
+<<TeachFullScreenStep bigdata_regression_linear>>
+Chris: Linear Regression fits a line or linear surface, such as energy equals an intercept plus a slope multiplied by motor speed. This is the familiar form y equals m times x plus c. #line:bcc683bd9b33
+Chris: The slope describes the fitted change in energy as motor speed changes. A residual is the observed value minus the predicted value. #line:6aac9f6ef625
+
+<<SetDialogueSpeaker You>>
+You: It is useful when the relationship is approximately linear and an understandable coefficient matters. #line:175763be3aa7
+
+<<SetDialogueSpeaker Chris>>
+Chris: More flexible tree models handle nonlinear structure differently. Random Forest builds many trees from randomized samples and feature choices. #line:3f7f0f7c69bc
+<<TeachFullScreenStep bigdata_regression_forest>>
+Chris: The same new record passes through every tree. Each tree was trained from a different bootstrap sample and random feature choices, so the trees can make varied numeric predictions. #line:809c26f6378e
+Chris: Regression takes their arithmetic mean. The screen averages 498, 505, and 502 grams to produce 501.7 grams. This often handles nonlinear interactions robustly, though it is less transparent than one linear equation. #line:3c7c03326af8
+
+<<SetDialogueSpeaker You>>
+You: The strength comes from combining varied trees rather than trusting one tree. #line:6da8777b5e4d
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. Extreme Gradient Boosting, commonly called XGBoost, also combines trees, but adds them sequentially to correct the current ensemble. #line:57e4836cb2ea
+<<TeachFullScreenStep bigdata_regression_xgboost>>
+Chris: In this simplified example, successive trees add corrections that move the prediction from 480 grams toward the 500-gram target, ending at 499 grams. #line:7fbc17b5250e
+Chris: This can be powerful, but tuning and overfitting still matter. #line:af8c7eddc10d
+
+<<SetDialogueSpeaker You>>
+You: Random Forest aggregates randomized trees; Extreme Gradient Boosting builds a boosted sequence that corrects the current ensemble. #line:398889251049
+
+<<SetDialogueSpeaker Chris>>
+Chris: That construction difference is the focus of the next check: compare randomized averaging in Random Forest with sequential correction in Extreme Gradient Boosting. #line:99a911e2d750
+===
+
+title: Room_BigData_Topic_7_Metrics
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Choosing a regression model is not enough. Next, let's examine the evidence used to judge its numeric predictions.
+Chris: The next screen compares mean absolute error, root mean squared error, and the coefficient of determination by formula and interpretation.
+<<TeachFullScreenStep bigdata_regression_metrics>>
+Chris: On the formulas, y with index i is an observed value, y with a prediction mark is its predicted value, y with a bar is the observed mean, and n is the number of records. #line:96d7ae0154e5
+Chris: Mean absolute error takes each absolute prediction miss and averages them. Root mean squared error squares the misses, averages them, and takes the square root, so larger misses receive more weight. #line:f3fb4670c0bd
+Chris: Both error measures use the same unit as the target. The coefficient of determination compares the model with predicting the observed mean; it is unitless, is not percentage accuracy, and can be below zero. #line:bfca505fb072
+
+<<SetDialogueSpeaker You>>
+You: The metric should match how costly large numeric misses are. #line:c5e6ebbaf6ad
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. Complete the next check by identifying a valid regression metric and what its calculation emphasizes. #line:0e0a0ceb8f10
+===
+
+title: Room_BigData_Topic_8_Logistic
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Regression metrics describe numeric prediction errors. The next topic is classification, beginning with Logistic Regression.
+Chris: Classification decides among defined labels, and despite its name, Logistic Regression is a classifier.
+<<TeachFullScreenStep bigdata_classification_logistic>>
+Chris: It produces a class probability, then a threshold converts that probability into a label. #line:91ebb388c14d
+
+<<SetDialogueSpeaker You>>
+You: A probability of 0.82 becomes the positive class if the threshold is 0.50. #line:18be057e7cc5
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. Complete the next check by identifying Logistic Regression's classification role and its probability-to-label threshold. #line:99a1af641af1
+===
+
+title: Room_BigData_Topic_8_Trees
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Logistic Regression is one way to classify records. Tree models give us another.
+Chris: Random Forest combines tree votes, while Extreme Gradient Boosting adds boosted trees sequentially.
+<<TeachFullScreenStep bigdata_classification_trees>>
+Chris: A more complex model is not automatically the best choice. If validated performance and constraints are equivalent, explainability can decide. #line:bb8806f93ec4
+
+<<SetDialogueSpeaker You>>
+You: The selection rule includes performance, latency, risk, and the need to explain the result. #line:2e5ad8fc7b40
+
+<<SetDialogueSpeaker Chris>>
+Chris: Apply that condition in the next check, including the stated requirement for explainability. #line:034d87e2ae09
+===
+
+title: Room_BigData_Topic_8_Metrics
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Model choice still needs evidence, so let's examine the metrics used to compare classifiers.
+<<TeachFullScreenStep bigdata_classification_metrics>>
+Chris: Start on the left with the confusion matrix. A true positive is a correctly detected failure, a false positive is a false alert, a false negative is a missed failure, and a true negative is a normal case correctly left unflagged. #line:d4373a41aa3e
+Chris: The example contains 40 true positives, 10 false positives, 40 false negatives, and 910 true negatives. Every metric on the right is calculated from those same four counts. #line:f44b32cea4e2
+Chris: Precision takes the alert view: true positives divided by true positives plus false positives. Here 40 divided by 50 is 0.80, so 80 percent of issued failure alerts were correct. #line:311c2a7c81a8
+Chris: Recall takes the actual-failure view: true positives divided by true positives plus false negatives. Here 40 divided by 80 is 0.50, so only half of the actual failures were detected. #line:c4b5fc5c53cf
+Chris: The F1 score is the F-beta measure with beta equal to one. That value gives precision and recall equal importance and combines them with a harmonic mean, not an arithmetic mean. #line:e588ddbd1dad
+Chris: Its formula is two multiplied by precision multiplied by recall, divided by precision plus recall. The equivalent count formula is two true positives divided by two true positives plus false positives plus false negatives. #line:fa96dad5347d
+Chris: With precision 0.80 and recall 0.50, the F1 score is about 0.62. The harmonic mean stays low when either input is low, so strong precision cannot hide weak recall. #line:22f10c45a75c
+Chris: F1 ranges from 0 to 1, and higher is better. It is useful when missed failures and false alerts both matter, especially when class frequencies are uneven. #line:6ffb667ff7b3
+Chris: F1 is not accuracy and does not directly include true negatives. Always inspect precision, recall, the confusion matrix, and the real cost of each error rather than using F1 alone. #line:51f657369e86
+
+<<SetDialogueSpeaker You>>
+You: Precision evaluates the alerts, recall evaluates the actual failures, and F1 is high only when both are high. #line:0dc04ee87033
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. Complete the next check by identifying valid classification metrics and distinguishing recall's actual-failure view from precision's alert view. #line:301d898c1c84
+===
+
+title: Room_BigData_Topic_8_Imbalance
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Accuracy, precision, recall, and the F1 score describe different parts of classifier performance. Next, let's see why class imbalance can make accuracy misleading.
+<<TeachFullScreenStep bigdata_classification_imbalance>>
+Chris: If failures are 1 percent of the records, predicting Normal every time can reach 99 percent accuracy while failure recall is 0 percent. #line:0d321d2c949e
+
+<<SetDialogueSpeaker You>>
+You: The confusion matrix exposes the missed rare class that overall accuracy hides. #line:1d4d47e20406
+
+<<SetDialogueSpeaker Chris>>
+Chris: Use that evidence in the next check to explain why high accuracy can hide missed rare failures and which rare-class result deserves attention. #line:c2c403ac9b99
+===
+
+title: Room_BigData_Topic_9_Steps
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Classification assumes defined labels. When reliable labels are unavailable, the next topic is clustering with K-Means.
+Chris: K-Means searches for groups in numeric feature data.
+<<TeachFullScreenStep bigdata_kmeans_steps>>
+Chris: First choose K, the number of clusters. Place one center for each cluster, assign every point to its nearest center, #line:91b5c4841931
+Chris: move each center to the mean of its assigned points, and repeat until the result stabilizes. #line:d8fe64846f06
+Chris: Different starting centers can lead to different local solutions, so repeated initializations can be useful. #line:8438b4532b20
+
+<<SetDialogueSpeaker You>>
+You: Assignment and center update form the repeating loop. #line:a2b4eafed6c9
+
+<<SetDialogueSpeaker Chris>>
+Chris: Keep the K-Means loop in mind here: choose centers, assign records, update the means, and repeat. #line:e3a11945460b
+===
+
+title: Room_BigData_Topic_9_Scaling
+---
+<<SetDialogueSpeaker Chris>>
+Chris: K-Means works with distances, so the scale of each feature can change the result.
+<<TeachFullScreenStep bigdata_kmeans_scaling>>
+Chris: On this screen, motor speed ranges from 0 to 10,000 revolutions per minute while oil ratio ranges from 0 to 1. Without scaling, speed can dominate the distance even when both features matter. #line:c5142e29d4ad
+Chris: Fit the scaling rule on training data, then apply the same rule elsewhere. Standardized values are unitless; the original motor speed and oil ratio keep their physical meanings. #line:dc89274c7f40
+
+<<SetDialogueSpeaker You>>
+You: Scaling lets each selected feature contribute on a comparable basis. #line:63b783b31c2b
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. K-Means also requires the number of clusters before it starts. #line:2422707701c4
+<<TeachFullScreenStep bigdata_kmeans_elbow>>
+Chris: The vertical coordinate is the within-cluster sum of squares: the total squared distance from every point to its assigned center. The horizontal coordinate is the candidate number of clusters. #line:9c3c1bb7b6ec
+Chris: Here the bend is near three clusters because later clusters reduce that error much less. The elbow is a heuristic, so domain meaning still has to support the choice. #line:5817d2cb0e3b
+
+<<SetDialogueSpeaker You>>
+You: It is a selection aid, not a guarantee that the groups have business meaning. #line:d465ee5cbc8e
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. Selection of K does not establish the meaning of a group. A small cluster with unusual measurements is only a lead for investigation. #line:41e9a021574b
+<<TeachFullScreenStep bigdata_kmeans_interpretation>>
+Chris: Check the records, sensors, operating context, and repeatability before calling the cluster a fault. #line:2e8ca6beacd0
+
+<<SetDialogueSpeaker You>>
+You: Clustering reveals a pattern; engineering evidence determines what the pattern means. #line:159ed2ec731f
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. Complete the next check by identifying why scaling is required when numeric features have very different ranges. #line:2945642d6cff
+===
+
+title: Room_BigData_Topic_10_Overfitting
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Scaling and cluster selection can produce candidate patterns, but trustworthy conclusions still require evidence from unseen data. Let's examine how to obtain it.
+Chris: The first screen separates repeated development tuning from the one-time held-out test, then carries the frozen model into deployment and monitoring.
+<<TeachFullScreenStep bigdata_evaluation_honest>>
+Chris: Reserve 200 of the 1,000 labeled records before fitting. Use only the other 800 records for development and rotating training and validation folds. #line:c8c7018142c8
+Chris: The allowed loop is inside those 800 development records: try a candidate setting, cross-validate it, adjust the setting from validation results, and repeat. After selection, refit on all 800 development records and freeze the complete pipeline. #line:3225117f5341
+Chris: Run that frozen pipeline on the 200 untouched test records once to obtain the final unbiased metrics. The red return path is explicitly forbidden: held-out test results must not flow back into the orange validation-and-tuning loop. #line:e7269e92c48e
+Chris: If the held-out result is disappointing, record the finding and begin a clearly separated new development cycle with a fresh final evaluation plan. Repeatedly adjusting the same pipeline against the same test records would turn them into development information. #line:8b73b5f6b59d
+Chris: After deployment, predict future records and log outcomes and response time while monitoring drift, data quality, and performance. #line:32db46fa08cb
+
+<<SetDialogueSpeaker You>>
+You: Development validation may guide several tuning attempts; the sealed test is used only after the pipeline is frozen and does not feed that loop. #line:6f9b88da3200
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. The evidence reported at that test must match the task and business risk. #line:aa5b79f1cb6c
+<<TeachFullScreenStep bigdata_evaluation_metric_selection>>
+Chris: Regression can use mean absolute error, root mean squared error, or the coefficient of determination. #line:494b15bdd8b9
+Chris: Imbalanced classification may emphasize recall, precision, the F1 score, and the confusion matrix. #line:9db082a5fd11
+Chris: Clustering uses silhouette, stability, and domain judgment. #line:51185f4fc5e9
+
+<<SetDialogueSpeaker You>>
+You: No single metric proves every kind of model useful. #line:e1060be756e6
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. Honest test data and suitable metrics reveal whether the model generalizes. 
+<<TeachFullScreenStep bigdata_evaluation_overfitting>>
+Chris: Another problem is overfitting. Overfitting appears when training performance is excellent but unseen performance is much worse. #line:e894f32b3ce3
+
+Chris: Cross-validation, regularization, a simpler model, or more representative data can improve generalization. #line:bc2b42cf01db
+
+<<SetDialogueSpeaker You>>
+You: The goal is not to memorize the training records; it is to perform reliably on new ones. #line:ac7a10ea76a7
+
+<<SetDialogueSpeaker Chris>>
+Chris: A more complex model still has to work on new data. Validation helps us judge whether that complexity is useful. #line:410749063454
+===
+
+title: Room_BigData_Topic_11_Requirement
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Suppose we want an early warning of a machine failure. What would make that goal something we can test?
+<<TeachFullScreenStep bigdata_requirements_measurable>>
+Chris: Suppose maintenance needs enough warning to prevent an unexpected stop. We first agree on exactly what counts as a machine failure and require the prediction at least 24 hours before that failure occurs. #line:25e84b19c697
+Chris: The prediction may use approved sensor and maintenance fields, but only information that is already available at the moment the prediction is made. #line:44347d3e4d4d
+Chris: The model passes only if it catches at least 90 percent of real failures while the false-positive rate stays at 5 percent or below. Both limits must hold. #line:1c92ae239676
+Chris: We measure that on a later period of production records whose real outcomes are known. Those records come after the training period and are never used for training or tuning; they must also cover enough machines and real failure cases. #line:9a66f223ce5d
+Chris: If a prediction meets the alert rule, the system must notify maintenance within five minutes so someone can inspect the machine. #line:33935b6de2e0
+
+<<SetDialogueSpeaker You>>
+You: Then the requirement tells us what success looks like, how we will prove it fairly, and what maintenance will actually do with the prediction. #line:0f329cea6f50
+
+<<SetDialogueSpeaker Chris>>
+Chris: Could someone test this requirement and agree on whether it passed? Look for the measures and conditions that make that possible. #line:6cefe0fd413c
+===
+
+title: Room_BigData_Topic_11_Tools
+---
+<<SetDialogueSpeaker Chris>>
+Chris: A measurable success condition is important, but choosing the right tools to store and process the data is equally important.
+Chris: The next screen shows how data scale, structure, relationship paths, target type, and label availability guide the choice of storage, processing, database, and modeling tools.
+
+<<TeachFullScreenStep bigdata_requirements_tool_selection>>
+Chris: The Hadoop Distributed File System provides cluster-scale distributed storage, while Apache Spark provides parallel processing. #line:81f3a28cb3eb
+Chris: A relational database fits stable tables and exact joins, #line:8d0472ae550c
+Chris: while a graph database fits relationship paths. #line:aac5c259e2af
+Chris: For modeling, regression predicts a known numeric target, classification predicts a known category or probability, and K-Means discovers groups when target labels are unavailable. #line:b13ea949bc9f
+
+<<SetDialogueSpeaker You>>
+You: A familiar technology name is not enough; its role must match the problem. #line:47441b9a6339
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. Let the problem guide the tool. Check the data's scale, shape, and relationships, then the target you need and the labels you have. #line:bf6ab17f3e06
+===
+
+title: Room_BigData_Final_System
+---
+<<SetDialogueSpeaker Chris>>
+Chris: For the last task, let's follow how these parts work together in a batch system.
+Chris: The next screen shows one valid batch flow from data sources through the Hadoop Distributed File System, Apache Spark, a serving database, a model, and a dashboard or action.
+<<TeachFullScreenStep bigdata_system_final_intro>>
+Chris: Here, we store the source data across machines, process it, and pass it through a serving database and model to support an action. #line:2dbf8c1ca16d
+Chris: This is one useful reference path, not the only architecture used by every Big Data system. #line:5be950797b37
+
+<<SetDialogueSpeaker You>>
+You: The exercise checks the roles and data flow without turning this lab into the later project stages. #line:d97da11ef250
+
+<<SetDialogueSpeaker Chris>>
+Chris: Correct. Use the component roles and data flow in this last task. Afterwards, press Continue and we'll go over what this room covered. #line:32d2b35089eb
+===
+
+title: Room_BigData_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Welcome to the analytics center, {$playerDisplayName}. Good timing to ask where you are in the training path. #line:tts_name_bigdata_return
+Chris: What would you like to do here?
+<<SetDialogueSpeaker You>>
+-> I am ready to start in the Big Data lab.
+    You: I am ready to start in the Big Data lab.
+    <<SetDialogueSpeaker Chris>>
+    Chris: I cannot open the Big Data lab for you yet.
+    Chris: The record shows your onboarding knowledge check has not been confirmed.
+    <<SetDialogueSpeaker You>>
+    You: I should finish the onboarding assessment and get the result recorded first.
+    <<SetDialogueSpeaker Chris>>
+    Chris: Exactly. Once Marry has confirmed that result, come back and we will start working with the data pipeline.
+    <<SetNextInstruction GameManager "Return to Nick, complete the onboarding knowledge check, then ask Marry to confirm the result before starting Big Data.">>
+-> I want to check what I need before this lab.
+    You: I want to check what I need before this lab.
+    <<SetDialogueSpeaker Chris>>
+    Chris: Finish Nick's onboarding knowledge check first, then ask Marry to confirm the result.
+    Chris: After that, the analytics work will be ready for you.
+    <<SetNextInstruction GameManager "Return to Nick, complete the onboarding knowledge check, then ask Marry to confirm the result before starting Big Data.">>
+===
+
+title: Room_BigData_DailyReportPending
+---
+<<SetDialogueSpeaker Chris>>
+Chris: Hold on. Your record already has today's completed concept-lab report: {$pendingConceptRoomName}. #line:tts_pending_big_data_report
+Chris: Before we start {$pendingConceptRoomCurrentName}, Marry needs to review that report at the results desk and sign off the day if it is ready. #line:tts_pending_big_data_review
+<<SetDialogueSpeaker You>>
+You: So I should go back to Marry first?
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. Press ESC to return to the lab area, check in with Marry, and come back after the next working-day transition for another concept lab.
+<<SetNextInstruction GameManager "{$pendingConceptRoomInstruction}">>
+===
+
+title: Room_BigData_Close
+---
+<<SetDialogueSpeaker You>>
+You: We've looked at the different analytics tasks and models, and followed data through a batch system.
+
+<<SetDialogueSpeaker Chris>>
+Chris: Choosing a data tool starts with knowing what you need it to do.
+
+<<SetDialogueSpeaker You>>
+You: I can also see why a model result is only useful when the data, evaluation metric, and requirement are all clear.
+
+<<SetDialogueSpeaker Chris>>
+Chris: Exactly. You have completed the Big Data concept training in this lab.
+Chris: Regression, classification, clustering, Hadoop, Spark, and databases are tools for different data questions.
+<<if $conceptRoomIsRevision>>
+Chris: We'll save your revision after this conversation. Your earlier sign-off will still count.
+Chris: Press ESC to return to the lab area and continue your current internship assignment.
+<<else>>
+Chris: Press ESC to return to the lab area, then find Marry at the results desk for your lab report.
+<<endif>>
+===
+
+title: ConceptRoom_MultipleChoiceQuestion
+---
+<<declare $conceptChoiceMentorName = "Mike" as String>>
+<<declare $conceptChoiceQuestionLine = "" as String>>
+<<declare $conceptChoiceOptionA = "" as String>>
+<<declare $conceptChoiceOptionB = "" as String>>
+<<declare $conceptChoiceOptionC = "" as String>>
+<<declare $conceptChoiceOptionD = "" as String>>
+<<declare $conceptChoiceOptionAId = "" as String>>
+<<declare $conceptChoiceOptionBId = "" as String>>
+<<declare $conceptChoiceOptionCId = "" as String>>
+<<declare $conceptChoiceOptionDId = "" as String>>
+<<declare $conceptChoiceAnswerA = "" as String>>
+<<declare $conceptChoiceAnswerB = "" as String>>
+<<declare $conceptChoiceAnswerC = "" as String>>
+<<declare $conceptChoiceAnswerD = "" as String>>
+<<declare $conceptChoiceSelected = "" as String>>
+<<declare $conceptChoicePassed = false as Bool>>
+<<declare $conceptChoiceLocked = false as Bool>>
+<<declare $conceptChoiceFeedbackLine = "" as String>>
+<<declare $conceptChoiceScoreLine = "" as String>>
+<<declare $conceptChoiceCorrectLine = "" as String>>
+<<declare $conceptChoiceRetryLine = "" as String>>
+<<if $conceptChoiceMentorName == "Emily">>
+<<SetDialogueSpeaker Emily>>
+<<elseif $conceptChoiceMentorName == "Jim">>
+<<SetDialogueSpeaker Jim>>
+<<elseif $conceptChoiceMentorName == "Chris">>
+<<SetDialogueSpeaker Chris>>
+<<else>>
+<<SetDialogueSpeaker Mike>>
+<<endif>>
+{$conceptChoiceQuestionLine} #line:tts_choice_question
+<<SetDialogueSpeaker You>>
+-> You: {$conceptChoiceOptionA}
+    You: {$conceptChoiceAnswerA} #line:tts_choice_answer_a
+    <<set $conceptChoiceSelected = $conceptChoiceOptionAId>>
+-> You: {$conceptChoiceOptionB}
+    You: {$conceptChoiceAnswerB} #line:tts_choice_answer_b
+    <<set $conceptChoiceSelected = $conceptChoiceOptionBId>>
+-> You: {$conceptChoiceOptionC}
+    You: {$conceptChoiceAnswerC} #line:tts_choice_answer_c
+    <<set $conceptChoiceSelected = $conceptChoiceOptionCId>>
+-> You: {$conceptChoiceOptionD}
+    You: {$conceptChoiceAnswerD} #line:tts_choice_answer_d
+    <<set $conceptChoiceSelected = $conceptChoiceOptionDId>>
+===
+
+title: ConceptRoom_MultipleChoiceFeedback
+---
+<<if $conceptChoiceMentorName == "Emily">>
+<<SetDialogueSpeaker Emily>>
+<<elseif $conceptChoiceMentorName == "Jim">>
+<<SetDialogueSpeaker Jim>>
+<<elseif $conceptChoiceMentorName == "Chris">>
+<<SetDialogueSpeaker Chris>>
+<<else>>
+<<SetDialogueSpeaker Mike>>
+<<endif>>
+{$conceptChoiceFeedbackLine} #line:tts_choice_feedback
+<<if $conceptChoicePassed>>
+{$conceptChoiceScoreLine} #line:tts_choice_score
+<<elseif $conceptChoiceLocked>>
+{$conceptChoiceCorrectLine} #line:tts_choice_correct
+<<else>>
+{$conceptChoiceRetryLine} #line:tts_choice_retry
+<<endif>>
+===
+
+title: ConceptRoom_MiniGameFeedback
+---
+<<declare $conceptMiniGameMentorName = "Mike" as String>>
+<<declare $conceptMiniGameSubmissionLine = "" as String>>
+<<declare $conceptMiniGameFeedbackLine = "" as String>>
+<<SetDialogueSpeaker You>>
+You: {$conceptMiniGameSubmissionLine} #line:tts_minigame_submission
+<<if $conceptMiniGameMentorName == "Emily">>
+<<SetDialogueSpeaker Emily>>
+<<elseif $conceptMiniGameMentorName == "Jim">>
+<<SetDialogueSpeaker Jim>>
+<<elseif $conceptMiniGameMentorName == "Chris">>
+<<SetDialogueSpeaker Chris>>
+<<else>>
+<<SetDialogueSpeaker Mike>>
+<<endif>>
+{$conceptMiniGameFeedbackLine} #line:tts_minigame_feedback
+===
+
+title: ConceptRoom_Result
+---
+<<declare $conceptRoomId = "" as String>>
+<<declare $conceptRoomName = "" as String>>
+<<declare $conceptRoomScore = 0 as Number>>
+<<declare $conceptRoomMaxScore = 0 as Number>>
+<<declare $conceptRoomFeedback = "" as String>>
+<<declare $conceptRoomReviewFocus = "" as String>>
+<<declare $conceptRoomBadgeUnlocked = false as Bool>>
+<<declare $conceptRoomPreviouslySignedOff = false as Bool>>
+<<declare $conceptRoomNewSignOff = false as Bool>>
+<<declare $completedConceptRoomCount = 0 as Number>>
+<<declare $remainingConceptRooms = "" as String>>
+<<declare $allConceptRoomsComplete = false as Bool>>
+<<declare $mechatronicsComplete = false as Bool>>
+<<declare $iotComplete = false as Bool>>
+<<declare $cpsComplete = false as Bool>>
+<<declare $bigDataComplete = false as Bool>>
+<<LoadLatestConceptRoomResult>>
+<<SetDialogueSpeaker Marry>>
+<<if $conceptRoomFeedback == "">>
+Marry: I do not have a concept-lab report from you yet.
+Marry: Complete one of the concept understanding labs first, then come back to me and I can review the result with you.
+<<else>>
+Marry: Here is your report for the lab you just completed.
+Marry: {$conceptRoomName} score: {$conceptRoomScore} / {$conceptRoomMaxScore}. #line:tts_concept_score
+Marry: {$conceptRoomFeedback} #line:tts_concept_feedback
+Marry: {$conceptRoomReviewFocus} #line:tts_concept_review_focus
+<<if $conceptRoomPreviouslySignedOff>>
+Marry: I already signed off {$conceptRoomName} earlier in your internship record. #line:tts_concept_signed
+<<if $conceptRoomBadgeUnlocked>>
+Marry: Your transcript now shows this latest full learning result and its review needs. Your historical best score is shown separately and still counts toward your official total.
+<<else>>
+Marry: Your transcript shows this latest result. Your earlier sign-off and best official score are kept. You can revisit the weak submodules or complete the lab again later.
+<<endif>>
+Marry: You do not need to wait for tomorrow for this review. Continue with your current main assignment when you are ready.
+<<RefreshInternshipGuidance GameManager>>
+<<if $allConceptRoomsComplete>>
+<<StartBlink ExitTrigger>>
+<<else>>
+<<if $mechatronicsComplete == false>>
+<<StartBlink EnterMechantronicsRoomTrigger>>
+<<endif>>
+<<if $iotComplete == false>>
+<<StartBlink EnterIoTRoomTrigger>>
+<<endif>>
+<<if $cpsComplete == false>>
+<<StartBlink EnterCPSRoomTrigger>>
+<<endif>>
+<<if $bigDataComplete == false>>
+<<StartBlink EnterBigDataRoomTrigger>>
+<<endif>>
+<<endif>>
+<<else>>
+<<if $conceptRoomBadgeUnlocked == false>>
+Marry: I cannot sign off this concept understanding result yet.
+Marry: You can go back to {$conceptRoomName} and try it again, or you can choose another concept lab that is still waiting for sign-off. #line:tts_concept_retry
+Marry: This report will stay in review status until you bring me a stronger attempt.
+Marry: Current labs still waiting for sign-off: {$remainingConceptRooms}. #line:tts_concept_waiting
+<<SetNextInstruction GameManager "Redo {$conceptRoomName}, or choose another unsigned concept lab: {$remainingConceptRooms}.">>
+<<if $mechatronicsComplete == false>>
+<<StartBlink EnterMechantronicsRoomTrigger>>
+<<endif>>
+<<if $iotComplete == false>>
+<<StartBlink EnterIoTRoomTrigger>>
+<<endif>>
+<<if $cpsComplete == false>>
+<<StartBlink EnterCPSRoomTrigger>>
+<<endif>>
+<<if $bigDataComplete == false>>
+<<StartBlink EnterBigDataRoomTrigger>>
+<<endif>>
+<<else>>
+Marry: This result is strong enough for me to sign off.
+Marry: If you want a formal record, you can go to the library printer in the main office and print the current concept-lab transcript.
+Marry: If you'd like a certificate for this module, just drop by HR and see Sofia.
+Marry: There's no rush. She can give it to you later, even after your internship.
+<<if $allConceptRoomsComplete>>
+Marry: That completes your first week of concept training.
+Marry: Enjoy the weekend. Next Monday, you will join the team project and begin with Project Introduction.
+Marry: You have completed all four concept labs. After the transition, enter the project area and begin Project Introduction.
+<<RefreshInternshipGuidance GameManager>>
+<<RequestBlinkInScene GameSceneProject EnterProjectIntroductionTrigger>>
+<<EndInternshipDay project_start>>
+<<else>>
+Marry: I will sign off today's concept training record. Tomorrow, choose another remaining concept lab and keep building your Industry 4.0 foundation.
+Marry: You can choose the order yourself. Remaining concepts: {$remainingConceptRooms}. #line:tts_concept_remaining
+<<RefreshInternshipGuidance GameManager>>
+<<if $mechatronicsComplete == false>>
+<<RequestBlinkInScene GameScene2 EnterMechantronicsRoomTrigger>>
+<<endif>>
+<<if $iotComplete == false>>
+<<RequestBlinkInScene GameScene2 EnterIoTRoomTrigger>>
+<<endif>>
+<<if $cpsComplete == false>>
+<<RequestBlinkInScene GameScene2 EnterCPSRoomTrigger>>
+<<endif>>
+<<if $bigDataComplete == false>>
+<<RequestBlinkInScene GameScene2 EnterBigDataRoomTrigger>>
+<<endif>>
+<<EndInternshipDay concept_training_continue>>
+<<endif>>
+<<endif>>
+<<endif>>
+<<endif>>
+===

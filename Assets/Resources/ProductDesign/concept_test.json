@@ -1,0 +1,1623 @@
+{
+  "contentVersion": 2,
+  "taskId": "concept_test_luggage",
+  "projectTitle": "Luggage Handling System for Airports",
+  "projectContext": "Verify the adopted concept from Concept Development, then diagnose an unexpected tracking failure under peak operation.",
+  "adoptedConceptName": "Concept C: Balanced Hybrid Feedback System",
+  "instruction": "Build a requirement verification plan, review the verification matrix, run the planned tests, then diagnose a system failure.",
+  "failureIntroTitle": "System event",
+  "failureIntroText": "During a new peak-hour run, passenger tracking updates disappear for some bags even though baggage throughput remains normal.\n\nUse the function model and test evidence to diagnose where the failure occurs, identify the root cause, choose a fix, and re-test.",
+  "finalConclusion": "The concept satisfied the planned requirement tests. The later failure came from tracking event queue priority under peak load, so the verified concept needed a targeted synchronization fix rather than a complete redesign.",
+  "requirements": [
+    {
+      "requirementId": "req_peak_bags_per_hour",
+      "displayId": "R1",
+      "priority": "Minimum Requirement",
+      "label": "Process baggage during peak operation",
+      "threshold": "at least 3,000 bags/hour with 0.8 m spacing for 99% of consecutive bags",
+      "correctObjectiveId": "obj_peak_flow",
+      "correctMethodId": "method_peak_flow_validation",
+      "correctMetricId": "metric_peak_throughput_spacing",
+      "correctPassCriteriaId": "criteria_peak_3000_spacing_99",
+      "testResult": "Peak-flow result: the DC belt backbone with encoder control processes 3,150 bags/hour; 99.5% of consecutive bags maintain at least 0.8 m spacing.",
+      "status": "Pass",
+      "passFeedback": "The peak-load test measures both required throughput and consecutive-bag spacing under the specified operating condition.",
+      "inconclusiveFeedback": "The selected plan does not prove both peak throughput and the required baggage spacing coverage.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_peak_flow",
+          "label": "Verify peak baggage throughput and controlled spacing.",
+          "shortLabel": "Peak throughput + spacing"
+        },
+        {
+          "optionId": "obj_status_visibility",
+          "label": "Verify passenger-visible status delivery after checkpoints.",
+          "shortLabel": "Passenger status updates"
+        },
+        {
+          "optionId": "obj_access_safety",
+          "label": "Verify safe motion behavior during authorized access.",
+          "shortLabel": "Safe access + restart"
+        },
+        {
+          "optionId": "obj_bottleneck_ranking",
+          "label": "Verify the weekly ranking of recurring transfer bottlenecks.",
+          "shortLabel": "Weekly bottleneck ranking"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_peak_flow_validation",
+          "label": "Run the defined peak-load stream and measure completed transfers and consecutive-bag spacing.",
+          "shortLabel": "Peak-load transfer + spacing test"
+        },
+        {
+          "optionId": "method_checkpoint_latency",
+          "label": "Generate confirmed checkpoint events and time passenger-facing updates.",
+          "shortLabel": "Checkpoint-to-screen timing"
+        },
+        {
+          "optionId": "method_access_interlock_drill",
+          "label": "Open authorized access states and attempt motion and restart commands.",
+          "shortLabel": "Access + restart attempts"
+        },
+        {
+          "optionId": "method_rolling_bottleneck_analysis",
+          "label": "Analyze 30 days of delay and jam records and compare the weekly top-three ranking.",
+          "shortLabel": "30-day records + weekly ranking"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_peak_throughput_spacing",
+          "label": "Bags processed per hour and percent of consecutive bags with at least 0.8 m spacing.",
+          "shortLabel": "Bags/hour + spacing coverage"
+        },
+        {
+          "optionId": "metric_checkpoint_update_coverage",
+          "label": "Percent of confirmed checkpoint updates shown within the latency limit.",
+          "shortLabel": "Updates within time limit (%)"
+        },
+        {
+          "optionId": "metric_access_restart_compliance",
+          "label": "Unsafe motion count and compliant restart sequence rate.",
+          "shortLabel": "Unsafe motion + restart compliance"
+        },
+        {
+          "optionId": "metric_bottleneck_rank_match",
+          "label": "Weekly top-three rank match using the required history window.",
+          "shortLabel": "Weekly top-three rank match"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_peak_3000_spacing_99",
+          "label": "At least 3,000 bags/hour and at least 0.8 m spacing for 99% of consecutive bags.",
+          "shortLabel": "≥3,000 bags/h; ≥0.8 m for 99%"
+        },
+        {
+          "optionId": "criteria_status_99_within_30",
+          "label": "At least 99% of confirmed checkpoint updates appear within 30 seconds.",
+          "shortLabel": "≥99% of updates within 30 s"
+        },
+        {
+          "optionId": "criteria_access_safe_restart",
+          "label": "Motion stays stopped during access and every restart follows secure-area confirmation and authorization.",
+          "shortLabel": "Stopped; secure + authorized restart"
+        },
+        {
+          "optionId": "criteria_weekly_top_three_30_days",
+          "label": "A top-three bottleneck ranking is produced weekly from the previous 30 days.",
+          "shortLabel": "Weekly top three; 30-day history"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r01",
+      "illustrationTitle": "Peak baggage movement",
+      "illustrationDescription": "A series of bags moves along a conveyor. The diagram identifies the flow direction and the space between consecutive bags without showing a test result.",
+      "resultMetrics": [
+        {
+          "label": "Peak throughput",
+          "targetText": "At least 3,000 bags/hour",
+          "observedText": "3,150 bags/hour",
+          "scopeText": "Defined peak-load baggage stream"
+        },
+        {
+          "label": "Consecutive-bag spacing",
+          "targetText": "At least 0.8 m for 99% of consecutive bags",
+          "observedText": "99.5% maintain at least 0.8 m",
+          "scopeText": "Spacing and throughput must both satisfy the requirement"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_weekly_bottleneck_analysis",
+      "displayId": "R2",
+      "priority": "Desired Demand",
+      "label": "Rank recurring transfer bottlenecks",
+      "threshold": "rank three transfer points every week using the previous 30 days of delay and jam data",
+      "correctObjectiveId": "obj_bottleneck_ranking",
+      "correctMethodId": "method_rolling_bottleneck_analysis",
+      "correctMetricId": "metric_bottleneck_rank_match",
+      "correctPassCriteriaId": "criteria_weekly_top_three_30_days",
+      "testResult": "Bottleneck analysis: Spark combines validated SQL events and NoSQL jam records into a weekly top-three ranking from the previous 30 days; all three locations match the reference in 12 validation runs.",
+      "status": "Pass",
+      "passFeedback": "The analysis uses the required 30-day evidence window, weekly cadence, and top-three transfer-point output.",
+      "inconclusiveFeedback": "The selected plan does not verify a weekly top-three ranking from the required 30-day delay and jam history.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_bottleneck_ranking",
+          "label": "Verify the weekly ranking of recurring transfer bottlenecks.",
+          "shortLabel": "Weekly bottleneck ranking"
+        },
+        {
+          "optionId": "obj_peak_flow",
+          "label": "Verify peak baggage throughput and controlled spacing.",
+          "shortLabel": "Peak throughput + spacing"
+        },
+        {
+          "optionId": "obj_failure_warning",
+          "label": "Verify advance equipment-failure warning quality.",
+          "shortLabel": "Advance failure warnings"
+        },
+        {
+          "optionId": "obj_delay_guidance",
+          "label": "Verify timely cause and next-step guidance for recognized delays.",
+          "shortLabel": "Timely delay guidance"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_rolling_bottleneck_analysis",
+          "label": "Analyze 30 days of validated delay and jam records and compare each weekly top-three result with a reference.",
+          "shortLabel": "30-day records + weekly ranking"
+        },
+        {
+          "optionId": "method_peak_flow_validation",
+          "label": "Run the defined peak-load stream and measure completed transfers and spacing.",
+          "shortLabel": "Peak-load transfer + spacing test"
+        },
+        {
+          "optionId": "method_failure_warning_holdout",
+          "label": "Evaluate failure warnings on new labeled data kept separate from training.",
+          "shortLabel": "New labeled warning-test data"
+        },
+        {
+          "optionId": "method_delay_guidance_cases",
+          "label": "Inject recognized delay cases and time the displayed cause and next action.",
+          "shortLabel": "Injected delay + guidance timing"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_bottleneck_rank_match",
+          "label": "Weekly top-three rank match using the previous 30 days of delay and jam data.",
+          "shortLabel": "Weekly top-three rank match"
+        },
+        {
+          "optionId": "metric_peak_throughput_spacing",
+          "label": "Bags processed per hour and consecutive-bag spacing coverage.",
+          "shortLabel": "Bags/hour + spacing coverage"
+        },
+        {
+          "optionId": "metric_warning_quality",
+          "label": "Warning horizon, recall, and false-alarm rate on new data.",
+          "shortLabel": "Lead time + recall + false alarms"
+        },
+        {
+          "optionId": "metric_delay_guidance_coverage",
+          "label": "Percent of recognized delays with timely cause and next-step guidance.",
+          "shortLabel": "Timely cause + next step (%)"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_weekly_top_three_30_days",
+          "label": "Rank three transfer points every week using the previous 30 days of delay and jam data.",
+          "shortLabel": "Weekly top three; 30-day history"
+        },
+        {
+          "optionId": "criteria_peak_3000_spacing_99",
+          "label": "At least 3,000 bags/hour and at least 0.8 m spacing for 99% of consecutive bags.",
+          "shortLabel": "≥3,000 bags/h; ≥0.8 m for 99%"
+        },
+        {
+          "optionId": "criteria_warning_24h_90_5",
+          "label": "Warn at least 24 hours early with at least 90% recall and no more than 5% false alarms on new data.",
+          "shortLabel": "≥24 h; recall ≥90%; false alarms ≤5%"
+        },
+        {
+          "optionId": "criteria_delay_guidance_60s_95",
+          "label": "Show a cause and next step within 60 seconds for at least 95% of recognized delays.",
+          "shortLabel": "Cause + next step: ≥95% in 60 s"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r02",
+      "illustrationTitle": "Transfer-point operating records",
+      "illustrationDescription": "Delay and jam event records are associated with labeled baggage transfer points. A weekly report has three ranked positions, with no invented location rankings or measured counts.",
+      "resultMetrics": [
+        {
+          "label": "History and reporting cadence",
+          "targetText": "Weekly ranking using the previous 30 days",
+          "observedText": "Weekly report from 30-day delay and jam history",
+          "scopeText": "Validated SQL events combined with NoSQL jam records"
+        },
+        {
+          "label": "Top-three ranking",
+          "targetText": "Rank three recurring transfer bottlenecks",
+          "observedText": "All three locations match the reference in 12 validation runs",
+          "scopeText": "Weekly top-three results compared against the reference"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_status_update_30_seconds",
+      "displayId": "R3",
+      "priority": "Minimum Requirement",
+      "label": "Update passenger-visible baggage status after each checkpoint",
+      "threshold": "99% of confirmed checkpoint updates shown within 30 seconds",
+      "correctObjectiveId": "obj_status_visibility",
+      "correctMethodId": "method_checkpoint_latency",
+      "correctMetricId": "metric_checkpoint_update_coverage",
+      "correctPassCriteriaId": "criteria_status_99_within_30",
+      "testResult": "Status visibility: 99% of confirmed barcode or Bluetooth checkpoint events reach the MQTT current view and SQL-backed dashboard within 17 seconds.",
+      "status": "Pass",
+      "passFeedback": "The checkpoint-event test measures confirmed passenger-visible updates against both the coverage and latency thresholds.",
+      "inconclusiveFeedback": "The selected plan does not verify passenger-visible checkpoint update coverage within 30 seconds.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_status_visibility",
+          "label": "Verify passenger-visible status delivery after each checkpoint.",
+          "shortLabel": "Passenger status updates"
+        },
+        {
+          "optionId": "obj_delay_guidance",
+          "label": "Verify timely cause and next-step guidance for recognized delays.",
+          "shortLabel": "Timely delay guidance"
+        },
+        {
+          "optionId": "obj_routing_accuracy",
+          "label": "Verify baggage routing accuracy across transfer points.",
+          "shortLabel": "Correct baggage destinations"
+        },
+        {
+          "optionId": "obj_custody_integrity",
+          "label": "Verify complete and tamper-evident chain-of-custody records.",
+          "shortLabel": "Complete, tamper-evident custody"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_checkpoint_latency",
+          "label": "Generate confirmed barcode or Bluetooth checkpoint events and time passenger-facing publication.",
+          "shortLabel": "Checkpoint-to-screen timing"
+        },
+        {
+          "optionId": "method_delay_guidance_cases",
+          "label": "Inject recognized delay cases and inspect cause and next-action guidance.",
+          "shortLabel": "Injected delay + guidance timing"
+        },
+        {
+          "optionId": "method_routing_validation",
+          "label": "Route 10,000 identified bags through transfer points and record correct destinations.",
+          "shortLabel": "10,000-bag destination test"
+        },
+        {
+          "optionId": "method_custody_tamper_audit",
+          "label": "Audit hand-off fields, then remove and alter test records to check detection.",
+          "shortLabel": "Field audit + changed records"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_checkpoint_update_coverage",
+          "label": "Percent of confirmed checkpoint updates shown to passengers within 30 seconds.",
+          "shortLabel": "Updates within time limit (%)"
+        },
+        {
+          "optionId": "metric_delay_guidance_coverage",
+          "label": "Percent of recognized delays with timely cause and next-step guidance.",
+          "shortLabel": "Timely cause + next step (%)"
+        },
+        {
+          "optionId": "metric_routing_accuracy",
+          "label": "Percent of bags routed correctly in the validation run.",
+          "shortLabel": "Correct destinations (%)"
+        },
+        {
+          "optionId": "metric_custody_completeness_detection",
+          "label": "Hand-off record completeness and injected tamper-detection rate.",
+          "shortLabel": "Complete records + tamper detection"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_status_99_within_30",
+          "label": "At least 99% of confirmed checkpoint updates are shown within 30 seconds.",
+          "shortLabel": "≥99% of updates within 30 s"
+        },
+        {
+          "optionId": "criteria_delay_guidance_60s_95",
+          "label": "Show a cause and next step within 60 seconds for at least 95% of recognized delays.",
+          "shortLabel": "Cause + next step: ≥95% in 60 s"
+        },
+        {
+          "optionId": "criteria_routing_995_10000",
+          "label": "At least 99.5% of 10,000 validation bags are routed correctly.",
+          "shortLabel": "≥99.5% correct across 10,000 bags"
+        },
+        {
+          "optionId": "criteria_custody_complete_tamper_detected",
+          "label": "Every hand-off contains bag ID, place, and time, and every injected missing or changed record is detected.",
+          "shortLabel": "All fields; all injected gaps / changes found"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r03",
+      "illustrationTitle": "Checkpoint to passenger view",
+      "illustrationDescription": "A bag passes a checkpoint, creating an identity event that is reflected on the passenger status screen. Clock symbols identify the two moments without prescribing a verification method.",
+      "resultMetrics": [
+        {
+          "label": "Passenger-visible update delay",
+          "targetText": "99% of confirmed updates within 30 seconds",
+          "observedText": "99% of confirmed updates within 17 seconds",
+          "scopeText": "99% coverage of confirmed barcode or Bluetooth checkpoint events"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_delay_guidance_60_seconds",
+      "displayId": "R4",
+      "priority": "Desired Demand",
+      "label": "Show an actionable explanation for recognized baggage delays",
+      "threshold": "cause and next step shown within 60 seconds for at least 95% of delays",
+      "correctObjectiveId": "obj_delay_guidance",
+      "correctMethodId": "method_delay_guidance_cases",
+      "correctMetricId": "metric_delay_guidance_coverage",
+      "correctPassCriteriaId": "criteria_delay_guidance_60s_95",
+      "testResult": "Delay guidance: edge state rules identify the immediate condition and cloud SQL joins add journey context; a cause and next action appear within 35 seconds for 98% of recognized delays.",
+      "status": "Pass",
+      "passFeedback": "The test checks both required guidance fields, response time, and coverage across recognized delay cases.",
+      "inconclusiveFeedback": "The selected plan does not prove that recognized delays receive both an actionable cause and next step within the required time and coverage.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_delay_guidance",
+          "label": "Verify timely cause and next-step guidance for recognized baggage delays.",
+          "shortLabel": "Timely delay guidance"
+        },
+        {
+          "optionId": "obj_status_visibility",
+          "label": "Verify passenger-visible status delivery after checkpoints.",
+          "shortLabel": "Passenger status updates"
+        },
+        {
+          "optionId": "obj_bottleneck_ranking",
+          "label": "Verify the weekly ranking of recurring transfer bottlenecks.",
+          "shortLabel": "Weekly bottleneck ranking"
+        },
+        {
+          "optionId": "obj_failure_warning",
+          "label": "Verify advance equipment-failure warning quality.",
+          "shortLabel": "Advance failure warnings"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_delay_guidance_cases",
+          "label": "Inject recognized delay cases and time when both the cause and next action appear.",
+          "shortLabel": "Injected delay + guidance timing"
+        },
+        {
+          "optionId": "method_checkpoint_latency",
+          "label": "Generate confirmed checkpoint events and time passenger-facing status publication.",
+          "shortLabel": "Checkpoint-to-screen timing"
+        },
+        {
+          "optionId": "method_rolling_bottleneck_analysis",
+          "label": "Analyze 30 days of delay and jam records for a weekly top-three ranking.",
+          "shortLabel": "30-day records + weekly ranking"
+        },
+        {
+          "optionId": "method_failure_warning_holdout",
+          "label": "Evaluate advance failure warnings on new labeled data.",
+          "shortLabel": "New labeled warning-test data"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_delay_guidance_coverage",
+          "label": "Percent of recognized delays showing both cause and next step within 60 seconds.",
+          "shortLabel": "Timely cause + next step (%)"
+        },
+        {
+          "optionId": "metric_checkpoint_update_coverage",
+          "label": "Percent of confirmed checkpoint updates shown within the status latency limit.",
+          "shortLabel": "Updates within time limit (%)"
+        },
+        {
+          "optionId": "metric_bottleneck_rank_match",
+          "label": "Weekly top-three rank match using the required history window.",
+          "shortLabel": "Weekly top-three rank match"
+        },
+        {
+          "optionId": "metric_warning_quality",
+          "label": "Warning horizon, recall, and false-alarm rate on new data.",
+          "shortLabel": "Lead time + recall + false alarms"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_delay_guidance_60s_95",
+          "label": "A cause and next step appear within 60 seconds for at least 95% of recognized delays.",
+          "shortLabel": "Cause + next step: ≥95% in 60 s"
+        },
+        {
+          "optionId": "criteria_status_99_within_30",
+          "label": "At least 99% of confirmed checkpoint updates appear within 30 seconds.",
+          "shortLabel": "≥99% of updates within 30 s"
+        },
+        {
+          "optionId": "criteria_weekly_top_three_30_days",
+          "label": "Rank three transfer points weekly from the previous 30 days of delay and jam data.",
+          "shortLabel": "Weekly top three; 30-day history"
+        },
+        {
+          "optionId": "criteria_warning_24h_90_5",
+          "label": "Warn at least 24 hours early with at least 90% recall and no more than 5% false alarms.",
+          "shortLabel": "≥24 h; recall ≥90%; false alarms ≤5%"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r04",
+      "illustrationTitle": "Useful guidance during a delay",
+      "illustrationDescription": "A baggage transfer delay is paired with a passenger screen containing a reason and a next-step area. These are screen fields, not an invented observed delay case.",
+      "resultMetrics": [
+        {
+          "label": "Cause and next-step guidance",
+          "targetText": "Within 60 seconds for at least 95% of recognized delays",
+          "observedText": "Within 35 seconds for 98% of recognized delays",
+          "scopeText": "Recognized delays; both cause and next action displayed"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_manual_lifting_reduction",
+      "displayId": "R5",
+      "priority": "Minimum Requirement",
+      "label": "Reduce manual lifting events for bags above 23 kg",
+      "threshold": "at least 50% reduction",
+      "correctObjectiveId": "obj_manual_lift_reduction",
+      "correctMethodId": "method_heavy_bag_lift_comparison",
+      "correctMetricId": "metric_manual_lift_reduction",
+      "correctPassCriteriaId": "criteria_manual_lift_50",
+      "testResult": "Manual lifting reduction: feedback-controlled servo and pneumatic assistance at their suited stations produce 62% fewer lifting events for bags above 23 kg.",
+      "status": "Pass",
+      "passFeedback": "The comparison directly measures manual lifting reduction for the specified bag-weight condition.",
+      "inconclusiveFeedback": "The selected plan does not compare manual lifting events for bags above 23 kg against the required reduction.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_manual_lift_reduction",
+          "label": "Verify reduced manual lifting for bags above 23 kg.",
+          "shortLabel": "Less heavy-bag manual lifting"
+        },
+        {
+          "optionId": "obj_flagged_isolation",
+          "label": "Verify timely physical isolation of security-flagged baggage.",
+          "shortLabel": "Timely confirmed isolation"
+        },
+        {
+          "optionId": "obj_peak_flow",
+          "label": "Verify peak baggage throughput and controlled spacing.",
+          "shortLabel": "Peak throughput + spacing"
+        },
+        {
+          "optionId": "obj_access_safety",
+          "label": "Verify safe motion behavior during authorized access.",
+          "shortLabel": "Safe access + restart"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_heavy_bag_lift_comparison",
+          "label": "Compare manual lifting events for the same heavy-bag workload with assistance enabled and disabled.",
+          "shortLabel": "Lifts with / without assistance"
+        },
+        {
+          "optionId": "method_flagged_isolation_trials",
+          "label": "Run flagged-bag trials and time physical isolation confirmation.",
+          "shortLabel": "Flag-to-confirmed-isolation timing"
+        },
+        {
+          "optionId": "method_peak_flow_validation",
+          "label": "Run the defined peak-load stream and measure throughput and spacing.",
+          "shortLabel": "Peak-load transfer + spacing test"
+        },
+        {
+          "optionId": "method_access_interlock_drill",
+          "label": "Open authorized access states and attempt motion and restart commands.",
+          "shortLabel": "Access + restart attempts"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_manual_lift_reduction",
+          "label": "Percent reduction in manual lifting events for bags above 23 kg.",
+          "shortLabel": "Manual lifting reduction (%)"
+        },
+        {
+          "optionId": "metric_flagged_isolation_time",
+          "label": "Percent of flagged bags with confirmed physical isolation within 30 seconds.",
+          "shortLabel": "Confirmed isolation within 30 s (%)"
+        },
+        {
+          "optionId": "metric_peak_throughput_spacing",
+          "label": "Bags processed per hour and consecutive-bag spacing coverage.",
+          "shortLabel": "Bags/hour + spacing coverage"
+        },
+        {
+          "optionId": "metric_access_restart_compliance",
+          "label": "Unsafe motion count and compliant restart sequence rate.",
+          "shortLabel": "Unsafe motion + restart compliance"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_manual_lift_50",
+          "label": "Manual lifting events for bags above 23 kg are reduced by at least 50%.",
+          "shortLabel": "≥50% fewer lifts for bags >23 kg"
+        },
+        {
+          "optionId": "criteria_flagged_isolation_95_within_30",
+          "label": "At least 95% of flagged bags reach confirmed physical isolation within 30 seconds.",
+          "shortLabel": "Confirmed isolation: ≥95% in 30 s"
+        },
+        {
+          "optionId": "criteria_peak_3000_spacing_99",
+          "label": "At least 3,000 bags/hour and at least 0.8 m spacing for 99% of consecutive bags.",
+          "shortLabel": "≥3,000 bags/h; ≥0.8 m for 99%"
+        },
+        {
+          "optionId": "criteria_access_safe_restart",
+          "label": "Motion stays stopped during access and restart follows secure-area confirmation and authorization.",
+          "shortLabel": "Stopped; secure + authorized restart"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r05",
+      "illustrationTitle": "Heavy-bag transfer assistance",
+      "illustrationDescription": "A heavy bag is shown at a lifting-assistance station with a handler and a supported transfer path. No reduction value or test outcome is shown.",
+      "resultMetrics": [
+        {
+          "label": "Manual lifting reduction",
+          "targetText": "At least 50% fewer lifting events",
+          "observedText": "62% fewer lifting events",
+          "scopeText": "Bags above 23 kg; assistance enabled versus disabled"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_safe_access_restart_interlock",
+      "displayId": "R6",
+      "priority": "Fixed Requirement",
+      "label": "Prevent hazardous motion during authorized access",
+      "threshold": "stop throughout access and restart only after the area is secure and an authorized safety approval",
+      "correctObjectiveId": "obj_access_safety",
+      "correctMethodId": "method_access_interlock_drill",
+      "correctMetricId": "metric_access_restart_compliance",
+      "correctPassCriteriaId": "criteria_access_safe_restart",
+      "testResult": "Access safety: mainline and branch finite state controls prevent motion in all 60 access tests; restart occurs only after clear section feedback and an authorized deliberate command.",
+      "status": "Pass",
+      "passFeedback": "The access drill checks the mandatory stopped state and every prerequisite for an authorized restart.",
+      "inconclusiveFeedback": "The selected plan does not prove that motion remains stopped throughout access and that restart requires both a secure area and authorization.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_access_safety",
+          "label": "Verify safe motion behavior and restart authorization during access.",
+          "shortLabel": "Safe access + restart"
+        },
+        {
+          "optionId": "obj_manual_lift_reduction",
+          "label": "Verify reduced manual lifting for heavy bags.",
+          "shortLabel": "Less heavy-bag manual lifting"
+        },
+        {
+          "optionId": "obj_fault_localization",
+          "label": "Verify timely localization and display of failed handling sections.",
+          "shortLabel": "Locate an existing fault"
+        },
+        {
+          "optionId": "obj_invalid_route_exception",
+          "label": "Verify exception handling for invalid identity-to-destination data.",
+          "shortLabel": "Invalid-route exception handling"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_access_interlock_drill",
+          "label": "Run authorized access tests across mainline and branch sections, including premature restart attempts.",
+          "shortLabel": "Access + restart attempts"
+        },
+        {
+          "optionId": "method_heavy_bag_lift_comparison",
+          "label": "Compare heavy-bag manual lifting with assistance enabled and disabled.",
+          "shortLabel": "Lifts with / without assistance"
+        },
+        {
+          "optionId": "method_fault_localization_injection",
+          "label": "Inject labeled section faults and time dashboard localization.",
+          "shortLabel": "Injected fault + localization timing"
+        },
+        {
+          "optionId": "method_invalid_route_injection",
+          "label": "Inject missing and conflicting route data and observe exception handling.",
+          "shortLabel": "Missing / conflicting route cases"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_access_restart_compliance",
+          "label": "Motion events during access and percent of restarts following secure-area feedback and authorization.",
+          "shortLabel": "Unsafe motion + restart compliance"
+        },
+        {
+          "optionId": "metric_manual_lift_reduction",
+          "label": "Percent reduction in manual lifting events for heavy bags.",
+          "shortLabel": "Manual lifting reduction (%)"
+        },
+        {
+          "optionId": "metric_fault_localization",
+          "label": "Percent of injected faults localized correctly within 60 seconds.",
+          "shortLabel": "Correct section within 60 s (%)"
+        },
+        {
+          "optionId": "metric_invalid_route_exception",
+          "label": "Percent of invalid cases denied normal routing and communicated as exceptions.",
+          "shortLabel": "Held + recorded + alerted cases (%)"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_access_safe_restart",
+          "label": "Motion stays stopped throughout access, and restart occurs only after secure-area confirmation and authorized approval.",
+          "shortLabel": "Stopped; secure + authorized restart"
+        },
+        {
+          "optionId": "criteria_manual_lift_50",
+          "label": "Manual lifting for bags above 23 kg is reduced by at least 50%.",
+          "shortLabel": "≥50% fewer lifts for bags >23 kg"
+        },
+        {
+          "optionId": "criteria_fault_95_within_60",
+          "label": "The correct failed section is identified within 60 seconds in at least 95% of fault tests.",
+          "shortLabel": "Correct section: ≥95% in 60 s"
+        },
+        {
+          "optionId": "criteria_invalid_routes_all_excepted",
+          "label": "All missing or conflicting route cases are diverted to exception handling and communicated.",
+          "shortLabel": "Every invalid case held + communicated"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r06",
+      "illustrationTitle": "Maintenance access and motion",
+      "illustrationDescription": "A conveyor section, access door and restart control are shown together. The image identifies the interaction being evaluated without marking a chosen test plan as correct.",
+      "resultMetrics": [
+        {
+          "label": "Motion during access",
+          "targetText": "Stopped throughout access",
+          "observedText": "Motion prevented in all 60 access tests",
+          "scopeText": "Mainline and branch section access cases"
+        },
+        {
+          "label": "Restart authorization",
+          "targetText": "Area secure and authorized safety approval",
+          "observedText": "Restart only after clear section feedback and an authorized deliberate command",
+          "scopeText": "Secure-area confirmation and authorized deliberate restart"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_fault_detect_60_seconds",
+      "displayId": "R7",
+      "priority": "Minimum Requirement",
+      "label": "Locate and display the failed handling section",
+      "threshold": "correct section identified within 60 seconds in at least 95% of fault tests",
+      "correctObjectiveId": "obj_fault_localization",
+      "correctMethodId": "method_fault_localization_injection",
+      "correctMetricId": "metric_fault_localization",
+      "correctPassCriteriaId": "criteria_fault_95_within_60",
+      "testResult": "Fault location: section-labelled edge checks identify and display the correct conveyor or station within 37 seconds in 99% of injected-fault tests.",
+      "status": "Pass",
+      "passFeedback": "The fault-injection test measures both correct section identification and display time across the required test coverage.",
+      "inconclusiveFeedback": "The selected plan does not verify correct failed-section localization within the required time and success rate.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_fault_localization",
+          "label": "Verify timely localization and display of failed handling sections.",
+          "shortLabel": "Locate an existing fault"
+        },
+        {
+          "optionId": "obj_failure_warning",
+          "label": "Verify advance equipment-failure warning quality.",
+          "shortLabel": "Advance failure warnings"
+        },
+        {
+          "optionId": "obj_status_visibility",
+          "label": "Verify passenger-visible checkpoint status delivery.",
+          "shortLabel": "Passenger status updates"
+        },
+        {
+          "optionId": "obj_routing_accuracy",
+          "label": "Verify baggage routing accuracy across transfer points.",
+          "shortLabel": "Correct baggage destinations"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_fault_localization_injection",
+          "label": "Inject labeled faults in conveyor and station sections and time the displayed localization result.",
+          "shortLabel": "Injected fault + localization timing"
+        },
+        {
+          "optionId": "method_failure_warning_holdout",
+          "label": "Evaluate predictive warnings on new labeled data.",
+          "shortLabel": "New labeled warning-test data"
+        },
+        {
+          "optionId": "method_checkpoint_latency",
+          "label": "Generate confirmed checkpoint events and time passenger status publication.",
+          "shortLabel": "Checkpoint-to-screen timing"
+        },
+        {
+          "optionId": "method_routing_validation",
+          "label": "Route 10,000 identified bags through transfer points and record destinations.",
+          "shortLabel": "10,000-bag destination test"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_fault_localization",
+          "label": "Percent of injected faults assigned to the correct section within 60 seconds.",
+          "shortLabel": "Correct section within 60 s (%)"
+        },
+        {
+          "optionId": "metric_warning_quality",
+          "label": "Warning horizon, recall, and false-alarm rate on new data.",
+          "shortLabel": "Lead time + recall + false alarms"
+        },
+        {
+          "optionId": "metric_checkpoint_update_coverage",
+          "label": "Percent of confirmed checkpoint updates shown within 30 seconds.",
+          "shortLabel": "Updates within time limit (%)"
+        },
+        {
+          "optionId": "metric_routing_accuracy",
+          "label": "Percent of validation bags routed correctly.",
+          "shortLabel": "Correct destinations (%)"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_fault_95_within_60",
+          "label": "The correct failed section is identified and displayed within 60 seconds in at least 95% of fault tests.",
+          "shortLabel": "Correct section: ≥95% in 60 s"
+        },
+        {
+          "optionId": "criteria_warning_24h_90_5",
+          "label": "Warn at least 24 hours early with at least 90% recall and no more than 5% false alarms.",
+          "shortLabel": "≥24 h; recall ≥90%; false alarms ≤5%"
+        },
+        {
+          "optionId": "criteria_status_99_within_30",
+          "label": "At least 99% of confirmed checkpoint updates appear within 30 seconds.",
+          "shortLabel": "≥99% of updates within 30 s"
+        },
+        {
+          "optionId": "criteria_routing_995_10000",
+          "label": "At least 99.5% of 10,000 validation bags are routed correctly.",
+          "shortLabel": "≥99.5% correct across 10,000 bags"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r07",
+      "illustrationTitle": "Section-level fault visibility",
+      "illustrationDescription": "Three labeled conveyor sections connect to a maintenance display. The screen has a section-location field, with no invented fault location or measured localization time.",
+      "resultMetrics": [
+        {
+          "label": "Correct fault localization",
+          "targetText": "Correct section within 60 seconds in at least 95% of fault tests",
+          "observedText": "Correct section within 37 seconds in 99% of injected-fault tests",
+          "scopeText": "99% of injected-fault tests; correct conveyor or station displayed"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_failure_warning_quality",
+      "displayId": "R8",
+      "priority": "Desired Demand",
+      "label": "Warn maintenance staff before equipment failure",
+      "threshold": "at least 24 hours early with at least 90% recall and no more than 5% false alarms on new data",
+      "correctObjectiveId": "obj_failure_warning",
+      "correctMethodId": "method_failure_warning_holdout",
+      "correctMetricId": "metric_warning_quality",
+      "correctPassCriteriaId": "criteria_warning_24h_90_5",
+      "testResult": "Failure warning: current edge checks and the separately tested Random Forest provide a 32-hour warning horizon, 94% recall, and a 3.0% false-alarm rate on new data.",
+      "status": "Pass",
+      "passFeedback": "The held-out evaluation measures warning horizon, recall, and false alarms on new data against all three thresholds.",
+      "inconclusiveFeedback": "The selected plan does not establish warning horizon, recall, and false-alarm performance on new data.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_failure_warning",
+          "label": "Verify advance equipment-failure warning quality on new data.",
+          "shortLabel": "Advance failure warnings"
+        },
+        {
+          "optionId": "obj_fault_localization",
+          "label": "Verify timely localization of an already failed section.",
+          "shortLabel": "Locate an existing fault"
+        },
+        {
+          "optionId": "obj_bottleneck_ranking",
+          "label": "Verify the weekly ranking of recurring transfer bottlenecks.",
+          "shortLabel": "Weekly bottleneck ranking"
+        },
+        {
+          "optionId": "obj_delay_guidance",
+          "label": "Verify cause and next-step guidance for recognized baggage delays.",
+          "shortLabel": "Timely delay guidance"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_failure_warning_holdout",
+          "label": "Evaluate warning predictions against separately held-out labeled failure data representing new operation.",
+          "shortLabel": "New labeled warning-test data"
+        },
+        {
+          "optionId": "method_fault_localization_injection",
+          "label": "Inject current section faults and time dashboard localization.",
+          "shortLabel": "Injected fault + localization timing"
+        },
+        {
+          "optionId": "method_rolling_bottleneck_analysis",
+          "label": "Analyze 30 days of delay and jam history for a weekly ranking.",
+          "shortLabel": "30-day records + weekly ranking"
+        },
+        {
+          "optionId": "method_delay_guidance_cases",
+          "label": "Inject recognized delay cases and time the displayed guidance.",
+          "shortLabel": "Injected delay + guidance timing"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_warning_quality",
+          "label": "Warning horizon, recall, and false-alarm rate on new data.",
+          "shortLabel": "Lead time + recall + false alarms"
+        },
+        {
+          "optionId": "metric_fault_localization",
+          "label": "Percent of current faults localized correctly within 60 seconds.",
+          "shortLabel": "Correct section within 60 s (%)"
+        },
+        {
+          "optionId": "metric_bottleneck_rank_match",
+          "label": "Weekly top-three rank match using the required history window.",
+          "shortLabel": "Weekly top-three rank match"
+        },
+        {
+          "optionId": "metric_delay_guidance_coverage",
+          "label": "Percent of recognized delays with timely cause and next-step guidance.",
+          "shortLabel": "Timely cause + next step (%)"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_warning_24h_90_5",
+          "label": "Warnings are at least 24 hours early with at least 90% recall and no more than 5% false alarms on new data.",
+          "shortLabel": "≥24 h; recall ≥90%; false alarms ≤5%"
+        },
+        {
+          "optionId": "criteria_fault_95_within_60",
+          "label": "The correct failed section is identified within 60 seconds in at least 95% of tests.",
+          "shortLabel": "Correct section: ≥95% in 60 s"
+        },
+        {
+          "optionId": "criteria_weekly_top_three_30_days",
+          "label": "Rank three transfer points weekly from the previous 30 days of delay and jam data.",
+          "shortLabel": "Weekly top three; 30-day history"
+        },
+        {
+          "optionId": "criteria_delay_guidance_60s_95",
+          "label": "Show a cause and next step within 60 seconds for at least 95% of recognized delays.",
+          "shortLabel": "Cause + next step: ≥95% in 60 s"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r08",
+      "illustrationTitle": "Equipment condition and warnings",
+      "illustrationDescription": "Equipment condition records and a maintenance warning are shown on a timeline before a potential failure. No fabricated sensor curves, confusion matrix, or warning performance values are included.",
+      "resultMetrics": [
+        {
+          "label": "Warning horizon",
+          "targetText": "At least 24 hours before failure",
+          "observedText": "32-hour warning horizon",
+          "scopeText": "New data kept separate from model training"
+        },
+        {
+          "label": "Recall",
+          "targetText": "At least 90%",
+          "observedText": "94%",
+          "scopeText": "New labeled validation data"
+        },
+        {
+          "label": "False-alarm rate",
+          "targetText": "No more than 5%",
+          "observedText": "3.0%",
+          "scopeText": "New validation data; current edge checks and separately tested Random Forest"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_routing_accuracy_995",
+      "displayId": "R9",
+      "priority": "Minimum Requirement",
+      "label": "Achieve baggage routing accuracy across transfer points",
+      "threshold": "at least 99.5% correct across a 10,000-bag validation run",
+      "correctObjectiveId": "obj_routing_accuracy",
+      "correctMethodId": "method_routing_validation",
+      "correctMetricId": "metric_routing_accuracy",
+      "correctPassCriteriaId": "criteria_routing_995_10000",
+      "testResult": "Routing validation: two exact identity paths, ordered edge and cloud rules, and servo gate position feedback route 99.8% of 10,000 bags correctly.",
+      "status": "Pass",
+      "passFeedback": "The full validation run directly measures correct transfer routing against both the accuracy threshold and required sample size.",
+      "inconclusiveFeedback": "The selected plan does not measure routing accuracy across the required 10,000-bag validation population.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_routing_accuracy",
+          "label": "Verify baggage routing accuracy across transfer points.",
+          "shortLabel": "Correct baggage destinations"
+        },
+        {
+          "optionId": "obj_invalid_route_exception",
+          "label": "Verify exception handling for missing or conflicting route data.",
+          "shortLabel": "Invalid-route exception handling"
+        },
+        {
+          "optionId": "obj_flagged_isolation",
+          "label": "Verify timely physical isolation of security-flagged baggage.",
+          "shortLabel": "Timely confirmed isolation"
+        },
+        {
+          "optionId": "obj_peak_flow",
+          "label": "Verify peak baggage throughput and controlled spacing.",
+          "shortLabel": "Peak throughput + spacing"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_routing_validation",
+          "label": "Route 10,000 identified bags through transfer points and compare every confirmed destination with its reference route.",
+          "shortLabel": "10,000-bag destination test"
+        },
+        {
+          "optionId": "method_invalid_route_injection",
+          "label": "Inject missing and conflicting route data and observe exception handling.",
+          "shortLabel": "Missing / conflicting route cases"
+        },
+        {
+          "optionId": "method_flagged_isolation_trials",
+          "label": "Run flagged-bag trials and time physical isolation confirmation.",
+          "shortLabel": "Flag-to-confirmed-isolation timing"
+        },
+        {
+          "optionId": "method_peak_flow_validation",
+          "label": "Run the defined peak-load stream and measure throughput and spacing.",
+          "shortLabel": "Peak-load transfer + spacing test"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_routing_accuracy",
+          "label": "Percent of 10,000 validation bags routed to the correct transfer point.",
+          "shortLabel": "Correct destinations (%)"
+        },
+        {
+          "optionId": "metric_invalid_route_exception",
+          "label": "Percent of invalid cases denied normal routing and communicated as exceptions.",
+          "shortLabel": "Held + recorded + alerted cases (%)"
+        },
+        {
+          "optionId": "metric_flagged_isolation_time",
+          "label": "Percent of flagged bags with confirmed isolation within 30 seconds.",
+          "shortLabel": "Confirmed isolation within 30 s (%)"
+        },
+        {
+          "optionId": "metric_peak_throughput_spacing",
+          "label": "Bags processed per hour and consecutive-bag spacing coverage.",
+          "shortLabel": "Bags/hour + spacing coverage"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_routing_995_10000",
+          "label": "At least 99.5% of a 10,000-bag validation run is routed correctly.",
+          "shortLabel": "≥99.5% correct across 10,000 bags"
+        },
+        {
+          "optionId": "criteria_invalid_routes_all_excepted",
+          "label": "All missing or conflicting route cases are diverted to exception handling and communicated.",
+          "shortLabel": "Every invalid case held + communicated"
+        },
+        {
+          "optionId": "criteria_flagged_isolation_95_within_30",
+          "label": "At least 95% of flagged bags reach confirmed physical isolation within 30 seconds.",
+          "shortLabel": "Confirmed isolation: ≥95% in 30 s"
+        },
+        {
+          "optionId": "criteria_peak_3000_spacing_99",
+          "label": "At least 3,000 bags/hour and at least 0.8 m spacing for 99% of consecutive bags.",
+          "shortLabel": "≥3,000 bags/h; ≥0.8 m for 99%"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r09",
+      "illustrationTitle": "Identity to baggage destination",
+      "illustrationDescription": "A labeled bag approaches a branching conveyor with two destination lanes. Its destination information is shown beside the bag, without an accuracy score or a highlighted test answer.",
+      "resultMetrics": [
+        {
+          "label": "Routing accuracy",
+          "targetText": "At least 99.5% correct across 10,000 bags",
+          "observedText": "99.8% of 10,000 bags routed correctly",
+          "scopeText": "10,000-bag validation; destination and gate-position checks"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_invalid_route_exception",
+      "displayId": "R10",
+      "priority": "Fixed Requirement",
+      "label": "Keep invalid route data out of flight routes",
+      "threshold": "all missing or conflicting identity-to-destination cases diverted to exception handling and communicated",
+      "correctObjectiveId": "obj_invalid_route_exception",
+      "correctMethodId": "method_invalid_route_injection",
+      "correctMetricId": "metric_invalid_route_exception",
+      "correctPassCriteriaId": "criteria_invalid_routes_all_excepted",
+      "testResult": "Invalid-route handling: all 2,000 missing or conflicting cases produce an edge hold, an exception record, and a dashboard alert; none receives normal flight-route permission.",
+      "status": "Pass",
+      "passFeedback": "The injected invalid-data cases verify physical hold, exception recording, communication, and denial of normal route permission.",
+      "inconclusiveFeedback": "The selected plan does not prove that every missing or conflicting identity-to-destination case is withheld from normal routing and communicated.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_invalid_route_exception",
+          "label": "Verify exception handling for missing or conflicting identity-to-destination data.",
+          "shortLabel": "Invalid-route exception handling"
+        },
+        {
+          "optionId": "obj_routing_accuracy",
+          "label": "Verify routing accuracy for valid identity-to-destination data.",
+          "shortLabel": "Correct baggage destinations"
+        },
+        {
+          "optionId": "obj_custody_integrity",
+          "label": "Verify complete and tamper-evident hand-off records.",
+          "shortLabel": "Complete, tamper-evident custody"
+        },
+        {
+          "optionId": "obj_access_safety",
+          "label": "Verify safe motion behavior during authorized access.",
+          "shortLabel": "Safe access + restart"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_invalid_route_injection",
+          "label": "Inject missing and conflicting identity-to-destination cases and inspect holds, records, alerts, and route permission.",
+          "shortLabel": "Missing / conflicting route cases"
+        },
+        {
+          "optionId": "method_routing_validation",
+          "label": "Route 10,000 valid identified bags and compare confirmed destinations.",
+          "shortLabel": "10,000-bag destination test"
+        },
+        {
+          "optionId": "method_custody_tamper_audit",
+          "label": "Audit hand-off fields, then remove and alter test records to check detection.",
+          "shortLabel": "Field audit + changed records"
+        },
+        {
+          "optionId": "method_access_interlock_drill",
+          "label": "Open authorized access states and attempt motion and restart commands.",
+          "shortLabel": "Access + restart attempts"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_invalid_route_exception",
+          "label": "Percent of invalid cases denied normal routing, held, recorded, and communicated.",
+          "shortLabel": "Held + recorded + alerted cases (%)"
+        },
+        {
+          "optionId": "metric_routing_accuracy",
+          "label": "Percent of valid validation bags routed correctly.",
+          "shortLabel": "Correct destinations (%)"
+        },
+        {
+          "optionId": "metric_custody_completeness_detection",
+          "label": "Hand-off record completeness and injected tamper-detection rate.",
+          "shortLabel": "Complete records + tamper detection"
+        },
+        {
+          "optionId": "metric_access_restart_compliance",
+          "label": "Unsafe motion count and compliant restart sequence rate.",
+          "shortLabel": "Unsafe motion + restart compliance"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_invalid_routes_all_excepted",
+          "label": "Every missing or conflicting identity-to-destination case is diverted to exception handling and communicated.",
+          "shortLabel": "Every invalid case held + communicated"
+        },
+        {
+          "optionId": "criteria_routing_995_10000",
+          "label": "At least 99.5% of 10,000 valid validation bags are routed correctly.",
+          "shortLabel": "≥99.5% correct across 10,000 bags"
+        },
+        {
+          "optionId": "criteria_custody_complete_tamper_detected",
+          "label": "Every hand-off contains bag ID, place, and time, and every injected missing or changed record is detected.",
+          "shortLabel": "All fields; all injected gaps / changes found"
+        },
+        {
+          "optionId": "criteria_access_safe_restart",
+          "label": "Motion stays stopped during access and restart follows secure-area confirmation and authorization.",
+          "shortLabel": "Stopped; secure + authorized restart"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r10",
+      "illustrationTitle": "Missing or conflicting route data",
+      "illustrationDescription": "Two route-record examples show a missing destination and conflicting destination fields beside a baggage routing point. They are schematic input cases, not extra measured test records or a revealed response choice.",
+      "resultMetrics": [
+        {
+          "label": "Invalid-route handling",
+          "targetText": "Every missing or conflicting case enters exception handling and is communicated",
+          "observedText": "All 2,000 cases held, recorded as exceptions and shown as dashboard alerts",
+          "scopeText": "No tested invalid case received normal flight-route permission"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_complete_chain_of_custody",
+      "displayId": "R11",
+      "priority": "Fixed Requirement",
+      "label": "Maintain a complete, tamper-evident baggage chain of custody",
+      "threshold": "every hand-off records bag ID, place, and time; every injected missing or changed record is detected",
+      "correctObjectiveId": "obj_custody_integrity",
+      "correctMethodId": "method_custody_tamper_audit",
+      "correctMetricId": "metric_custody_completeness_detection",
+      "correctPassCriteriaId": "criteria_custody_complete_tamper_detected",
+      "testResult": "Custody evidence: all 10,000 validation hand-offs contain bag ID, place, and time; field checks, append history, and Spark comparison detect all 25 removed and 25 altered test records.",
+      "status": "Pass",
+      "passFeedback": "The audit verifies every required hand-off field and detects both removed and altered records.",
+      "inconclusiveFeedback": "The selected plan does not prove complete hand-off records and detection of every injected missing or changed record.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_custody_integrity",
+          "label": "Verify complete and tamper-evident baggage chain-of-custody records.",
+          "shortLabel": "Complete, tamper-evident custody"
+        },
+        {
+          "optionId": "obj_flagged_isolation",
+          "label": "Verify timely physical isolation of security-flagged baggage.",
+          "shortLabel": "Timely confirmed isolation"
+        },
+        {
+          "optionId": "obj_invalid_route_exception",
+          "label": "Verify exception handling for invalid route data.",
+          "shortLabel": "Invalid-route exception handling"
+        },
+        {
+          "optionId": "obj_status_visibility",
+          "label": "Verify passenger-visible status delivery after checkpoints.",
+          "shortLabel": "Passenger status updates"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_custody_tamper_audit",
+          "label": "Audit 10,000 hand-offs for required fields, then remove and alter test records to verify detection.",
+          "shortLabel": "Field audit + changed records"
+        },
+        {
+          "optionId": "method_flagged_isolation_trials",
+          "label": "Run flagged-bag trials and time physical isolation confirmation.",
+          "shortLabel": "Flag-to-confirmed-isolation timing"
+        },
+        {
+          "optionId": "method_invalid_route_injection",
+          "label": "Inject missing and conflicting route data and observe exception handling.",
+          "shortLabel": "Missing / conflicting route cases"
+        },
+        {
+          "optionId": "method_checkpoint_latency",
+          "label": "Generate confirmed checkpoint events and time passenger status publication.",
+          "shortLabel": "Checkpoint-to-screen timing"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_custody_completeness_detection",
+          "label": "Percent of hand-offs containing bag ID, place, and time, plus detection rate for removed and altered records.",
+          "shortLabel": "Complete records + tamper detection"
+        },
+        {
+          "optionId": "metric_flagged_isolation_time",
+          "label": "Percent of flagged bags with confirmed physical isolation within 30 seconds.",
+          "shortLabel": "Confirmed isolation within 30 s (%)"
+        },
+        {
+          "optionId": "metric_invalid_route_exception",
+          "label": "Percent of invalid route cases held and communicated as exceptions.",
+          "shortLabel": "Held + recorded + alerted cases (%)"
+        },
+        {
+          "optionId": "metric_checkpoint_update_coverage",
+          "label": "Percent of confirmed checkpoint updates shown within 30 seconds.",
+          "shortLabel": "Updates within time limit (%)"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_custody_complete_tamper_detected",
+          "label": "Every hand-off records bag ID, place, and time, and every injected missing or changed record is detected.",
+          "shortLabel": "All fields; all injected gaps / changes found"
+        },
+        {
+          "optionId": "criteria_flagged_isolation_95_within_30",
+          "label": "At least 95% of flagged bags reach confirmed physical isolation within 30 seconds.",
+          "shortLabel": "Confirmed isolation: ≥95% in 30 s"
+        },
+        {
+          "optionId": "criteria_invalid_routes_all_excepted",
+          "label": "All missing or conflicting route cases are diverted to exception handling and communicated.",
+          "shortLabel": "Every invalid case held + communicated"
+        },
+        {
+          "optionId": "criteria_status_99_within_30",
+          "label": "At least 99% of confirmed checkpoint updates appear within 30 seconds.",
+          "shortLabel": "≥99% of updates within 30 s"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r11",
+      "illustrationTitle": "Baggage hand-off records",
+      "illustrationDescription": "A baggage hand-off is linked to a record containing bag ID, place and time. A schematic history includes a missing record and changed field to explain integrity concerns without showing a test result.",
+      "resultMetrics": [
+        {
+          "label": "Required hand-off fields",
+          "targetText": "Every hand-off records bag ID, place and time",
+          "observedText": "All 10,000 validation hand-offs contain the required fields",
+          "scopeText": "Completeness of the validation hand-off records"
+        },
+        {
+          "label": "Missing and changed records",
+          "targetText": "Detect every injected missing or changed record",
+          "observedText": "All 25 removed and all 25 altered test records detected",
+          "scopeText": "Injected record removals and alterations; field, history and comparison checks"
+        }
+      ]
+    },
+    {
+      "requirementId": "req_flagged_bag_isolate_30_seconds",
+      "displayId": "R12",
+      "priority": "Minimum Requirement",
+      "label": "Isolate security-flagged baggage",
+      "threshold": "at least 95% reach confirmed physical isolation within 30 seconds",
+      "correctObjectiveId": "obj_flagged_isolation",
+      "correctMethodId": "method_flagged_isolation_trials",
+      "correctMetricId": "metric_flagged_isolation_time",
+      "correctPassCriteriaId": "criteria_flagged_isolation_95_within_30",
+      "testResult": "Flagged-bag isolation: edge priority rules, servo gate feedback, and pneumatic drawer position confirmation produce a 95th-percentile isolation time of 22 seconds.",
+      "status": "Pass",
+      "passFeedback": "The flagged-bag trials measure confirmed physical isolation against both the 30-second threshold and required coverage.",
+      "inconclusiveFeedback": "The selected plan does not verify confirmed physical isolation within 30 seconds for at least 95% of flagged bags.",
+      "objectiveOptions": [
+        {
+          "optionId": "obj_flagged_isolation",
+          "label": "Verify timely confirmed physical isolation of security-flagged baggage.",
+          "shortLabel": "Timely confirmed isolation"
+        },
+        {
+          "optionId": "obj_custody_integrity",
+          "label": "Verify complete and tamper-evident hand-off records.",
+          "shortLabel": "Complete, tamper-evident custody"
+        },
+        {
+          "optionId": "obj_invalid_route_exception",
+          "label": "Verify exception handling for invalid route data.",
+          "shortLabel": "Invalid-route exception handling"
+        },
+        {
+          "optionId": "obj_manual_lift_reduction",
+          "label": "Verify reduced manual lifting for heavy bags.",
+          "shortLabel": "Less heavy-bag manual lifting"
+        }
+      ],
+      "methodOptions": [
+        {
+          "optionId": "method_flagged_isolation_trials",
+          "label": "Run repeated flagged-bag trials and time from security flag to confirmed physical isolation.",
+          "shortLabel": "Flag-to-confirmed-isolation timing"
+        },
+        {
+          "optionId": "method_custody_tamper_audit",
+          "label": "Audit hand-off fields, then remove and alter test records to check detection.",
+          "shortLabel": "Field audit + changed records"
+        },
+        {
+          "optionId": "method_invalid_route_injection",
+          "label": "Inject missing and conflicting route data and observe exception handling.",
+          "shortLabel": "Missing / conflicting route cases"
+        },
+        {
+          "optionId": "method_heavy_bag_lift_comparison",
+          "label": "Compare manual lifting events for heavy bags with assistance enabled and disabled.",
+          "shortLabel": "Lifts with / without assistance"
+        }
+      ],
+      "metricOptions": [
+        {
+          "optionId": "metric_flagged_isolation_time",
+          "label": "Percent of flagged bags reaching confirmed physical isolation within 30 seconds.",
+          "shortLabel": "Confirmed isolation within 30 s (%)"
+        },
+        {
+          "optionId": "metric_custody_completeness_detection",
+          "label": "Hand-off record completeness and injected tamper-detection rate.",
+          "shortLabel": "Complete records + tamper detection"
+        },
+        {
+          "optionId": "metric_invalid_route_exception",
+          "label": "Percent of invalid route cases held and communicated as exceptions.",
+          "shortLabel": "Held + recorded + alerted cases (%)"
+        },
+        {
+          "optionId": "metric_manual_lift_reduction",
+          "label": "Percent reduction in manual lifting events for heavy bags.",
+          "shortLabel": "Manual lifting reduction (%)"
+        }
+      ],
+      "passCriteriaOptions": [
+        {
+          "optionId": "criteria_flagged_isolation_95_within_30",
+          "label": "At least 95% of security-flagged bags reach confirmed physical isolation within 30 seconds.",
+          "shortLabel": "Confirmed isolation: ≥95% in 30 s"
+        },
+        {
+          "optionId": "criteria_custody_complete_tamper_detected",
+          "label": "Every hand-off contains bag ID, place, and time, and every injected missing or changed record is detected.",
+          "shortLabel": "All fields; all injected gaps / changes found"
+        },
+        {
+          "optionId": "criteria_invalid_routes_all_excepted",
+          "label": "All missing or conflicting route cases are diverted to exception handling and communicated.",
+          "shortLabel": "Every invalid case held + communicated"
+        },
+        {
+          "optionId": "criteria_manual_lift_50",
+          "label": "Manual lifting for bags above 23 kg is reduced by at least 50%.",
+          "shortLabel": "≥50% fewer lifts for bags >23 kg"
+        }
+      ],
+      "illustrationResourcePath": "ProductDesign/ConceptTestVisuals/r12",
+      "illustrationTitle": "Security flag to physical isolation",
+      "illustrationDescription": "A security-flagged bag passes a routing gate toward a dedicated isolation drawer with position confirmation. No measured timing or success rate is shown in the planning context.",
+      "resultMetrics": [
+        {
+          "label": "Confirmed physical isolation",
+          "targetText": "At least 95% within 30 seconds",
+          "observedText": "95th-percentile isolation time: 22 seconds",
+          "scopeText": "Time from security flag to confirmed physical isolation; 95th percentile"
+        }
+      ]
+    }
+  ],
+  "diagnosisSteps": [
+    {
+      "stepId": "D1",
+      "title": "Identify the abnormal symptom",
+      "prompt": "All planned requirement tests passed. During a new peak-hour run, passengers report missing tracking updates while the throughput dashboard stays normal. What symptom should you focus on first?",
+      "evidence": "The critical symptom is a tracking visibility failure: bags are still moving, but passenger-facing status updates disappear for some bags.",
+      "correctOptionId": "symptom_tracking_gap",
+      "correctFeedback": "Correct. The failure is not a general throughput collapse; it is missing passenger-visible tracking.",
+      "wrongFeedback": "That symptom is not the first abnormal signal. Focus on the missing tracking updates despite normal baggage movement.",
+      "options": [
+        {
+          "optionId": "symptom_tracking_gap",
+          "label": "Passenger-visible tracking updates disappear for some bags."
+        },
+        {
+          "optionId": "symptom_total_shutdown",
+          "label": "The full conveyor system has stopped moving."
+        },
+        {
+          "optionId": "symptom_security_breach",
+          "label": "Flagged baggage bypasses security isolation."
+        },
+        {
+          "optionId": "symptom_lift_increase",
+          "label": "Manual lifting events increase for heavy bags."
+        }
+      ],
+      "beforeSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/failure_intro",
+      "beforeSubmitVisualTitle": "A new peak-hour event",
+      "beforeSubmitVisualDescription": "Bags continue moving during a new peak-hour run while some passenger status updates are missing. The picture states only the observed symptom; no subsystem or root cause is identified.",
+      "afterSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d1_symptom",
+      "afterSubmitVisualTitle": "Tracking visibility is the abnormal symptom",
+      "afterSubmitVisualDescription": "The passenger status gap is emphasized while the conveyor remains in normal operation. This is the confirmed symptom after the first decision, not the underlying cause."
+    },
+    {
+      "stepId": "D2",
+      "title": "Choose the first diagnostic check",
+      "prompt": "Which subsystem should be checked first to determine whether checkpoint identity events are being produced?",
+      "evidence": "Checkpoint S-14 records valid barcode and Bluetooth identity events, but several events arrive late at the tracking service.",
+      "correctOptionId": "check_identity_logs",
+      "correctFeedback": "Correct. Checkpoint identity logs confirm whether the sensing and identification functions are producing events.",
+      "wrongFeedback": "Start with the checkpoint identity-event source before blaming downstream services.",
+      "options": [
+        {
+          "optionId": "check_identity_logs",
+          "label": "Inspect barcode scanner and Bluetooth gateway event logs."
+        },
+        {
+          "optionId": "check_passenger_survey",
+          "label": "Ask passengers whether the app color theme is confusing."
+        },
+        {
+          "optionId": "check_lift_module",
+          "label": "Inspect assisted lifting module usage counters."
+        },
+        {
+          "optionId": "check_gate_display",
+          "label": "Review gate display layout settings."
+        }
+      ],
+      "beforeSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d1_symptom",
+      "beforeSubmitVisualTitle": "Tracking visibility is the abnormal symptom",
+      "beforeSubmitVisualDescription": "The passenger status gap is emphasized while the conveyor remains in normal operation. This is the confirmed symptom after the first decision, not the underlying cause.",
+      "afterSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d2_identity",
+      "afterSubmitVisualTitle": "Checkpoint events exist",
+      "afterSubmitVisualDescription": "Checkpoint S-14 has valid barcode and Bluetooth identity events. Some events arrive late at the tracking service. No queue overload or priority cause is shown at this stage."
+    },
+    {
+      "stepId": "D3",
+      "title": "Interpret the evidence",
+      "prompt": "Checkpoint logs show valid identity events. What does that evidence imply?",
+      "evidence": "The barcode and Bluetooth identity paths are working. The delay appears after event capture and before passenger-facing update publication.",
+      "correctOptionId": "interpret_downstream_delay",
+      "correctFeedback": "Correct. The root cause is downstream of identity capture, not a failed barcode scanner or Bluetooth gateway.",
+      "wrongFeedback": "The checkpoint produced valid identity events, so the next check should move downstream.",
+      "options": [
+        {
+          "optionId": "interpret_downstream_delay",
+          "label": "The identity sources work; investigate downstream event processing."
+        },
+        {
+          "optionId": "interpret_bad_identity_capture",
+          "label": "The barcode scanner and Bluetooth gateway are both physically broken."
+        },
+        {
+          "optionId": "interpret_wrong_threshold",
+          "label": "The 30-second update requirement is unnecessary."
+        },
+        {
+          "optionId": "interpret_conveyor_fault",
+          "label": "A conveyor motor failure is the most likely cause."
+        }
+      ],
+      "beforeSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d2_identity",
+      "beforeSubmitVisualTitle": "Checkpoint events exist",
+      "beforeSubmitVisualDescription": "Checkpoint S-14 has valid barcode and Bluetooth identity events. Some events arrive late at the tracking service. No queue overload or priority cause is shown at this stage.",
+      "afterSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d3_downstream",
+      "afterSubmitVisualTitle": "The delay is after capture",
+      "afterSubmitVisualDescription": "Valid event capture and passenger publication bound the remaining investigation. The intervening processing path is marked as the area to investigate without identifying its queue as the culprit."
+    },
+    {
+      "stepId": "D4",
+      "title": "Narrow the affected subsystem",
+      "prompt": "Which subsystem should be inspected next?",
+      "evidence": "The tracking database sync queue spikes during peak load when routing updates and passenger update events arrive together.",
+      "correctOptionId": "check_sync_queue",
+      "correctFeedback": "Correct. The queue is where valid identity events become delayed passenger updates.",
+      "wrongFeedback": "The evidence points to data synchronization, not physical sorting hardware.",
+      "options": [
+        {
+          "optionId": "check_sync_queue",
+          "label": "Inspect the tracking database synchronization queue."
+        },
+        {
+          "optionId": "check_diverter_arm",
+          "label": "Inspect the diverter arm mechanics."
+        },
+        {
+          "optionId": "check_security_bay_lock",
+          "label": "Inspect the security isolation bay lock."
+        },
+        {
+          "optionId": "check_heavy_bag_scale",
+          "label": "Inspect the heavy-bag scale calibration."
+        }
+      ],
+      "beforeSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d3_downstream",
+      "beforeSubmitVisualTitle": "The delay is after capture",
+      "beforeSubmitVisualDescription": "Valid event capture and passenger publication bound the remaining investigation. The intervening processing path is marked as the area to investigate without identifying its queue as the culprit.",
+      "afterSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d4_queue",
+      "afterSubmitVisualTitle": "The synchronization queue builds up",
+      "afterSubmitVisualDescription": "Routing and passenger-update events converge on the tracking synchronization queue during peak load. A qualitative stack of event cards represents the observed queue buildup; it is not a measured queue-length chart and does not yet identify equal priority."
+    },
+    {
+      "stepId": "D5",
+      "title": "Identify the root cause",
+      "prompt": "What is the most likely root cause?",
+      "evidence": "Passenger update events share the same queue priority as bulk routing telemetry. Under peak load, routing telemetry delays status updates even though bags continue moving correctly.",
+      "correctOptionId": "root_queue_priority",
+      "correctFeedback": "Correct. The problem is queue priority and overload in the tracking update path.",
+      "wrongFeedback": "The failure happens after valid identity capture and before passenger updates, under queue pressure.",
+      "options": [
+        {
+          "optionId": "root_queue_priority",
+          "label": "Tracking sync queue overload caused by equal priority for routing telemetry and passenger updates."
+        },
+        {
+          "optionId": "root_bad_conveyor",
+          "label": "The conveyor backbone cannot meet peak throughput."
+        },
+        {
+          "optionId": "root_no_identity_capture",
+          "label": "The concept lacks barcode and Bluetooth identity checkpoints."
+        },
+        {
+          "optionId": "root_missing_security",
+          "label": "The secured isolation bay is missing."
+        }
+      ],
+      "beforeSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d4_queue",
+      "beforeSubmitVisualTitle": "The synchronization queue builds up",
+      "beforeSubmitVisualDescription": "Routing and passenger-update events converge on the tracking synchronization queue during peak load. A qualitative stack of event cards represents the observed queue buildup; it is not a measured queue-length chart and does not yet identify equal priority.",
+      "afterSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d5_priority",
+      "afterSubmitVisualTitle": "Equal priority delays passenger updates",
+      "afterSubmitVisualDescription": "Passenger events and bulk routing telemetry share equal priority in the synchronization queue. Their schematic interleaving explains the root cause without showing the future repaired design or retest result."
+    },
+    {
+      "stepId": "D6",
+      "title": "Select fix and re-test",
+      "prompt": "Which fix best addresses the root cause while preserving the verified requirements?",
+      "evidence": "After priority handling and overflow alerts are added, the peak-hour re-test shows maximum passenger update delay of 22 seconds with no missing status events.",
+      "correctOptionId": "fix_priority_queue",
+      "correctFeedback": "Correct. Prioritizing passenger tracking events fixes the failure without weakening throughput or routing behavior.",
+      "wrongFeedback": "The fix should target tracking event synchronization, because identity capture and conveyor movement already work.",
+      "options": [
+        {
+          "optionId": "fix_priority_queue",
+          "label": "Add priority handling for passenger tracking updates plus queue overflow alerts."
+        },
+        {
+          "optionId": "fix_slow_conveyor",
+          "label": "Slow the full conveyor line whenever passengers open the tracking app."
+        },
+        {
+          "optionId": "fix_remove_tracking",
+          "label": "Remove passenger-visible tracking during peak operation."
+        },
+        {
+          "optionId": "fix_manual_calls",
+          "label": "Replace automatic updates with manual phone calls from staff."
+        }
+      ],
+      "beforeSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d5_priority",
+      "beforeSubmitVisualTitle": "Equal priority delays passenger updates",
+      "beforeSubmitVisualDescription": "Passenger events and bulk routing telemetry share equal priority in the synchronization queue. Their schematic interleaving explains the root cause without showing the future repaired design or retest result.",
+      "afterSubmitVisualResourcePath": "ProductDesign/ConceptTestVisuals/d6_retest",
+      "afterSubmitVisualTitle": "Priority handling and overflow alerts",
+      "afterSubmitVisualDescription": "Passenger updates have priority handling and the queue has overflow alerts. The peak-hour retest reports a maximum passenger update delay of 22 seconds and no missing status events. This maximum is unrelated to the isolation-time percentile in R12."
+    }
+  ],
+  "failureIntroVisualResourcePath": "ProductDesign/ConceptTestVisuals/failure_intro",
+  "failureIntroVisualTitle": "A new peak-hour event",
+  "failureIntroVisualDescription": "Bags continue moving during a new peak-hour run while some passenger status updates are missing. The picture states only the observed symptom; no subsystem or root cause is identified.",
+  "summaryVisualResourcePath": "ProductDesign/ConceptTestVisuals/summary",
+  "summaryVisualTitle": "Verified concept with a targeted repair",
+  "summaryVisualDescription": "The final report connects the passed requirement tests, the later tracking queue-priority fault, and a targeted synchronization repair followed by a peak-hour retest. This view is revealed only after diagnosis."
+}

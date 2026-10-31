@@ -1,0 +1,82 @@
+# Unity caches and local builds
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/webVersion/
+/UIElementsSchema/
+/MemoryCaptures/
+/Recordings/
+/Game-final version.zip
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/AdaptiveQuestionFlow_README.md.meta
+
+# Local progress, recordings and working copies
+/LocalBackups/
+/UserDataBackups/
+/output/
+/DialogueUpdates/
+# Keep editable vector sources for the project art tools. Exclude design drafts,
+# screenshots and historical scene copies from the initial source repository.
+/DesignReferences/**
+!/DesignReferences/**/
+!/DesignReferences/**/*.svg
+/Tools/PresentationRecording/Composition/trial/
+/Tools/PresentationRecording/Composition/previews/
+/Tools/PresentationRecording/Composition/captions/
+/Tools/PresentationRecording/Composition/caption_review_*.png
+/Tools/PresentationRecording/Composition/composition-report.json
+/Tools/PresentationRecording/Composition/presentation.en.srt
+/Tools/PresentationRecording/Composition/trial-manifest.json
+
+# Developer tools and machine-specific settings
+/.plastic/
+/ignore.conf
+/hidden_changes.conf
+/.codex/
+/.agents/
+/.mcp.json
+/.uv-cache/
+/.vs/
+/.vsconfig
+/.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+/Packages/Coplay/
+# Unity regenerates its root projects. The offline worker has its own real .csproj.
+/*.csproj
+/*.unityproj
+/*.sln
+/*.slnx
+*.user
+*.suo
+*.log
+*.private
+*.private.meta
+/Tools/OfflineTts/Worker/bin/
+/Tools/OfflineTts/Worker/obj/
+
+# Service secrets and local runtime data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.keystore
+*.jks
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+/Tools/TTSBackendPython/cache/
+/Tools/TTSBackendPython/quiz_data/
+/Tools/TTSBackendPython/Temp/
+/Tools/TTSBackendPython/.tts-diagnostic-keys.json

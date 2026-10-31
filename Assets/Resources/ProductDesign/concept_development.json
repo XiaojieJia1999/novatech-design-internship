@@ -1,0 +1,1857 @@
+{
+  "contentVersion": 4,
+  "projectTitle": "Luggage Handling System for Airports",
+  "abbreviationGlossary": [
+    {
+      "abbreviation": "MQTT",
+      "fullName": "Message Queuing Telemetry Transport"
+    },
+    {
+      "abbreviation": "SQL",
+      "fullName": "Structured Query Language"
+    },
+    {
+      "abbreviation": "REST",
+      "fullName": "Representational State Transfer"
+    },
+    {
+      "abbreviation": "ID",
+      "fullName": "Identifier"
+    },
+    {
+      "abbreviation": "IoT",
+      "fullName": "Internet of Things"
+    },
+    {
+      "abbreviation": "CPS",
+      "fullName": "Cyber-Physical Systems"
+    },
+    {
+      "abbreviation": "JSON",
+      "fullName": "JavaScript Object Notation"
+    },
+    {
+      "abbreviation": "TLS",
+      "fullName": "Transport Layer Security"
+    },
+    {
+      "abbreviation": "DC",
+      "fullName": "Direct Current"
+    },
+    {
+      "abbreviation": "ADC",
+      "fullName": "Analog-to-Digital Converter"
+    }
+  ],
+  "subfunctions": [
+    {
+      "functionId": "receive_baggage",
+      "functionLabel": "Receive baggage",
+      "functionType": "physical",
+      "context": "Purpose: Receive baggage introduces an accepted bag from a check-in or transfer hand-off into the first handling section with stable support, useful orientation, and controlled separation.\nInputs: A presented bag, permission to accept it, and an available entry section.\nProcess: The receiving equipment supports and guides the bag, releases it into the line, and checks whether the hand-off occurred.\nOutputs: The bag on the first transport section and confirmation of the completed hand-off.\nBoundary and exceptions: This function does not identify the bag, choose its route, or carry it through later sections. An unstable bag, an occupied entry, an unconfirmed hand-off, or an unsafe motion condition must leave the bag held for attention.",
+      "methods": [
+        {
+          "methodId": "receive_powered_roller_bed",
+          "name": "Photoelectric-controlled DC roller bed",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_01/method_01",
+            "caption": "A powered roller bed with side guides, a release stop, and photoelectric sensing at the entry and exit."
+          },
+          "description": "A DC motor turns the induction rollers while photoelectric sensors detect the bag before and after its transfer into the handling line.",
+          "application": "The roller bed is installed between a check-in or transfer hand-off and the first conveyor, with side guides and a solenoid stop keeping the bag aligned and held until entry is permitted.",
+          "operationalSequence": "The entry sensor detects the bag, the solenoid stop releases it when the next section is available, the DC motor drives the rollers, and the exit sensor confirms the hand-off.",
+          "systemIntegration": "The photoelectric sensors provide digital signals and must have a suitable sensing range and response for the lane; the roller height, width, and speed must match the next conveyor.",
+          "input": "Presented bag, entry permission, and downstream availability",
+          "output": "Bag supported on the first transport section and digital hand-off confirmation",
+          "advantages": "It supports varied bag shapes, reduces manual pushing, and uses feedback to confirm actual transfer.",
+          "limitations": "Loose straps can catch in uncovered roller gaps, and sensor position must account for different bag surfaces.",
+          "isCorrect": true,
+          "feedback": "This is a viable receiving route because the DC rollers move the supported bag and the photoelectric feedback confirms that the hand-off actually occurred.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        },
+        {
+          "methodId": "receive_gravity_escapement",
+          "name": "Gravity rollers with solenoid release stop",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_01/method_02",
+            "caption": "An inclined roller bed moves the bag by gravity. A solenoid stop controls release, with sensors at the hand-off."
+          },
+          "description": "A gently inclined roller bed uses the bag's weight for movement, while proximity sensors and a solenoid stop control when the bag is released.",
+          "application": "The gravity bed forms a short receiving lane before the first powered conveyor, with side guides controlling orientation and the stop separating waiting bags.",
+          "operationalSequence": "The entry sensor detects a waiting bag, the solenoid retracts when the receiving section is clear, gravity moves the bag forward, and the exit sensor confirms that it has left before the stop opens again.",
+          "systemIntegration": "The proximity sensors provide digital occupied or clear signals; the slope and roller spacing must suit normal baggage while bags that cannot roll reliably are held for separate handling.",
+          "input": "Presented bag, release permission, and clear receiving section",
+          "output": "Bag released onto the first transport section with departure confirmation",
+          "advantages": "It uses a simple mechanical movement with a low-cost actuator while still controlling release and checking the result.",
+          "limitations": "Soft, unstable, or very high-friction bags may not move reliably under gravity alone.",
+          "isCorrect": true,
+          "feedback": "This is viable because gravity supplies the movement, the solenoid controls separation, and the sensors confirm that each release completed.",
+          "coverage": {
+            "principleDomain": "mechanical"
+          }
+        },
+        {
+          "methodId": "receive_timer_only_roller_feed",
+          "name": "Timer-only DC roller feed",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_01/method_03",
+            "caption": "A start button and timer operate the powered rollers for a preset interval. The illustration shows the proposed receiving arrangement."
+          },
+          "description": "A DC motor runs the induction rollers for a fixed time after the operator presses a start button, without sensing whether the bag reaches the next section.",
+          "application": "The simple powered bed would be placed after the hand-off point and would rely on the chosen run time to move every bag far enough.",
+          "operationalSequence": "The operator loads the bag and presses start, the timer powers the motor, and the motor stops when the preset time expires.",
+          "systemIntegration": "Only a start input and motor output are connected; no exit sensor provides feedback about slipping, obstruction, or a completed hand-off.",
+          "input": "Presented bag and manual start command",
+          "output": "Timed roller movement with no confirmed bag location",
+          "advantages": "It has few components and is inexpensive to wire.",
+          "limitations": "Different bags may move different distances, so the timer cannot detect a stalled, overlapping, or incompletely transferred bag.",
+          "isCorrect": false,
+          "feedback": "Motor run time is not proof of bag transfer. Without an output sensor, this open-loop method cannot provide the required hand-off confirmation or react to a jam.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        },
+        {
+          "methodId": "receive_pneumatic_launch_tray",
+          "name": "Pneumatic tipping tray",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_01/method_04",
+            "caption": "A pneumatic cylinder lifts a hinged tray, tipping the bag toward the adjacent conveyor."
+          },
+          "description": "A pneumatic cylinder tips a tray so the bag slides or drops toward the first conveyor.",
+          "application": "The tray would be fitted at the receiving point and use a short cylinder stroke to create a fast transfer movement.",
+          "operationalSequence": "The bag is placed on the tray, a timer extends the cylinder, the tray tips, and the cylinder returns after the timed movement.",
+          "systemIntegration": "The pneumatic supply and timer control the tray, but the method has no sensor to correct for changes in bag weight, shape, friction, or landing position.",
+          "input": "Bag on the tray and a timed pneumatic command",
+          "output": "Bag tipped toward the first conveyor without confirmed orientation",
+          "advantages": "The cylinder provides a quick linear action with a compact mechanism.",
+          "limitations": "The bag may land unevenly, strike the conveyor, or fail to settle in a useful orientation.",
+          "isCorrect": false,
+          "feedback": "A fast pneumatic stroke can move the tray, but its open-loop tipping action does not give a stable, confirmed hand-off for varied baggage.",
+          "coverage": {
+            "principleDomain": "pneumatic"
+          }
+        }
+      ]
+    },
+    {
+      "functionId": "transport_baggage",
+      "functionLabel": "Move baggage",
+      "functionType": "physical",
+      "context": "Purpose: Move baggage carries an accepted bag between receiving, inspection, routing, and hand-off points while keeping it supported and separated from nearby bags.\nInputs: A bag on the transport surface, an enabled path, and permission for motion.\nProcess: The transport equipment applies continuous or section-by-section movement and checks the bag's progress toward the next interface.\nOutputs: The same bag at the next handling section and confirmation of its arrival.\nBoundary and exceptions: This function does not identify the bag, decide its destination, or operate the sorting branch. A blockage, loss of bag detection, unsafe access, or failed hand-off must stop or hold the affected movement until it can safely resume.",
+      "methods": [
+        {
+          "methodId": "transport_geared_belt",
+          "name": "Photoelectric-checked DC belt conveyor",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_02/method_01",
+            "caption": "A motor-driven belt transports the bag while entrance and exit photoelectric sensors check its passage."
+          },
+          "description": "A DC motor turns the drive pulley of a continuous belt while photoelectric sensors check the bag at the entrance and exit of the transport section.",
+          "application": "Belt sections connect receiving, inspection, routing, and hand-off areas, with the belt surface supporting bags between the sensing points.",
+          "operationalSequence": "The entrance sensor detects the bag, the DC motor moves the belt when motion is permitted, and the exit sensor confirms arrival at the next section; a missing confirmation stops the section.",
+          "systemIntegration": "The photoelectric sensors provide digital feedback and must respond reliably across the belt width; the motor speed, belt width, and pulley arrangement must suit the expected bags and route.",
+          "input": "Bag on the belt, motion permission, and receiving-section availability",
+          "output": "Bag delivered to the next section with digital arrival confirmation",
+          "advantages": "The belt gives continuous support to many bag shapes and the sensor pair verifies actual progress.",
+          "limitations": "A damaged belt or trapped strap can stop the section, and the sensors require clear placement around the moving load.",
+          "isCorrect": true,
+          "feedback": "This is viable because the DC belt provides suitable continuous movement and the entrance and exit sensors close the loop around the bag's progress.",
+          "coverage": {
+            "principleDomain": "mechanical"
+          }
+        },
+        {
+          "methodId": "transport_motorized_roller",
+          "name": "Sensor-controlled powered roller conveyor",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_02/method_02",
+            "caption": "Powered roller sections move the bag. Proximity sensors report whether each section is occupied or clear."
+          },
+          "description": "DC-powered rollers move the bag through short conveyor sections, and proximity sensors report whether each section is occupied or clear.",
+          "application": "The roller sections form level transport runs and waiting approaches around inspection stations, work areas, and sorter entries.",
+          "operationalSequence": "A sensor detects the bag on a roller section, its DC drive runs when the next section is clear, and the following sensor confirms the hand-off before another bag advances.",
+          "systemIntegration": "The digital proximity sensors must have a suitable range and response for the roller lane, while close roller spacing and covers must support soft bags and loose straps.",
+          "input": "Bag on a powered roller section, motion permission, and next-section status",
+          "output": "Bag advanced to the next section with occupied or clear feedback",
+          "advantages": "The modular sections can hold bags without contact and isolate a stopped area from the rest of the route.",
+          "limitations": "Roller gaps require careful design, and each powered section adds a motor and sensor to maintain.",
+          "isCorrect": true,
+          "feedback": "This is viable because the DC rollers provide continuous rotary motion and the section sensors confirm each bag transfer instead of relying on motor motion alone.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        },
+        {
+          "methodId": "transport_single_solenoid_mainline",
+          "name": "Single-solenoid long-distance transport",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_02/method_03",
+            "caption": "A short-stroke solenoid repeatedly pushes the bag along the proposed transport route."
+          },
+          "description": "One solenoid repeatedly extends and retracts a short plunger in an attempt to push each bag along the full transport route.",
+          "application": "The solenoid would be treated as the only drive for a long main conveyor instead of using a continuously rotating motor and belt or rollers.",
+          "operationalSequence": "The controller energizes the solenoid, the plunger makes one short push, it retracts, and the cycle repeats along the route.",
+          "systemIntegration": "The solenoid accepts a simple digital command, but its short on-off stroke is being used for a task that needs sustained rotary movement.",
+          "input": "Bag on the transport route and repeated on-off commands",
+          "output": "Repeated short plunger strokes",
+          "advantages": "The actuator has a simple electrical interface.",
+          "limitations": "A short-stroke solenoid cannot provide the continuous travel needed to carry baggage between distant sections.",
+          "isCorrect": false,
+          "feedback": "A solenoid is suited to a short on-off action, not continuous long-distance transport. The actuator principle is mismatched to the required movement.",
+          "coverage": {
+            "principleDomain": "electromagnetic"
+          }
+        },
+        {
+          "methodId": "transport_timer_only_belt",
+          "name": "Timer-only DC belt transport",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_02/method_04",
+            "caption": "A timer runs the belt motor for a preset interval; the arrangement has no exit sensor."
+          },
+          "description": "A DC motor runs a normal belt for the same fixed time for every bag, without an exit sensor to check the actual hand-off.",
+          "application": "The belt would carry bags between sections, but the controller would use elapsed time as its only evidence that each bag arrived.",
+          "operationalSequence": "An entry command starts the motor, the timer expires, and the motor stops while the controller assumes the bag reached the next section.",
+          "systemIntegration": "The motor is suitable for continuous transport, but no output sensor closes the loop around the bag's result.",
+          "input": "Bag on the belt and a timed start command",
+          "output": "Timed belt movement without arrival confirmation",
+          "advantages": "The belt and DC motor are familiar and the control sequence is simple.",
+          "limitations": "Different loads, slipping, or a blockage can change the real travel, while the timer still reports completion.",
+          "isCorrect": false,
+          "feedback": "The actuator can move the bag, but elapsed time is not output feedback. This open-loop method cannot confirm that the hand-off occurred.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        }
+      ]
+    },
+    {
+      "functionId": "sort_baggage",
+      "functionLabel": "Route baggage",
+      "functionType": "physical",
+      "context": "Purpose: Route baggage physically transfers a bag from the common flow into a commanded flight, transfer, or exception branch.\nInputs: A bag approaching the junction, a confirmed branch command, and an available receiving branch.\nProcess: The sorting equipment detects the arriving bag, changes its direction while supporting it, and checks the receiving branch for the completed transfer.\nOutputs: The bag on the commanded branch and confirmation of the hand-off.\nBoundary and exceptions: This function does not read the bag identity or decide which destination is correct. A missing or conflicting command, an unavailable branch, or an unconfirmed transfer must keep the bag away from a flight branch and send it to a safe hold or exception path.",
+      "methods": [
+        {
+          "methodId": "sort_motor_angled_rollers",
+          "name": "Solenoid-lifted DC angled-roller sorter",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_03/method_01",
+            "caption": "A lifting solenoid and powered angled rollers transfer the detected bag toward a branch conveyor."
+          },
+          "description": "A solenoid raises a set of angled rollers and a DC motor turns them, while photoelectric sensors detect the arriving bag and its entry into the branch.",
+          "application": "The roller module sits inside a conveyor junction and lifts only when the bag must leave the main line for the selected branch.",
+          "operationalSequence": "The route command prepares the junction, the arrival sensor detects the bag, the solenoid raises the rollers, the DC motor moves the bag sideways, and the branch sensor confirms the transfer before the rollers lower.",
+          "systemIntegration": "The solenoid is suited to the simple raised or lowered movement, the DC motor supplies continuous rotation, and the digital sensors need a fast enough response for a moving bag.",
+          "input": "Arriving bag, confirmed branch command, and available receiving branch",
+          "output": "Bag moved onto the commanded branch with transfer confirmation",
+          "advantages": "The compact combination provides a quick sideways movement without requiring the whole conveyor to turn.",
+          "limitations": "Soft or uneven bags may make poor contact unless roller spacing and support are chosen carefully.",
+          "isCorrect": true,
+          "feedback": "This is viable because each actuator is matched to its job and the arrival and branch sensors confirm the physical sorting action.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        },
+        {
+          "methodId": "sort_motor_side_belt",
+          "name": "Servo-guided side-transfer belt",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_03/method_02",
+            "caption": "A servo-positioned guide and short powered belt transfer the bag sideways into the commanded branch."
+          },
+          "description": "A servo positions a guide toward the commanded branch and a short DC-driven belt carries the detected bag sideways onto that branch.",
+          "application": "The side-transfer unit is installed at a junction where a supported bag must leave the main conveyor and enter a nearby branch.",
+          "operationalSequence": "The arrival sensor detects the bag, the servo moves the guide to the commanded position, the side belt transfers the bag, and the branch sensor confirms arrival before the guide returns.",
+          "systemIntegration": "The servo is selected for repeatable position, the DC motor supplies the belt movement, and digital position and photoelectric signals confirm the guide and bag states.",
+          "input": "Detected bag, confirmed branch command, and clear branch conveyor",
+          "output": "Bag supported into the selected branch with arrival confirmation",
+          "advantages": "The belt supports soft luggage throughout the direction change and the servo gives repeatable branch alignment.",
+          "limitations": "The junction needs space for the side belt and guide, and misalignment can interrupt the transfer.",
+          "isCorrect": true,
+          "feedback": "This is viable because the servo provides the required positioning, the belt performs the transfer, and sensor feedback confirms the result.",
+          "coverage": {
+            "principleDomain": "mechanical"
+          }
+        },
+        {
+          "methodId": "sort_pneumatic_pusher_bank",
+          "name": "Timer-only pneumatic pusher",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_03/method_03",
+            "caption": "A timer triggers a pneumatic cylinder to push toward a branch after a fixed delay."
+          },
+          "description": "A pneumatic cylinder pushes sideways after a fixed delay from the branch command, without sensing the bag's actual arrival at the pusher.",
+          "application": "A pusher would be mounted beside each branch and would rely on a preset delay to meet a moving bag.",
+          "operationalSequence": "The system receives the route command, starts the timer, extends the cylinder when the timer expires, and retracts it after another timed interval.",
+          "systemIntegration": "The cylinder provides a fast linear action, but no arrival or branch sensor corrects for changes in bag travel time or confirms the sorting result.",
+          "input": "Branch command and fixed timer settings",
+          "output": "Timed sideways push with no confirmed bag transfer",
+          "advantages": "The hardware is simple and the pneumatic cylinder can move quickly.",
+          "limitations": "The pusher may extend before or after the bag arrives, and different contact points can turn or damage the bag.",
+          "isCorrect": false,
+          "feedback": "A fixed delay is not a substitute for detecting the bag. This open-loop method cannot reliably synchronize or confirm the branch transfer.",
+          "coverage": {
+            "principleDomain": "pneumatic"
+          }
+        },
+        {
+          "methodId": "sort_hydraulic_indexer",
+          "name": "Timer-only hydraulic turning platform",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_03/method_04",
+            "caption": "A hydraulic cylinder turns the loaded platform for a preset time toward the selected branch."
+          },
+          "description": "A hydraulic cylinder turns a platform carrying the bag until a timer assumes that the platform faces the chosen branch.",
+          "application": "The platform would stop each bag at the junction, turn the complete support surface, release the bag, and return before accepting another bag.",
+          "operationalSequence": "The bag stops, the timer powers the hydraulic movement, the bag is released after the timed turn, and the platform returns to its starting position.",
+          "systemIntegration": "The hydraulic valve and timer are connected, but no angle or end-position sensor reports where the platform actually stopped.",
+          "input": "Bag on the platform, branch command, and timed hydraulic movement",
+          "output": "Stopped bag turned toward an estimated branch position",
+          "advantages": "The platform can support and turn a heavy load.",
+          "limitations": "Changing load and resistance change the real angle reached before the timer expires.",
+          "isCorrect": false,
+          "feedback": "The problem is not the hydraulic actuator itself; it is the open-loop timer. Elapsed time cannot confirm the branch position or completed transfer.",
+          "coverage": {
+            "principleDomain": "hydraulic"
+          }
+        }
+      ]
+    },
+    {
+      "functionId": "isolate_flagged_baggage",
+      "functionLabel": "Isolate baggage",
+      "functionType": "physical",
+      "context": "Purpose: Isolate baggage physically contains a bag that must not continue into any flight-bound flow.\nInputs: The bag, a validated isolation command, and an available containment space.\nProcess: The isolation equipment admits the bag into a closed area, prevents it from returning to the normal route, and checks that the contained state has been reached.\nOutputs: The bag retained in the exception area and confirmation of its physical containment.\nBoundary and exceptions: This function does not detect the reason for the flag, validate routing data, or choose the upstream branch. A full containment space, an open boundary, an unconfirmed bag position, or unsafe staff access must keep the bag blocked from flight flow and request attention.",
+      "methods": [
+        {
+          "methodId": "isolate_locked_enclosure",
+          "name": "Isolation box with monitored solenoid lock",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_04/method_01",
+            "caption": "A rigid enclosure and inlet shutter contain the bag; separate sensors confirm closed boundaries and lock engagement."
+          },
+          "description": "A rigid isolation box has a closable inlet shutter and a solenoid-locked access door. Separate position and lock-engagement sensors confirm that the boundaries are closed and the access lock is engaged.",
+          "application": "The box is placed at the end of the exception branch, with its bag inlet connected to the conveyor and its access door facing the inspection area.",
+          "operationalSequence": "The bag enters and is detected, the inlet conveyor stops, the inlet shutter and access door close, and the lock engages. The controller reports containment only after bag presence, both closed boundaries, and lock engagement are confirmed.",
+          "systemIntegration": "Presence, shutter-position, door-position, and lock-engagement signals have distinct meanings. The selected lock retains engagement on control-power loss; an unconfirmed boundary or lock blocks transfer and requests attention. A door-closed signal alone is not proof of locking.",
+          "input": "Bag in the exception branch, isolation command, and available box",
+          "output": "Bag retained inside the enclosure with closed-boundary and lock-engagement confirmation",
+          "advantages": "The rigid boundary provides clear physical containment with a simple sensor and actuator combination.",
+          "limitations": "The box occupies dedicated space and must be opened by authorized staff before another contained bag can be removed.",
+          "isCorrect": true,
+          "feedback": "This is viable because the rigid enclosure and closed inlet create the required boundary. Separate position and lock-engagement feedback confirm containment; closing the door alone does not prove that the lock has engaged.",
+          "coverage": {
+            "principleDomain": "mechanical"
+          }
+        },
+        {
+          "methodId": "isolate_pneumatic_drawer",
+          "name": "Sensor-checked pneumatic transfer drawer",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_04/method_02",
+            "caption": "A pneumatic cylinder moves an enclosed drawer, with sensors confirming the two end positions."
+          },
+          "description": "An enclosed drawer holds the bag while a pneumatic cylinder moves it from the conveyor side into the inspection area, with position sensors checking each end of the movement.",
+          "application": "The drawer is built into the boundary at the end of the exception branch so the bag remains enclosed while it is transferred away from normal baggage flow.",
+          "operationalSequence": "The bag is loaded, the presence sensor confirms it, the drawer closes, the pneumatic cylinder moves it, and the end-position sensor confirms arrival before access is allowed.",
+          "systemIntegration": "The digital presence and position sensors support a simple load, close, move, and arrived state sequence; the cylinder is selected for its direct linear movement and required force.",
+          "input": "Bag loaded in the drawer, isolation command, and clear inspection side",
+          "output": "Bag enclosed on the inspection side with position confirmation",
+          "advantages": "It combines containment and transfer in one direct pneumatic movement with clear position feedback.",
+          "limitations": "The drawer needs compressed air and more moving parts than a stationary isolation box.",
+          "isCorrect": true,
+          "feedback": "This is viable because the closed drawer maintains containment and the position sensors confirm the pneumatic transfer before access continues.",
+          "coverage": {
+            "principleDomain": "pneumatic"
+          }
+        },
+        {
+          "methodId": "isolate_servo_stop_arm",
+          "name": "Servo stop arm on open conveyor",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_04/method_03",
+            "caption": "A servo-positioned arm holds the bag on an open conveyor section."
+          },
+          "description": "A servo moves a stop arm into a precise position and holds the flagged bag on an open section of the exception conveyor.",
+          "application": "The arm is installed across an open spur so the bag cannot roll forward while staff wait to inspect it.",
+          "operationalSequence": "The bag approaches, the servo rotates the arm into the stop position, a position signal confirms the arm angle, and the bag remains on the open conveyor.",
+          "systemIntegration": "The servo provides accurate arm positioning, but the method has no wall, closed door, or enclosed space around the bag.",
+          "input": "Approaching flagged bag and servo stop command",
+          "output": "Bag stopped on an open conveyor with arm-position confirmation",
+          "advantages": "The servo gives quick and repeatable stop-arm positioning.",
+          "limitations": "The bag remains accessible and can be moved or returned to normal flow because it is not physically contained.",
+          "isCorrect": false,
+          "feedback": "Accurate stopping is not the same as isolation. The servo confirms the arm position, but the open conveyor provides no containment boundary around the bag.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        },
+        {
+          "methodId": "isolate_hydraulic_clamp",
+          "name": "Hydraulic bag clamp",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_04/method_04",
+            "caption": "Hydraulic jaws hold the bag on an open rack; the sensor measures hydraulic pressure, not jaw force directly."
+          },
+          "description": "Hydraulic jaws hold the bag on an open rack while an analog pressure sensor measures hydraulic pressure through an ADC. Pressure is not a direct measurement of the force at the jaws.",
+          "application": "The clamp would be placed beside the exception conveyor to grip the bag until a worker releases it.",
+          "operationalSequence": "The bag enters the rack, hydraulic pressure closes the jaws, the controller reads the converted pressure value, and the jaws remain closed until release.",
+          "systemIntegration": "The pressure sensor needs a suitable range and accuracy. Estimating jaw force also requires effective piston areas, return pressure, linkage geometry, and friction to be accounted for and calibrated. Regulating pressure does not create a closed containment area.",
+          "input": "Bag between the jaws, clamp command, and analog pressure signal",
+          "output": "Bag held on an open rack by a pressure-regulated hydraulic clamp",
+          "advantages": "Hydraulics can provide substantial holding force, and pressure feedback allows the actuator pressure to be regulated.",
+          "limitations": "Pressure alone does not establish the actual jaw force. The clamp may damage soft luggage, and the bag remains exposed even when the pressure is correctly regulated.",
+          "isCorrect": false,
+          "feedback": "Pressure feedback can improve the clamp action, but gripping a bag does not isolate it. The open rack still lacks the required physical boundary.",
+          "coverage": {
+            "principleDomain": "hydraulic"
+          }
+        }
+      ]
+    },
+    {
+      "functionId": "engage_transfer_assistance",
+      "functionLabel": "Assist handling",
+      "functionType": "control",
+      "context": "Purpose: Engage and regulate transfer assistance so a handler receives predictable support only while assisted movement is permitted.\nInputs: Operator request, baggage load or handling class, equipment readiness, safety-interlock state, and load or position feedback.\nProcess: A local controller checks the operating state, applies closed-loop or stable switching control to the selected assist actuator, and moves to a safe state when a critical event occurs.\nOutputs: Assist command plus active, holding, or fault confirmation.\nBoundary and exceptions: This function does not transport baggage, choose its route, or replace the handler's judgment; missing feedback, conflicting permissions, unavailable equipment, or an emergency condition must block engagement or end assistance safely.",
+      "methods": [
+        {
+          "methodId": "assist_servo_force_feedback_fsm",
+          "name": "Load-Feedback Servo Assist",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_05/method_01",
+            "caption": "Load and position signals guide a controller that adjusts the servo lifting assistance."
+          },
+          "description": "A load sensor and position sensor feed a controller that adjusts a servo actuator to provide only the support requested by the handler.",
+          "application": "The controller operates an electric lifting arm or support table at manual baggage handover stations where the required support changes with the load and movement.",
+          "operationalSequence": "An operator request moves the finite state machine from idle to ready after its safety inputs are valid. The controller then compares requested and measured support, adjusts the servo, confirms assistance from feedback, and enters a fault state if feedback or permission is lost.",
+          "systemIntegration": "The load and position signals connect to the local controller, the controller drives the servo, and an emergency input interrupts normal control so the actuator can move to its defined safe state.",
+          "input": "Operator request, load feedback, position feedback, equipment-ready signal, and safety state",
+          "output": "Servo support command with assistance-active, holding, or fault confirmation",
+          "advantages": "Closed-loop adjustment adapts the support to changing load and position instead of assuming that one actuator command fits every transfer.",
+          "limitations": "The sensors require calibration and the basic feedback controller must be tuned so the support responds smoothly.",
+          "isCorrect": true,
+          "feedback": "Correct. Sensor feedback, a controller, and the servo form a closed loop, while the state machine and safe fault response control when assistance may operate.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        },
+        {
+          "methodId": "assist_hydraulic_threshold_switch",
+          "name": "Threshold-Only Hydraulic Assist",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_05/method_02",
+            "caption": "One load threshold switches a hydraulic valve fully on or fully off."
+          },
+          "description": "A load sensor switches a hydraulic valve fully on when its reading crosses one threshold and fully off when it falls below the same threshold.",
+          "application": "The threshold controller would operate a hydraulic lift at a manual transfer station using the same load value for both engagement and release.",
+          "operationalSequence": "The controller compares the current load reading with one boundary and immediately changes the valve state whenever the reading moves from one side of that boundary to the other.",
+          "systemIntegration": "The load sensor connects to a simple controller and hydraulic valve, but the enter and exit decisions use one identical switching boundary.",
+          "input": "Load-sensor reading",
+          "output": "Full-on or full-off hydraulic valve command",
+          "advantages": "The on-off rule is simple to understand and needs little controller logic.",
+          "limitations": "Small changes around the switching boundary can repeatedly engage and disengage the assist.",
+          "isCorrect": false,
+          "feedback": "Not suitable. Using one identical enter and exit threshold causes repeated switching near the boundary; separate hysteresis thresholds are needed for stable on-off control.",
+          "coverage": {
+            "principleDomain": "hydraulic"
+          }
+        },
+        {
+          "methodId": "assist_pneumatic_balance_valve",
+          "name": "Pressure-Feedback Pneumatic Assist",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_05/method_03",
+            "caption": "Pressure and position signals guide an air valve that adjusts the lifting support."
+          },
+          "description": "A pressure sensor and position sensor feed a controller that adjusts an air valve and pneumatic cylinder to maintain the requested lifting support.",
+          "application": "The pneumatic assist is installed at manual unloading or inspection handovers where a handler guides baggage while the cylinder carries part of the load.",
+          "operationalSequence": "The finite state machine checks the operator request, readiness, and safety inputs before enabling the air valve. Feedback then guides the support command, and loss of permission or valid feedback changes the system to a safe holding or fault state.",
+          "systemIntegration": "Pressure and position signals connect to the controller, the controller operates the pneumatic valve, and a holding device prevents an uncontrolled movement if pressure is lost.",
+          "input": "Operator request, pressure feedback, position feedback, equipment-ready signal, and safety state",
+          "output": "Pneumatic support command with assistance-active, holding, or fault confirmation",
+          "advantages": "Pressure feedback lets the controller adapt the assistance while the state machine prevents engagement in an invalid operating state.",
+          "limitations": "The method depends on a stable air supply and requires pressure-sensor and valve checks.",
+          "isCorrect": true,
+          "feedback": "Correct. The pressure and position feedback close the control loop, and the state machine provides a clear permission and fail-safe path for the pneumatic actuator.",
+          "coverage": {
+            "principleDomain": "pneumatic"
+          }
+        },
+        {
+          "methodId": "assist_small_solenoid_hook",
+          "name": "Timed Open-Loop Assist",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_05/method_04",
+            "caption": "An operator command energizes the assist actuator for a preset time without force or position feedback."
+          },
+          "description": "An operator request energizes an assist actuator for a fixed timer interval, after which it returns without checking force or position.",
+          "application": "The timed actuator would be placed beside a handover station and use the same command for baggage with different loads and starting positions.",
+          "operationalSequence": "The request starts the timer, the controller energizes the actuator until the timer expires, and the controller then assumes that the assistance was applied successfully.",
+          "systemIntegration": "Only the request input, timer, and actuator output are connected; there is no load or position feedback confirming the result.",
+          "input": "Operator request",
+          "output": "Fixed-duration assist command",
+          "advantages": "The method uses a very small amount of control logic.",
+          "limitations": "Timer completion does not prove that the requested support was established for the actual load.",
+          "isCorrect": false,
+          "feedback": "Not suitable. This is open-loop timed control: it has no output feedback to correct the assistance or confirm that useful support was established.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        }
+      ]
+    },
+    {
+      "functionId": "start_stop_transport_motion",
+      "functionLabel": "Control motion",
+      "functionType": "control",
+      "context": "Purpose: Start, stop, and regulate a local transport section so baggage moves only when demand, downstream availability, and safety conditions permit.\nInputs: Baggage presence and spacing signals, speed or motion feedback, section readiness, jam and access states, emergency input, and restart permission.\nProcess: A local controller combines a finite state machine with feedback control, timing checks, and immediate event handling to coordinate the drive and stopping actuator.\nOutputs: Motion-enable, stop, or speed command plus stopped, running, blocked, or fault confirmation.\nBoundary and exceptions: This function does not physically carry baggage, choose a destination, or move route gates; missing feedback, unsafe access, an emergency event, or an unresolved fault must produce a safe stop and prevent automatic restart.",
+      "methods": [
+        {
+          "methodId": "motion_motor_spring_brake",
+          "name": "Encoder-Feedback Motor Control",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_06/method_01",
+            "caption": "Encoder feedback regulates motor speed; a spring brake holds the section when motion is disabled."
+          },
+          "description": "An encoder reports conveyor speed to a controller that adjusts an electric motor with a basic feedback controller, while a spring brake holds the section when motion is disabled.",
+          "application": "The motor, encoder, and brake are assigned to one conveyor section that must respond to baggage demand while maintaining a clear running or stopped state.",
+          "operationalSequence": "The finite state machine enters running when demand and safety inputs are valid. The controller compares requested and measured speed, adjusts the motor, and changes to fault when a jam, emergency input, or missing feedback occurs; the brake then holds the stopped section until reset.",
+          "systemIntegration": "The encoder and section sensors connect to the local controller, the controller drives the motor and brake outputs, and urgent stop events interrupt normal control processing.",
+          "input": "Motion demand, encoder feedback, baggage sensors, section-ready signal, jam or emergency state, and reset permission",
+          "output": "Motor and brake commands with stopped, running, or fault confirmation",
+          "advantages": "Closed-loop speed control corrects for changing load, and the state machine keeps normal running separate from stopped and fault behavior.",
+          "limitations": "The encoder must be aligned and the basic controller requires tuning to avoid slow or unstable speed response.",
+          "isCorrect": true,
+          "feedback": "Correct. The sensor-controller-actuator loop regulates real motion, while the state machine, interrupt response, and spring brake provide a defined start, stop, and fail-safe route.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        },
+        {
+          "methodId": "motion_pneumatic_brake",
+          "name": "Sensor-Based Pneumatic Section Control",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_06/method_02",
+            "caption": "Entrance and exit sensors guide section motion and a pneumatic spring brake through controller states."
+          },
+          "description": "Entrance and exit sensors feed a controller that uses a finite state machine to operate the section drive and a pneumatic spring brake.",
+          "application": "The method controls an individual conveyor zone where baggage presence and downstream occupancy determine whether the zone may release or must remain stopped.",
+          "operationalSequence": "A detected bag moves the state from stopped to running when the downstream zone is available. A timer checks for expected progress; an exit signal completes the cycle, while a timeout, safety event, or lost air changes the state to blocked or fault and applies the spring brake.",
+          "systemIntegration": "The presence sensors and pressure-ready signal connect to the controller, which operates the motor command and pneumatic brake valve; loss of air lets the spring apply the brake.",
+          "input": "Entrance and exit detection, downstream-ready signal, air-ready signal, safety state, and reset permission",
+          "output": "Section-drive and pneumatic-brake commands with stopped, running, blocked, or fault confirmation",
+          "advantages": "The state machine uses actual baggage progress instead of assuming it, and the timer exposes a blocked section while the spring brake gives a simple fail-safe stop.",
+          "limitations": "The method depends on correctly placed presence sensors and a maintained compressed-air system.",
+          "isCorrect": true,
+          "feedback": "Correct. Sensor feedback, explicit operating states, a progress timer, and a spring-applied pneumatic brake provide a complete local start-stop alternative.",
+          "coverage": {
+            "principleDomain": "pneumatic"
+          }
+        },
+        {
+          "methodId": "motion_hydraulic_bypass",
+          "name": "Fixed-Time Hydraulic Drive",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_06/method_03",
+            "caption": "An entrance sensor starts a timed hydraulic-drive interval without measuring the resulting motion."
+          },
+          "description": "An entrance sensor opens a hydraulic drive valve for a fixed timer interval and closes it when the interval ends, without measuring conveyor motion or baggage departure.",
+          "application": "The timed valve would control a hydraulic conveyor section where baggage load, friction, and downstream conditions can vary between transfers.",
+          "operationalSequence": "Bag detection starts the timer, the valve drives the section until the timer expires, and the controller then assumes that the baggage has left and that the section has stopped.",
+          "systemIntegration": "The entrance sensor, timer, and hydraulic valve are connected, but no encoder, exit sensor, or stopped-state feedback is returned to the controller.",
+          "input": "Entrance detection",
+          "output": "Fixed-duration hydraulic drive command",
+          "advantages": "The sequence is simple and uses only one sensor and one timed output.",
+          "limitations": "Changing load or resistance changes the real travel, so elapsed time cannot confirm baggage departure, speed, or a safe stopped state.",
+          "isCorrect": false,
+          "feedback": "Not suitable. The timer creates an open-loop sequence; without motion and exit feedback, the controller cannot correct disturbances or verify that the commanded start and stop actually occurred.",
+          "coverage": {
+            "principleDomain": "hydraulic"
+          }
+        },
+        {
+          "methodId": "motion_small_solenoid_pin",
+          "name": "Automatic-Restart Motion Control",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_06/method_04",
+            "caption": "A fault input stops the motor; clearing that input automatically restores the previous motion command."
+          },
+          "description": "A fault input stops the motor, but the controller automatically restores the previous motion command as soon as the input returns to normal.",
+          "application": "The logic would control a conveyor section that may have been entered, cleared, or repaired while the fault signal was active.",
+          "operationalSequence": "The fault input stops and latches the drive output; when the signal clears, the software removes the stop and immediately resumes the earlier command without a deliberate restart action.",
+          "systemIntegration": "Fault detection and stopping are available, but the restart path has no separate authorized reset input.",
+          "input": "Fault signal and previous motion command",
+          "output": "Stop followed by automatic motor resume",
+          "advantages": "The conveyor resumes without waiting for an operator command.",
+          "limitations": "A cleared signal does not prove that the area is safe or that a deliberate restart has been authorized.",
+          "isCorrect": false,
+          "feedback": "Not suitable. Fail-safe motion control must remain stopped after a fault until a separate deliberate restart is authorized; clearing the input alone is not permission to move.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        }
+      ]
+    },
+    {
+      "functionId": "set_routing_path",
+      "functionLabel": "Control routing",
+      "functionType": "control",
+      "context": "Purpose: Convert an approved baggage route into a stable gate setting at the appropriate transfer point.\nInputs: Validated route command, baggage approach or position signal, gate-position feedback, actuator readiness, and safety state.\nProcess: A local controller associates the command with the approaching baggage, uses a finite state machine and timer to move the gate, and checks feedback before permitting transfer.\nOutputs: Gate actuator command plus route-ready, passing, or fault confirmation.\nBoundary and exceptions: This function does not identify baggage, choose its destination, or perform the physical transfer; a missing or conflicting command, failed position feedback, unavailable actuator, or late movement must select the defined safe path or hold the baggage upstream.",
+      "methods": [
+        {
+          "methodId": "path_servo_swing_gate",
+          "name": "Feedback Servo Gate Control",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_07/method_01",
+            "caption": "A position sensor reports the actual gate angle to the controller driving the servo."
+          },
+          "description": "A controller commands a servo gate to the approved route position and uses a position sensor to close the loop around the actual gate angle.",
+          "application": "The servo gate operates at a baggage junction where the path must be set and confirmed before the approaching bag enters the transfer area.",
+          "operationalSequence": "The finite state machine stores the current route command, changes from waiting to moving when baggage approaches, and starts a timer. Position feedback changes the state to ready; invalid feedback or timer expiry changes it to fault and selects a safe path or upstream hold.",
+          "systemIntegration": "The route and approach signals connect to the local controller, the controller drives the servo, and the gate-position sensor returns confirmation before the transfer output is enabled.",
+          "input": "Validated route command, baggage-approach signal, gate-position feedback, actuator-ready signal, and safety state",
+          "output": "Servo position command with route-ready, passing, or fault confirmation",
+          "advantages": "Closed-loop position control provides a repeatable path and the state machine prevents transfer before the requested gate position is confirmed.",
+          "limitations": "The servo and position sensor require alignment and protection from baggage impact.",
+          "isCorrect": true,
+          "feedback": "Correct. The servo is suited to controlled positioning, feedback confirms the physical route, and the finite state machine and timer define a safe response when movement fails.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        },
+        {
+          "methodId": "path_pneumatic_gate",
+          "name": "Two-Position Pneumatic Gate Control",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_07/method_02",
+            "caption": "A pneumatic cylinder moves between two route positions, each confirmed by an end-position sensor."
+          },
+          "description": "A controller operates a pneumatic cylinder between defined route positions and uses end-position sensors to confirm which path is established.",
+          "application": "The pneumatic gate controls a junction that needs a straightforward choice between normal and exception handling paths.",
+          "operationalSequence": "The finite state machine accepts a valid route command, moves to positioning, commands the air valve, and starts a timer. The matching end sensor changes the state to ready; missing or conflicting end signals change it to fault and retain the safe route or upstream hold.",
+          "systemIntegration": "The route input, approach detector, end-position sensors, and air-ready signal connect to the controller, which drives the pneumatic valve and reports the confirmed gate state.",
+          "input": "Validated route command, baggage-approach signal, end-position feedback, air-ready signal, and safety state",
+          "output": "Pneumatic-valve command with route-ready, passing, or fault confirmation",
+          "advantages": "The cylinder is well suited to repeated two-position movement, while end sensors provide simple closed-loop confirmation.",
+          "limitations": "The method depends on maintained air pressure and correctly adjusted end-position sensors.",
+          "isCorrect": true,
+          "feedback": "Correct. The actuator matches the two-position task, and sensor feedback, explicit states, and a timeout make it a complete alternative to servo positioning.",
+          "coverage": {
+            "principleDomain": "pneumatic"
+          }
+        },
+        {
+          "methodId": "path_hydraulic_slide",
+          "name": "Direct Latest-Command Hydraulic Routing",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_07/method_03",
+            "caption": "Each new route command directly changes the hydraulic gate valve, including during an ongoing transfer."
+          },
+          "description": "Each newly received route command immediately changes the valve driving a hydraulic sliding gate, even if the previous baggage item has not cleared the junction.",
+          "application": "The direct command mapping would control a shared junction where route requests for consecutive baggage items can arrive while the gate is still occupied.",
+          "operationalSequence": "The controller reads the latest route value and maps it directly to the hydraulic valve. A later value overwrites the earlier output without storing which baggage item owns the current gate position.",
+          "systemIntegration": "The route value connects directly to the valve output, with no per-bag state machine, passage state, conflict handling, or safe response for a missing command.",
+          "input": "Latest route command",
+          "output": "Direct hydraulic-valve command",
+          "advantages": "The command path is short and the hydraulic actuator can provide strong gate movement.",
+          "limitations": "A later command can move the gate during the current transfer, and missing or conflicting commands have no defined safe result.",
+          "isCorrect": false,
+          "feedback": "Not suitable. Routing needs a finite state machine that associates a command with the current baggage item and protects the passing state; direct latest-value control can overwrite an active route.",
+          "coverage": {
+            "principleDomain": "hydraulic"
+          }
+        },
+        {
+          "methodId": "path_solenoid_pin",
+          "name": "Timed Solenoid Pulse Routing",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_07/method_04",
+            "caption": "An approach sensor starts a timed pulse to the routing solenoid; the path position is not measured."
+          },
+          "description": "An approach sensor starts a timer that energizes a solenoid routing pin for a fixed interval, after which the controller assumes that the path was set correctly.",
+          "application": "The timed pin would be treated as the complete route control at a baggage junction despite changes in actuator movement, bag position, and mechanical resistance.",
+          "operationalSequence": "Approach detection starts the delay, timer expiry energizes the pin, and a second timer event removes power; no gate-position signal confirms the commanded route.",
+          "systemIntegration": "The approach sensor, timer, and solenoid output are connected, but the controller receives no end-position feedback and has no verified route-ready state.",
+          "input": "Baggage-approach signal and route command",
+          "output": "Fixed-duration solenoid pulse",
+          "advantages": "The timer and on-off actuator make the command sequence easy to implement.",
+          "limitations": "Elapsed time does not prove that the routing mechanism reached the required position.",
+          "isCorrect": false,
+          "feedback": "Not suitable. This open-loop timer sequence assumes actuator success without any position feedback confirming the selected path.",
+          "coverage": {
+            "principleDomain": "electrical"
+          }
+        }
+      ]
+    },
+    {
+      "functionId": "identify_baggage",
+      "functionLabel": "Identify baggage",
+      "functionType": "data",
+      "context": "Purpose: Establish a trustworthy digital identity and handling-data association for each physical bag.\nInputs: a printed barcode or Bluetooth ID tag, a bag-presence event, and relevant journey or security data.\nProcess: read the unique ID, check that it maps to one bag and one valid record, attach checkpoint context, and mark unreadable, duplicate, missing, or conflicting data as invalid.\nOutputs: a validated identity record or an explicit exception record containing status, location, and time.\nBoundary: this function identifies and validates the bag; it does not choose a route, actuate equipment, or preserve the complete custody history. An uncertain identity must never be guessed or released to normal flight routing.",
+      "methods": [
+        {
+          "methodId": "identify_bluetooth_tag_gateway",
+          "name": "Bluetooth ID tag + MQTT/TLS + SQL",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_08/method_01",
+            "caption": "Bind a Bluetooth ID to one bag passage, validate the record, send it through MQTT/TLS, and store it in SQL."
+          },
+          "description": "A reusable Bluetooth tag attached to each bag sends a unique ID. A nearby edge gateway links the ID to a bag-presence event and sends the validated record to SQL through MQTT protected by TLS.",
+          "application": "Each bag receives a reusable Bluetooth tag before entering the handling system, and an edge gateway covers the first conveyor section.",
+          "operationalSequence": "The proximity sensor detects the bag, the gateway reads the attached tag, validates one ID for that passage, publishes the record, and confirms that SQL stored it.",
+          "systemIntegration": "Bluetooth carries the short-range tag message; the gateway publishes JSON through MQTT protected by TLS, and the receiving service writes the identity record to SQL.",
+          "input": "Bluetooth tag ID and bag-presence signal",
+          "output": "SQL identity record with baggage ID, entry point, and time",
+          "advantages": "The unique tag links the digital record to the physical bag without needing line of sight, while MQTT supports event delivery.",
+          "limitations": "The tag battery, radio coverage, correct attachment, TLS credentials, and failed-message handling must be checked.",
+          "isCorrect": true,
+          "feedback": "The unique Bluetooth tag and the entry sensor work together, so the gateway receives an ID tied to a real bag passage rather than a nearby device alone.",
+          "coverage": {
+            "dataRoles": [
+              "collection",
+              "processing",
+              "communication",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "Mechatronics",
+              "IoT",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "A proximity sensor opens a short reading window, the Bluetooth tag sends its unique ID to the edge gateway, and the gateway publishes a JSON identity message through MQTT protected by TLS to a service that stores it in SQL."
+        },
+        {
+          "methodId": "identify_light_barcode_scanner",
+          "name": "Barcode + REST/TLS + SQL",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_08/method_02",
+            "caption": "Decode and check a presence-triggered barcode read, then send the identity and read quality through REST/TLS to SQL."
+          },
+          "description": "A scanner reads the printed baggage barcode and its edge processor decodes the unique ID. The scanner service sends the validated identity record to SQL through a REST request protected by TLS.",
+          "application": "Barcode scanners are placed at induction so each bag label passes through the scanner field before routing begins.",
+          "operationalSequence": "A presence sensor triggers the scanner, the optical reader decodes and checks the barcode, the service submits the record, and SQL confirms storage.",
+          "systemIntegration": "The scanner service sends JSON to a REST endpoint protected by TLS; the receiving application validates the request and writes the ID, read quality, checkpoint, and time to SQL.",
+          "input": "Reflected light pattern from the baggage label",
+          "output": "SQL identity record with decoded ID and read-quality value",
+          "advantages": "The printed code provides a unique ID, REST gives a clear request and response, and the optical result is easy to check during recovery.",
+          "limitations": "A folded, dirty, hidden, or damaged label may not be readable, and failed REST requests need retry or exception handling.",
+          "isCorrect": true,
+          "feedback": "The scanner reads an ID that is physically printed on the bag label, so the result can be checked and used as a reliable identity source.",
+          "coverage": {
+            "dataRoles": [
+              "collection",
+              "processing",
+              "communication",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "Mechatronics",
+              "IoT",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "A presence sensor triggers the barcode scanner, the edge processor decodes the printed ID, and a REST request protected by TLS sends the ID and read quality to a service that stores the record in SQL."
+        },
+        {
+          "methodId": "identify_kmeans_identity_guess",
+          "name": "K-means identity guess",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_08/method_03",
+            "caption": "Measure weight and size, assign the nearest K-means cluster, and store that group number as the baggage identity."
+          },
+          "description": "K-means groups bags by measured weight and size, and the system uses the cluster number as though it were the bag's individual identity.",
+          "application": "A load cell and ultrasonic sensor at induction would provide the measurements to an edge computer.",
+          "operationalSequence": "The edge computer forms a feature record, assigns it to the nearest K-means cluster, and stores that cluster number as the identity.",
+          "systemIntegration": "The cluster result is stored in SQL, but no unique tag or printed code is read.",
+          "input": "Bag weight and estimated size",
+          "output": "Similarity-cluster number used as a baggage identity",
+          "advantages": "K-means can reveal groups of bags with similar measured features.",
+          "limitations": "A similarity group is not a unique identifier for one physical bag.",
+          "isCorrect": false,
+          "feedback": "K-means creates groups of similar records; it does not recover the known unique identity of an individual bag.",
+          "coverage": {
+            "dataRoles": [
+              "processing",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "Mechatronics",
+              "Big Data",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "The load cell and ultrasonic sensor send weight and size to the edge computer, which assigns a K-means cluster and stores that group number in SQL without reading a unique tag or code."
+        },
+        {
+          "methodId": "identify_infrared_presence_only",
+          "name": "Infrared presence sensor as identity",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_08/method_04",
+            "caption": "An infrared beam change becomes a bag-present event; the controller uses this presence signal as the identity."
+          },
+          "description": "An infrared proximity sensor detects that an object has entered the conveyor. The controller treats the presence signal as though it identified the individual bag.",
+          "application": "An infrared sensor is installed across the entry conveyor to detect each arriving object.",
+          "operationalSequence": "The beam changes, the controller creates a bag-present event, and the event is incorrectly treated as the bag identity.",
+          "systemIntegration": "The digital sensor connects directly to the controller, but no Bluetooth tag, barcode, or database key identifies the individual bag.",
+          "input": "Infrared beam change at the entry point",
+          "output": "Bag-present signal without a unique ID",
+          "advantages": "The sensor is fast, simple, and useful for detecting arrival.",
+          "limitations": "Presence is not identity; every bag can produce the same signal.",
+          "isCorrect": false,
+          "feedback": "The infrared sensor confirms that something is present, but it supplies no unique value that can link the bag to journey and security records.",
+          "coverage": {
+            "dataRoles": [
+              "collection",
+              "processing"
+            ],
+            "industry40Concepts": [
+              "Mechatronics",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "The infrared proximity sensor sends one present-or-not-present signal to the controller; the signal can trigger an event but cannot provide the unique baggage ID required by the SQL record."
+        }
+      ]
+    },
+    {
+      "functionId": "determine_route_handling_mode",
+      "functionLabel": "Decide handling",
+      "functionType": "data",
+      "context": "Purpose: Select the permitted next handling action for each identified bag.\nInputs: validated identity and destination data, security and weight classifications, route availability, queue state, equipment feedback, and safety state.\nProcess: apply clear priorities and state rules, compare the requested outcome with available paths, and choose a normal route, assisted transfer, hold, isolation, or recovery action.\nOutputs: one unambiguous handling mode, route request, and reason for any exception or change.\nBoundary: this function makes the decision; it does not read raw tags, diagnose equipment, actuate gates, move baggage, or display messages. Missing, contradictory, security-related, or unsafe inputs must result in a safe hold or exception rather than a guessed route.",
+      "methods": [
+        {
+          "methodId": "determine_edge_fsm",
+          "name": "Edge JSON rule processing",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_09/method_01",
+            "caption": "Validate the baggage JSON, apply safety and exception priorities before routing rules, and record one handling decision."
+          },
+          "description": "An edge controller reads a validated JSON baggage record and applies ordered handling rules for destination, security status, assistance, route availability, and safety state.",
+          "application": "The rule processor runs beside each routing decision point so it can make the permitted choice without waiting for a remote service.",
+          "operationalSequence": "The controller validates the JSON fields, checks the safety and exception rules first, checks the normal routing rules next, and creates one decision with its reason and next action.",
+          "systemIntegration": "MQTT supplies the JSON record, the edge controller applies the local rule set, and SQL stores the selected action and rule result.",
+          "input": "Validated JSON baggage record and current route and safety state",
+          "output": "JSON handling decision containing route, hold, assistance, or exception plus its reason and next action",
+          "advantages": "The rules are fast, visible, and easy to test because each output can be traced to an input condition.",
+          "limitations": "The rule set must be reviewed whenever operating priorities, data fields, or exception cases change.",
+          "isCorrect": true,
+          "feedback": "Correct. The edge processor uses validated project data and explicit rules to produce a safe, explainable handling choice close to the equipment.",
+          "coverage": {
+            "dataRoles": [
+              "communication",
+              "processing",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "IoT",
+              "CPS",
+              "Big Data"
+            ]
+          },
+          "dataImplementation": "MQTT delivers a validated JSON baggage record to the edge controller, the controller applies ordered safety and routing rules, sends the selected handling command locally, and writes the decision, reason, and next action to SQL."
+        },
+        {
+          "methodId": "determine_closed_loop_edge",
+          "name": "Cloud SQL rules with edge hold",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_09/method_02",
+            "caption": "Query shared SQL rules through REST/TLS, validate the returned decision, and retain the edge hold if it is missing or invalid."
+          },
+          "description": "A cloud service checks the baggage record against centrally managed SQL rule tables. The local edge controller holds the bag until a complete permitted decision returns and keeps holding it if communication fails.",
+          "application": "The airport maintains shared routing and exception rules in SQL while each decision point retains a local hold state.",
+          "operationalSequence": "The edge checks local safety, sends the JSON record, the cloud service queries the SQL rules, and the edge applies the returned action, reason, and next action only after validating the response.",
+          "systemIntegration": "REST protected by TLS connects the edge and cloud service; SQL stores the rules and audit result, while the edge hold prevents an uncertain route.",
+          "input": "JSON baggage record, SQL handling rules, and local safety state",
+          "output": "Validated cloud action with reason and next action, or continued edge hold with an exception reason",
+          "advantages": "The shared SQL rules are easy to review and update, and the local hold keeps a lost or incomplete response from becoming an unsafe route.",
+          "limitations": "Network delay or service loss can keep bags on hold and reduce flow until communication recovers.",
+          "isCorrect": true,
+          "feedback": "Correct. Cloud SQL supports shared rule management, and the edge hold provides the necessary safe behavior while a decision is unavailable.",
+          "coverage": {
+            "dataRoles": [
+              "communication",
+              "processing",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "IoT",
+              "CPS",
+              "Big Data"
+            ]
+          },
+          "dataImplementation": "The edge controller sends the validated JSON record through REST protected by TLS, the cloud service queries SQL handling rules and returns one permitted action with its reason and next action, and the edge keeps the bag held with an exception reason whenever the response is missing or invalid."
+        },
+        {
+          "methodId": "determine_linear_regression_route_number",
+          "name": "Linear-regression route number",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_09/method_03",
+            "caption": "Predict a continuous value from numeric features, round it to a route number, and store the selected number in SQL."
+          },
+          "description": "A linear-regression model uses numeric bag and operating features to predict a continuous value, then rounds that value and treats it as the route number.",
+          "application": "Historical bag weight, size, arrival time, and delay values are used to train the regression model.",
+          "operationalSequence": "The service forms the numeric features, calculates the regression result, rounds it to a route number, and sends that number to the controller.",
+          "systemIntegration": "SQL supplies numeric training records and stores the rounded regression result as the selected route.",
+          "input": "Numeric baggage and operating features",
+          "output": "Rounded route number predicted by regression",
+          "advantages": "Linear regression is simple to calculate and useful for predicting a continuous numeric value.",
+          "limitations": "A route is a category, not a continuous measurement that should be rounded.",
+          "isCorrect": false,
+          "feedback": "Incorrect. Linear regression predicts continuous values, whereas the required handling mode is a defined category.",
+          "coverage": {
+            "dataRoles": [
+              "storage",
+              "processing"
+            ],
+            "industry40Concepts": [
+              "Big Data",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "SQL history supplies numeric features to a linear-regression model, the model produces a continuous value, and the service incorrectly rounds that value into a categorical route number."
+        },
+        {
+          "methodId": "determine_kmeans_route_assignment",
+          "name": "K-means route assignment",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_09/method_04",
+            "caption": "Scale numeric baggage features, assign the nearest K-means cluster, and use its number as the route choice."
+          },
+          "description": "K-means groups bags by similarity in numeric features and the system treats each cluster number as though it were an approved route.",
+          "application": "The clustering service uses stored weight, size, arrival-time, and delay features from earlier baggage records.",
+          "operationalSequence": "The service scales the features, assigns the bag to the nearest cluster, and sends the cluster number as the route choice.",
+          "systemIntegration": "SQL stores the feature data and cluster result, but no journey record or handling rule gives the cluster a valid destination meaning.",
+          "input": "Unlabeled numeric baggage features",
+          "output": "K-means cluster number used as a route",
+          "advantages": "K-means can reveal groups of similar records without requiring labels.",
+          "limitations": "A similarity cluster is not a known destination or handling-mode label.",
+          "isCorrect": false,
+          "feedback": "Incorrect. K-means discovers similarity groups; its cluster numbers do not carry the known categorical meaning of a route or handling mode.",
+          "coverage": {
+            "dataRoles": [
+              "storage",
+              "processing"
+            ],
+            "industry40Concepts": [
+              "Big Data",
+              "IoT",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "A K-means service reads unlabeled numeric features from SQL, assigns each bag to the nearest cluster, and incorrectly sends that similarity-group number as though it were a known route label."
+        }
+      ]
+    },
+    {
+      "functionId": "monitor_diagnose_operation",
+      "functionLabel": "Monitor operation",
+      "functionType": "data",
+      "context": "Purpose: Turn live and stored operating evidence into a dependable assessment of how the baggage system is behaving.\nInputs: bag-passage events, equipment measurements, actuator feedback, operating state, and relevant history.\nProcess: validate the evidence, compare expected and measured behavior, combine related signals, associate unusual patterns with the affected section, and keep the confidence of each result visible.\nOutputs: a current operating assessment and diagnostic evidence that other functions can store or communicate.\nBoundary: this function observes and interprets; it does not own the authoritative records, choose a bag's route, repair equipment, or present the final user message. Stale, contradictory, or safety-related evidence must be marked and escalated rather than hidden.",
+      "methods": [
+        {
+          "methodId": "monitor_encoder_thermistor_edge",
+          "name": "Edge checks with MQTT dashboard",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_10/method_01",
+            "caption": "Validate related readings, interpret the section condition, publish it through MQTT, and compare repeated SQL events."
+          },
+          "description": "An edge controller checks current motion, temperature, bag-passage, and actuator values against simple expected conditions, publishes the interpreted state through MQTT, and stores it for basic history comparisons.",
+          "application": "Each important conveyor section sends its local sensor and controller values to a nearby edge check.",
+          "operationalSequence": "The edge controller validates the readings, compares related values, identifies the affected section and likely condition, publishes the result and time, and a simple SQL query compares repeated conditions by section.",
+          "systemIntegration": "Sensors feed the edge controller, MQTT protected by TLS carries the interpreted state to the dashboard, and SQL stores the event for later review.",
+          "input": "Current sensor readings, actuator feedback, and expected operating state",
+          "output": "Interpreted current condition plus a simple section history for repeated conditions",
+          "advantages": "Local checks respond quickly and the dashboard receives a condition that staff can understand instead of isolated raw values.",
+          "limitations": "The checks depend on suitable sensors, validated limits, and rules for missing or contradictory readings.",
+          "isCorrect": true,
+          "feedback": "Correct. The edge controller interprets live evidence before MQTT delivers the interpreted state to the dashboard, and the stored interpreted events support a simple comparison of repeated section conditions.",
+          "coverage": {
+            "dataRoles": [
+              "collection",
+              "processing",
+              "communication",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "Mechatronics",
+              "IoT",
+              "CPS",
+              "Big Data"
+            ]
+          },
+          "dataImplementation": "Motion, temperature, presence, and actuator readings enter the edge controller, simple checks convert them into an operating condition, MQTT protected by TLS publishes that condition, SQL stores it, and a basic grouped query compares repeated conditions by section."
+        },
+        {
+          "methodId": "monitor_random_forest_fault",
+          "name": "Random Forest fault and risk classification",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_10/method_02",
+            "caption": "Use an independently tested model on current features; publish a supported category or an explicit uncertain/review-needed result."
+          },
+          "description": "A deployed Random Forest uses patterns learned from labeled sensor and bag-flow examples to classify the current condition and developing-failure risk. The model is trained and evaluated before online use.",
+          "application": "Development uses section-tagged motion, temperature, load, and bag-flow windows labeled as normal, known fault types, or developing failure. Future operating windows are evaluated by the deployed model, not added to its training set during each decision.",
+          "operationalSequence": "Offline, develop and validate the feature pipeline, classifier, and decision thresholds; freeze these choices and evaluate once on an untouched test set before deployment. Online, prepare the same features, run the deployed model, check evidence quality and prediction reliability, and publish either a supported category or an explicit uncertain/review-needed state. Record both outcomes.",
+          "systemIntegration": "SQL supplies offline labeled development data and stores online results. The deployed Random Forest performs classification; validation data supports reliability checks and calibration when needed. MQTT delivers both supported and uncertain results to subscribers, while the dashboard presents them. Final held-out test results are not used to retune the same pipeline.",
+          "input": "Online sensor and bag-flow windows, section identity, and a previously trained and independently tested model",
+          "output": "Affected section, supported condition and risk categories or an uncertain/review-needed state, and recorded quality and confidence information",
+          "advantages": "Random Forest can combine several measured features and classify nonlinear patterns into understandable current and developing condition categories.",
+          "limitations": "Representative labels, independent evaluation, and monitoring for changed conditions are required. A model score is not automatically a calibrated probability; low-confidence, unfamiliar, stale, or contradictory evidence must remain visible and be referred for review.",
+          "isCorrect": true,
+          "feedback": "Correct. Current-condition and risk labels are supervised classification outputs. A Random Forest is appropriate after independent evaluation, provided unreliable evidence produces a visible uncertain/review-needed result rather than a forced category or silent omission.",
+          "coverage": {
+            "dataRoles": [
+              "storage",
+              "processing",
+              "communication"
+            ],
+            "industry40Concepts": [
+              "Mechatronics",
+              "IoT",
+              "CPS",
+              "Big Data"
+            ]
+          },
+          "dataImplementation": "Offline labeled SQL records support model development and validation; the frozen pipeline is independently tested before deployment. Online windows enter the deployed classifier and quality checks. SQL retains each supported or uncertain result, and MQTT delivers it for dashboard display and follow-up."
+        },
+        {
+          "methodId": "monitor_raw_dashboard_diagnosis",
+          "name": "Raw values on a dashboard as diagnosis",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_10/method_03",
+            "caption": "Send live sensor values through MQTT and list them on a dashboard, leaving condition interpretation to the user."
+          },
+          "description": "The dashboard lists current sensor values and assumes that showing them is the same as diagnosing the operating condition. No rule or model interprets the values.",
+          "application": "Sensors publish motion, temperature, presence, and actuator values directly to an operator screen.",
+          "operationalSequence": "The screen receives each value, places it beside the sensor name, and leaves the user to decide whether a delay or fault exists.",
+          "systemIntegration": "MQTT carries the raw values to the dashboard, but no edge check, classification step, or stored diagnostic result connects them.",
+          "input": "Unprocessed live sensor values",
+          "output": "List of raw values without an operating condition",
+          "advantages": "The display can confirm that sensors are sending data and can help a specialist inspect individual signals.",
+          "limitations": "Raw values do not identify the affected condition, combine evidence, handle uncertainty, or explain what action is needed.",
+          "isCorrect": false,
+          "feedback": "Incorrect. A dashboard is a presentation tool; without processing, its raw values are evidence for diagnosis rather than the diagnosis itself.",
+          "coverage": {
+            "dataRoles": [
+              "collection",
+              "communication"
+            ],
+            "industry40Concepts": [
+              "Mechatronics",
+              "IoT",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "Sensors publish raw values through MQTT directly to the dashboard, but no edge rule, model, or SQL diagnostic record converts the values into a delay, bottleneck, or fault condition."
+        },
+        {
+          "methodId": "monitor_hadoop_daily_batch",
+          "name": "Hadoop daily batch as live monitor",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_10/method_04",
+            "caption": "Read completed daily sensor files, group fault and delay records by section in Hadoop, and produce a later summary."
+          },
+          "description": "A Hadoop batch job processes the previous day's sensor files and the system treats its later summary as though it monitored current operation.",
+          "application": "Sensor logs are collected into daily files and submitted to a Hadoop job after the operating day has ended.",
+          "operationalSequence": "Hadoop reads the stored files, groups fault and delay records by section, and produces a summary after the batch finishes.",
+          "systemIntegration": "File storage supplies the batch input and a reporting service displays the result, but no live edge check or MQTT condition update exists.",
+          "input": "Completed daily files of sensor and event records",
+          "output": "Historical batch summary by conveyor section",
+          "advantages": "Hadoop can process a large historical dataset and reveal repeated patterns across many records.",
+          "limitations": "A delayed batch cannot identify or communicate the condition of equipment that is operating now.",
+          "isCorrect": false,
+          "feedback": "Incorrect. Hadoop batch processing is useful for historical analysis, but a daily result cannot serve as a live operational monitor.",
+          "coverage": {
+            "dataRoles": [
+              "storage",
+              "processing"
+            ],
+            "industry40Concepts": [
+              "Big Data"
+            ]
+          },
+          "dataImplementation": "Daily sensor files enter Hadoop storage, a batch job groups and summarizes the completed records, and the report appears only after processing, with no live edge diagnosis or MQTT update during operation."
+        }
+      ]
+    },
+    {
+      "functionId": "update_store_records",
+      "functionLabel": "Manage records",
+      "functionType": "data",
+      "context": "Purpose: Preserve trustworthy operational evidence so the system can recover current state and examine what happened earlier.\nInputs: validated baggage, equipment, decision, and status events from the other functions.\nProcess: check required fields, add a reliable time and source, remove duplicate messages, link related events, append history, update current state, and reconcile buffered messages after an interruption.\nOutputs: ordered and queryable current and historical records, together with visible data-quality flags.\nBoundary: this function manages records; it does not identify a bag, interpret equipment condition, choose handling, or present results. Incomplete or inconsistent evidence must remain visible and must never be silently replaced.",
+      "methods": [
+        {
+          "methodId": "records_sql_event_status",
+          "name": "JSON ingestion into SQL",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_11/method_01",
+            "caption": "Validate event fields and duplicate IDs, then use one SQL transaction to append history and update current state."
+          },
+          "description": "A record service receives one validated JSON event for each baggage or equipment change, checks the required fields, and writes it to linked SQL event and current-state tables.",
+          "application": "Checkpoint gateways, routing services, and condition monitors send their JSON events to the central record service.",
+          "operationalSequence": "The service validates the event ID, identity, place, time, and event type, rejects duplicates, inserts the history row, and updates the matching current state.",
+          "systemIntegration": "REST or MQTT supplies the JSON event, SQL keys link related records, and transactions, access control, and backups protect the stored result.",
+          "input": "Validated JSON event with unique event, baggage or equipment, place, and time fields",
+          "output": "SQL history row, updated current-state row, or explicit rejected-event record",
+          "advantages": "The simple ingestion path creates structured, queryable history and prevents a partial update from disagreeing with current status.",
+          "limitations": "The JSON schema, SQL keys, duplicate checks, transactions, access rules, and backup process must be maintained.",
+          "isCorrect": true,
+          "feedback": "Correct. Validating each JSON event and committing linked SQL records creates both traceable history and a consistent current state.",
+          "coverage": {
+            "dataRoles": [
+              "communication",
+              "storage",
+              "processing"
+            ],
+            "industry40Concepts": [
+              "Big Data",
+              "IoT",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "A REST or MQTT endpoint receives each JSON event, the record service validates required fields and duplicate IDs, and one SQL transaction appends the history row and updates the linked current-state row."
+        },
+        {
+          "methodId": "records_mqtt_spark_sql",
+          "name": "SQL + NoSQL + Spark records",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_11/method_02",
+            "caption": "Store linked SQL rows and source JSON in NoSQL, then join them in Spark to check records and rank recurring section events."
+          },
+          "description": "Linked baggage and hand-off fields are stored in SQL, while the validated source JSON and varied equipment events are stored in NoSQL. Spark joins the histories, checks expected event sequences and matching source fields, and summarizes repeated operating events by section.",
+          "application": "The airport keeps strongly linked operational rows and flexible source events under the same bag, equipment, and event IDs so later processing can compare them.",
+          "operationalSequence": "The service validates each event, writes its linked fields to SQL and its source JSON to NoSQL, then Spark joins matching IDs, flags missing or different expected fields, and groups delay and jam history by transfer section for ranking.",
+          "systemIntegration": "MQTT carries JSON events, shared IDs connect SQL rows and NoSQL source records, Spark compares and summarizes both sources, and failed or late records go to an exception log.",
+          "input": "Validated baggage, custody, status, fault, and sensor JSON events",
+          "output": "Linked SQL and NoSQL history, visible missing-or-different record flags, and ranked recurring section summaries",
+          "advantages": "Each storage type is used for data it handles well, while Spark can compare expected sequences and summarize larger histories.",
+          "limitations": "The SQL and NoSQL records must use consistent event IDs, field names, and times before Spark can compare them correctly.",
+          "isCorrect": true,
+          "feedback": "Correct. SQL preserves structured relationships, NoSQL preserves the flexible source events, and Spark joins them to expose sequence gaps, field differences, and recurring section patterns.",
+          "coverage": {
+            "dataRoles": [
+              "communication",
+              "processing",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "IoT",
+              "Big Data",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "MQTT delivers validated JSON events, the service writes linked fields to SQL and preserves each source event in NoSQL, and Spark joins the stores by event ID and time to flag missing or different expected records and rank recurring delay and jam sections over the selected history."
+        },
+        {
+          "methodId": "records_mqtt_broker_only",
+          "name": "MQTT broker as permanent storage",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_11/method_03",
+            "caption": "Devices publish baggage and fault messages to an MQTT broker, which forwards them to current subscribers."
+          },
+          "description": "Devices publish baggage and fault events to MQTT topics, and the design assumes the broker itself is the permanent operational record without writing a separate database.",
+          "application": "Gateways publish directly to MQTT while dashboards and services subscribe to the topics they need.",
+          "operationalSequence": "The broker receives and forwards each message, but no record service validates it or commits a complete event history.",
+          "systemIntegration": "TLS can protect message delivery, yet SQL or NoSQL records, joins, audit queries, backups, and controlled recovery are absent.",
+          "input": "MQTT baggage, status, and fault messages",
+          "output": "Messages available to current subscribers",
+          "advantages": "MQTT efficiently separates event publishers from multiple subscribers.",
+          "limitations": "A communication broker is not a complete queryable, backed-up, tamper-evident system of record.",
+          "isCorrect": false,
+          "feedback": "Incorrect. MQTT is suitable for moving events, but permanent records require a database that supports history, queries, protection, backup, and recovery.",
+          "coverage": {
+            "dataRoles": [
+              "communication"
+            ],
+            "industry40Concepts": [
+              "IoT",
+              "Big Data"
+            ]
+          },
+          "dataImplementation": "Devices publish JSON events to the MQTT broker and subscribers receive them, but no SQL or NoSQL service validates and stores a permanent history that can be queried, backed up, and recovered."
+        },
+        {
+          "methodId": "records_latest_value_only",
+          "name": "Keep only the latest value",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_11/method_04",
+            "caption": "Find the matching bag or equipment key, replace its value and time, and retain only the latest state."
+          },
+          "description": "Each new baggage status or equipment value overwrites the previous value, so the system keeps current state but discards the sequence of earlier events.",
+          "application": "One current-value entry is maintained for each bag or conveyor section and replaced whenever an update arrives.",
+          "operationalSequence": "The service finds the matching key, replaces its existing value and time, and removes any way to reconstruct the previous state.",
+          "systemIntegration": "The latest values may be stored in SQL or controller memory, but no append-only event table, NoSQL history, or backup of changes is maintained.",
+          "input": "Newest baggage status or equipment value",
+          "output": "Current value with no preceding event history",
+          "advantages": "The current-state view is small and simple to read.",
+          "limitations": "Overwriting removes checkpoint sequence, custody evidence, change detection, fault history, and the data needed for later analysis.",
+          "isCorrect": false,
+          "feedback": "Incorrect. Current state is useful, but this function must also preserve event history so baggage paths, changes, faults, and missing records can be reconstructed.",
+          "coverage": {
+            "dataRoles": [
+              "storage"
+            ],
+            "industry40Concepts": [
+              "CPS",
+              "Big Data"
+            ]
+          },
+          "dataImplementation": "Each update overwrites the previous value for the same bag or equipment key, leaving one current row or memory value and no event table or NoSQL history from which earlier states can be recovered."
+        }
+      ]
+    },
+    {
+      "functionId": "present_status_fault",
+      "functionLabel": "Present information",
+      "functionType": "data",
+      "context": "Purpose: Turn validated operating results into clear, role-appropriate information for the people who use or support the baggage system.\nInputs: processed baggage and equipment states, diagnostic results, relevant history, timestamps, and user role.\nProcess: select and summarize the relevant evidence, translate technical states into understandable messages, prioritize urgent items, show freshness and uncertainty, and protect sensitive details.\nOutputs: current views, alerts, notifications, and reports that explain the situation and any required action.\nBoundary: this function communicates existing evidence; it does not sense equipment, diagnose conditions, decide baggage handling, or create the authoritative record.",
+      "methods": [
+        {
+          "methodId": "present_cloud_dashboard_sql",
+          "name": "Processed SQL dashboard",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_12/method_01",
+            "caption": "Query validated SQL evidence, summarize it, apply role permissions, and show status with freshness, uncertainty, and action."
+          },
+          "description": "A dashboard service queries validated SQL status and history, applies simple processing rules, and presents understandable baggage progress, delay, fault, warning, and exception information.",
+          "application": "Passengers, operators, maintenance, airlines, and security staff receive separate dashboard views based on their role and permitted information.",
+          "operationalSequence": "The service queries current and recent SQL records, calculates the needed status or summary, labels freshness and uncertainty, and displays the result with its action.",
+          "systemIntegration": "SQL supplies authoritative records, the application processes and filters them, and authenticated access protected by TLS serves the role-specific dashboard.",
+          "input": "Validated SQL status, history, diagnostic results, timestamps, and user role",
+          "output": "Processed dashboard status, explanation, alert, trend, or recommended action",
+          "advantages": "Processing gives users meaningful information while SQL history supplies context and supports consistent recovery after reconnecting.",
+          "limitations": "Queries, role permissions, message rules, freshness labels, and a local fallback for unavailable network service must be maintained.",
+          "isCorrect": true,
+          "feedback": "Correct. The dashboard presents processed, role-appropriate information from validated SQL records instead of exposing unexplained source data.",
+          "coverage": {
+            "dataRoles": [
+              "processing",
+              "communication",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "IoT",
+              "Big Data",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "The dashboard service queries validated current and historical SQL rows, processes them into role-specific status, explanation, alert, and trend views, and serves the result through authenticated communication protected by TLS."
+        },
+        {
+          "methodId": "present_mqtt_dashboard_alert",
+          "name": "MQTT current updates with SQL history",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_12/method_02",
+            "caption": "Push committed changes through MQTT, interpret them for the dashboard, and reload SQL state and history after reconnecting."
+          },
+          "description": "After a validated status or fault is stored, the record service publishes the current change through MQTT. The dashboard updates immediately and uses SQL history for context and recovery.",
+          "application": "Authorized passenger, operator, and maintenance views subscribe only to the baggage or equipment topics they need.",
+          "operationalSequence": "SQL commits the event, MQTT publishes the current change, the dashboard interprets and displays it, and a reconnect triggers a reload of current state and recent history.",
+          "systemIntegration": "MQTT protected by TLS carries current updates, while REST protected by TLS reloads validated SQL state and history after a missed message or reconnection.",
+          "input": "Committed current-status or fault event plus relevant SQL history",
+          "output": "Current dashboard update or alert with recoverable historical context",
+          "advantages": "MQTT supplies timely push updates, and SQL prevents a missed message from becoming a permanent display gap.",
+          "limitations": "The dashboard must manage topic permissions, message order, duplicate updates, disconnect detection, and SQL resynchronization.",
+          "isCorrect": true,
+          "feedback": "Correct. MQTT communicates the current change while SQL remains the trustworthy source for context, missed updates, and recovery.",
+          "coverage": {
+            "dataRoles": [
+              "communication",
+              "processing",
+              "storage"
+            ],
+            "industry40Concepts": [
+              "IoT",
+              "Big Data",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "After SQL stores a validated status change, the record service publishes JSON through MQTT protected by TLS, subscribed dashboards process the update, and REST protected by TLS reloads current SQL state and history after reconnection."
+        },
+        {
+          "methodId": "present_raw_sensor_list_only",
+          "name": "Raw sensor list only",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_12/method_03",
+            "caption": "Carry raw sensor readings through MQTT and put names, values, and times on one screen without adding baggage context."
+          },
+          "description": "The screen lists current sensor names and values without joining them to baggage records or converting them into status, delay, fault, warning, or action messages.",
+          "application": "Sensors publish motion, temperature, presence, and actuator values directly to one operator screen.",
+          "operationalSequence": "The display receives each value, places it beside its sensor name, and leaves every user to infer the meaning.",
+          "systemIntegration": "MQTT can carry the values, but no SQL lookup, diagnostic result, role filter, or processing rule supplies the missing context.",
+          "input": "Unprocessed sensor names, values, and times",
+          "output": "Raw value list without baggage status or fault meaning",
+          "advantages": "The list can help a specialist confirm that a sensor is connected and transmitting.",
+          "limitations": "Most users cannot determine what happened, whether the data is trustworthy, or what action to take from raw values alone.",
+          "isCorrect": false,
+          "feedback": "Incorrect. Presentation must turn validated results into understandable status and action; a raw sensor list provides inputs without meaning.",
+          "coverage": {
+            "dataRoles": [
+              "collection",
+              "communication"
+            ],
+            "industry40Concepts": [
+              "Mechatronics",
+              "IoT",
+              "CPS"
+            ]
+          },
+          "dataImplementation": "Sensors publish raw values through MQTT directly to the screen, but no SQL record, diagnostic result, processing step, or role-specific dashboard message explains baggage status, fault meaning, or the next action."
+        },
+        {
+          "methodId": "present_hadoop_daily_report_only",
+          "name": "Daily Hadoop report only",
+          "visual": {
+            "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/function_12/method_04",
+            "caption": "Group the previous day's stored records in Hadoop, format the totals, and deliver one report after the batch completes."
+          },
+          "description": "A Hadoop batch job summarizes the previous day's stored baggage and fault files, and one report is used as the only information channel.",
+          "application": "Managers and maintenance staff receive the report after the batch job finishes, while passengers and operators receive no current update.",
+          "operationalSequence": "Hadoop groups the completed daily records, the report service formats the totals, and the report is sent after processing.",
+          "systemIntegration": "File storage and Hadoop support the batch report, but no MQTT subscription or current SQL dashboard communicates changes during operation.",
+          "input": "Completed daily files of baggage, delay, and fault records",
+          "output": "Historical daily Hadoop summary",
+          "advantages": "The report can support later review of large historical datasets and repeated patterns.",
+          "limitations": "A daily batch report arrives too late for current baggage progress, delay guidance, safety alerts, or live fault response.",
+          "isCorrect": false,
+          "feedback": "Incorrect. Hadoop is useful for historical batch analysis, but a daily report cannot replace current role-specific status and alerts.",
+          "coverage": {
+            "dataRoles": [
+              "storage",
+              "processing",
+              "communication"
+            ],
+            "industry40Concepts": [
+              "IoT",
+              "Big Data"
+            ]
+          },
+          "dataImplementation": "Hadoop reads completed daily files, processes them as a historical batch, and sends one later report, with no MQTT current-update path or processed SQL dashboard available during operation."
+        }
+      ]
+    }
+  ],
+  "evaluation": {
+    "expertConceptId": "concept_hybrid_smart_conveyor",
+    "requirements": [
+      {
+        "requirementId": "req_peak_bags_per_hour",
+        "name": "Process baggage during peak operation",
+        "priority": "Minimum Requirement",
+        "target": "at least 3,000 bags/hour with 0.8 m spacing for 99% of consecutive bags"
+      },
+      {
+        "requirementId": "req_weekly_bottleneck_analysis",
+        "name": "Rank recurring transfer bottlenecks",
+        "priority": "Desired Demand",
+        "target": "rank three transfer points every week using the previous 30 days of delay and jam data"
+      },
+      {
+        "requirementId": "req_status_update_30_seconds",
+        "name": "Update passenger-visible baggage status after each checkpoint",
+        "priority": "Minimum Requirement",
+        "target": "99% of confirmed checkpoint updates shown within 30 seconds"
+      },
+      {
+        "requirementId": "req_delay_guidance_60_seconds",
+        "name": "Show an actionable explanation for recognized baggage delays",
+        "priority": "Desired Demand",
+        "target": "cause and next step shown within 60 seconds for at least 95% of delays"
+      },
+      {
+        "requirementId": "req_manual_lifting_reduction",
+        "name": "Reduce manual lifting events for bags above 23 kg",
+        "priority": "Minimum Requirement",
+        "target": "at least 50% reduction"
+      },
+      {
+        "requirementId": "req_safe_access_restart_interlock",
+        "name": "Prevent hazardous motion during authorized access",
+        "priority": "Fixed Requirement",
+        "target": "stop throughout access and restart only after the area is secure and an authorized safety approval"
+      },
+      {
+        "requirementId": "req_fault_detect_60_seconds",
+        "name": "Locate and display the failed handling section",
+        "priority": "Minimum Requirement",
+        "target": "correct section identified within 60 seconds in at least 95% of fault tests"
+      },
+      {
+        "requirementId": "req_failure_warning_quality",
+        "name": "Warn maintenance staff before equipment failure",
+        "priority": "Desired Demand",
+        "target": "at least 24 hours early with at least 90% recall and no more than 5% false alarms on new data"
+      },
+      {
+        "requirementId": "req_routing_accuracy_995",
+        "name": "Achieve baggage routing accuracy across transfer points",
+        "priority": "Minimum Requirement",
+        "target": "at least 99.5% correct across a 10,000-bag validation run"
+      },
+      {
+        "requirementId": "req_invalid_route_exception",
+        "name": "Keep invalid route data out of flight routes",
+        "priority": "Fixed Requirement",
+        "target": "all missing or conflicting identity-to-destination cases diverted to exception handling and communicated"
+      },
+      {
+        "requirementId": "req_complete_chain_of_custody",
+        "name": "Maintain a complete, tamper-evident baggage chain of custody",
+        "priority": "Fixed Requirement",
+        "target": "every hand-off records bag ID, place, and time; every injected missing or changed record is detected"
+      },
+      {
+        "requirementId": "req_flagged_bag_isolate_30_seconds",
+        "name": "Isolate security-flagged baggage",
+        "priority": "Minimum Requirement",
+        "target": "at least 95% reach confirmed physical isolation within 30 seconds"
+      }
+    ],
+    "concepts": [
+      {
+        "conceptId": "concept_reliable_conveyor",
+        "name": "Concept A: Local Feedback Conveyor",
+        "summary": "A simple, locally coordinated baggage-flow concept that emphasizes clear hand-offs, confirmed actions, and easy-to-understand operation, with limited redundancy and analytical depth.",
+        "description": "Concept A guides each bag through one continuous and easy-to-follow operating path. It confirms key movements before the next action, keeps abnormal bags in a secure exception path, and gives users a clear view of current progress. Its short decision chain makes operation and fault recovery straightforward, but the single information path and basic condition awareness provide less resilience, slower insight, and limited support for long-term improvement.",
+        "implementations": {
+          "physical": "Bags follow a compact fixed flow with clear acceptance, transport, transfer, and secure-isolation stages. The arrangement supports steady movement and simple hand-offs, but offers limited flexibility when demand or routing conditions change.",
+          "control": "Each important movement and route change is checked before the next action begins. Unsafe or unconfirmed states stop the flow and expose a clear fault condition, making local recovery predictable.",
+          "data": "Each bag has one primary identity and status path. Operators receive current progress and basic exception information, while limited redundancy and historical interpretation reduce resilience and early insight.",
+          "industry40": "Sensors report baggage movement, local controllers command actuators, and measured outcomes confirm the next action, forming a physical control loop. Stored records and dashboards support traceability and visibility of that loop. The short local decision chain is easy to operate, but provides fewer cross-system and long-term analytical capabilities."
+        },
+        "methodSelections": [
+          {
+            "functionId": "receive_baggage",
+            "methodIds": [
+              "receive_powered_roller_bed"
+            ]
+          },
+          {
+            "functionId": "transport_baggage",
+            "methodIds": [
+              "transport_geared_belt"
+            ]
+          },
+          {
+            "functionId": "sort_baggage",
+            "methodIds": [
+              "sort_motor_angled_rollers"
+            ]
+          },
+          {
+            "functionId": "isolate_flagged_baggage",
+            "methodIds": [
+              "isolate_locked_enclosure"
+            ]
+          },
+          {
+            "functionId": "engage_transfer_assistance",
+            "methodIds": [
+              "assist_servo_force_feedback_fsm"
+            ]
+          },
+          {
+            "functionId": "start_stop_transport_motion",
+            "methodIds": [
+              "motion_motor_spring_brake"
+            ]
+          },
+          {
+            "functionId": "set_routing_path",
+            "methodIds": [
+              "path_servo_swing_gate"
+            ]
+          },
+          {
+            "functionId": "identify_baggage",
+            "methodIds": [
+              "identify_light_barcode_scanner"
+            ]
+          },
+          {
+            "functionId": "determine_route_handling_mode",
+            "methodIds": [
+              "determine_edge_fsm"
+            ]
+          },
+          {
+            "functionId": "monitor_diagnose_operation",
+            "methodIds": [
+              "monitor_encoder_thermistor_edge"
+            ]
+          },
+          {
+            "functionId": "update_store_records",
+            "methodIds": [
+              "records_sql_event_status"
+            ]
+          },
+          {
+            "functionId": "present_status_fault",
+            "methodIds": [
+              "present_cloud_dashboard_sql"
+            ]
+          }
+        ],
+        "selectionScore": 1,
+        "comparison": "<b>Fixed Requirements (2/3 met)</b>\nThe safe-access restart interlock and invalid-route exception are complete. However, the JSON-to-SQL record path does not detect every missing or changed custody record, so the concept fails one mandatory acceptance condition.\n\n<b>Minimum Requirements (4/6 met)</b>\nPeak throughput, lifting reduction, fault location, and routing accuracy meet their thresholds. Passenger status has a 99th-percentile delay of 34 seconds and flagged-bag isolation has a 95th-percentile time of 34 seconds, so both exceed their 30-second limits.\n\n<b>Desired Demands (0/3 met)</b>\nThe 7-day dashboard does not produce the required ranking from 30 days of history, delay guidance is too slow and incomplete, and simple edge limits do not provide dependable advance warning.\n\n<b>Unmet requirements (6)</b>\n• <b>[Fixed] Maintain a complete, tamper-evident baggage chain of custody</b> — Only 99.7% of hand-offs are complete, and 6 missing plus 8 altered test records escape automatic detection.\n• <b>[Minimum] Update passenger-visible baggage status after each checkpoint</b> — The 99th-percentile update delay is 34 seconds, exceeding the 30-second limit.\n• <b>[Minimum] Isolate security-flagged baggage</b> — The 95th-percentile confirmed isolation time is 34 seconds, exceeding the 30-second limit.\n• <b>[Desired] Rank recurring transfer bottlenecks</b> — The available view uses only 7 days and does not generate the required weekly top-three ranking from 30 days of data.\n• <b>[Desired] Show an actionable explanation for recognized baggage delays</b> — Guidance appears within 78 seconds for only 89% of delays, instead of within 60 seconds for at least 95%.\n• <b>[Desired] Warn maintenance staff before equipment failure</b> — Recall is only 18%, with no dependable 24-hour warning horizon.\n\n<b>Expert conclusion</b>\nConcept A is not the expert option because it leaves one Fixed Requirement and two Minimum Requirement thresholds unmet. Its strong local-feedback results cannot compensate for those acceptance gaps.",
+        "indicators": [
+          {
+            "requirementId": "req_peak_bags_per_hour",
+            "value": "Peak-flow result: 3,200 bags/hour; 99.2% of consecutive bags maintain at least 0.8 m spacing."
+          },
+          {
+            "requirementId": "req_weekly_bottleneck_analysis",
+            "value": "Bottleneck analysis: the SQL event tables contain delay and jam rows, but the baseline dashboard uses a 7-day view and does not calculate the required weekly top-three ranking from the full 30-day history."
+          },
+          {
+            "requirementId": "req_status_update_30_seconds",
+            "value": "Status visibility: the barcode-to-SQL path is reliable, but the measured 99th-percentile delay from a confirmed checkpoint event to its processed dashboard update is 34 seconds."
+          },
+          {
+            "requirementId": "req_delay_guidance_60_seconds",
+            "value": "Delay guidance: edge rules provide a cause and next action, but both fields appear within 78 seconds for 89% of recognized delays."
+          },
+          {
+            "requirementId": "req_manual_lifting_reduction",
+            "value": "Manual lifting reduction: load-feedback servo assistance at the heavy-transfer stations produces 58% fewer lifting events for bags above 23 kg."
+          },
+          {
+            "requirementId": "req_safe_access_restart_interlock",
+            "value": "Access safety: the motor finite state machine and emergency input stop motion in all 40 access trials; restart occurs only after the area-clear input and a separate authorized reset."
+          },
+          {
+            "requirementId": "req_fault_detect_60_seconds",
+            "value": "Fault location: section-tagged edge checks identify and display the correct conveyor section within 48 seconds in 96% of injected-fault tests."
+          },
+          {
+            "requirementId": "req_failure_warning_quality",
+            "value": "Failure warning: simple speed and temperature limits usually change only after the condition has left its normal range; the advance-warning test has 18% recall and no dependable 24-hour warning horizon."
+          },
+          {
+            "requirementId": "req_routing_accuracy_995",
+            "value": "Routing validation: exact barcode-to-SQL matching, ordered edge rules, and servo position feedback route 99.55% of 10,000 validation bags correctly."
+          },
+          {
+            "requirementId": "req_invalid_route_exception",
+            "value": "Invalid-route handling: ordered edge rules place all 2,000 missing or conflicting identity-to-destination cases on hold and publish an exception reason; none remains eligible for a flight route."
+          },
+          {
+            "requirementId": "req_complete_chain_of_custody",
+            "value": "Custody evidence: JSON validation and related SQL tables capture bag ID, place, and time for 99.7% of hand-offs, but 6 missing records and 8 changed records are not detected automatically."
+          },
+          {
+            "requirementId": "req_flagged_bag_isolate_30_seconds",
+            "value": "Flagged-bag isolation: the servo gate sends flagged bags to the door-and-lock-monitored isolation box, with a 95th-percentile confirmed isolation time of 34 seconds."
+          }
+        ],
+        "visual": {
+          "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/concepts/concept_01",
+          "title": "Concept A: Local feedback",
+          "caption": "Local feedback links baggage movement, identity records and current status."
+        }
+      },
+      {
+        "conceptId": "concept_distributed_pneumatic_roller",
+        "name": "Concept B: Connected Pneumatic Roller Network",
+        "summary": "A modular, highly connected concept that emphasizes extendable stations, shared operational visibility, complete traceability, and early fault insight, with peak flow limited by repeated station cycles.",
+        "description": "Concept B divides baggage handling into connected operating stations that can be extended or serviced independently. Every transfer is checked, unresolved cases remain safely held, and users gain a rich shared view of baggage progress, equipment condition, and historical patterns. This modularity supports strong traceability and proactive maintenance, but repeated stop-transfer-confirm cycles reduce its maximum handling rate.",
+        "implementations": {
+          "physical": "Bags move through modular stations with controlled entry, transfer, routing, and enclosed exception handling. The layout is easy to extend and isolate for service, although each station cycle adds time to the overall flow.",
+          "control": "Each station supervises its own occupancy and transfer result. A bag is released only after the destination state is confirmed, giving safe and clear fault containment at the cost of additional sequencing time.",
+          "data": "Baggage and equipment events are shared across the system to provide current status, complete hand-off history, fault location, and developing-failure insight. The broad visibility is strong, but depends on coordination across several connected roles.",
+          "industry40": "Local protection keeps a bag safe when a shared response is delayed, while system-wide information improves routing, traceability, and maintenance analysis. Connected modularity is the main strength; physical station cadence is the main trade-off."
+        },
+        "methodSelections": [
+          {
+            "functionId": "receive_baggage",
+            "methodIds": [
+              "receive_gravity_escapement"
+            ]
+          },
+          {
+            "functionId": "transport_baggage",
+            "methodIds": [
+              "transport_motorized_roller"
+            ]
+          },
+          {
+            "functionId": "sort_baggage",
+            "methodIds": [
+              "sort_motor_side_belt"
+            ]
+          },
+          {
+            "functionId": "isolate_flagged_baggage",
+            "methodIds": [
+              "isolate_pneumatic_drawer"
+            ]
+          },
+          {
+            "functionId": "engage_transfer_assistance",
+            "methodIds": [
+              "assist_pneumatic_balance_valve"
+            ]
+          },
+          {
+            "functionId": "start_stop_transport_motion",
+            "methodIds": [
+              "motion_pneumatic_brake"
+            ]
+          },
+          {
+            "functionId": "set_routing_path",
+            "methodIds": [
+              "path_pneumatic_gate"
+            ]
+          },
+          {
+            "functionId": "identify_baggage",
+            "methodIds": [
+              "identify_bluetooth_tag_gateway"
+            ]
+          },
+          {
+            "functionId": "determine_route_handling_mode",
+            "methodIds": [
+              "determine_closed_loop_edge"
+            ]
+          },
+          {
+            "functionId": "monitor_diagnose_operation",
+            "methodIds": [
+              "monitor_random_forest_fault"
+            ]
+          },
+          {
+            "functionId": "update_store_records",
+            "methodIds": [
+              "records_mqtt_spark_sql"
+            ]
+          },
+          {
+            "functionId": "present_status_fault",
+            "methodIds": [
+              "present_mqtt_dashboard_alert"
+            ]
+          }
+        ],
+        "selectionScore": 2,
+        "comparison": "<b>Fixed Requirements (3/3 met)</b>\nSafe restart control, invalid-route exception handling, and complete custody evidence all satisfy the mandatory acceptance conditions.\n\n<b>Minimum Requirements (5/6 met)</b>\nStatus updates, lifting reduction, fault location, routing accuracy, and flagged-bag isolation meet their thresholds. The repeated station cycles deliver only 2,700 bags/hour against the 3,000-bag/hour peak-flow threshold.\n\n<b>Desired Demands (3/3 met)</b>\nThe 30-day ranking, timely delay guidance, and separately tested advance warning provide all three desired analytical capabilities.\n\n<b>Unmet requirements (1)</b>\n• <b>[Minimum] Process baggage during peak operation</b> — Spacing passes at 99.6%, but throughput reaches only 2,700 bags/hour against the required 3,000 bags/hour.\n\n<b>Expert conclusion</b>\nConcept B is a strong connected alternative, but it is not the expert option because one Minimum Requirement remains below threshold. Its Desired Demand strengths cannot replace the missing peak-flow performance.",
+        "indicators": [
+          {
+            "requirementId": "req_peak_bags_per_hour",
+            "value": "Peak-flow result: 2,700 bags/hour; 99.6% of consecutive bags maintain at least 0.8 m spacing."
+          },
+          {
+            "requirementId": "req_weekly_bottleneck_analysis",
+            "value": "Bottleneck analysis: Spark combines SQL hand-offs with NoSQL jam records and publishes a weekly top-three ranking from the previous 30 days; all three locations match the reference in 10 validation runs."
+          },
+          {
+            "requirementId": "req_status_update_30_seconds",
+            "value": "Status visibility: 99% of confirmed Bluetooth checkpoint events published through MQTT reach the current dashboard within 18 seconds."
+          },
+          {
+            "requirementId": "req_delay_guidance_60_seconds",
+            "value": "Delay guidance: the cloud SQL rules return a handling reason and next action with the validated response; both fields are displayed within 48 seconds for 97% of recognized delays."
+          },
+          {
+            "requirementId": "req_manual_lifting_reduction",
+            "value": "Manual lifting reduction: pressure-feedback pneumatic assistance produces 68% fewer lifting events for bags above 23 kg."
+          },
+          {
+            "requirementId": "req_safe_access_restart_interlock",
+            "value": "Access safety: the section finite state machine stops motion in all 40 access tests, and every restart requires clear sensor feedback followed by an authorized deliberate command."
+          },
+          {
+            "requirementId": "req_fault_detect_60_seconds",
+            "value": "Fault location: section-labelled sensor records and the tested classifier identify and display the correct roller or pneumatic station within 42 seconds in 97% of injected-fault tests."
+          },
+          {
+            "requirementId": "req_failure_warning_quality",
+            "value": "Failure warning: the Random Forest classifier provides a 27-hour warning horizon, 92% recall, and a 4.5% false-alarm rate on the separate test set."
+          },
+          {
+            "requirementId": "req_routing_accuracy_995",
+            "value": "Routing validation: exact Bluetooth-to-SQL identity matching, cloud SQL rules, and confirmed pneumatic gate positions route 99.7% of 10,000 bags correctly."
+          },
+          {
+            "requirementId": "req_invalid_route_exception",
+            "value": "Invalid-route handling: all 2,000 missing or conflicting identity-to-destination cases return no normal route; the edge holds the bag and publishes an exception alert."
+          },
+          {
+            "requirementId": "req_complete_chain_of_custody",
+            "value": "Custody evidence: all 10,000 validation hand-offs contain bag ID, place, and time; SQL validation and Spark comparison detect all 20 removed and 20 altered test records."
+          },
+          {
+            "requirementId": "req_flagged_bag_isolate_30_seconds",
+            "value": "Flagged-bag isolation: the confirmed pneumatic gate sends the bag to a position-sensed transfer drawer, with a 95th-percentile isolation time of 24 seconds."
+          }
+        ],
+        "visual": {
+          "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/concepts/concept_02",
+          "title": "Concept B: Connected stations",
+          "caption": "Connected stations share decisions, records and fault insight."
+        }
+      },
+      {
+        "conceptId": "concept_hybrid_smart_conveyor",
+        "name": "Concept C: Balanced Hybrid Feedback System",
+        "summary": "A balanced concept that combines continuous high-flow handling, locally protected decisions, redundant visibility, and long-term operational insight without making immediate safety depend on remote services.",
+        "description": "Concept C maintains a fast continuous main flow while using dedicated branches for routing, assisted handling, and secure exceptions. Immediate safety and movement decisions remain local, while complementary identity and status paths preserve visibility when one path is delayed. Current operating information and historical patterns support both rapid response and planned improvement. The result is a resilient, high-performing concept whose added coordination is justified by its balanced coverage.",
+        "implementations": {
+          "physical": "A continuous main path protects throughput, while dedicated transfer and isolation stages handle special movements without interrupting normal flow. This balances speed, controlled routing, and secure exception containment.",
+          "control": "Immediate movement, access, occupancy, and route checks are coordinated locally. Unconfirmed actions enter a safe stopped or held state, so continuous operation never depends on an unavailable remote decision.",
+          "data": "Complementary identity and status paths preserve current visibility, validate hand-offs, and maintain a complete history. The same information supports rapid fault response, early warning, and recurring-pattern analysis.",
+          "industry40": "Immediate physical safety and flow remain local, while shared information services improve traceability, guidance, and long-term analysis. Clear responsibility boundaries make the concept both resilient in operation and useful for continuous improvement."
+        },
+        "methodSelections": [
+          {
+            "functionId": "receive_baggage",
+            "methodIds": [
+              "receive_powered_roller_bed"
+            ]
+          },
+          {
+            "functionId": "transport_baggage",
+            "methodIds": [
+              "transport_geared_belt"
+            ]
+          },
+          {
+            "functionId": "sort_baggage",
+            "methodIds": [
+              "sort_motor_side_belt"
+            ]
+          },
+          {
+            "functionId": "isolate_flagged_baggage",
+            "methodIds": [
+              "isolate_pneumatic_drawer"
+            ]
+          },
+          {
+            "functionId": "engage_transfer_assistance",
+            "methodIds": [
+              "assist_servo_force_feedback_fsm",
+              "assist_pneumatic_balance_valve"
+            ]
+          },
+          {
+            "functionId": "start_stop_transport_motion",
+            "methodIds": [
+              "motion_motor_spring_brake",
+              "motion_pneumatic_brake"
+            ]
+          },
+          {
+            "functionId": "set_routing_path",
+            "methodIds": [
+              "path_servo_swing_gate"
+            ]
+          },
+          {
+            "functionId": "identify_baggage",
+            "methodIds": [
+              "identify_bluetooth_tag_gateway",
+              "identify_light_barcode_scanner"
+            ]
+          },
+          {
+            "functionId": "determine_route_handling_mode",
+            "methodIds": [
+              "determine_edge_fsm",
+              "determine_closed_loop_edge"
+            ]
+          },
+          {
+            "functionId": "monitor_diagnose_operation",
+            "methodIds": [
+              "monitor_encoder_thermistor_edge",
+              "monitor_random_forest_fault"
+            ]
+          },
+          {
+            "functionId": "update_store_records",
+            "methodIds": [
+              "records_mqtt_spark_sql"
+            ]
+          },
+          {
+            "functionId": "present_status_fault",
+            "methodIds": [
+              "present_mqtt_dashboard_alert"
+            ]
+          }
+        ],
+        "selectionScore": 4,
+        "comparison": "<b>Fixed Requirements (3/3 met)</b>\nSafe access control prevents unsafe restart, invalid-route cases remain held, and the custody history detects missing or altered records. All mandatory acceptance conditions are satisfied.\n\n<b>Minimum Requirements (6/6 met)</b>\nThe continuous main flow reaches the peak target. Handling assistance, current status delivery, local fault checks, exact identity and routing, and confirmed isolation also meet their respective thresholds.\n\n<b>Desired Demands (3/3 met)</b>\nThe concept provides the required recurring-bottleneck analysis, timely delay guidance, and tested advance warning. All additional comparison demands are satisfied.\n\n<b>Unmet requirements (0)</b>\nNone. Concept C satisfies all 12 requirements: 3 Fixed Requirements, 6 Minimum Requirements, and 3 Desired Demands.\n\n<b>Expert conclusion</b>\nConcept C is the expert option because it has no Fixed or Minimum priority gap and also satisfies every Desired Demand. Its capabilities are complementary rather than merely numerous.",
+        "indicators": [
+          {
+            "requirementId": "req_peak_bags_per_hour",
+            "value": "Peak-flow result: the DC belt backbone with encoder control processes 3,150 bags/hour; 99.5% of consecutive bags maintain at least 0.8 m spacing."
+          },
+          {
+            "requirementId": "req_weekly_bottleneck_analysis",
+            "value": "Bottleneck analysis: Spark combines validated SQL events and NoSQL jam records into a weekly top-three ranking from the previous 30 days; all three locations match the reference in 12 validation runs."
+          },
+          {
+            "requirementId": "req_status_update_30_seconds",
+            "value": "Status visibility: 99% of confirmed barcode or Bluetooth checkpoint events reach the MQTT current view and SQL-backed dashboard within 17 seconds."
+          },
+          {
+            "requirementId": "req_delay_guidance_60_seconds",
+            "value": "Delay guidance: edge state rules identify the immediate condition and cloud SQL joins add journey context; a cause and next action appear within 35 seconds for 98% of recognized delays."
+          },
+          {
+            "requirementId": "req_manual_lifting_reduction",
+            "value": "Manual lifting reduction: feedback-controlled servo and pneumatic assistance at their suited stations produce 62% fewer lifting events for bags above 23 kg."
+          },
+          {
+            "requirementId": "req_safe_access_restart_interlock",
+            "value": "Access safety: mainline and branch finite state controls prevent motion in all 60 access tests; restart occurs only after clear section feedback and an authorized deliberate command."
+          },
+          {
+            "requirementId": "req_fault_detect_60_seconds",
+            "value": "Fault location: section-labelled edge checks identify and display the correct conveyor or station within 37 seconds in 99% of injected-fault tests."
+          },
+          {
+            "requirementId": "req_failure_warning_quality",
+            "value": "Failure warning: current edge checks and the separately tested Random Forest provide a 32-hour warning horizon, 94% recall, and a 3.0% false-alarm rate on new data."
+          },
+          {
+            "requirementId": "req_routing_accuracy_995",
+            "value": "Routing validation: two exact identity paths, ordered edge and cloud rules, and servo gate position feedback route 99.8% of 10,000 bags correctly."
+          },
+          {
+            "requirementId": "req_invalid_route_exception",
+            "value": "Invalid-route handling: all 2,000 missing or conflicting cases produce an edge hold, an exception record, and a dashboard alert; none receives normal flight-route permission."
+          },
+          {
+            "requirementId": "req_complete_chain_of_custody",
+            "value": "Custody evidence: all 10,000 validation hand-offs contain bag ID, place, and time; field checks, append history, and Spark comparison detect all 25 removed and 25 altered test records."
+          },
+          {
+            "requirementId": "req_flagged_bag_isolate_30_seconds",
+            "value": "Flagged-bag isolation: edge priority rules, servo gate feedback, and pneumatic drawer position confirmation produce a 95th-percentile isolation time of 22 seconds."
+          }
+        ],
+        "visual": {
+          "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/concepts/concept_03",
+          "title": "Concept C: Hybrid feedback",
+          "caption": "Continuous flow combines local protection with shared operational history."
+        }
+      }
+    ],
+    "generationVisual": {
+      "imageResourcePath": "ProductDesign/ConceptDevelopmentVisuals/overview/concept_generation",
+      "title": "Build complete concepts",
+      "caption": "Combine alternatives across all functions, then compare complete concepts."
+    }
+  }
+}

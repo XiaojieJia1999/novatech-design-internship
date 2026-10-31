@@ -1,0 +1,139 @@
+title: ProjectIntroduction_Open
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Welcome back, and congratulations on completing the previous training.
+Mentor: NovaTech has received a new product design project, and you are ready to participate in it.
+Mentor: We will start with Project Introduction, the first step of the product design project sequence.
+Mentor: The project brief is ready for you. Take a first look at it, and then we will connect it to the design workflow.
+
+<<SetDialogueSpeaker You>>
+You: So I can join the project now and start by reading the brief.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. First understand the brief, then review the situation, goals, development steps, and concept recall. After this introduction, the next lab is Requirement Generation.
+===
+
+title: ProjectIntroduction_ScoringExplanation
+---
+<<SetDialogueSpeaker You>>
+You: It feels different seeing all of that learning become a real project.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: It does. For now, take time to understand what the team is trying to achieve.
+Mentor: We'll work through the brief together, then connect what you find to the concepts you already know.
+
+<<SetDialogueSpeaker You>>
+You: That should help me see which ideas I can use here and which I need to revisit.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: That's what the concept recall will help us check. I'll show you how its results are recorded.
+<<ShowProductDesignScoringExplanation>>
+Mentor: The lab is worth 10 points. Only Concept Recall is scored: five questions are worth 2 points each.
+Mentor: A fully correct answer on the first or second attempt earns the full 2 points. A fully correct third attempt earns 1 point.
+Mentor: On a multiple-answer question, partial credit is available only on the final attempt. An incomplete set containing only correct concepts earns proportional credit and is then halved; if that final selection includes any wrong concept, the question earns 0.
+Mentor: A scored section is Mastered when you earn at least half of its available points. Need Review does not stop the lab from passing.
+
+<<SetDialogueSpeaker You>>
+You: So the total score decides whether I pass the lab. A score of 5 out of 10 or more passes, and Marry reviews the result afterward.
+<<HideProductDesignScoringExplanation>>
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Now let's open the project brief and see what the team has been asked to achieve.
+===
+
+title: ProjectIntroduction_ToSituation
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: The brief gives you the overall assignment and the people affected by its outcome.
+
+<<SetDialogueSpeaker You>>
+You: I understand the project at a high level. What should I examine next?
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Now study the current situation. Look closely at the operating context, the process, and the problems the project must address.
+===
+
+title: ProjectIntroduction_ToGoals
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have now examined the current situation from the overall system down to its important details.
+
+<<SetDialogueSpeaker You>>
+You: The problems are clearer. We should decide what the project needs to achieve.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Next, turn that understanding into a clear set of project goals.
+===
+
+title: ProjectIntroduction_ToDevelopmentSteps
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: The goals describe the result we are working toward, but they do not yet tell us how to develop the product.
+
+<<SetDialogueSpeaker You>>
+You: So we need a structured path from the initial needs to a tested concept.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Right. Review the four product development steps that will guide the rest of the project.
+===
+
+title: ProjectIntroduction_ToConceptRecall
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: The development process is clear. Before beginning it, recall the Industry 4.0 knowledge you learned earlier.
+
+<<SetDialogueSpeaker You>>
+You: Mechatronics, CPS, IoT, and Big Data.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. The next activity asks you to decide which concept knowledge is needed for each problem. Some questions may require more than one concept.
+===
+
+title: ProjectIntroduction_ToSummary
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: You have completed the concept recall and identified the knowledge needed to approach the project challenges.
+
+<<SetDialogueSpeaker You>>
+You: Then I am ready to begin the product development process.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Almost. First review the project summary. After that, the next stage will be Requirement Generation.
+===
+
+title: ProjectIntroduction_PrerequisiteMissing
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Welcome to the NovaTech project area.
+Mentor: Before we open the next activity, tell me what you want to work on.
+<<SetDialogueSpeaker You>>
+-> I want to start Project Introduction.
+    You: I want to start Project Introduction.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: I appreciate the initiative, but I cannot start Project Introduction with you yet.
+    Mentor: This activity requires all four concept understanding labs to be signed off first.
+    <<SetDialogueSpeaker You>>
+    You: So I should complete those concept understanding tasks and pass their assessments first.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Exactly. Finish any missing concept labs, check in with Marry so the results are signed off, then come back and we will start properly.
+    <<SetNextInstruction GameManager "Complete any missing concept labs, return to Marry for sign-off, then come back to Project Introduction.">>
+-> I want to check what I need before this activity.
+    You: I want to check what I need before this activity.
+    <<SetDialogueSpeaker Mentor>>
+    Mentor: Complete the four concept understanding labs first: Mechatronics, IoT, CPS, and Big Data.
+    Mentor: Then ask Marry to review the results. After that, we can start the activity.
+    <<SetNextInstruction GameManager "Complete any missing concept labs, return to Marry for sign-off, then come back to Project Introduction.">>
+===
+
+title: ProjectIntroduction_Close
+---
+<<SetDialogueSpeaker Mentor>>
+Mentor: Good work. You have completed Project Introduction.
+Mentor: You reviewed the project brief and connected it to the product design workflow.
+
+<<SetDialogueSpeaker You>>
+You: So the next stage is Requirement Generation.
+
+<<SetDialogueSpeaker Mentor>>
+Mentor: Exactly. Requirement Generation turns project needs into measurable engineering requirements. Press ESC to return, then check in with Marry before entering the next lab.
+===

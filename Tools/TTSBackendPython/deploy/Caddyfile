@@ -1,0 +1,12 @@
+seriousgame.polandcentral.cloudapp.azure.com {
+	encode zstd gzip
+
+    @tts_api path /health /tts /admin/* /quiz/*
+	handle @tts_api {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}

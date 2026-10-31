@@ -1,0 +1,168 @@
+{
+  "canvas": { "width": 1280, "height": 720 },
+  "description": "Editable illustration and case-result content for Level 10. Requirement illustrations show task context, never test answers or measured results. Diagnosis evidence is gated by submission. All event cards are schematic, not additional observed samples.",
+  "diagnosisSequence": [
+    { "stepId": "D1", "before": "failure_intro", "after": "d1_symptom" },
+    { "stepId": "D2", "before": "d1_symptom", "after": "d2_identity" },
+    { "stepId": "D3", "before": "d2_identity", "after": "d3_downstream" },
+    { "stepId": "D4", "before": "d3_downstream", "after": "d4_queue" },
+    { "stepId": "D5", "before": "d4_queue", "after": "d5_priority" },
+    { "stepId": "D6", "before": "d5_priority", "after": "d6_retest" }
+  ],
+  "diagrams": [
+    {
+      "id": "r01", "kind": "throughput", "requirementId": "req_peak_bags_per_hour",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r01", "title": "Peak baggage movement",
+      "description": "A series of bags moves along a conveyor. The diagram identifies the flow direction and the space between consecutive bags without showing a test result.",
+      "labels": { "flow": "Baggage flow", "spacing": "Consecutive-bag spacing", "entry": "Entry", "exit": "Completed transfer", "counter": "Transfers", "clock": "Operating time" },
+      "resultMetrics": [
+        { "label": "Peak throughput", "targetText": "At least 3,000 bags/hour", "observedText": "3,150 bags/hour", "scopeText": "Defined peak-load baggage stream" },
+        { "label": "Consecutive-bag spacing", "targetText": "At least 0.8 m for 99% of consecutive bags", "observedText": "99.5% maintain at least 0.8 m", "scopeText": "Spacing and throughput must both satisfy the requirement" }
+      ]
+    },
+    {
+      "id": "r02", "kind": "bottlenecks", "requirementId": "req_weekly_bottleneck_analysis",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r02", "title": "Transfer-point operating records",
+      "description": "Delay and jam event records are associated with labeled baggage transfer points. A weekly report has three ranked positions, with no invented location rankings or measured counts.",
+      "labels": { "points": ["Transfer A", "Transfer B", "Transfer C"], "records": "Operating records", "recordRows": ["Date · transfer point", "Delay event", "Jam event"], "report": "Bottleneck report", "rank": ["1  Transfer point", "2  Transfer point", "3  Transfer point"], "footer": "Locations · event history · reporting period" },
+      "resultMetrics": [
+        { "label": "History and reporting cadence", "targetText": "Weekly ranking using the previous 30 days", "observedText": "Weekly report from 30-day delay and jam history", "scopeText": "Validated SQL events combined with NoSQL jam records" },
+        { "label": "Top-three ranking", "targetText": "Rank three recurring transfer bottlenecks", "observedText": "All three locations match the reference in 12 validation runs", "scopeText": "Weekly top-three results compared against the reference" }
+      ]
+    },
+    {
+      "id": "r03", "kind": "status", "requirementId": "req_status_update_30_seconds",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r03", "title": "Checkpoint to passenger view",
+      "description": "A bag passes a checkpoint, creating an identity event that is reflected on the passenger status screen. Clock symbols identify the two moments without prescribing a verification method.",
+      "labels": { "checkpoint": "Checkpoint", "event": "Identity event", "eventRows": ["Bag ID", "Checkpoint", "Event time"], "screen": "Baggage status", "state": "Checkpoint update", "screenRows": ["Journey location", "Last update time"], "footer": "Physical checkpoint → passenger-visible information" },
+      "resultMetrics": [
+        { "label": "Passenger-visible update delay", "targetText": "99% of confirmed updates within 30 seconds", "observedText": "99% of confirmed updates within 17 seconds", "scopeText": "99% coverage of confirmed barcode or Bluetooth checkpoint events" }
+      ]
+    },
+    {
+      "id": "r04", "kind": "guidance", "requirementId": "req_delay_guidance_60_seconds",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r04", "title": "Useful guidance during a delay",
+      "description": "A baggage transfer delay is paired with a passenger screen containing a reason and a next-step area. These are screen fields, not an invented observed delay case.",
+      "labels": { "delay": "Recognized delay", "screen": "Baggage guidance", "cause": "Why is it delayed?", "causeSub": "Cause of the delay", "action": "What happens next?", "actionSub": "Next action for this journey", "footer": "Condition + journey context → useful guidance" },
+      "resultMetrics": [
+        { "label": "Cause and next-step guidance", "targetText": "Within 60 seconds for at least 95% of recognized delays", "observedText": "Within 35 seconds for 98% of recognized delays", "scopeText": "Recognized delays; both cause and next action displayed" }
+      ]
+    },
+    {
+      "id": "r05", "kind": "lifting", "requirementId": "req_manual_lifting_reduction",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r05", "title": "Heavy-bag transfer assistance",
+      "description": "A heavy bag is shown at a lifting-assistance station with a handler and a supported transfer path. No reduction value or test outcome is shown.",
+      "labels": { "bag": "Heavy baggage", "mass": "Above 23 kg", "operator": "Handler", "station": "Assisted transfer", "footer": "Manual effort during baggage handling" },
+      "resultMetrics": [
+        { "label": "Manual lifting reduction", "targetText": "At least 50% fewer lifting events", "observedText": "62% fewer lifting events", "scopeText": "Bags above 23 kg; assistance enabled versus disabled" }
+      ]
+    },
+    {
+      "id": "r06", "kind": "access", "requirementId": "req_safe_access_restart_interlock",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r06", "title": "Maintenance access and motion",
+      "description": "A conveyor section, access door and restart control are shown together. The image identifies the interaction being evaluated without marking a chosen test plan as correct.",
+      "labels": { "area": "Conveyor section", "access": "Access area", "control": "Motion control", "restart": "Restart", "footer": "Access state · section state · authorized control" },
+      "resultMetrics": [
+        { "label": "Motion during access", "targetText": "Stopped throughout access", "observedText": "Motion prevented in all 60 access tests", "scopeText": "Mainline and branch section access cases" },
+        { "label": "Restart authorization", "targetText": "Area secure and authorized safety approval", "observedText": "Restart only after clear section feedback and an authorized deliberate command", "scopeText": "Secure-area confirmation and authorized deliberate restart" }
+      ]
+    },
+    {
+      "id": "r07", "kind": "localization", "requirementId": "req_fault_detect_60_seconds",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r07", "title": "Section-level fault visibility",
+      "description": "Three labeled conveyor sections connect to a maintenance display. The screen has a section-location field, with no invented fault location or measured localization time.",
+      "labels": { "sections": ["Section A", "Section B", "Section C"], "screen": "Maintenance view", "field": "Affected section", "unknown": "Locate fault", "footer": "Physical section labels match the maintenance view" },
+      "resultMetrics": [
+        { "label": "Correct fault localization", "targetText": "Correct section within 60 seconds in at least 95% of fault tests", "observedText": "Correct section within 37 seconds in 99% of injected-fault tests", "scopeText": "99% of injected-fault tests; correct conveyor or station displayed" }
+      ]
+    },
+    {
+      "id": "r08", "kind": "warning", "requirementId": "req_failure_warning_quality",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r08", "title": "Equipment condition and warnings",
+      "description": "Equipment condition records and a maintenance warning are shown on a timeline before a potential failure. No fabricated sensor curves, confusion matrix, or warning performance values are included.",
+      "labels": { "equipment": "Equipment condition", "records": "Condition history", "recordRows": ["Machine state", "Sensor records", "Maintenance history"], "warning": "Maintenance warning", "failure": "Potential failure", "lead": "Advance warning interval", "footer": "A warning has to arrive while action is still possible" },
+      "resultMetrics": [
+        { "label": "Warning horizon", "targetText": "At least 24 hours before failure", "observedText": "32-hour warning horizon", "scopeText": "New data kept separate from model training" },
+        { "label": "Recall", "targetText": "At least 90%", "observedText": "94%", "scopeText": "New labeled validation data" },
+        { "label": "False-alarm rate", "targetText": "No more than 5%", "observedText": "3.0%", "scopeText": "New validation data; current edge checks and separately tested Random Forest" }
+      ]
+    },
+    {
+      "id": "r09", "kind": "routing", "requirementId": "req_routing_accuracy_995",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r09", "title": "Identity to baggage destination",
+      "description": "A labeled bag approaches a branching conveyor with two destination lanes. Its destination information is shown beside the bag, without an accuracy score or a highlighted test answer.",
+      "labels": { "record": "Bag route data", "recordRows": ["Identity", "Destination"], "destinations": ["Destination A", "Destination B"], "gate": "Routing point", "footer": "Destination data and physical route must agree" },
+      "resultMetrics": [
+        { "label": "Routing accuracy", "targetText": "At least 99.5% correct across 10,000 bags", "observedText": "99.8% of 10,000 bags routed correctly", "scopeText": "10,000-bag validation; destination and gate-position checks" }
+      ]
+    },
+    {
+      "id": "r10", "kind": "invalid", "requirementId": "req_invalid_route_exception",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r10", "title": "Missing or conflicting route data",
+      "description": "Two route-record examples show a missing destination and conflicting destination fields beside a baggage routing point. They are schematic input cases, not extra measured test records or a revealed response choice.",
+      "labels": { "missing": "Missing destination", "missingRows": ["Bag ID: present", "Destination: —"], "conflict": "Conflicting destinations", "conflictRows": ["Source 1: destination A", "Source 2: destination B"], "decision": "Routing decision", "footer": "An identity record can be incomplete or inconsistent" },
+      "resultMetrics": [
+        { "label": "Invalid-route handling", "targetText": "Every missing or conflicting case enters exception handling and is communicated", "observedText": "All 2,000 cases held, recorded as exceptions and shown as dashboard alerts", "scopeText": "No tested invalid case received normal flight-route permission" }
+      ]
+    },
+    {
+      "id": "r11", "kind": "custody", "requirementId": "req_complete_chain_of_custody",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r11", "title": "Baggage hand-off records",
+      "description": "A baggage hand-off is linked to a record containing bag ID, place and time. A schematic history includes a missing record and changed field to explain integrity concerns without showing a test result.",
+      "labels": { "handoff": "Baggage hand-off", "record": "Custody history", "columns": ["Bag ID", "Place", "Time"], "rows": ["Present", "Missing record", "Changed field"], "footer": "Completeness and integrity are separate checks" },
+      "resultMetrics": [
+        { "label": "Required hand-off fields", "targetText": "Every hand-off records bag ID, place and time", "observedText": "All 10,000 validation hand-offs contain the required fields", "scopeText": "Completeness of the validation hand-off records" },
+        { "label": "Missing and changed records", "targetText": "Detect every injected missing or changed record", "observedText": "All 25 removed and all 25 altered test records detected", "scopeText": "Injected record removals and alterations; field, history and comparison checks" }
+      ]
+    },
+    {
+      "id": "r12", "kind": "isolation", "requirementId": "req_flagged_bag_isolate_30_seconds",
+      "resourcePath": "ProductDesign/ConceptTestVisuals/r12", "title": "Security flag to physical isolation",
+      "description": "A security-flagged bag passes a routing gate toward a dedicated isolation drawer with position confirmation. No measured timing or success rate is shown in the planning context.",
+      "labels": { "flag": "Security flag", "gate": "Routing gate", "bay": "Isolation position", "feedback": "Position confirmation", "footer": "Isolation is a confirmed physical state" },
+      "resultMetrics": [
+        { "label": "Confirmed physical isolation", "targetText": "At least 95% within 30 seconds", "observedText": "95th-percentile isolation time: 22 seconds", "scopeText": "Time from security flag to confirmed physical isolation; 95th percentile" }
+      ]
+    },
+    {
+      "id": "failure_intro", "kind": "symptom", "stage": "intro", "resourcePath": "ProductDesign/ConceptTestVisuals/failure_intro", "title": "A new peak-hour event",
+      "description": "Bags continue moving during a new peak-hour run while some passenger status updates are missing. The picture states only the observed symptom; no subsystem or root cause is identified.",
+      "labels": { "physical": "Physical baggage movement", "screen": "Passenger status", "normal": "Throughput normal", "missing": "Some updates missing", "footer": "Observed together during a new peak-hour run" }
+    },
+    {
+      "id": "d1_symptom", "kind": "symptom", "stage": "D1-after", "resourcePath": "ProductDesign/ConceptTestVisuals/d1_symptom", "title": "Tracking visibility is the abnormal symptom",
+      "description": "The passenger status gap is emphasized while the conveyor remains in normal operation. This is the confirmed symptom after the first decision, not the underlying cause.",
+      "labels": { "physical": "Physical baggage movement", "screen": "Passenger status", "normal": "Throughput normal", "missing": "Tracking visibility gap", "footer": "Confirmed symptom: information is missing while bags move" }
+    },
+    {
+      "id": "d2_identity", "kind": "identity", "stage": "D2-after", "resourcePath": "ProductDesign/ConceptTestVisuals/d2_identity", "title": "Checkpoint events exist",
+      "description": "Checkpoint S-14 has valid barcode and Bluetooth identity events. Some events arrive late at the tracking service. No queue overload or priority cause is shown at this stage.",
+      "labels": { "checkpoint": "Checkpoint S-14", "barcode": "Barcode", "bluetooth": "Bluetooth", "record": "Identity event log", "rows": ["Identity: valid", "Checkpoint: S-14", "Capture: recorded"], "service": "Tracking service", "arrival": "Some arrivals late", "footer": "Valid source events are present" }
+    },
+    {
+      "id": "d3_downstream", "kind": "downstream", "stage": "D3-after", "resourcePath": "ProductDesign/ConceptTestVisuals/d3_downstream", "title": "The delay is after capture",
+      "description": "Valid event capture and passenger publication bound the remaining investigation. The intervening processing path is marked as the area to investigate without identifying its queue as the culprit.",
+      "labels": { "capture": "Identity capture", "valid": "Valid events", "processing": "Event processing", "question": "Investigate this interval", "publication": "Passenger publication", "missing": "Updates delayed", "footer": "After event capture · before passenger publication" }
+    },
+    {
+      "id": "d4_queue", "kind": "queue", "stage": "D4-after", "resourcePath": "ProductDesign/ConceptTestVisuals/d4_queue", "title": "The synchronization queue builds up",
+      "description": "Routing and passenger-update events converge on the tracking synchronization queue during peak load. A qualitative stack of event cards represents the observed queue buildup; it is not a measured queue-length chart and does not yet identify equal priority.",
+      "labels": { "routing": "Routing updates", "passenger": "Passenger events", "queue": "Tracking sync queue", "state": "Peak-load buildup", "output": "Status publication", "delay": "Delayed", "footer": "Both event streams arrive together at peak load" }
+    },
+    {
+      "id": "d5_priority", "kind": "queue", "stage": "D5-after", "resourcePath": "ProductDesign/ConceptTestVisuals/d5_priority", "title": "Equal priority delays passenger updates",
+      "description": "Passenger events and bulk routing telemetry share equal priority in the synchronization queue. Their schematic interleaving explains the root cause without showing the future repaired design or retest result.",
+      "labels": { "routing": "Bulk routing telemetry", "passenger": "Passenger updates", "queue": "One shared priority", "state": "Competing for service", "output": "Passenger publication", "delay": "Waiting behind telemetry", "footer": "Equal priority under peak load delays tracking visibility" }
+    },
+    {
+      "id": "d6_retest", "kind": "retest", "stage": "D6-after", "resourcePath": "ProductDesign/ConceptTestVisuals/d6_retest", "title": "Priority handling and overflow alerts",
+      "description": "Passenger updates have priority handling and the queue has overflow alerts. The peak-hour retest reports a maximum passenger update delay of 22 seconds and no missing status events. This maximum is unrelated to the isolation-time percentile in R12.",
+      "labels": { "priority": "Passenger update priority", "bulk": "Routing telemetry", "alerts": "Queue overflow alert", "screen": "Peak-hour re-test", "maximum": "Maximum update delay", "value": "22 seconds", "complete": "No missing status events", "footer": "Targeted synchronization fix · other verified functions preserved" }
+    },
+    {
+      "id": "summary", "kind": "summary", "stage": "summary", "resourcePath": "ProductDesign/ConceptTestVisuals/summary", "title": "Verified concept with a targeted repair",
+      "description": "The final report connects the passed requirement tests, the later tracking queue-priority fault, and a targeted synchronization repair followed by a peak-hour retest. This view is revealed only after diagnosis.",
+      "labels": { "verified": "Requirement evidence", "checks": ["Movement", "Data + guidance", "Safety + handling"], "fault": "Later peak-hour event", "cause": "Queue priority", "repair": "Targeted repair", "repairRows": ["Passenger priority", "Overflow alerts", "Peak-hour re-test"], "footer": "Retain the verified concept and repair the affected update path" }
+    }
+  ]
+}

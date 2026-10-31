@@ -1,0 +1,37 @@
+{
+  "folders": [{"name": "NovaTech Backend (Local)", "path": "."}],
+  "settings": {
+    "window.title": "NovaTech Backend [Local] ${separator} ${dirty}${activeEditorShort}${separator}${appName}",
+    "python.defaultInterpreterPath": "C:/Users/51710/.conda/envs/py11/python.exe",
+    "files.exclude": {"**/__pycache__": true, "cache": true, "quiz_data": true, ".venv": true},
+    "search.exclude": {"cache": true, "quiz_data": true, ".venv": true}
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Deploy Backend",
+        "detail": "Upload the local backend, run isolated tests, restart and check Azure.",
+        "type": "process", "command": "powershell.exe",
+        "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/deploy/Backend.ps1", "-Action", "Deploy", "-SourceVersion", "${input:sourceVersion}"],
+        "problemMatcher": [], "presentation": {"reveal": "always", "panel": "dedicated"}
+      },
+      {
+        "label": "Check Backend", "type": "process", "command": "powershell.exe",
+        "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/deploy/Backend.ps1", "-Action", "Check"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Restart Backend", "type": "process", "command": "powershell.exe",
+        "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/deploy/Backend.ps1", "-Action", "Restart"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Backend Status", "type": "process", "command": "powershell.exe",
+        "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/deploy/Backend.ps1", "-Action", "Status"],
+        "problemMatcher": []
+      }
+    ],
+    "inputs": [{"id": "sourceVersion", "type": "promptString", "description": "Unity Version Control changeset or release label", "default": "Local working copy"}]
+  }
+}

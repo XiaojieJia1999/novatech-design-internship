@@ -1,0 +1,246 @@
+title: AdaptiveQuestionFlow
+position: -1000,-800
+color: red
+---
+<<declare $concept = "" as String>>
+<<declare $questionId = 0 as Number>>
+<<declare $questionText = "" as String>>
+<<declare $optionA = "" as String>>
+<<declare $optionB = "" as String>>
+<<declare $optionC = "" as String>>
+<<declare $correctAnswer = "" as String>>
+<<declare $score = 0 as Number>>
+<<declare $lastAnswer = "" as String>>
+<<declare $lastAnswerCorrect = false>>
+<<declare $lastFeedback = "" as String>>
+<<declare $questionsAttempted = 0 as Number>>
+<<declare $allConceptsDone = false>>
+<<declare $conceptExhausted = false>>
+<<declare $conceptStats = "" as String>>
+<<declare $onboardingReviewFocus = "" as String>>
+<<declare $onboardingPreviouslySignedOff = false as Bool>>
+<<declare $onboardingNewSignOff = false as Bool>>
+<<declare $imagePath = "" as String>>
+<<declare $showConceptIntro = true>>
+
+<<SetDialogueSpeaker Mananger>>
+Nick: Welcome to your first day at NovaTech. I'm Nick, your onboarding mentor for the internship program.
+Nick: Before you join the product team, we run a short knowledge check to understand how familiar you are with the ideas behind data-driven modern products.
+
+<<SetDialogueSpeaker You>>
+You: Thanks, Nick. I have heard some of these terms before, but I am not sure how they are used inside a company project.
+
+<<SetDialogueSpeaker Mananger>>
+Nick: That is exactly why this session exists.
+Nick: Think of it as a realistic onboarding exercise, not an exam. We want to see which topics you can already handle...
+Nick: ... and which ones your mentor should help you review before you start working with the engineering team.
+
+<<SetDialogueSpeaker You>>
+You: That sounds useful. I want to understand how these concepts connect to actual product decisions.
+
+<<SetDialogueSpeaker Mananger>>
+Nick: Good mindset. In this company, interns are expected to ask questions, connect ideas, and learn from feedback quickly.
+Nick: Your answers today will be saved into a training report, and another mentor will use that report to give you targeted guidance.
+
+<<SetDialogueSpeaker You>>
+You: Got it. I am ready for the onboarding check.
+
+<<SetDialogueSpeaker Mananger>>
+Nick: All right. One quick thing before we begin: how the score works.
+Nick: There are four topics. Each one is worth 2.5 points, so the highest score is 10.
+Nick: Get a topic right on your first or second try and you get the full 2.5 points. If it takes all three tries, you get half, which is 1.25.
+
+<<SetDialogueSpeaker You>>
+You: So I still have three chances, but getting it right earlier is worth more?
+
+<<SetDialogueSpeaker Mananger>>
+Nick: Exactly. If all three answers are wrong, that topic gets 0 points and is marked for review.
+Nick: Later levels use the same kind of attempt-based scoring, but the point values can change from one activity to another.
+Nick: I will give you a short introduction to each topic, and then we will do a quick question.
+<<jump DisplayConceptIntro>>
+===
+
+title: DisplayConceptIntro
+position: -900,-600
+color: blue
+---
+<<SetDialogueSpeaker Mananger>>
+<<if $concept == "Mechatronics">>
+Nick: Mechatronics combines mechanical parts, electronics, sensors, actuators, and control into one working system.
+<<endif>>
+<<if $concept == "IoT">>
+Nick: IoT, or the Internet of Things, connects physical devices to networks so they can send data, be monitored, and sometimes receive commands.
+<<endif>>
+<<if $concept == "CPS">>
+Nick: A cyber-physical system, or CPS, closely links software with a physical process so the system can monitor and control it in real time.
+<<endif>>
+<<if $concept == "Big Data">>
+Nick: Big Data means large, fast, or varied data that needs specialized tools to store, process, and turn into useful information.
+<<endif>>
+<<jump DisplayQuestion>>
+===
+
+title: DisplayQuestion
+position: -700,-800
+color: blue
+---
+//{$concept} Question {$questionsAttempted + 1}:
+
+<<if $imagePath != "">>
+    <<ShowPicture Room1Picture>>
+<<endif>>
+
+Nick: {$questionText} #line:tts_onboarding_question
+
+<<SetDialogueSpeaker You>>
+-> {$optionA}
+    You: I think the answer is {$optionA} #line:tts_onboarding_answer_a
+    <<HidePicture Room1Picture>>
+    <<checkAnswer "A">>
+    <<set $questionsAttempted = $questionsAttempted + 1>>
+    <<jump ProcessAnswer>>
+-> {$optionB}
+    You: I think the answer is {$optionB} #line:tts_onboarding_answer_b
+    <<HidePicture Room1Picture>>
+    <<checkAnswer "B">>
+    <<set $questionsAttempted = $questionsAttempted + 1>>
+    <<jump ProcessAnswer>>
+-> {$optionC}
+    You: I think the answer is {$optionC} #line:tts_onboarding_answer_c
+    <<HidePicture Room1Picture>>
+    <<checkAnswer "C">>
+    <<set $questionsAttempted = $questionsAttempted + 1>>
+    <<jump ProcessAnswer>>
+===
+
+title: ProcessAnswer
+position: -400,-800
+color: blue
+---
+<<SetDialogueSpeaker Mananger>>
+<<if $lastAnswerCorrect>>
+    Nick: {$lastFeedback} #line:tts_onboarding_feedback_correct
+    
+    Nick: Current onboarding score: {$score} / 10 #line:tts_onboarding_score
+    
+    Nick: I will log that and move you to the next workplace concept.
+    <<GetNextQuestionByCorrectness true>>
+<<else>>
+     //Incorrect.
+    Nick: {$lastFeedback} #line:tts_onboarding_feedback_wrong
+    
+    <<if $conceptExhausted>>
+        Nick: That gives me enough signal for the onboarding report. I will mark this topic for review and move you on for now.
+        <<GetNextQuestionByCorrectness false>>
+    <<else>>
+        Nick: No problem. In training, we use the next scenario to see whether the idea clicks from another angle.
+        <<GetNextQuestionByCorrectness false>>
+    <<endif>>
+<<endif>>
+
+<<if $allConceptsDone>>
+    Nick: That covers the first-lab onboarding topics.
+    <<PrepareConceptStats>>
+    <<if $onboardingPreviouslySignedOff>>
+    Nick: I have saved this revision as your latest attempt. Your earlier onboarding sign-off remains valid, so you do not need another signature.
+    <<else>>
+    Nick: I have saved your training report. When you return to the office area, check in with Marry so she can explain what it means for your next assignment.
+    <<endif>>
+    <<jump QuizComplete>>
+<<else>>
+    <<if $showConceptIntro>>
+        <<jump DisplayConceptIntro>>
+    <<else>>
+        <<jump DisplayQuestion>>
+    <<endif>>
+<<endif>>
+===
+
+title: QuizComplete
+position: -100,-800
+color: red
+---
+<<PrepareConceptStats>>
+Nick: The onboarding knowledge check is complete.
+
+<<if $onboardingPreviouslySignedOff>>
+Nick: This was a revision of an already signed-off task. Press ESC to return and continue your current internship assignment.
+<<RefreshInternshipGuidance GameManager>>
+<<else>>
+Nick: Your report has been filed for mentor review. Press ESC, and walk to Marry to receive your onboarding feedback.
+
+<<RequestBlinkInScene Room1 ResultTrigger>>
+<<SetNextInstruction GameManager "Press ESC and go back , then walk to Marry. She will explain your onboarding report.">>
+<<endif>>
+===
+
+title: Room1_Result
+position: 200,-800
+color: green
+---
+<<SetDialogueSpeaker Marry>>
+<<LoadConceptStats>>
+<<if $conceptStats == "">>
+Marry: I do not have your onboarding report yet.
+
+Marry: Please go to Nick first and complete the first-lab knowledge check. After that, come back to me and I can explain your result.
+<<else>>
+Marry: I have your onboarding report from the first-lab knowledge check.
+
+Marry: This is not a final grade. It is a training snapshot that helps us decide where you should get support before joining project tasks.
+
+Marry: {$conceptStats} #line:tts_onboarding_report
+
+Marry: {$onboardingReviewFocus} #line:tts_onboarding_review_focus
+
+<<if $onboardingPreviouslySignedOff>>
+Marry: I already signed off your onboarding record earlier.
+<<if $score > 6.25>>
+Marry: This revision has been recorded as your latest attempt. Your official onboarding score will remain the higher of this result and your earlier signed-off score.
+<<else>>
+Marry: This attempt does not change your earlier onboarding sign-off. If you want a stronger transcript, you can try the knowledge check again later.
+<<endif>>
+Marry: You do not need to wait for tomorrow for this review. Continue with your current main assignment when you are ready.
+<<RefreshInternshipGuidance GameManager>>
+<<else>>
+<<if $score > 6.25>>
+Marry: Your onboarding check is strong enough for me to sign off.
+<<StopBlink DialogueTrigger>>
+Marry: I will sign off Day 1 of your internship record. Tomorrow, go to the lab area and choose any Industry 4.0 concept lab to continue your first-week training.
+Marry: For your next training assignment, go to the lab area and choose any concept lab to start.
+
+Marry: The concept labs build on this first training report and prepare you for the product design project.
+<<SetLearningTaskCompleted GameManager "onboarding">>
+<<RefreshInternshipGuidance GameManager>>
+
+<<RequestBlinkInScene GameScene2 EnterMechantronicsRoomTrigger>>
+<<RequestBlinkInScene GameScene2 EnterIoTRoomTrigger>>
+<<RequestBlinkInScene GameScene2 EnterCPSRoomTrigger>>
+<<RequestBlinkInScene GameScene2 EnterBigDataRoomTrigger>>
+<<EndInternshipDay concept_training_start>>
+<<else>>
+Marry: Before I update your next assignment, tell me what you want to do now.
+-> I want to move on to the lab area.
+    You: I want to move on to the lab area.
+    <<SetDialogueSpeaker Marry>>
+    Marry: I understand. I cannot sign off this onboarding result yet.
+    Marry: Before you join the lab area, I need you to go back to Nick and try the onboarding knowledge check again.
+    Marry: Focus on the concepts marked for review, then come back to me with the updated report.
+    <<PrepareOnboardingRetry>>
+    <<SetDashboardTask GameManager "intro_quiz">>
+    <<SetNextInstruction GameManager "Return to Nick and redo the onboarding knowledge check before entering the lab area.">>
+    <<StartBlink DialogueTrigger>>
+-> I want to know what I should fix first.
+    You: I want to know what I should fix first.
+    <<SetDialogueSpeaker Marry>>
+    Marry: Review the concepts marked for review in your onboarding report.
+    Marry: Then return to Nick and repeat the knowledge check so I can sign off a stronger result.
+    <<PrepareOnboardingRetry>>
+    <<SetDashboardTask GameManager "intro_quiz">>
+    <<SetNextInstruction GameManager "Return to Nick and redo the onboarding knowledge check before entering the lab area.">>
+    <<StartBlink DialogueTrigger>>
+<<endif>>
+<<endif>>
+
+<<endif>>
+===

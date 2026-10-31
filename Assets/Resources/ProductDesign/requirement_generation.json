@@ -1,0 +1,800 @@
+{
+  "taskId": "requirement_generation_luggage",
+  "instruction": "For each statement, identify the customer need and select a clear, measurable, testable, and solution-neutral engineering requirement. Requirements must describe outcomes rather than specific components, protocols, algorithms, or implementations.",
+  "priorityGuide": "Fixed Requirement: mandatory for solution acceptance. Minimum Requirement: a threshold that must be met, with better performance beyond the threshold preferred. Desired Demand: beneficial for comparison, but not required for solution acceptance.",
+  "coachYarnNode": "Coach_RequirementGeneration_Luggage",
+  "projectTitle": "Luggage Handling System for Airports",
+  "projectContext": "The airport is defining a check-in-to-common-flow luggage handling solution. The stakeholder meeting covers physical transfer, connected status, cyber-physical control, operational-data analysis, passenger information, maintenance, airline hand-off, and security traceability.",
+  "statements": [
+    {
+      "statementId": "ops_peak_throughput",
+      "stakeholderName": "Maya",
+      "role": "Airport Operations Manager",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "At peak check-in, the three counter flows release bags unevenly. When two bags reach the common flow together, the merge jams and flight turnaround slips.",
+      "priority": "Minimum Requirement",
+      "industry40Tags": [
+        "Mechatronics",
+        "CPS"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_peak_processing",
+          "text": "Airport operations needs coordinated peak-flow merging that maintains throughput and safe baggage spacing.",
+          "feedback": "Correct. The operational problem is the combination of peak capacity and controlled spacing at the merge."
+        },
+        {
+          "needId": "need_more_shift_reports",
+          "text": "Airport operations needs staff to write more reports after every peak shift.",
+          "feedback": "More paperwork does not prevent uneven releases, insufficient spacing, or merge jams."
+        },
+        {
+          "needId": "need_larger_claim_area",
+          "text": "Airport operations needs a larger passenger baggage-claim area.",
+          "feedback": "The statement concerns the check-in merge and common flow, not the baggage-claim area."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_peak_bags_per_hour",
+          "text": "At peak, the system shall process 3,000 bags/hour with 0.8 m spacing for 99%.",
+          "linkedNeedId": "need_peak_processing",
+          "metric": "Throughput >= 3,000 bags/hour; spacing >= 0.8 m for >= 99% of consecutive bags",
+          "verificationMethod": "Run the defined 60-minute peak-load test and measure completed bag transfers and separation at the common-flow hand-off.",
+          "feedback": "Correct. The outcome, operating condition, thresholds, and verification evidence are explicit without prescribing an implementation."
+        },
+        {
+          "requirementId": "req_peak_flow_efficiently",
+          "text": "At peak, the system shall move bags efficiently and keep safe spacing at every merge.",
+          "linkedNeedId": "need_peak_processing",
+          "metric": "Not measurable",
+          "verificationMethod": "General observation",
+          "feedback": "This is solution-neutral, but efficient and well spaced have no measurable limits or test conditions."
+        },
+        {
+          "requirementId": "req_shift_report_24_hours",
+          "text": "The system shall report peak volume, staffing, stops, and delays within 24 hours.",
+          "linkedNeedId": "need_more_shift_reports",
+          "metric": "Summary availability <= 24 hours; volume, staffing, and interruption fields present",
+          "verificationMethod": "Check the summary publication time and required fields.",
+          "feedback": "This is measurable but does not control peak throughput, spacing, or merge jams."
+        }
+      ],
+      "correctNeedIds": [
+        "need_peak_processing"
+      ],
+      "correctRequirementIds": [
+        "req_peak_bags_per_hour"
+      ],
+      "correctFeedback": "Good. You converted an operational merge problem into measurable capacity and spacing outcomes.",
+      "wrongFeedback": "Focus on what must improve during the peak-load merge: completed flow and controlled separation.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/ops_peak_throughput",
+      "imageTitle": "Conflicting arrivals at peak check-in"
+    },
+    {
+      "statementId": "ops_bottleneck_analysis",
+      "stakeholderName": "Maya",
+      "role": "Airport Operations Manager",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "We can see that a shift was slow, but our records do not show which counter, transfer point, or recurring condition caused the loss of throughput.",
+      "priority": "Desired Demand",
+      "industry40Tags": [
+        "IoT",
+        "Big Data"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_operational_bottleneck_analysis",
+          "text": "Airport operations needs historical operating data analyzed to identify recurring throughput bottlenecks.",
+          "feedback": "Correct. The stakeholder needs comparable evidence about where and why throughput is repeatedly lost."
+        },
+        {
+          "needId": "need_more_counter_signs",
+          "text": "Airport operations needs more signs above the check-in counters.",
+          "feedback": "Signs do not explain recurring flow losses in historical operating records."
+        },
+        {
+          "needId": "need_longer_staff_meetings",
+          "text": "Airport operations needs longer staff meetings after slow shifts.",
+          "feedback": "The need is evidence-based bottleneck analysis, not longer meetings."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_weekly_bottleneck_analysis",
+          "text": "The system should rank three transfer points weekly using 30 days of delay and jam data.",
+          "linkedNeedId": "need_operational_bottleneck_analysis",
+          "metric": "History window >= 30 days; one ranked report per week; three transfer locations compared",
+          "verificationMethod": "Provide a controlled operating-record set with known delays and jams, then compare the generated ranking and reported measures with the reference results.",
+          "feedback": "Correct. The desired analytical outcome, history window, comparison dimensions, and reporting frequency are measurable and solution-neutral."
+        },
+        {
+          "requirementId": "req_useful_bottleneck_insights",
+          "text": "The system should regularly show the main baggage-flow bottlenecks and their likely causes.",
+          "linkedNeedId": "need_operational_bottleneck_analysis",
+          "metric": "Not specific",
+          "verificationMethod": "Stakeholder opinion",
+          "feedback": "Useful and whenever possible do not define a repeatable analytical result."
+        },
+        {
+          "requirementId": "req_slow_shift_meeting",
+          "text": "After a slow shift, staff should review all transfer points and assign actions within two days.",
+          "linkedNeedId": "need_longer_staff_meetings",
+          "metric": "Meeting delay <= 2 working days; comparisons and corrective actions documented",
+          "verificationMethod": "Check meeting timing, comparisons, and assigned actions in the meeting records.",
+          "feedback": "This measures an organizational activity, not the solution's ability to identify recurring bottlenecks."
+        }
+      ],
+      "correctNeedIds": [
+        "need_operational_bottleneck_analysis"
+      ],
+      "correctRequirementIds": [
+        "req_weekly_bottleneck_analysis"
+      ],
+      "correctFeedback": "Good. You created a measurable Big Data outcome without choosing a storage or analytics technology.",
+      "wrongFeedback": "Look for the missing decision evidence: comparable historical measures that reveal recurring bottlenecks.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/ops_bottleneck_analysis",
+      "imageTitle": "Missing bottleneck evidence"
+    },
+    {
+      "statementId": "passenger_tracking_transparency",
+      "stakeholderName": "Elena",
+      "role": "Passenger Representative",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "After check-in, passengers become anxious when they cannot see whether their luggage entered the common transport flow or whether a delay has occurred.",
+      "priority": "Minimum Requirement",
+      "industry40Tags": [
+        "IoT"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_baggage_status_transparency",
+          "text": "Passengers need timely and transparent information about confirmed baggage progress and delay status.",
+          "feedback": "Correct. The statement is about uncertainty after a confirmed checkpoint passage."
+        },
+        {
+          "needId": "need_cheaper_tickets",
+          "text": "Passengers need lower ticket prices.",
+          "feedback": "Ticket price is not part of the stated baggage-status problem."
+        },
+        {
+          "needId": "need_more_terminal_seating",
+          "text": "Passengers need more seating near the check-in area.",
+          "feedback": "Seating does not provide information about baggage progress or delay."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_status_update_30_seconds",
+          "text": "The system shall show 99% of checkpoint updates within 30 seconds.",
+          "linkedNeedId": "need_baggage_status_transparency",
+          "metric": "Status latency <= 30 seconds for >= 99% of confirmed checkpoint passages",
+          "verificationMethod": "Compare confirmed checkpoint-passage times with the corresponding passenger-visible status times across the validation set.",
+          "feedback": "Correct. The requirement defines an end-to-end status outcome and measurable latency without prescribing how it is delivered."
+        },
+        {
+          "requirementId": "req_status_when_possible",
+          "text": "The system shall show passenger bag status quickly and clearly.",
+          "linkedNeedId": "need_baggage_status_transparency",
+          "metric": "Not specific",
+          "verificationMethod": "General observation",
+          "feedback": "Quickly and whenever possible do not provide a latency threshold or coverage target."
+        },
+        {
+          "requirementId": "req_passenger_feedback_rate",
+          "text": "The system shall collect bag-status ratings from 50% of passengers after arrival.",
+          "linkedNeedId": "need_baggage_status_transparency",
+          "metric": "Survey completion >= 50%; accuracy and usefulness ratings present",
+          "verificationMethod": "Count completed surveys and check the required rating fields.",
+          "feedback": "This is measurable but does not provide timely baggage progress or delay information."
+        }
+      ],
+      "correctNeedIds": [
+        "need_baggage_status_transparency"
+      ],
+      "correctRequirementIds": [
+        "req_status_update_30_seconds"
+      ],
+      "correctFeedback": "Good. The passenger concern became a measurable IoT latency and coverage requirement.",
+      "wrongFeedback": "Focus on the time between a confirmed baggage passage and information becoming visible to the passenger.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/passenger_tracking_transparency",
+      "imageTitle": "Uncertain baggage progress"
+    },
+    {
+      "statementId": "passenger_delay_guidance",
+      "stakeholderName": "Elena",
+      "role": "Passenger Representative",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "When baggage is delayed, passengers often see a generic status but do not know whether to wait, contact the airline, or go to baggage service.",
+      "priority": "Desired Demand",
+      "industry40Tags": [
+        "IoT"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_actionable_delay_guidance",
+          "text": "Passengers need understandable delay information and a useful next action.",
+          "feedback": "Correct. The desired improvement is actionable information rather than a generic delay label."
+        },
+        {
+          "needId": "need_faster_security_screening",
+          "text": "Passengers need faster personal security screening before departure.",
+          "feedback": "Personal screening is unrelated to baggage-delay guidance."
+        },
+        {
+          "needId": "need_more_baggage_claim_signs",
+          "text": "Passengers need more general signs around baggage claim.",
+          "feedback": "General signs do not explain an individual baggage delay or recommend a next action."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_delay_guidance_60_seconds",
+          "text": "The system should show the cause and next step within 60 seconds for 95% of delays.",
+          "linkedNeedId": "need_actionable_delay_guidance",
+          "metric": "Guidance latency <= 60 seconds for >= 95% of recognized delays; cause and next action both present",
+          "verificationMethod": "Run the defined delay-event set and check the timing and completeness of the passenger-visible guidance.",
+          "feedback": "Correct. This Desired Demand is measurable while remaining independent of the delivery channel or implementation."
+        },
+        {
+          "requirementId": "req_clearer_delay_information",
+          "text": "The system should show why a bag is delayed and what passengers should do next.",
+          "linkedNeedId": "need_actionable_delay_guidance",
+          "metric": "Not measurable",
+          "verificationMethod": "Passenger opinion",
+          "feedback": "Clearer does not define the required content, coverage, or delivery time."
+        },
+        {
+          "requirementId": "req_flight_delay_reduction",
+          "text": "The system should reduce baggage-related departure delays by 10% during the test.",
+          "linkedNeedId": "need_actionable_delay_guidance",
+          "metric": "Average departure delay reduction >= 10%",
+          "verificationMethod": "Compare baseline and validation-period departure-delay records.",
+          "feedback": "This outcome is broader than the passenger need for an explanation and next action about baggage."
+        }
+      ],
+      "correctNeedIds": [
+        "need_actionable_delay_guidance"
+      ],
+      "correctRequirementIds": [
+        "req_delay_guidance_60_seconds"
+      ],
+      "correctFeedback": "Good. You separated the minimum status update from a beneficial, measurable guidance feature.",
+      "wrongFeedback": "Look for information that helps a passenger understand the delay and decide what to do next.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/passenger_delay_guidance",
+      "imageTitle": "A delay without useful guidance"
+    },
+    {
+      "statementId": "handler_ergonomics",
+      "stakeholderName": "Jonas",
+      "role": "Baggage Handler",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "Some bags are too heavy or awkward to lift safely, especially when we must clear the transfer area quickly.",
+      "priority": "Minimum Requirement",
+      "industry40Tags": [
+        "Mechatronics"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_reduce_physical_strain",
+          "text": "Baggage handlers need reduced physical strain and assisted handling for heavy or awkward luggage.",
+          "feedback": "Correct. The stakeholder is describing manual lifting exposure under a defined handling condition."
+        },
+        {
+          "needId": "need_faster_passenger_boarding",
+          "text": "Baggage handlers need passengers to board aircraft faster.",
+          "feedback": "Passenger boarding does not address heavy or awkward baggage handling."
+        },
+        {
+          "needId": "need_more_unclaimed_storage",
+          "text": "Baggage handlers need more storage space for unclaimed luggage.",
+          "feedback": "Storage capacity is not the physical-strain problem described in the statement."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_manual_lifting_reduction",
+          "text": "At peak, the system shall reduce lifts of bags over 23 kg by 50%.",
+          "linkedNeedId": "need_reduce_physical_strain",
+          "metric": "Manual lifting events for bags > 23 kg reduced by >= 50%",
+          "verificationMethod": "Observe equivalent baseline and solution peak-hour trials and compare manual lifting events for qualifying bags.",
+          "feedback": "Correct. The requirement states the load condition, comparison baseline, and improvement threshold without prescribing a handling mechanism."
+        },
+        {
+          "requirementId": "req_handle_bags_safely",
+          "text": "At peak, the system shall make all heavy bags easier and safer to handle.",
+          "linkedNeedId": "need_reduce_physical_strain",
+          "metric": "Not measurable",
+          "verificationMethod": "General observation",
+          "feedback": "Easier and safer need measurable exposure, force, event, or outcome limits."
+        },
+        {
+          "requirementId": "req_worker_reminder_rate",
+          "text": "All handlers shall receive monthly lifting training before handling bags over 23 kg.",
+          "linkedNeedId": "need_reduce_physical_strain",
+          "metric": "One reminder per worker per month; documented review before handling bags above 23 kg",
+          "verificationMethod": "Check reminder and safe-handling review records.",
+          "feedback": "This measures organizational training activities rather than reduced lifting exposure provided by the solution."
+        }
+      ],
+      "correctNeedIds": [
+        "need_reduce_physical_strain"
+      ],
+      "correctRequirementIds": [
+        "req_manual_lifting_reduction"
+      ],
+      "correctFeedback": "Good. The ergonomic concern became a measurable mechatronic-system outcome under stated load and operating conditions.",
+      "wrongFeedback": "Focus on reducing actual heavy-bag lifting events, not on general training or unrelated workflow.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/handler_ergonomics",
+      "imageTitle": "An awkward manual handling task"
+    },
+    {
+      "statementId": "handler_jam_interlock",
+      "stakeholderName": "Jonas",
+      "role": "Baggage Handler",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "When we clear a jam, I need to know that the transport flow cannot start again while someone is still reaching into the transfer area.",
+      "priority": "Fixed Requirement",
+      "industry40Tags": [
+        "Mechatronics",
+        "CPS"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_fail_safe_maintenance_access",
+          "text": "Baggage handlers need a fail-safe maintenance state that prevents unexpected hazardous motion.",
+          "feedback": "Correct. The non-negotiable need is safe access with controlled restart behavior."
+        },
+        {
+          "needId": "need_more_jam_tools",
+          "text": "Baggage handlers need more general-purpose tools near every transfer point.",
+          "feedback": "Additional tools do not guarantee that hazardous motion is prevented during access."
+        },
+        {
+          "needId": "need_shorter_shift_handover",
+          "text": "Baggage handlers need shorter shift-handover meetings.",
+          "feedback": "Shift handover length is unrelated to unexpected motion during jam clearance."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_safe_access_restart_interlock",
+          "text": "The system shall stop during access and shall restart only after safety approval.",
+          "linkedNeedId": "need_fail_safe_maintenance_access",
+          "metric": "No hazardous motion during an active safety-stop or authorized-access state; restart only after secure state and authorized deliberate action",
+          "verificationMethod": "Exercise every defined access, safety-stop, secure, and restart state and verify that hazardous motion and automatic restart never occur in prohibited states.",
+          "feedback": "Correct. This Fixed Requirement defines the mandatory safe outcome and restart condition without specifying an interlock technology."
+        },
+        {
+          "requirementId": "req_stop_quickly_when_dangerous",
+          "text": "The system shall stop dangerous movement quickly during access.",
+          "linkedNeedId": "need_fail_safe_maintenance_access",
+          "metric": "Not specific",
+          "verificationMethod": "General observation",
+          "feedback": "Quickly, appears dangerous, and the restart condition are not defined."
+        },
+        {
+          "requirementId": "req_clear_jam_two_minutes",
+          "text": "Trained staff shall clear a jam and restart the system within two minutes.",
+          "linkedNeedId": "need_fail_safe_maintenance_access",
+          "metric": "Jam clearance time <= 2 minutes",
+          "verificationMethod": "Time manual jam-clearance activity.",
+          "feedback": "This places a time target on workers but does not require the solution to prevent hazardous motion or unexpected restart."
+        }
+      ],
+      "correctNeedIds": [
+        "need_fail_safe_maintenance_access"
+      ],
+      "correctRequirementIds": [
+        "req_safe_access_restart_interlock"
+      ],
+      "correctFeedback": "Good. You identified a true Fixed Requirement: failure of the safe-access state rejects the solution regardless of other performance.",
+      "wrongFeedback": "Ask what must remain impossible while a person has authorized access to the hazardous area.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/handler_jam_interlock",
+      "imageTitle": "A person inside a jammed transfer area"
+    },
+    {
+      "statementId": "maintenance_fault_location",
+      "stakeholderName": "Ravi",
+      "role": "Maintenance Engineer",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "When one transfer section fails, the whole flow can stop, and finding the affected section takes too long.",
+      "priority": "Minimum Requirement",
+      "industry40Tags": [
+        "IoT",
+        "CPS"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_fast_fault_detection",
+          "text": "Maintenance staff needs fast fault detection and unambiguous fault-location information.",
+          "feedback": "Correct. The maintenance problem is the time and certainty required to identify the affected section."
+        },
+        {
+          "needId": "need_more_bag_labels",
+          "text": "Maintenance staff needs more visible labels on passenger bags.",
+          "feedback": "Passenger bag labels do not identify a failed transfer section."
+        },
+        {
+          "needId": "need_longer_maintenance_breaks",
+          "text": "Maintenance staff needs longer breaks between inspections.",
+          "feedback": "Break scheduling does not improve fault detection or location."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_fault_detect_60_seconds",
+          "text": "The system shall locate the faulty section within 60 seconds in 95% of tests.",
+          "linkedNeedId": "need_fast_fault_detection",
+          "metric": "Correct-section identification <= 60 seconds for >= 95% of injected faults",
+          "verificationMethod": "Inject the defined section-fault set and measure the time until maintenance personnel can identify the correct affected section.",
+          "feedback": "Correct. The requirement measures end-to-end maintenance information rather than prescribing sensing or display technology."
+        },
+        {
+          "requirementId": "req_fault_information_available",
+          "text": "The system shall provide useful fault-location information to maintenance staff.",
+          "linkedNeedId": "need_fast_fault_detection",
+          "metric": "Not specific",
+          "verificationMethod": "Maintenance opinion",
+          "feedback": "Useful does not define correct location, coverage, or response time."
+        },
+        {
+          "requirementId": "req_weekly_fault_inspection",
+          "text": "Staff shall inspect every transfer section each week for any wear or unusual behavior.",
+          "linkedNeedId": "need_fast_fault_detection",
+          "metric": "One documented inspection per section per week; wear and abnormal-operation checks present",
+          "verificationMethod": "Check inspection timing, section coverage, and required fields.",
+          "feedback": "Scheduled inspection does not guarantee fast identification when an operating fault occurs."
+        }
+      ],
+      "correctNeedIds": [
+        "need_fast_fault_detection"
+      ],
+      "correctRequirementIds": [
+        "req_fault_detect_60_seconds"
+      ],
+      "correctFeedback": "Good. The fault complaint became a measurable IoT/CPS information outcome and fault-injection test.",
+      "wrongFeedback": "Focus on the correct affected section and the time until maintenance can identify it.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/maintenance_fault_location",
+      "imageTitle": "Unclear fault location"
+    },
+    {
+      "statementId": "maintenance_failure_prediction",
+      "stakeholderName": "Ravi",
+      "role": "Maintenance Engineer",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "Component degradation is usually noticed only after a breakdown, even though operating conditions have been changing for days.",
+      "priority": "Desired Demand",
+      "industry40Tags": [
+        "IoT",
+        "Big Data"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_early_failure_warning",
+          "text": "Maintenance staff needs an early failure-risk warning based on accumulated operating history.",
+          "feedback": "Correct. The desired benefit is earlier, evidence-based maintenance action."
+        },
+        {
+          "needId": "need_more_spare_parts",
+          "text": "Maintenance staff needs a larger spare-parts storage area.",
+          "feedback": "Spare-parts capacity does not provide an early warning from operating history."
+        },
+        {
+          "needId": "need_shorter_incident_forms",
+          "text": "Maintenance staff needs shorter incident-report forms.",
+          "feedback": "Form length does not identify elevated failure risk before breakdown."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_failure_warning_quality",
+          "text": "On new data, 90% of failures should be predicted 24 hours early with at most 5% false alarms.",
+          "linkedNeedId": "need_early_failure_warning",
+          "metric": "Warning horizon >= 24 hours; recall >= 90%; false-positive rate <= 5% on time-separated held-out data",
+          "verificationMethod": "Evaluate the failure-risk output on time-separated operating periods not used during development and calculate warning horizon, recall, and false-positive rate.",
+          "feedback": "Correct. The analytical outcome and honest evaluation criteria are explicit without selecting an algorithm or data platform."
+        },
+        {
+          "requirementId": "req_warn_early_few_false_alarms",
+          "text": "The system should give early, reliable failure warnings with few false alarms.",
+          "linkedNeedId": "need_early_failure_warning",
+          "metric": "Not specific",
+          "verificationMethod": "General review",
+          "feedback": "Early and few need numerical thresholds and an independent evaluation set."
+        },
+        {
+          "requirementId": "req_failure_accuracy_training_data",
+          "text": "The system should reach 90% warning accuracy on development data and report the result for every section.",
+          "linkedNeedId": "need_early_failure_warning",
+          "metric": "Development-record accuracy >= 90%; every section reported",
+          "verificationMethod": "Evaluate and report every section on the same records used during development.",
+          "feedback": "This uses evaluation evidence that may be optimistic and does not control missed failures, false alarms, or warning time."
+        }
+      ],
+      "correctNeedIds": [
+        "need_early_failure_warning"
+      ],
+      "correctRequirementIds": [
+        "req_failure_warning_quality"
+      ],
+      "correctFeedback": "Good. You created a genuine Big Data requirement using a warning horizon and held-out evaluation metrics.",
+      "wrongFeedback": "A predictive requirement needs lead time, missed-event and false-alarm measures, and evaluation on unseen operating periods.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/maintenance_failure_prediction",
+      "imageTitle": "Changes before a breakdown"
+    },
+    {
+      "statementId": "airline_misrouting",
+      "stakeholderName": "Martin",
+      "role": "Airline Representative",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "A bag handed to the wrong downstream route creates compensation cost, loading delays, and an unhappy passenger.",
+      "priority": "Minimum Requirement",
+      "industry40Tags": [
+        "IoT",
+        "CPS"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_accurate_baggage_routing",
+          "text": "Airlines need reliable baggage identity and accurate routing at transfer points.",
+          "feedback": "Correct. The airline concern is correct association between the bag, its destination, and the physical route."
+        },
+        {
+          "needId": "need_cheaper_uniforms",
+          "text": "Airlines need lower uniform costs for airport staff.",
+          "feedback": "Uniform cost does not address incorrect baggage hand-off."
+        },
+        {
+          "needId": "need_more_lounge_space",
+          "text": "Airlines need more passenger lounge space.",
+          "feedback": "Lounge space does not improve baggage identity or routing."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_routing_accuracy_995",
+          "text": "In a 10,000-bag test, the system shall route at least 99.5% correctly.",
+          "linkedNeedId": "need_accurate_baggage_routing",
+          "metric": "Routing accuracy >= 99.5% across 10,000 validation bags",
+          "verificationMethod": "Compare the assigned and actual routes for every bag in the defined validation run.",
+          "feedback": "Correct. The measurable routing outcome and validation population are defined without choosing an identification or sorting technology."
+        },
+        {
+          "requirementId": "req_route_bags_correctly",
+          "text": "The system shall route bags correctly in normal operation.",
+          "linkedNeedId": "need_accurate_baggage_routing",
+          "metric": "Not measurable",
+          "verificationMethod": "General observation",
+          "feedback": "Correctly and avoid mistakes need a quantitative acceptance threshold and test population."
+        },
+        {
+          "requirementId": "req_routing_accuracy_95",
+          "text": "In a 10,000-bag test, the system shall route at least 95% correctly.",
+          "linkedNeedId": "need_accurate_baggage_routing",
+          "metric": "Routing accuracy >= 95%",
+          "verificationMethod": "Compare assigned and actual routes.",
+          "feedback": "This is measurable and solution-neutral, but it does not meet the required 99.5% minimum performance."
+        }
+      ],
+      "correctNeedIds": [
+        "need_accurate_baggage_routing"
+      ],
+      "correctRequirementIds": [
+        "req_routing_accuracy_995"
+      ],
+      "correctFeedback": "Good. The airline concern became a measurable IoT/CPS routing outcome without prescribing a technology.",
+      "wrongFeedback": "Focus on the proportion of bags that reach the assigned route in a defined validation run.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/airline_misrouting",
+      "imageTitle": "Destination and hand-off do not match"
+    },
+    {
+      "statementId": "airline_route_data_gate",
+      "stakeholderName": "Martin",
+      "role": "Airline Representative",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "A bag with missing or contradictory destination information must never be sent toward a flight-loading route.",
+      "priority": "Fixed Requirement",
+      "industry40Tags": [
+        "IoT",
+        "CPS"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_valid_route_data_gate",
+          "text": "Airlines need invalid or incomplete destination information to be blocked before physical routing.",
+          "feedback": "Correct. The non-negotiable need is to prevent uncertain data from driving a flight-route decision."
+        },
+        {
+          "needId": "need_faster_boarding_calls",
+          "text": "Airlines need boarding calls to begin earlier.",
+          "feedback": "Boarding calls do not validate baggage identity or destination information."
+        },
+        {
+          "needId": "need_more_route_staff",
+          "text": "Airlines need more staff assigned to every route during all shifts.",
+          "feedback": "Staffing level does not define the required handling of invalid destination information."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_invalid_route_exception",
+          "text": "The system shall divert bags with missing or conflicting route data from flight routes.",
+          "linkedNeedId": "need_valid_route_data_gate",
+          "metric": "No invalid or inconsistent identity-to-destination association accepted for a flight-assigned route; exception condition communicated",
+          "verificationMethod": "Present valid, missing, and conflicting identity-destination cases and verify the resulting route eligibility, exception handling, and responsible-person notification.",
+          "feedback": "Correct. This Fixed Requirement defines the acceptance boundary and required outcome without prescribing data-validation or routing technology."
+        },
+        {
+          "requirementId": "req_invalid_bag_continue_when_busy",
+          "text": "When busy, the system shall allow bags with missing data onto flight routes.",
+          "linkedNeedId": "need_valid_route_data_gate",
+          "metric": "Conditional acceptance allowed",
+          "verificationMethod": "Observe busy-flow cases.",
+          "feedback": "This directly violates the fixed acceptance boundary stated by the stakeholder."
+        },
+        {
+          "requirementId": "req_destination_review_end_of_day",
+          "text": "The system shall list route-data conflicts daily for airline review before the next shift.",
+          "linkedNeedId": "need_valid_route_data_gate",
+          "metric": "Daily summary completed and reviewed by responsible airline personnel",
+          "verificationMethod": "Check the summary publication time and review record.",
+          "feedback": "A later summary does not prevent an invalid bag from entering a flight-assigned route."
+        }
+      ],
+      "correctNeedIds": [
+        "need_valid_route_data_gate"
+      ],
+      "correctRequirementIds": [
+        "req_invalid_route_exception"
+      ],
+      "correctFeedback": "Good. You identified a Fixed Requirement that separates invalid information from physical routing decisions.",
+      "wrongFeedback": "Ask what must be prevented before a bag becomes eligible for a flight-assigned route.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/airline_route_data_gate",
+      "imageTitle": "Missing or contradictory routing information"
+    },
+    {
+      "statementId": "security_traceability",
+      "stakeholderName": "Omar",
+      "role": "Security Officer",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "After an incident, I must be able to reconstruct every bag's path, and nobody should be able to remove or alter part of the checkpoint history without detection.",
+      "priority": "Fixed Requirement",
+      "industry40Tags": [
+        "IoT",
+        "Big Data"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_complete_chain_of_custody",
+          "text": "Security staff needs a complete and tamper-evident chain of custody for every bag.",
+          "feedback": "Correct. The security need is complete route reconstruction with detectable record gaps or unauthorized changes."
+        },
+        {
+          "needId": "need_passenger_entertainment",
+          "text": "Security staff needs passenger entertainment near baggage collection.",
+          "feedback": "Passenger entertainment does not provide security traceability."
+        },
+        {
+          "needId": "need_fewer_security_reviews",
+          "text": "Security staff needs fewer baggage-incident reviews.",
+          "feedback": "The statement requires stronger incident evidence, not fewer reviews."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_complete_chain_of_custody",
+          "text": "The system shall record each bag hand-off (ID, place, time) and flag missing or changed records.",
+          "linkedNeedId": "need_complete_chain_of_custody",
+          "metric": "Record present for every checkpoint passage and hand-off; identity, location, and event time present; missing or unauthorized alteration detectable",
+          "verificationMethod": "Run a controlled bag journey, remove and alter selected test records, and verify complete reconstruction plus detection of every injected gap and unauthorized change.",
+          "feedback": "Correct. The requirement defines custody evidence and integrity outcomes without prescribing storage, communication, or security technology."
+        },
+        {
+          "requirementId": "req_trace_records_when_possible",
+          "text": "The system shall save important checkpoint and hand-off records when possible.",
+          "linkedNeedId": "need_complete_chain_of_custody",
+          "metric": "Not complete",
+          "verificationMethod": "General record review",
+          "feedback": "Whenever possible permits gaps and does not define required content or alteration detection."
+        },
+        {
+          "requirementId": "req_incident_summary_seven_days",
+          "text": "The system shall report incident areas, teams, and bag records within seven days.",
+          "linkedNeedId": "need_complete_chain_of_custody",
+          "metric": "Summary delay <= 7 days; affected areas, teams, and available records listed",
+          "verificationMethod": "Check summary timing and required content.",
+          "feedback": "A general summary does not preserve a complete, tamper-evident chain of custody for each bag."
+        }
+      ],
+      "correctNeedIds": [
+        "need_complete_chain_of_custody"
+      ],
+      "correctRequirementIds": [
+        "req_complete_chain_of_custody"
+      ],
+      "correctFeedback": "Good. You separated the fixed traceability obligation from the separate performance requirement for rapid isolation.",
+      "wrongFeedback": "Focus on the evidence needed to reconstruct every checkpoint and custody hand-off without undetected gaps or changes.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/security_traceability",
+      "imageTitle": "A gap or change in the custody history"
+    },
+    {
+      "statementId": "security_isolation_time",
+      "stakeholderName": "Omar",
+      "role": "Security Officer",
+      "avatarSpritePath": "",
+      "speakerYarnNode": "ProductDesign_Requirement_StakeholderStatement",
+      "statement": "Once a bag is flagged as suspicious, it can still pass another transfer point before the security team manages to isolate it.",
+      "priority": "Minimum Requirement",
+      "industry40Tags": [
+        "Mechatronics",
+        "IoT",
+        "CPS"
+      ],
+      "needOptions": [
+        {
+          "needId": "need_fast_security_isolation",
+          "text": "Security staff needs flagged baggage to be physically isolated quickly.",
+          "feedback": "Correct. The performance need is the elapsed time from a valid flag to confirmed physical isolation."
+        },
+        {
+          "needId": "need_more_general_announcements",
+          "text": "Security staff needs more general announcements in the terminal.",
+          "feedback": "General announcements do not isolate flagged baggage."
+        },
+        {
+          "needId": "need_larger_security_office",
+          "text": "Security staff needs a larger office near baggage handling.",
+          "feedback": "Office size does not determine the time required to isolate a flagged bag."
+        }
+      ],
+      "requirementOptions": [
+        {
+          "requirementId": "req_flagged_bag_isolate_30_seconds",
+          "text": "In a security test, the system shall isolate 95% of flagged bags within 30 seconds.",
+          "linkedNeedId": "need_fast_security_isolation",
+          "metric": "95th-percentile confirmed-flag-to-confirmed-isolation time <= 30 seconds",
+          "verificationMethod": "Apply the defined valid security flags during representative operation and measure the elapsed time to confirmed physical isolation.",
+          "feedback": "Correct. The requirement defines a measurable end-to-end outcome without prescribing the detection, communication, control, or isolation technology."
+        },
+        {
+          "requirementId": "req_isolate_promptly",
+          "text": "The system shall quickly isolate flagged bags and keep them separate until the security review ends.",
+          "linkedNeedId": "need_fast_security_isolation",
+          "metric": "Not measurable",
+          "verificationMethod": "General observation",
+          "feedback": "Promptly does not define a time limit, percentile, or validation condition."
+        },
+        {
+          "requirementId": "req_security_response_five_minutes",
+          "text": "For 95% of flags, security staff shall respond within five minutes.",
+          "linkedNeedId": "need_fast_security_isolation",
+          "metric": "Human response start <= 5 minutes for >= 95% of confirmed baggage flags",
+          "verificationMethod": "Compare confirmed flag times with staff response-start times.",
+          "feedback": "This measures human response initiation rather than the solution outcome of confirmed physical isolation within 30 seconds."
+        }
+      ],
+      "correctNeedIds": [
+        "need_fast_security_isolation"
+      ],
+      "correctRequirementIds": [
+        "req_flagged_bag_isolate_30_seconds"
+      ],
+      "correctFeedback": "Good. The security concern became a measurable Minimum Requirement spanning physical, connected, and cyber-physical behavior.",
+      "wrongFeedback": "Focus on the elapsed time from a valid security flag to confirmed physical isolation.",
+      "imageResourcePath": "ProductDesign/RequirementGenerationVisuals/security_isolation_time",
+      "imageTitle": "Movement continues after a security flag"
+    }
+  ]
+}
