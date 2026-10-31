@@ -6,22 +6,7 @@
 
 ## 功能与入口
 
-Level 1 是 Nick 主持的 onboarding knowledge check，入口在 `Assets/Scenes/Room1.unity`，问答在 `Assets/Scenes/Dialogue/dialogue1.unity` 中进行。它按作答表现切换预设题目：答对进入下一概念，答错继续当前概念；不在运行时生成新题。
-
-玩家可见台词使用 lab、training lab 等称呼。内部场景、节点、变量和脚本仍保留 Room 命名，这些名称属于现有绑定。
-
-## 模块协作
-
-| 文件 | 职责 |
-|---|---|
-| `Assets/Scripts/Training/Onboarding/Runtime/YarnJsonLoader.cs` | 加载题目、维护本轮答题状态、写 Yarn 变量、选择下一题并保存完整结果。 |
-| `Assets/Resources/Questions/questions.json` | 内置题库，包含概念、题目、选项、答案、反馈和图片路径。 |
-| `Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn` | Nick 的介绍、评分说明、问题选项和反馈分支。 |
-| `Assets/Scripts/Training/Onboarding/UI/QuestionImageDisplay.cs` | 按当前题目路径显示或隐藏 Sprite。 |
-| `Assets/Scripts/Training/Onboarding/UI/ScoreUpdates.cs` | 把 Yarn `$score` 显示为本轮临时分数，不逐帧改写正式结果。 |
-| `Assets/Scripts/Training/Onboarding/Results/ConceptStatsPersistentLoader.cs`、`ConceptStatsResultTrigger.cs` | 在 Room1 为 Marry 读取报告、写审核变量并保存签字状态。 |
-
-`YarnJsonLoader` 注册命令、加载首题并等待存档恢复完成后，显式启动 `AdaptiveQuestionFlow`；问答场景的 `DialogueRunner.autoStart` 关闭，避免两套入口同时启动。
+入职第一天，玩家去找 Nick，通过对话回答机电、物联网、信息物理系统和大数据四类问题。答对后进入下一个概念，答错后会在同一概念内换题。完成四个概念后回到入职区，找 Marry 审核报告；首次达到签字条件即可取得 Badge 1，进入概念实验室。
 
 ## 题目推进与计分
 
@@ -48,6 +33,23 @@ Room1 的 Marry 显隐由 `MarryProgressionVisibility` 控制：控制节点位�
 进入问答时登记本轮退出状态。未完整保存时 ESC 打开确认：STAY 或再次 ESC 原地继续，LEAVE 才返回 Room1；取消不改变 Next Step。未签字玩家离开后被提示继续 Nick 的问答，已签字重玩中途离开则恢复进入前指引。完整保存并标记房间完成后，ESC 直接返回。
 
 入职问答没有按题续玩的 checkpoint；新一轮从独立的临时状态开始。Dashboard 和存档仍显示最近完整结果，直到下一轮完整保存。通用弹窗配置见 [场景控制](../../systems/progression/scene-access-and-exit.md)。
+
+## 模块协作
+
+| 文件 | 职责 |
+|---|---|
+| `Assets/Scripts/Training/Onboarding/Runtime/YarnJsonLoader.cs` | 加载题目、维护本轮答题状态、写 Yarn 变量、选择下一题并保存完整结果。 |
+| `Assets/Resources/Questions/questions.json` | 内置题库，包含概念、题目、选项、答案、反馈和图片路径。 |
+| `Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn` | Nick 的介绍、评分说明、问题选项和反馈分支。 |
+| `Assets/Scripts/Training/Onboarding/UI/QuestionImageDisplay.cs` | 按当前题目路径显示或隐藏 Sprite。 |
+| `Assets/Scripts/Training/Onboarding/UI/ScoreUpdates.cs` | 把 Yarn `$score` 显示为本轮临时分数，不逐帧改写正式结果。 |
+| `Assets/Scripts/Training/Onboarding/Results/ConceptStatsPersistentLoader.cs`、`ConceptStatsResultTrigger.cs` | 在 Room1 为 Marry 读取报告、写审核变量并保存签字状态。 |
+
+`YarnJsonLoader` 注册命令、加载首题并等待存档恢复完成后，显式启动 `AdaptiveQuestionFlow`；问答场景的 `DialogueRunner.autoStart` 关闭，避免两套入口同时启动。
+
+Level 1 是 Nick 主持的 onboarding knowledge check，入口在 `Assets/Scenes/Room1.unity`，问答在 `Assets/Scenes/Dialogue/dialogue1.unity` 中进行。它按作答表现切换预设题目：答对进入下一概念，答错继续当前概念；不在运行时生成新题。
+
+玩家可见台词使用 lab、training lab 等称呼。内部场景、节点、变量和脚本仍保留 Room 命名，这些名称属于现有绑定。
 
 ## 在游戏中检查入职流程
 

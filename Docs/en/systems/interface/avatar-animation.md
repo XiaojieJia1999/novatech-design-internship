@@ -2,6 +2,8 @@
 
 [中文](../../../zh/systems/interface/avatar-animation.md) · **English**
 
+After choosing an avatar, walk through the office to see its front, back and side animations. Stopping keeps the character facing the same way and returns it to an idle animation. The feet stay aligned with the floor, and the collider determines where the player can move near walls and entrances.
+
 ## Current Resources
 
 Selectable avatars use directional sprite sheets `InternEngineer_01` through `InternEngineer_05`. Runtime resources are under `Assets/Resources/Avatars/Directional/RuntimeSheets/`; each sheet has 13 columns × 3 rows:

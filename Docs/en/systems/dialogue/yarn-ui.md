@@ -4,7 +4,7 @@
 
 ## Functionality
 
-Yarn dialogue UI uses a dark background for readable text. Image alpha on both `Line Presenter/Background` and `Options Presenter/Background` is `0.95`, allowing slight background visibility while keeping the panel nearly opaque.
+In the office and training rooms, the player reads mentor dialogue in a dark panel and chooses an answer when options appear. Both panels let a little of the scene show through. For advancing with Enter or a click, see [Dialogue advancement and input](advance-input.md).
 
 ## Applicable Scenes
 

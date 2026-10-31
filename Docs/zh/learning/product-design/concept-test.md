@@ -2,52 +2,7 @@
 
 **中文** · [English](../../../en/learning/product-design/concept-test.md)
 
-## 涉及文件
-
-| 文件 | 说明 |
-|---|---|
-| `Assets/Scenes/ConceptTestRoom.unity` | Concept Test 房间场景，包含原生 IllustratedConceptTestWorkspace、四张等高选项卡、验证矩阵、结果证据卡、诊断面板和唯一主按钮。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.cs` | 控制 12 项 verification matrix planning、按 requirement 分页的 weak cell revision、failure diagnosis、内容校验、存档版本、评分和流程推进。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.Visuals.cs` | 将原有评估状态映射到图文面板；不在 UI 中另建计分或答案来源。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestWorkspaceView.cs` | 原生 UI 绑定、四栏目切换、等高 2×2 选项、矩阵单元格详情、测试证据卡和图片放大。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestIllustrationCaptionLayout.cs` | 按 TMP 所需高度显示完整图片标题，标题可换行，图片同步预留空间。 |
-| `Assets/Resources/ProductDesign/ConceptTestVisuals/` | 12 项需求情境及渐进诊断图片，路径由 JSON 引用。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestData.cs` | 定义 `concept_test.json` 对应的数据结构，包括 `contentVersion`、canonical `requirementId`、玩家可见 `displayId` 和 `priority`。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestSessionCoordinator.cs` | 在小游戏阶段之间暂停面板、播放承上启下的 Yarn 对话，并在对话结束后恢复下一步。 |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationHost.cs` | 控制 ConceptTestRoom 直接保存的评分外壳、Level 10 固定内容、人物区、Next 和 Hide/Show。 |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringDialoguePresenter.cs` | 把评分 Yarn 的说话人、正文和头像同步到本场景 Host，并处理产品设计专属 Show/Hide 命令。 |
-| `Assets/Resources/ProductDesign/concept_test.json` | Concept Test 题目、正确 objective/method/metric/pass criteria、诊断选项、故障引入和最终工程结论数据。 |
-| `Assets/Yarn/ConceptTest/ProductDesignConceptTest.yarn` | 开场、首次评分说明、四个小游戏阶段过渡、前置条件和结束对话。 |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignMiniGameUi.cs` | 产品设计小游戏共享 UI 样式工具，提供 radio/checkbox 标识、Level2 不透明面板颜色、按钮颜色和至少 32 的投影展示字号。 |
-| `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | Level 2-10 唯一共享 HUD；本场景实例保留产品设计 controller 和根 Canvas 独立排序 100，保证不被房间游戏面板覆盖。 |
-
-## 得分说明与首次触发
-
-`ProductDesign_ConceptTest_ScoringExplanation` 在 Opening 后、Test Planning 面板出现前说明本 Lab 满分 10 分：Verification Matrix 4 分、Failure Diagnosis 6 分。Test Planning 和 revision 不独立加分，但 revision 会更新最终 matrix 的正确格数；Matrix 按 revision 后正确 cell 的比例获得最多 4 分。6 个 diagnosis decision 等分 6 分，每项只提交一次。
-
-`ConceptTestRoom` 直接保存本关评分 Canvas / Host 和固定内容，`ConceptTestSessionCoordinator.scoringExplanationHost` 显式绑定该场景 Host；文字与布局可在本场景独立调整。一次性播放条件、Mentor/You 同步、Next 与 Hide/Show 行为，以及 `>= 5/10` 整关通过和 `>= 50%` 分项掌握规则，统一见 [首次评分说明与会话规则](results-and-sessions.md#首次评分说明线性正式流程)。
-
-## 已审核关卡的针对性复习
-
-首次学习保持线性流程。已审核后的针对性复习按成绩单提供 `test_planning`、`verification_matrix`、`failure_diagnosis` 三项，复用场景现有面板和选项槽，不重建场景 UI。
-
-- Test Planning 从空白计划开始练习 R1-R12 的四组选择；最后一项提交后结束，不自动进入 matrix。它与成绩单一致，只记录复习完成，不显示独立分数。
-- Verification Matrix 直接提供标准草稿：每项 requirement 保留三个正确的上下文 cell，并提供一个待修正的 weak cell。弱项在 Objective、Method、Metric、Pass Criteria 四类中轮换，12 项均可分页修改。练习分只按这 12 个待修正 cell 的玩家提交计算，最高 4 分；提供的 36 个正确上下文 cell 不算玩家获得的分数。仍有错误时沿用专家矩阵展示和随后运行测试的流程，但专家自动修正不补发练习分。测试结果查看后结束，不进入 Failure Diagnosis。
-- Failure Diagnosis 直接显示标准概念的故障情境，完成 6 个诊断决定和最后结论；最高 6 分，仅计本次诊断选择，不补发 planning 或 matrix 分数。
-
-`ConceptTestMinigameController` 实现 `IProductDesignTargetedReviewParticipant`。针对性复习恢复当前单位的 Yarn 教学：Test Planning 播放 `openingNode`；Verification Matrix 播放 `planningToMatrixNode`，完成矩阵后播放 `matrixToTestingNode` 再运行测试；Failure Diagnosis 播放 `testsToDiagnosisNode`，完成六个诊断决定后播放 `diagnosisToSummaryNode` 再显示结论。节点沿用 Inspector 引用，对话期间隐藏操作面板，Yarn 与语音完成后再继续。复习入口提供的标准前置材料承接对话上下文，不补发前序成绩。单项结束不运行正式整关 `closingNode`，也不重写首次评分说明标记。
-
-普通完整流程的对话不变。练习完成仅置 `IsTargetedReviewComplete`，不会置正式 `IsFinished`、发出正式 `SubmissionEvaluated` 或调用 `GameManager.SetConceptTestScore`。结束时恢复练习前控制器的内存状态；正式 checkpoint、成绩和审核保持原样。共享 `ProductDesignReviewDialogueScope` 管理取消与 presenter/TTS 清理，切换单位后不会继续旧对话；运行时 `AwaitTargetedReviewDialogue` 在退出时清除。场景存在 coordinator 时，`Start()` 交由 coordinator 在模式确定后初始化，避免模式选择阶段提前清零正式得分。
-
-验证 Matrix 复习时应分别覆盖不修正（0/4）、修正 6 项（2/4）、全部修正（4/4），并检查专家补全后这些分数不再提高。三个入口都应在各自边界返回目录；中止练习和完成练习都不得修改正式 session、总分、徽章或 Marry 状态。
-
-用测试槽依次进入三个复习单位，完成、退出并重进各单位，确认只回到本单位的起点或目录。比较复习前后的完整学习断点、徽章和成绩，并在切换单位时检查上段 Yarn 和语音均已结束。
-
-## 12 项 requirement 与内容版本
-
-`concept_test.json` 当前 `contentVersion` 为 2，并按 Level 7、8、9 的规范顺序自包含全部 12 项 requirement。每项使用稳定的 `req_*` canonical ID 保存状态，界面显示 `R1` 至 `R12`，并显示 `Fixed Requirement`、`Minimum Requirement` 或 `Desired Demand`；priority 不改变计分权重。三类 priority 的数量必须为 3/6/3。每项均包含 Objective、Method、Metric、Pass Criteria 四组各四个选项，以及 Concept C `Balanced Hybrid Feedback System` 对应的测试结果和反馈。
-
-加载时会校验内容版本、12 个 ID 及顺序、R1-R12 显示编号、priority 分布、所有选项唯一性和 correct ID 引用、结果文案，以及 6 个 diagnosis step。校验失败时不启动小游戏。会话 JSON 同时保存 `contentVersion`；缺少版本号或旧 6 项内容产生的 checkpoint 会被拒绝，`ProductDesignRoomSessionRuntime` 随后只删除该房间的旧中途 session 并从新版开场建立干净 checkpoint，不影响正式结果、历史签字或最佳分数。
+这次评估上一关选出的概念方案。玩家先为 12 条工程需求各自选择测试目标、方法、指标和通过标准，在验证矩阵中修订薄弱项，再查看案例测试证据。随后根据逐步揭示的线索完成六步故障诊断。矩阵占 4 分，诊断占 6 分；完成后向 Marry 提交最终项目结果。
 
 ## 图文验证工作台
 
@@ -62,6 +17,12 @@
 图片框的 `ImageTitle` 使用自动换行，不再单行省略。`ConceptTestIllustrationCaptionLayout` 按当前宽度、字号及标题所需高度扩展底部标题区域，并同步调整图片下边界；保留图片框外尺寸、横向偏移、Enlarge 位置和图像比例。最小标题高度、间距和图片下方留位均可在 Inspector 调整。按实际视口宽度检查四类图片框中的标题。
 
 `contentVersion` 保持 2。现有 ID、答案、四组内部的确定性洗牌、矩阵 4 分和诊断 6 分的规则保持原样。可选存档字段 `activePlanningKey`、`revisionPageOrder` 和 `expertCorrectedCells` 分别保存栏目、修订访问顺序和专家纠正标记；缺少这些可选字段的旧 version 2 存档仍可恢复。
+
+## 得分说明与首次触发
+
+`ProductDesign_ConceptTest_ScoringExplanation` 在 Opening 后、Test Planning 面板出现前说明本 Lab 满分 10 分：Verification Matrix 4 分、Failure Diagnosis 6 分。Test Planning 和 revision 不独立加分，但 revision 会更新最终 matrix 的正确格数；Matrix 按 revision 后正确 cell 的比例获得最多 4 分。6 个 diagnosis decision 等分 6 分，每项只提交一次。
+
+`ConceptTestRoom` 直接保存本关评分 Canvas / Host 和固定内容，`ConceptTestSessionCoordinator.scoringExplanationHost` 显式绑定该场景 Host；文字与布局可在本场景独立调整。一次性播放条件、Mentor/You 同步、Next 与 Hide/Show 行为，以及 `>= 5/10` 整关通过和 `>= 50%` 分项掌握规则，统一见 [首次评分说明与会话规则](results-and-sessions.md#首次评分说明线性正式流程)。
 
 ## 单选与可读性
 
@@ -81,10 +42,6 @@ Objective、Method、Metric、Pass Criteria 的分组顺序保持不变，但每
 
 Phase 2 revision 按含有 weak cell 的 requirement 分页，页面内复用四栏目及四张选项卡。四个栏目都可查看，仅弱项答案可修改；已验证答案有只读提示，事件回调也拒绝修改只读答案。切换到新的需求默认定位其弱项；同一需求内可自由查看正确栏目，并在恢复存档后继续停留于该栏目。最后一页提交后才统一检查 12 项、重新计算 Phase 1 分数，并在仍有错误时显示专家矩阵。全部 48 个 cell 都有错误时也能完整访问，不依赖旧面板的 96-slot 容量。
 
-## HUD 显示层级
-
-场景中的 `ProductDesignRoomStatusHUD` 实例直接引用唯一共享的 `ConceptRoomStatusHUD.prefab`；此实例仍与游戏面板使用独立 Canvas。HUD 根 Canvas 以场景 override 保留 `overrideSorting = true`、`sortingOrder = 100`，高于 Concept Test 游戏 Canvas 和 Yarn 对话 Canvas，但低于排序 32767 的 Pause/Exit 模态层。因此 `ConceptTestPanel` 显示或在阶段 Yarn 期间隐藏时，HUD 都不会被游戏面板覆盖，暂停与退出确认仍保持最高层。实例保留 `ProductDesignRoomStatusHudController`、Session 绑定与产品设计标签。可在 Inspector 对照共享 Prefab 检查场景实例的根 Canvas、排序和 Session 引用，再分别打开游戏与暂停面板确认显示顺序。
-
 ## 小游戏阶段 Yarn 过渡
 
 `ConceptTestMinigameController` 在四个阶段边界进入 `DialoguePause`，由 `ConceptTestSessionCoordinator` 临时隐藏 `ConceptTestPanel` 并播放对应 Yarn 节点。对话结束后恢复面板并直接打开下一步：
@@ -99,6 +56,51 @@ Phase 2 revision 按含有 weak cell 的 requirement 分页，页面内复用四
 HUD 在阶段 Yarn 期间使用即将进入的阶段计算进度。最后一道 diagnosis 已提交并进入 `DiagnosisToSummary` 时，三项 HUD Step 保持 Completed、进度保持 100%，直到 Final Summary、Finish 和 closing dialogue 完成；不会把该过渡误算成 `FailureIntro` 而从 100% 回退到 70% 或重新显示 Step 3 为当前步骤。
 
 在 `ConceptTestRoom` 的 Inspector 中选中 `ConceptTestSessionCoordinator`，即可检查或调整上列四个过渡节点字段。逐项核实节点存在于绑定的 Yarn 项目，并在对应阶段实际播放。
+
+## 已审核关卡的针对性复习
+
+首次学习保持线性流程。已审核后的针对性复习按成绩单提供 `test_planning`、`verification_matrix`、`failure_diagnosis` 三项，复用场景现有面板和选项槽，不重建场景 UI。
+
+- Test Planning 从空白计划开始练习 R1-R12 的四组选择；最后一项提交后结束，不自动进入 matrix。它与成绩单一致，只记录复习完成，不显示独立分数。
+- Verification Matrix 直接提供标准草稿：每项 requirement 保留三个正确的上下文 cell，并提供一个待修正的 weak cell。弱项在 Objective、Method、Metric、Pass Criteria 四类中轮换，12 项均可分页修改。练习分只按这 12 个待修正 cell 的玩家提交计算，最高 4 分；提供的 36 个正确上下文 cell 不算玩家获得的分数。仍有错误时沿用专家矩阵展示和随后运行测试的流程，但专家自动修正不补发练习分。测试结果查看后结束，不进入 Failure Diagnosis。
+- Failure Diagnosis 直接显示标准概念的故障情境，完成 6 个诊断决定和最后结论；最高 6 分，仅计本次诊断选择，不补发 planning 或 matrix 分数。
+
+`ConceptTestMinigameController` 实现 `IProductDesignTargetedReviewParticipant`。针对性复习恢复当前单位的 Yarn 教学：Test Planning 播放 `openingNode`；Verification Matrix 播放 `planningToMatrixNode`，完成矩阵后播放 `matrixToTestingNode` 再运行测试；Failure Diagnosis 播放 `testsToDiagnosisNode`，完成六个诊断决定后播放 `diagnosisToSummaryNode` 再显示结论。节点沿用 Inspector 引用，对话期间隐藏操作面板，Yarn 与语音完成后再继续。复习入口提供的标准前置材料承接对话上下文，不补发前序成绩。单项结束不运行正式整关 `closingNode`，也不重写首次评分说明标记。
+
+普通完整流程的对话不变。练习完成仅置 `IsTargetedReviewComplete`，不会置正式 `IsFinished`、发出正式 `SubmissionEvaluated` 或调用 `GameManager.SetConceptTestScore`。结束时恢复练习前控制器的内存状态；正式 checkpoint、成绩和审核保持原样。共享 `ProductDesignReviewDialogueScope` 管理取消与 presenter/TTS 清理，切换单位后不会继续旧对话；运行时 `AwaitTargetedReviewDialogue` 在退出时清除。场景存在 coordinator 时，`Start()` 交由 coordinator 在模式确定后初始化，避免模式选择阶段提前清零正式得分。
+
+验证 Matrix 复习时应分别覆盖不修正（0/4）、修正 6 项（2/4）、全部修正（4/4），并检查专家补全后这些分数不再提高。三个入口都应在各自边界返回目录；中止练习和完成练习都不得修改正式 session、总分、徽章或 Marry 状态。
+
+用测试槽依次进入三个复习单位，完成、退出并重进各单位，确认只回到本单位的起点或目录。比较复习前后的完整学习断点、徽章和成绩，并在切换单位时检查上段 Yarn 和语音均已结束。
+
+## 涉及文件
+
+| 文件 | 说明 |
+|---|---|
+| `Assets/Scenes/ConceptTestRoom.unity` | Concept Test 房间场景，包含原生 IllustratedConceptTestWorkspace、四张等高选项卡、验证矩阵、结果证据卡、诊断面板和唯一主按钮。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.cs` | 控制 12 项 verification matrix planning、按 requirement 分页的 weak cell revision、failure diagnosis、内容校验、存档版本、评分和流程推进。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.Visuals.cs` | 将原有评估状态映射到图文面板；不在 UI 中另建计分或答案来源。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestWorkspaceView.cs` | 原生 UI 绑定、四栏目切换、等高 2×2 选项、矩阵单元格详情、测试证据卡和图片放大。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestIllustrationCaptionLayout.cs` | 按 TMP 所需高度显示完整图片标题，标题可换行，图片同步预留空间。 |
+| `Assets/Resources/ProductDesign/ConceptTestVisuals/` | 12 项需求情境及渐进诊断图片，路径由 JSON 引用。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestData.cs` | 定义 `concept_test.json` 对应的数据结构，包括 `contentVersion`、canonical `requirementId`、玩家可见 `displayId` 和 `priority`。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestSessionCoordinator.cs` | 在小游戏阶段之间暂停面板、播放承上启下的 Yarn 对话，并在对话结束后恢复下一步。 |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationHost.cs` | 控制 ConceptTestRoom 直接保存的评分外壳、Level 10 固定内容、人物区、Next 和 Hide/Show。 |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringDialoguePresenter.cs` | 把评分 Yarn 的说话人、正文和头像同步到本场景 Host，并处理产品设计专属 Show/Hide 命令。 |
+| `Assets/Resources/ProductDesign/concept_test.json` | Concept Test 题目、正确 objective/method/metric/pass criteria、诊断选项、故障引入和最终工程结论数据。 |
+| `Assets/Yarn/ConceptTest/ProductDesignConceptTest.yarn` | 开场、首次评分说明、四个小游戏阶段过渡、前置条件和结束对话。 |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignMiniGameUi.cs` | 产品设计小游戏共享 UI 样式工具，提供 radio/checkbox 标识、Level2 不透明面板颜色、按钮颜色和至少 32 的投影展示字号。 |
+| `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | Level 2-10 唯一共享 HUD；本场景实例保留产品设计 controller 和根 Canvas 独立排序 100，保证不被房间游戏面板覆盖。 |
+
+## 12 项 requirement 与内容版本
+
+`concept_test.json` 当前 `contentVersion` 为 2，并按 Level 7、8、9 的规范顺序自包含全部 12 项 requirement。每项使用稳定的 `req_*` canonical ID 保存状态，界面显示 `R1` 至 `R12`，并显示 `Fixed Requirement`、`Minimum Requirement` 或 `Desired Demand`；priority 不改变计分权重。三类 priority 的数量必须为 3/6/3。每项均包含 Objective、Method、Metric、Pass Criteria 四组各四个选项，以及 Concept C `Balanced Hybrid Feedback System` 对应的测试结果和反馈。
+
+加载时会校验内容版本、12 个 ID 及顺序、R1-R12 显示编号、priority 分布、所有选项唯一性和 correct ID 引用、结果文案，以及 6 个 diagnosis step。校验失败时不启动小游戏。会话 JSON 同时保存 `contentVersion`；缺少版本号或旧 6 项内容产生的 checkpoint 会被拒绝，`ProductDesignRoomSessionRuntime` 随后只删除该房间的旧中途 session 并从新版开场建立干净 checkpoint，不影响正式结果、历史签字或最佳分数。
+
+## HUD 显示层级
+
+场景中的 `ProductDesignRoomStatusHUD` 实例直接引用唯一共享的 `ConceptRoomStatusHUD.prefab`；此实例仍与游戏面板使用独立 Canvas。HUD 根 Canvas 以场景 override 保留 `overrideSorting = true`、`sortingOrder = 100`，高于 Concept Test 游戏 Canvas 和 Yarn 对话 Canvas，但低于排序 32767 的 Pause/Exit 模态层。因此 `ConceptTestPanel` 显示或在阶段 Yarn 期间隐藏时，HUD 都不会被游戏面板覆盖，暂停与退出确认仍保持最高层。实例保留 `ProductDesignRoomStatusHudController`、Session 绑定与产品设计标签。可在 Inspector 对照共享 Prefab 检查场景实例的根 Canvas、排序和 Session 引用，再分别打开游戏与暂停面板确认显示顺序。
 
 ## 验证要点
 

@@ -12,6 +12,24 @@ Confirmation saves the selected avatar, default avatar name, player display name
 
 The popup is modal. While open, `EnterToAdvanceDialogue` checks `AvatarSelectionBootstrap.IsSelectionOpen` and suspends global Yarn advancement, so left-click, touch, and Enter cannot advance the current line.
 
+## Interaction Rules
+
+- The popup appears only on entering `GameScene` when avatar selection is needed.
+- While visible, `PlayerController2D` is disabled; confirmation restores its previous enabled state.
+- Global Yarn advancement in `EnterToAdvanceDialogue` is suspended, preventing avatar-selection clicks from advancing dialogue.
+- Clicking a card immediately applies that avatar as a preview.
+- Cards express selection through portrait, age, gender, and selected background color, without preset names or numbers.
+- The field defaults to the current avatar's preset name. Once the player types, changing avatars no longer overwrites custom text.
+- The field always has a pale-blue outline and receives focus when the popup opens. Focus brightens/thickens the blue outline and lightens the background.
+- It uses standard TMP_InputField structure with `Text Area` / `RectMask2D` / `textViewport`; TMP_InputField draws its own caret.
+- An `Editable name` hint below the field explains that the name can be changed.
+- Maximum length is `PlayerAvatarProfile.MaxDisplayNameLength`.
+- Top-level profile names in `Tools/TTSBackendPython/voice_profiles.json` define reserved names. Except for player defaults Alex, Ben, Mia, Noah, Emma, and special speaker `you`, existing profile names are treated as reserved NPC/character names and cannot be player display names.
+
+## TTS Boundary
+
+Cards do not display TTS default names, but `PlayerAvatar.SelectedAvatarName` still stores Alex, Ben, Mia, Noah, or Emma. For Yarn speaker `You`, `DialogueTtsController` reads that value to select a voice profile. Custom display names affect `$playerDisplayName` and visible text only; they do not change the voice of `You`.
+
 ## Applicable Scenes
 
 - `Assets/Scenes/GameScene.unity`
@@ -36,24 +54,6 @@ The popup is modal. While open, `EnterToAdvanceDialogue` checks `AvatarSelection
 | `PlayerAvatar.SelectedAvatarName` | Default name, such as Alex, Ben, Mia, Noah, or Emma; used for TTS speaker/voice-profile matching. |
 | `PlayerAvatar.PlayerDisplayName` | Confirmed display name; initially the avatar's default name in the input field, editable by the player. |
 | `PlayerAvatar.SelectedAvatarGender` | Selected avatar's gender. |
-
-## Interaction Rules
-
-- The popup appears only on entering `GameScene` when avatar selection is needed.
-- While visible, `PlayerController2D` is disabled; confirmation restores its previous enabled state.
-- Global Yarn advancement in `EnterToAdvanceDialogue` is suspended, preventing avatar-selection clicks from advancing dialogue.
-- Clicking a card immediately applies that avatar as a preview.
-- Cards express selection through portrait, age, gender, and selected background color, without preset names or numbers.
-- The field defaults to the current avatar's preset name. Once the player types, changing avatars no longer overwrites custom text.
-- The field always has a pale-blue outline and receives focus when the popup opens. Focus brightens/thickens the blue outline and lightens the background.
-- It uses standard TMP_InputField structure with `Text Area` / `RectMask2D` / `textViewport`; TMP_InputField draws its own caret.
-- An `Editable name` hint below the field explains that the name can be changed.
-- Maximum length is `PlayerAvatarProfile.MaxDisplayNameLength`.
-- Top-level profile names in `Tools/TTSBackendPython/voice_profiles.json` define reserved names. Except for player defaults Alex, Ben, Mia, Noah, Emma, and special speaker `you`, existing profile names are treated as reserved NPC/character names and cannot be player display names.
-
-## TTS Boundary
-
-Cards do not display TTS default names, but `PlayerAvatar.SelectedAvatarName` still stores Alex, Ben, Mia, Noah, or Emma. For Yarn speaker `You`, `DialogueTtsController` reads that value to select a voice profile. Custom display names affect `$playerDisplayName` and visible text only; they do not change the voice of `You`.
 
 ## Verification
 

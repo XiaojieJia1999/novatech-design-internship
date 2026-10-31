@@ -8,19 +8,6 @@ Nick handles the onboarding check. Concept and product-design mentors provide te
 
 HR provides four optional concept-module certificates and one final internship certificate. Entering HR, asking about requirements, collecting module certificates, and returning to the hall do not add scores, badges, or internship days, or override the current story. Only actively selecting an eligible final certificate plays the ending and sets the final-completion guidance.
 
-## Scene Relationships
-
-| Scene/object | Responsibility |
-|---|---|
-| `GameScene/EnterHRDepartmentTrigger` | Enters HRDepartment through `SceneControl`. With `enforceBadgeGate = false`, players without eligibility may enter to ask questions; remaining Badge 10 parameters do not restrict admission. |
-| `Room1/DialogueTrigger` and `Dialogue/dialogue1` | Nick's onboarding knowledge check. |
-| `ResultTrigger` in Room1, GameScene2, and GameSceneProject | Marry handles onboarding, concept, and product-design results respectively; progression enables only the full trigger object for the current stage. |
-| `HRDepartment/Sofia` | Reception, explanations of certificate requirements, and award dialogue. |
-| `HRCertificateServicesPanel/ServicesCard` | Native Unity UI listing eligibility and collection status for the four modules, with access to the final certificate and return to the hall. |
-| `CompletionCertificatePanel/CertificateCard` | Shared certificate card displaying the name, title, body, signature, and module badge, with Save PDF, return-to-list, and return-to-hall actions. |
-
-[Story and Learning Flow](../../overview/internship-flow.md) defines Marry's stages, first pending results, revision, and calendar rules. After final technical sign-off on Day 10, `ProductDesignResult.yarn` highlights the project area's `ExitTrigger` and registers blinking for the HR entrance in the main hall. It does not invoke an end-of-day transition.
-
 ## Reception and Certificate Flow
 
 ```mermaid
@@ -48,6 +35,19 @@ With no eligibility, the system does not open an empty list. Even when eligible,
 The four module eligibilities map to `mechatronics:2`, `iot:3`, `cps:4`, and `big_data:5`; the final certificate maps to Badge 10. Module certificates state that the player completed training and received sign-off, without claiming complete mastery of every skill. A low-scoring replay after historical sign-off still permits collection. The four modules are independent and do not require the final certificate first; players may return after completion to collect or view them again. See [HR Badge Fallback](certificate-eligibility.md) for eligibility sources.
 
 The first Collect action must finish Sofia's module dialogue and pass `showDelay`. Before display, the controller rechecks the slot and eligibility; it shows the card only after successfully writing the collection record. Merely opening the list or leaving dialogue early does not count as collection. Collected items show View and reopen directly. PDF export is optional, and cancelling a save does not undo collection.
+
+## Scene Relationships
+
+| Scene/object | Responsibility |
+|---|---|
+| `GameScene/EnterHRDepartmentTrigger` | Enters HRDepartment through `SceneControl`. With `enforceBadgeGate = false`, players without eligibility may enter to ask questions; remaining Badge 10 parameters do not restrict admission. |
+| `Room1/DialogueTrigger` and `Dialogue/dialogue1` | Nick's onboarding knowledge check. |
+| `ResultTrigger` in Room1, GameScene2, and GameSceneProject | Marry handles onboarding, concept, and product-design results respectively; progression enables only the full trigger object for the current stage. |
+| `HRDepartment/Sofia` | Reception, explanations of certificate requirements, and award dialogue. |
+| `HRCertificateServicesPanel/ServicesCard` | Native Unity UI listing eligibility and collection status for the four modules, with access to the final certificate and return to the hall. |
+| `CompletionCertificatePanel/CertificateCard` | Shared certificate card displaying the name, title, body, signature, and module badge, with Save PDF, return-to-list, and return-to-hall actions. |
+
+[Story and Learning Flow](../../overview/internship-flow.md) defines Marry's stages, first pending results, revision, and calendar rules. After final technical sign-off on Day 10, `ProductDesignResult.yarn` highlights the project area's `ExitTrigger` and registers blinking for the HR entrance in the main hall. It does not invoke an end-of-day transition.
 
 ## Runtime Collaboration
 

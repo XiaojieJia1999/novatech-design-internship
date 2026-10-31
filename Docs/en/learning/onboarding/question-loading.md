@@ -2,6 +2,8 @@
 
 [中文](../../../zh/learning/onboarding/question-loading.md) · **English**
 
+Nick's quiz draws the prompt, answer choices and feedback from an authored question bank, including the follow-up questions after a wrong answer. You can edit what the player sees while keeping the adaptive progression, scoring and review rules. [Onboarding quiz walkthrough](README.md)
+
 ## Functionality and Module Boundaries
 
 `Assets/Scripts/Training/Onboarding/Runtime/YarnJsonLoader.cs` connects the onboarding JSON question bank to Yarn. It loads questions, writes prompts, options, and feedback into Yarn variables, selects subsequent questions based on answers, and saves concept statistics after full completion. Its main scene is `Assets/Scenes/Dialogue/dialogue1.unity`.

@@ -10,6 +10,22 @@ Each save slot stores its own `dialogue_history.json`, with no record-count cap 
 
 MainMenu's `DialogueHistorySystem` persists globally across scenes. A button opens history; `H` is not a keyboard shortcut. Starting directly in GameScene or a practice room can also establish the global system and load its panel from shared resource Prefabs.
 
+## Panel Controls
+
+| Control | Behavior |
+|---|---|
+| Story Day | All story days, current day, unknown day, a specific Day, or Day range. Specific days come from existing records. |
+| Day range | Inclusive endpoints; a blank bound leaves that end unrestricted. Ranges exclude unknown days. A start day greater than the end day shows a message. |
+| Practice / Activity | Filter by practice ID, including all and unknown sources. Hall and certification dialogue have their own sources. |
+| Search | Search speaker, text, options, practice name, scene, and node; case-insensitive matching after removing rich-text tags. |
+| Clear filters | Clear story-day, range, practice, and keyword conditions. |
+| Latest | Jump to the latest matching records while retaining current filters. |
+| Status bar | Show matching/total counts, story-day and practice conditions, displayed record range, and any loading or saving messages. |
+
+Conditions combine with AND, for example “Day 2–4 + IoT + sensor”. Queries cover the entire saved history, not just the current 200 entries. Empty history, no matches, and invalid ranges each have distinct messages.
+
+The timeline retains original record order, showing a group header when story day, session, or practice changes. A header is also inserted at the top of a window to preserve context after paging. Choice records retain all options from that prompt and highlight the selected option in gold.
+
 ## Story Days, Sessions, and Practice Sources
 
 `GameManager.StoryDay` is a public read-only property using the existing `GetHallCalendarDisplayDay()`. The story day is still derived from completed sign-offs/badges and respects the hall calendar's current-day lock during end-of-day transitions. No separate date-advancement logic is introduced. See [End-of-Day Transition](../progression/day-transition.md).
@@ -38,22 +54,6 @@ MainMenu's `DialogueHistorySystem` persists globally across scenes. A button ope
 Result reviews in shared halls use more precise attribution: `GameScene2 / ConceptRoom_Result` reads `$conceptRoomId` and `$conceptRoomName`; `GameSceneProject / ProductDesign_Result` reads `$productDesignLevelId` and `$productDesignLevelName`. These variables come from the result actually being reviewed, allowing the review and its room records to share a practice filter. Other unknown scenes use `scene:sceneName` as their source identifier.
 
 If no GameManager is available when a record is created, its story day is `0`, displayed as unknown. Legacy v1 records did not store story day, scene, or session information. Migration retains them under `Unknown day / Unknown activity`, without inventing attribution from real save dates or the current task.
-
-## Panel Controls
-
-| Control | Behavior |
-|---|---|
-| Story Day | All story days, current day, unknown day, a specific Day, or Day range. Specific days come from existing records. |
-| Day range | Inclusive endpoints; a blank bound leaves that end unrestricted. Ranges exclude unknown days. A start day greater than the end day shows a message. |
-| Practice / Activity | Filter by practice ID, including all and unknown sources. Hall and certification dialogue have their own sources. |
-| Search | Search speaker, text, options, practice name, scene, and node; case-insensitive matching after removing rich-text tags. |
-| Clear filters | Clear story-day, range, practice, and keyword conditions. |
-| Latest | Jump to the latest matching records while retaining current filters. |
-| Status bar | Show matching/total counts, story-day and practice conditions, displayed record range, and any loading or saving messages. |
-
-Conditions combine with AND, for example “Day 2–4 + IoT + sensor”. Queries cover the entire saved history, not just the current 200 entries. Empty history, no matches, and invalid ranges each have distinct messages.
-
-The timeline retains original record order, showing a group header when story day, session, or practice changes. A header is also inserted at the top of a window to preserve context after paging. Choice records retain all options from that prompt and highlight the selected option in gold.
 
 ## Reading Position and Performance
 

@@ -2,11 +2,33 @@
 
 **中文** · [English](../../../en/systems/audio/offline-speech.md)
 
-## 功能与阅读范围
+## 玩家在游戏中会听到什么
 
-Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Python、.NET 或显卡工具包，也不在运行时下载模型。它既可由玩家主动选择，也用于云端语音故障后的同句接续。
+实习生和导师对话、回答入职题或听实验室反馈时，Windows x64 游戏可以通过 Kokoro 朗读英文台词。选择离线模式后，有随包录音的台词直接播放。遇到没有预录的台词，例如带玩家姓名的问候，游戏用附带的模型合成并缓存；合成失败时仍可阅读字幕、继续对话。首次启动默认允许联网并使用 Cloud，已有设置的玩家沿用自己的选择。[游戏音频设置](settings.md)
 
-本文负责提供方策略、本地服务、缓存、预生成与分发。[游戏音频设置](settings.md)说明界面与偏好；[实时对话 TTS](cloud-dialogue.md)说明 Yarn 首句、候选预加载及云端重试。当前首次启动默认允许联网并选择 Cloud，已有设置优先，不能把安装了离线模型理解为默认强制离线。
+## 在 Unity 中导出清单和生成录音
+
+保存 Yarn 台词或内置题库并等 Unity 完成导入后，打开 **Tools → Audio**。**Export** 用于核对哪些台词会入选，**Bake** 会先刷新清单，再把录音准备到游戏构建目录。平时游玩不需要运行这些菜单。烘焙在 Windows 开发机上运行，需要能通过 `py -3` 或 `python` 启动 Python 3。进度显示在 Unity Console，工作文件和日志保存在 `Library/KokoroFullBake/Work`。
+
+| 菜单 | 什么时候使用，结果在哪里 |
+|---|---|
+| **Export All Fixed Dialogue Candidates** | 改了一句导师台词，想知道能否预录时使用。扫描固定英文对白和内置题库，写入 [全量候选清单](../../../../Tools/OfflineTts/PrebakeManifest.json)，不生成 WAV。 |
+| **Export Selected Bundle Manifest** | 想核对精选包会带哪些录音时使用。先刷新全量候选，再将每房前 20 条固定台词及全部本地题库语音写入[精选清单](../../../../Tools/OfflineTts/RoomPrebakeManifest.json)，不生成 WAV。 |
+| **Bake All Fixed Dialogue for Build** | 准备发布包含全部固定对白和内置题库语音的 Windows 版本。刷新全量清单，复用已有录音，把缺少的 WAV 写入 `Assets/StreamingAssets/TTS/Prebaked`。 |
+| **Bake Selected Bundle Audio** | 准备发布精选版本，或从全量切回精选版本。它使用与 **Export Selected Bundle Manifest** 完全相同的清单，在同一随包目录补齐录音，成功后归档范围外的 WAV。 |
+| **Stop Audio Bake** | 需要暂停制作时使用。让正在合成的台词结束，保留已完成录音。再次执行所需的 Bake 可以复用它们，等整批成功后再构建游戏。 |
+
+### 精选包和全量包各包含什么
+
+- **房间对白**。精选包按 [房间配置](../../../../Assets/Resources/Audio/RoomTtsPreload.json) 依次取开场节点、优先节点和范围内其他节点的固定英文台词。每个房间最多取前 20 条不同的“说话人＋文本”，不足 20 条就全部选入。同一句 `You` 台词占一个名额，但会生成五个角色音色的录音。全量包包含全部固定台词候选，不受房间前 20 条的限制。游戏进入对话时等待的开场条数由 `openingLineCount` 单独控制。
+- **本地题库**。精选包和全量包均收录入职题库的题干、选项回答及正误反馈，也收录机电、物联网、CPS、大数据四个概念实验室本地考核的全部预设版本，包括选择题的题干、作答、重试及反馈，以及其他小游戏可确定的提交和反馈。这些语音不占房间的 20 条名额。两种包都没有体积上限，录音数量按实际文本和音色去重。
+- **运行时内容**。导出器读取随项目保存的题库及场景绑定。玩家电脑上的自定义题库、之后从服务端取得的题目、需要玩家姓名或本轮成绩才能确定的台词，在游玩时解析。普通 Yarn 台词含 `{` 或 `[` 时会跳过原文，已支持的题库模板则通过实际题库数据展开。
+
+### 改题或改台词后如何确认随包
+
+1. 保存修改的 Yarn、题库资源或场景绑定，等 Unity 完成导入。可以用两句现有内容核对范围。[入职题库](../../../../Assets/Resources/Questions/questions.json)中的 `What is the best description of mechatronics?` 在两份清单中都能找到。机电导师 Mike 的 `heat may become voltage or resistance,` 在全量清单中，排在该实验室精选的 20 条之后。可在[传感器教学页的高亮示例](../../learning/concept-labs/teaching-content.md#高亮温度输出单元格)中找到这句台词。
+2. 要检查范围，可导出对应清单，查找题干或选项并记下 `entries` 中的 `key`。精选清单的 `rooms[].fixedLineIds` 列出每个房间选中的固定台词，`assessmentSources` 保留题库语音的来源。要发布时，直接运行对应的 Bake，等 Console 报告完成。清单导出本身不会修改随包录音。
+3. 在 `Assets/StreamingAssets/TTS/Prebaked` 中打开该键对应的 `<key>.wav` 试听。`manifest.json` 记录实际随包录音，Unity Build 会复制此时的文件。切换到另一种发布范围后，先把对应的 Bake 跑完，工具会将超出新范围的录音归档到 `Temp/KokoroInstall/PrebakeArchive`，然后再构建 Windows Player。
 
 ## 模式与联网策略
 
@@ -92,30 +114,6 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 固定缓冲不覆盖任意姓名；实际首句仍执行独立 AudioClip 就绪检查。空姓名、读档、队列满、改名及 Controller 清空后的重试规则见[对话文档](cloud-dialogue.md)。
 
 达到总超时、语音失败、关人声或切云端时释放开场等待，继续原单句流程；停止对话、新会话或卸载取消旧启动。节点结束不清空房间任务，离房、关人声或切云端停止后台任务；Avatar 改变重建计划。后台错误停止本轮尝试，避免错误循环。预生成不加快模型本身，首次访问或快速跳过仍可能等待。
-
-## 在 Unity 中导出清单和生成录音
-
-在 **Tools → Audio** 中选择要随游戏发布的录音范围。烘焙在 Windows 开发机上运行，需要能通过 `py -3` 或 `python` 启动 Python 3。进度显示在 Unity Console，工作文件和日志保存在 `Library/KokoroFullBake/Work`。
-
-| 菜单 | 用途 |
-|---|---|
-| **Export All Fixed Dialogue Candidates** | 更新全量清单 `Tools/OfflineTts/PrebakeManifest.json`，包括固定对白和能从本地题库提前确定的语音。 |
-| **Export Selected Bundle Manifest** | 更新精选清单 `Tools/OfflineTts/RoomPrebakeManifest.json`，可以在录音生成前查看范围。 |
-| **Bake All Fixed Dialogue for Build** | 刷新全量清单，复用已有录音，生成缺少的 WAV，供下一次游戏构建使用。 |
-| **Bake Selected Bundle Audio** | 先执行与 **Export Selected Bundle Manifest** 相同的导出，再按精选清单复用或生成录音。无需提前点击 Export。 |
-| **Stop Audio Bake** | 等待已开始的合成请求结束后停止。再次运行同一项 Bake 可以复用已完成的录音。 |
-
-### 精选包和全量包各包含什么
-
-- **房间对白**。精选包按 [房间配置](../../../../Assets/Resources/Audio/RoomTtsPreload.json) 依次取开场节点、优先节点和范围内其他节点的固定英文台词。每个房间最多取前 20 条不同的“说话人＋文本”，不足 20 条就全部选入。同一句 `You` 台词占一个名额，但会生成五个角色音色的录音。全量包包含全部固定台词候选，不受房间前 20 条的限制。游戏进入对话时等待的开场条数由 `openingLineCount` 单独控制。
-- **本地题库**。精选包和全量包均收录入职题库的题干、选项回答及正误反馈，也收录机电、物联网、CPS、大数据四个概念实验室本地考核的全部预设版本，包括选择题的题干、作答、重试及反馈，以及其他小游戏可确定的提交和反馈。这些语音不占房间的 20 条名额。两种包都没有体积上限，录音数量按实际文本和音色去重。
-- **运行时内容**。导出器读取随项目保存的题库及场景绑定。玩家电脑上的自定义题库、之后从服务端取得的题目、需要玩家姓名或本轮成绩才能确定的台词，在游玩时解析。普通 Yarn 台词含 `{` 或 `[` 时会跳过原文，已支持的题库模板则通过实际题库数据展开。
-
-### 改题或改台词后如何确认随包
-
-1. 保存修改的 Yarn、题库资源或场景绑定，等 Unity 完成导入。例如[内置入职题库](../../../../Assets/Resources/Questions/questions.json)中的 `What is the best description of mechatronics?`，在精选和全量清单里都能按英文正文找到。
-2. 要检查范围，可导出对应清单，查找题干或选项并记下 `entries` 中的 `key`。精选清单的 `rooms[].fixedLineIds` 列出每个房间选中的固定台词，`assessmentSources` 保留题库语音的来源。要发布时，直接运行对应的 Bake，等 Console 报告完成。清单导出本身不会修改随包录音。
-3. 在 `Assets/StreamingAssets/TTS/Prebaked` 中打开该键对应的 `<key>.wav` 试听。`manifest.json` 记录实际随包录音，Unity Build 会复制此时的文件。切换到另一种发布范围后，先把对应的 Bake 跑完，工具会将超出新范围的录音归档到 `Temp/KokoroInstall/PrebakeArchive`，然后再构建 Windows Player。
 
 ## 构建检查与离线试听
 

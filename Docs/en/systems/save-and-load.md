@@ -8,6 +8,16 @@ Independent local save slots store game progress. New Game creates a new slot wi
 
 Complete learning results, in-progress sessions, targeted review, and certificate claims are saved separately; one kind of record cannot replace another. See [Concept Training Rooms](../learning/concept-labs/room-runtime.md), [Product-Design Persistence](../learning/product-design/results-and-sessions.md), and [Badges and Scores](progression/badges-and-scores.md) for UI/gameplay flows.
 
+## Main Menu, Multiple Slots, and Deletion
+
+Continue chooses the latest slot by `savedAtUtc`. Without saves, Continue / Load Game are disabled. New Game first commits pending history for the old slot, then creates a new slot, establishes empty history, clears global avatar selection, and requests character/name selection on the next GameScene entry.
+
+Load Game pages through `LoadGamePanel/Dialog/LoadGameRuntimeList`, with at most four cards per page. Cards show name, Day, badges, total score, task, scene, and save time; clicking the body loads the slot. Delete buttons are copied from scene template `LoadGameSlotDeleteButtonTemplate`. `LoadGamePanel/DeleteSaveConfirmPanel` shows save/player names; Cancel changes no files.
+
+Confirmed deletion removes the entire slot directory, including results, sessions, and history. Path checks reject deletion outside the Saves root. Deleting the active slot selects the newest remaining slot; if none remain, selection clears and entries disable. Deleting a non-active slot does not change current selection.
+
+Edit the slot list, card template, and deletion confirmation under `Canvas/LoadGamePanel` in `MainMenu`. Check the corresponding references on `MainMenuSaveSlotController`. If the list is empty, inspect `SavesRootPath`, slot metadata, and the active state of the parent `LoadGamePanel/Dialog`.
+
 ## Module Responsibilities
 
 | Script | Responsibility |
@@ -41,16 +51,6 @@ The root is `Application.persistentDataPath/Saves/{slotId}/`. On Windows, the ac
 | `module_certificate_claims.json` | First-claim times for four module certificates; not learning-pass or PDF-export evidence. |
 
 Question overrides, exported images, and training-configuration overrides remain in global persistent locations and do not switch with slots. If no slots exist but legacy global progress files do, `SaveSlotManager` creates `Legacy Save` and copies supported result files, retaining the originals.
-
-## Main Menu, Multiple Slots, and Deletion
-
-Continue chooses the latest slot by `savedAtUtc`. Without saves, Continue / Load Game are disabled. New Game first commits pending history for the old slot, then creates a new slot, establishes empty history, clears global avatar selection, and requests character/name selection on the next GameScene entry.
-
-Load Game pages through `LoadGamePanel/Dialog/LoadGameRuntimeList`, with at most four cards per page. Cards show name, Day, badges, total score, task, scene, and save time; clicking the body loads the slot. Delete buttons are copied from scene template `LoadGameSlotDeleteButtonTemplate`. `LoadGamePanel/DeleteSaveConfirmPanel` shows save/player names; Cancel changes no files.
-
-Confirmed deletion removes the entire slot directory, including results, sessions, and history. Path checks reject deletion outside the Saves root. Deleting the active slot selects the newest remaining slot; if none remain, selection clears and entries disable. Deleting a non-active slot does not change current selection.
-
-Edit the slot list, card template, and deletion confirmation under `Canvas/LoadGamePanel` in `MainMenu`. Check the corresponding references on `MainMenuSaveSlotController`. If the list is empty, inspect `SavesRootPath`, slot metadata, and the active state of the parent `LoadGamePanel/Dialog`.
 
 ## Explicit Loading and Startup Barrier
 

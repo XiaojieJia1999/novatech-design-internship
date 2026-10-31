@@ -2,17 +2,11 @@
 
 [中文](../../zh/backend/question-library.md) · **English**
 
-[Hosted service: endpoints and deployment](README.md)
+When a player starts an assessment run in Mechatronics, IoT, CPS or Big Data, the game looks for the room's next published question set. If no compatible set is available or the game is offline, it uses one of the three rotating built-in sets. A retry or a resumed session keeps the set chosen for that run. Requesting questions does not trigger AI generation. [Concept-lab learning and assessment](../learning/concept-labs/room-runtime.md)
 
-## Functionality and Documentation Responsibilities
+Administrators open **Enter Editor** from the game's main menu to manage these sets in a browser. The hosted service requires an administrator account for that site. On a self-hosted service, use `/admin/questions` on your own domain. [Hosted question editor](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) · [Web operating guide](../../../Tools/TTSBackendPython/QUESTION_LIBRARY.md) · [Fresh-server setup](self-hosting.md)
 
-The backend creates, AI-generates, edits/reviews, publishes, withdraws, and deletes complete question sets for Mechatronics, IoT, CPS, and Big Data. Each new learning run first requests the next published set compatible with its curriculum, falling back to three rotating local sets on failure. Player retrieval never automatically invokes AI.
-
-The [operating guide](../../../Tools/TTSBackendPython/QUESTION_LIBRARY.md) covers web operations/field editing. This document covers data flow, contracts, generation sources, compatibility, and implementation validation. See [Concept Training Rooms](../learning/concept-labs/room-runtime.md) for learning/scoring/review and [Backend README](../../../Tools/TTSBackendPython/README.md) for deployment.
-
-The hosted editor is available to its administrators. On a server of your own, initialize your own account and use your domain's `/admin/questions` page. [Hosted question editor](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) · [Fresh-server setup](self-hosting.md)
-
-## User Operations and States
+## From a draft to a set that players can download
 
 1. Select room, set name, and optional requirements. **Generate with AI** creates a whole-set draft; **Create from template** creates a draft without AI. Only one generation job runs per server.
 2. Choose among four existing question types for each slot and edit content, answers, and feedback. The curriculum fixes task count, IDs, points, and teaching bindings.
@@ -23,6 +17,16 @@ The hosted editor is available to its administrators. On a server of your own, i
 Generation completion and publication states are separate. Generation records display their linked set's current name and Draft/Published/Withdrawn/Deleted state; `completed` does not mean it remains a draft. Deletion retains the original generation request ID and `setDeleted`, preventing retries of old requests from invoking AI again. Publication sequence numbers do not reset.
 
 Generation is a manual paid action. Failure or restart does not automatically resend it. Existing sets remain manageable/downloadable without current AI availability.
+
+## Game Retrieval and Persistence
+
+- Every new run, including the first, requests the earliest compatible publication above that room's completed cursor. The server shares a library without recording player identities or detailed gameplay history.
+- No new set, offline state, network error, curriculum mismatch, or invalid package uses local `completionCount % 3` for that run. There is no requirement to finish three local sets first.
+- Default download timeout is 8 seconds. Run timing pauses while waiting for a source. Once selected, the whole run freezes its source; incorrect retries, exit/resume, and disconnection do not change questions.
+- Before first display, downloaded packages are saved in `concept_room_sessions.json`; write failure falls back locally. The slot retains the complete snapshot, so resuming needs no new download.
+- Results and remote cursor are written together to `concept_room_results.json`; failure does not advance the cursor. Repeated submission of the same `runId` does not count extra runs. Offline completion or lower review scores do not reset the cursor.
+- Legacy runs without snapshots remain local until completion. A complete but incompatible snapshot blocks entry with guidance to restore matching curriculum or use a new save; old answer records cannot be carried onto replacement questions.
+- Remote retrieval follows actual Offline policy/network state, independently of cloud-voice selection. First-launch Offline defaults off; existing manual offline preferences and enforced disconnection still take precedence. See [Audio Settings](../systems/audio/settings.md).
 
 ## Architecture and Data Flow
 
@@ -47,16 +51,6 @@ RemoteQuizClient → current-run question snapshot → results and completion cu
 | `ConceptRoomSessionRuntime` | Freeze run sources, retain resumable sets, and coordinate saves. |
 
 `quiz_data/library.json` stores sets, generation jobs, and publication counters together in one atomic file. Restart marks interrupted running jobs failed without retrying. Corruption prevents startup rather than silently losing the library. Current deployment requires `--workers 1`; two app instances must not write the same file. Back up runtime data separately; source control excludes credentials, cache, and live question data.
-
-## Game Retrieval and Persistence
-
-- Every new run, including the first, requests the earliest compatible publication above that room's completed cursor. The server shares a library without recording player identities or detailed gameplay history.
-- No new set, offline state, network error, curriculum mismatch, or invalid package uses local `completionCount % 3` for that run. There is no requirement to finish three local sets first.
-- Default download timeout is 8 seconds. Run timing pauses while waiting for a source. Once selected, the whole run freezes its source; incorrect retries, exit/resume, and disconnection do not change questions.
-- Before first display, downloaded packages are saved in `concept_room_sessions.json`; write failure falls back locally. The slot retains the complete snapshot, so resuming needs no new download.
-- Results and remote cursor are written together to `concept_room_results.json`; failure does not advance the cursor. Repeated submission of the same `runId` does not count extra runs. Offline completion or lower review scores do not reset the cursor.
-- Legacy runs without snapshots remain local until completion. A complete but incompatible snapshot blocks entry with guidance to restore matching curriculum or use a new save; old answer records cannot be carried onto replacement questions.
-- Remote retrieval follows actual Offline policy/network state, independently of cloud-voice selection. First-launch Offline defaults off; existing manual offline preferences and enforced disconnection still take precedence. See [Audio Settings](../systems/audio/settings.md).
 
 ## Question and Feedback Contract
 

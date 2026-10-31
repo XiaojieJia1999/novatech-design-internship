@@ -2,6 +2,8 @@
 
 **中文** · [English](../../../en/systems/interface/main-menu-buttons.md)
 
+在主菜单选择 **New Game** 开始新的实习，选择 **Continue** 回到最近保存的进度，或用 **Load Game** 挑选另一个存档。**Enter Editor** 会用浏览器打开题库管理页面，游戏仍停留在主菜单。存档按钮的操作见[存档与读档](../save-and-load.md)。
+
 ## 场景样式与运行时职责
 
 `Assets/Scenes/MainMenu.unity` 中的固定按钮直接保存 Image、Button Color Tint、Outline 和文字样式。`Canvas/ButtonEnterGame` 是样式源，其他菜单按钮沿用其蓝色高亮、按下和选中状态；disabled 使用更暗、更灰的颜色。

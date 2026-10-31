@@ -4,9 +4,27 @@
 
 ## 功能与职责
 
-`GameScene` 的 `AudioSettingsWindow` 提供背景音乐开关和音量、`Human Voice` 开关和音量、`Offline mode`、`Voice engine` 与 `Retry cloud`。设置通过 PlayerPrefs 保存，跨场景和重启恢复。窗口主体的 `DashboardFloatingPanel` 支持拖动。
+玩家进入办公大厅后，可以在侧边菜单打开声音设置，分别调整背景音乐和人声。想在断网时听导师讲解，可以勾选 **Offline mode** 使用本地语音；想安静阅读题干或反馈，可以关闭 **Human Voice**。这些选择会跨场景保留，重新启动游戏后仍然有效。窗口可以拖动。 界面由 `GameScene` 的 `AudioSettingsWindow` 显示，`DashboardFloatingPanel` 处理拖动。[实时对话语音](cloud-dialogue.md) · [Kokoro 离线语音](offline-speech.md)
 
-本文负责设置来源、界面与背景音乐规则。语音请求和播放流程见[实时对话 TTS](cloud-dialogue.md)，联网判定、本地运行和分发见[Kokoro 离线语音](offline-speech.md)。
+## 云端选择与故障显示
+
+- 手动离线或系统无互联网时实际提供方为 Kokoro。无网时 Offline 方框强制勾选并禁用；恢复联网只解除强制状态，不自动切云端，也不覆盖手动离线偏好。
+- TTS 服务错误与互联网状态分别处理。503、429、DNS/TLS 错误或超时不会被当成“电脑没有网络”；前台语音最终失败仍保存本地选择及原因。
+- `Voice engine` 选择 Cloud 和 `Retry cloud` 共用 `TrySelectCloudAsync`。检查期间保持本地并显示 `Checking cloud connection...`；默认最多等待 5 秒，只有同一后端 `/health` 返回 200 且 `ok=true` 才保存云端选择。
+- 关闭窗口、开启离线或手动选择本地会取消检查，迟到响应不得切云端。关闭 Offline 仅允许检查，不直接恢复旧云端选择。
+- 合成有界重试期间保持云端状态。纯后台预加载失败不触发全局回退；前台语音最终回退后显示约 6 秒英文通知，并持久保存原因。后续联网、重开设置或重启游戏均不自动重试云端。
+
+健康检查使用当前场景非预加载 Controller 的 endpoint，找不到时使用正式默认地址。它不合成语音，也不能证明上游密钥、额度或实际语音可用。重试次数及同一句本地接续详见[实时对话 TTS](cloud-dialogue.md)。
+
+## 背景音乐规则
+
+`BackgroundMusicSceneController` 只处理 GameManager 的背景音乐 AudioSource；TTS 使用独立 AudioSource。以下学习场景淡出并停止背景音乐：
+
+`dialogue1`、`Room1`、`RoomMechantronics`、`RoomIoT`、`RoomCPS`、`RoomBigData`、`ProjectIntroductionRoom`、`ConferenceRoom`、`FunctionModelingRoom`、`ConceptDevelopmentRoom`、`ConceptTestRoom`。
+
+回到大厅、阶段地图等其他场景后，按保存的开关和音量恢复。`SetBackgroundEnabled` 调用 `RefreshActiveSceneMusicState()`，所以已经 Stop 的音乐在非静音场景重新开启后可以立即淡入；在学习场景只保存开启偏好，仍保持静音。
+
+`SetBackgroundVolume` 保存新音量并刷新场景音乐状态。`StartFade` 取消旧协程，再以最新目标启动，避免淡入期间的旧目标覆盖滑块新值。学习场景中拖动滑块也只改变返回大厅后的目标，不启动音乐。共享暂停通过 `AudioListener.pause` 冻结音频，淡入淡出等待 `ConceptRoomPauseController` 恢复。
 
 ## 设置来源
 
@@ -39,26 +57,6 @@
 面板可见时每 0.25 秒同步音量和开关，重新打开后的下一帧也刷新；刷新抑制控件回调，不写回偏好。背景控件显示保存的开关与目标音量，不跟随场景淡入淡出的临时 AudioSource 值跳动。引擎和离线控件通过事件及 0.5 秒轮询显示实际状态。
 
 `Setting` / `Close` 只切换窗口活动状态，不改变 `LineAdvancer.enabled`、输入 Action 或 `Time.timeScale`。关闭时 `TtsModeControls.OnDisable` 取消连接检查并移除监听；TMP 下拉列表及点击遮罩随窗口清理，隐藏按钮不能成为对话推进的有效 Submit 目标。
-
-## 背景音乐规则
-
-`BackgroundMusicSceneController` 只处理 GameManager 的背景音乐 AudioSource；TTS 使用独立 AudioSource。以下学习场景淡出并停止背景音乐：
-
-`dialogue1`、`Room1`、`RoomMechantronics`、`RoomIoT`、`RoomCPS`、`RoomBigData`、`ProjectIntroductionRoom`、`ConferenceRoom`、`FunctionModelingRoom`、`ConceptDevelopmentRoom`、`ConceptTestRoom`。
-
-回到大厅、阶段地图等其他场景后，按保存的开关和音量恢复。`SetBackgroundEnabled` 调用 `RefreshActiveSceneMusicState()`，所以已经 Stop 的音乐在非静音场景重新开启后可以立即淡入；在学习场景只保存开启偏好，仍保持静音。
-
-`SetBackgroundVolume` 保存新音量并刷新场景音乐状态。`StartFade` 取消旧协程，再以最新目标启动，避免淡入期间的旧目标覆盖滑块新值。学习场景中拖动滑块也只改变返回大厅后的目标，不启动音乐。共享暂停通过 `AudioListener.pause` 冻结音频，淡入淡出等待 `ConceptRoomPauseController` 恢复。
-
-## 云端选择与故障显示
-
-- 手动离线或系统无互联网时实际提供方为 Kokoro。无网时 Offline 方框强制勾选并禁用；恢复联网只解除强制状态，不自动切云端，也不覆盖手动离线偏好。
-- TTS 服务错误与互联网状态分别处理。503、429、DNS/TLS 错误或超时不会被当成“电脑没有网络”；前台语音最终失败仍保存本地选择及原因。
-- `Voice engine` 选择 Cloud 和 `Retry cloud` 共用 `TrySelectCloudAsync`。检查期间保持本地并显示 `Checking cloud connection...`；默认最多等待 5 秒，只有同一后端 `/health` 返回 200 且 `ok=true` 才保存云端选择。
-- 关闭窗口、开启离线或手动选择本地会取消检查，迟到响应不得切云端。关闭 Offline 仅允许检查，不直接恢复旧云端选择。
-- 合成有界重试期间保持云端状态。纯后台预加载失败不触发全局回退；前台语音最终回退后显示约 6 秒英文通知，并持久保存原因。后续联网、重开设置或重启游戏均不自动重试云端。
-
-健康检查使用当前场景非预加载 Controller 的 endpoint，找不到时使用正式默认地址。它不合成语音，也不能证明上游密钥、额度或实际语音可用。重试次数及同一句本地接续详见[实时对话 TTS](cloud-dialogue.md)。
 
 ## 编辑器与音效边界
 

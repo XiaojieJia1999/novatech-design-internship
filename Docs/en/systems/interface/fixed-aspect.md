@@ -2,6 +2,8 @@
 
 [中文](../../../zh/systems/interface/fixed-aspect.md) · **English**
 
+The office and teaching screens keep their 16:9 proportions as the player resizes the window. Black bars fill extra space so characters, questions and dialogue panels keep their original shape.
+
 ## Functionality and Integration
 
 `Assets/Scripts/UI/Layout/FixedAspectLetterbox.cs` keeps game cameras at 16:9 so different window shapes do not stretch the image. Before the first scene loads, it automatically creates a hidden persistent object; scenes need no individual component setup.

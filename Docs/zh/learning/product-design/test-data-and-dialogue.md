@@ -2,6 +2,10 @@
 
 **中文** · [English](../../../en/learning/product-design/test-data-and-dialogue.md)
 
+玩家修订验证矩阵后，会看到每项需求有哪些测试证据，再依据已揭示的线索诊断故障。比如，已经有测量值和通过标准的结果，可以逐项比较；证据不足时，界面保留 **Inconclusive**。测试阶段和诊断阶段的完整玩法见[概念测试](concept-test.md)。
+
+## 案例证据从哪里来
+
 Concept Test 的具体项目需求、测试选项、测试结果、故障引入、诊断步骤和最终工程结论从 `Assets/Resources/ProductDesign/concept_test.json` 读取。该文件保持运行时自包含，但其中 12 个 canonical requirement ID、顺序、名称、priority 和 target 必须与 Level 7-9 的当前 requirement 集合一致；当前 `contentVersion` 为 2，采用的方案为 Level 9 专家方案 `Concept C: Balanced Hybrid Feedback System`。
 
 12 项 requirement 各自拥有 Objective、Method、Metric、Pass Criteria 和测试证据。Phase 3 的 6 个 diagnosis step 是一个独立的综合故障链，数量不需要与 requirement 数相同。具体项目内容不从其他房间 JSON 动态拼接，以免玩家中途存档时因上游资源变化形成混合版本；控制器通过版本、canonical ID、顺序和引用校验保证当前文件内部一致。

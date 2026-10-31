@@ -4,53 +4,29 @@
 
 ## Features
 
-The Requirement Generation room trains players to turn a stakeholder statement into a customer need, then into a measurable, verifiable, technology-neutral engineering requirement. Project-specific stakeholder name, role, statement, priority, Level 2-5 tags, need, requirement, and feedback are read from `Assets/Resources/ProductDesign/requirement_generation.json`. Yarn retains only opening, prerequisite, generic stakeholder-statement, and closing guidance, without hard-coding project facts such as airports or baggage transport. Correct requirements specify outcomes, metrics, boundary conditions, and verification evidence, without naming components, protocols, algorithms, data platforms, or physical implementations.
-
-## Scene
-
-Assets/Scenes/ConferenceRoom.unity. The scene already binds the meeting-room background, six stakeholders, RequirementGenerationPanel, Yarn Dialogue System, and runtime coordinator.
-
-## Scripts
-
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationWorkspaceView.cs
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationOptionCard.cs
-- Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
-- Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
-
-## Component responsibilities
-
-| Script | Overall function |
-|---|---|
-| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs | Coordinate Yarn dialogue, JSON loading, stakeholder-variable injection, and minigame flow in the Requirement Generation room. |
-| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs | Control selection from stakeholder statement to need and requirement, feedback, scoring, and progression. |
-| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs | Define data structures corresponding to the Requirement Generation JSON. |
-| Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | Reuse concept-room red/gray attempt hearts and wrong-answer sound. |
-| `Assets/Scenes/ConferenceRoom.unity` | Stores `AttemptsText`, `AttemptsHeartDisplay`, and the minigame controller's scoring, attempt, and option-shuffle settings. |
+Six stakeholders give twelve statements. For each, first select the customer's need, then select a measurable engineering requirement that would satisfy it. Submission gives immediate feedback on those choices and helps distinguish fixed, minimum and desired requirements. After the interviews, return to Marry for review before starting function modeling.
 
 ## Runtime flow
 
-Entering ConferenceRoom first checks requiredPreviousBadgeNumber, which requires the Project Introduction badge by default. If it is missing, ProductDesignPrerequisiteGuard writes a missing-prerequisite message to Next Step, plays ProductDesign_Requirement_PrerequisiteMissing, and stops the room, without changing InternshipTaskPanel. After the check passes, opening dialogue plays. Mentor first reminds the player that they learned Mechatronics, IoT, CPS, and Big Data over the preceding days and can now apply that knowledge to stakeholder situations. The opening then explains the acceptance meaning of Fixed Requirement, Minimum Requirement, and Desired Demand, emphasizing that the final requirement must remain measurable and technology-neutral. The first initial session plays `ProductDesign_Requirement_ScoringExplanation` after the opening, and the first stakeholder statement cannot appear until the explanation finishes. GameManager.SetDashboardTaskById("requirement_generation") then keeps the Task Panel on Requirement Generation. Before each statement, ProductDesignSessionCoordinator reads stakeholderName, role, and statement from requirement_generation.json, writes Yarn variables `$requirementStakeholderName`, `$requirementStakeholderRole`, `$requirementStakeholderIntro`, and `$requirementStakeholderStatement`, then plays generic Yarn node ProductDesign_Requirement_StakeholderStatement. Statements by the same stakeholder are adjacent; only their first statement includes a self-introduction, while later statements continue directly. Minigame progress and HUD both use `Statement x/12`. The next statement by the same person shows `Next Statement`; changing people shows `Next Speaker`. Players select one need and one requirement for each statement, then receive immediate feedback and points on submission. After all statements, closing dialogue plays, results are saved, and the player is directed back to Marry in GameSceneProject for feedback. The Task Panel advances to Function Modeling only once the result meets the badge threshold and Marry successfully signs it off.
+1. After Project Introduction is signed off, enter the requirements lab. The mentor introduces fixed, minimum and desired requirements and explains scoring on the first formal run.
+2. Listen to one statement, select the customer need and engineering requirement, then read the feedback. Use **Next Statement** when the same person has more to say and **Next Speaker** when the speaker changes.
+3. After the twelfth statement, return to Marry. First sign-off unlocks function modeling.
+
+## Attempts, scoring, and option order for each statement
+
+`requirement_generation.json` currently contains 12 stakeholder statements, with the whole minigame fixed at 10 points. Equal weighting across 12 statements gives each a standard value of `10 / 12`. Correct answers on attempt 1 or 2 earn full credit, about 0.83 points; attempt 3 earns half, about 0.42. Three failures earn 0 for that statement and reveal the correct options. Accumulation and persistence use float, while panel feedback shows two decimal places. If all 12 questions are correct within the first two attempts, the final score is clamped to exactly 10. Priority currently supports requirement classification and later design judgment; it does not alter knowledge-training points per question in this room.
+
+Each statement independently allows 3 submissions. Moving to the next resets attempt state, including flows with scene `skipStatementPreview` enabled that enter options directly. On entering a statement, customer-need and engineering-requirement options are separately Fisher-Yates shuffled in copied lists. The original `requirement_generation.json` data is not modified, and correctness is still determined by `needId` and `requirementId`. With `shuffleOptions` enabled, a result identical to JSON's original order is shuffled again so the displayed order actually changes, avoiding the ordering bias of a fixed swap. Different statements or playthroughs can still randomly produce the same nonoriginal permutation; this is normal.
+
+`ConferenceRoom/Canvas/RequirementGenerationPanel/RequirementWorkspace/Header/AttemptsText` is the scene-editable attempt-UI anchor bound to `AttemptsHeartDisplay`. The panel's upper right shows 3 hearts: remaining attempts are red, and attempts consumed by wrong answers turn gray. A correct answer does not consume another heart, so a correct third attempt keeps the last red heart. Hearts use `Assets/Resources/Training/UI/attempt_heart.png`, and wrong answers play `Assets/Resources/Training/Audio/heart_break_glass.ogg`. `heartSize`, `heartSpacing`, red/gray colors, Sprite, sound, and volume are adjustable in the Inspector.
+
+In the `ConferenceRoom` Inspector, check the minigame controller's `maxTotalScore = 10`, `thirdAttemptScoreMultiplier = 0.5`, `maxAttemptsPerStatement = 3`, and `shuffleOptions = true`. A new statement shows 3 red hearts; the first and second wrong answers leave 2 and 1; a third wrong answer makes all gray and reveals answers; two wrong answers followed by a correct third add about 0.42 points. The next statement restores 3 red hearts and reshuffles both option groups. All 12 answered for full credit yield 10/10.
 
 ## Scoring explanation and first-time trigger
 
 `ProductDesign_Requirement_ScoringExplanation` explains that 12 stakeholder statements share 10 points equally, each worth `10 / 12`. Each allows three attempts: a correct first or second attempt earns full credit, a correct third attempt earns half, and failure to complete within three earns 0. Fixed, Minimum, and Desired priority do not change question weights in this Lab.
 
 `ConferenceRoom` directly saves this level's scoring Canvas / Host and fixed content. `ProductDesignSessionCoordinator.scoringExplanationHost` explicitly binds that scene Host; text and layout can be adjusted independently here. See [First-time scoring explanation and session rules](results-and-sessions.md#first-time-scoring-explanation-linear-formal-flow) for one-time playback conditions, Mentor/You synchronization, Next and Hide/Show behavior, the `>= 5/10` whole-level pass rule, and the `>= 50%` per-item mastery rule.
-
-## Teaching dialogue in targeted review
-
-`requirement_conversion` is one review unit containing all 12 stakeholder statements. `ProductDesignSessionCoordinator.RunTargetedReviewContent` first plays the Inspector-bound `ProductDesign_Requirement_Open`. For each statement it then hides the panel, prepares the current question, injects the role and statement from JSON, plays that statement's Yarn, and shows options. A person's second statement does not repeat their self-introduction. Review continues to use the scene's `playStakeholderStatementsBeforePanel` switch and JSON `speakerYarnNode`; statement dialogue is currently enabled in the scene.
-
-`RequirementGenerationMinigameController.AwaitTargetedReviewDialogue` is a runtime property saved neither to the scene nor to saves. Only that callback enables it for its lifetime, allowing `StatementTransitionRequested` to be handled by the coordinator during review as well. When dialogue ends, choices appear directly without an extra statement preview requiring Continue. Reviews using the controller directly without a dialogue coordinator, and existing validation, retain the original text preview. The callback's `finally` unsubscribes events and clears the wait flag; `EndTargetedReview` also clears it. Shared `ProductDesignReviewDialogueScope` manages dialogue cancellation. Switching units waits for old Yarn, speech, and presenters to finish so old statements cannot interfere with new practice.
-
-Review does not call the formal flow's `CommitCheckpoint`, first-time scoring explanation, or level-ending Marry submission flow. Verify that all 12 statements play once, each of the six stakeholders introduces themselves once, and the option panel remains hidden during dialogue so repeated clicks cannot skip questions. Switching/re-entering midway restarts from the first statement; formal scores and session files must remain unchanged.
-
-## Verification points
-
-Opening Yarn must explicitly mention the player's earlier Mechatronics, IoT, CPS, and Big Data learning and correctly explain Fixed Requirement, Minimum Requirement, and Desired Demand in order. Opening and closing Yarn discuss only the Requirement Generation process and contain no case-specific airport, baggage, or conveyor facts. A fresh session plays scoring explanation once after Opening, and the first stakeholder statement waits until it finishes. The scene must contain only one directly saved scoring Canvas / Host, with no scoring Prefab, `ConceptTeachingSystem`, or runtime clone. Next advances directly, Hide/Show does not advance dialogue, and mentor/You portraits and text switch line by line. Completion state must not be written before the full node ends. Once viewed completely, continuing or replaying must not show it again; leaving midway should cause replay. Stakeholder statements use the generic Yarn node, with names, roles, and lines from requirement_generation.json. Maya, Elena, Jonas, Ravi, Martin, and Omar each have two adjacent statements; verify one introduction per person. Also verify panel buttons, option generation, correct/incorrect feedback, score writes, and scene-return guidance. Without the Project Introduction badge, the minigame must not start, and Dashboard Next Step must ask the player to complete Project Introduction without changing Task Panel to Locked. Failure or pending Marry feedback keeps Task Panel on Requirement Generation.
 
 ## Level 2-5 tags and priority classification
 
@@ -83,9 +59,33 @@ Coverage totals are 3 Fixed Requirements, 6 Minimum Requirements, and 3 Desired 
 
 To reduce reading load, all 36 requirement options in the 12 sets use shorter, more direct English sentences. Correct options retain only the object, condition, key threshold, and outcome that must be verified, without specifying components, protocols, algorithms, or implementation. Correct requirements currently contain 103-129 characters, and all options contain 68-143. To prevent guessing by length, the 12 correct requirements retain a balanced rank distribution of `Shortest = 4`, `Middle = 4`, `Longest = 4`; shortening sentences does not make correct options consistently longest. The same 12 correct texts are synchronized to `function_modeling.json.requirements`, ensuring Level 8 receives consistent, understandable requirement outputs.
 
-## Scene bindings
+## Scene
 
-Fixed UI in ConferenceRoom already exists as scene objects. Runtime only clones option templates, updates text, and handles submissions; it does not depend on Editor tool execution.
+Assets/Scenes/ConferenceRoom.unity. The scene already binds the meeting-room background, six stakeholders, RequirementGenerationPanel, Yarn Dialogue System, and runtime coordinator.
+
+The Requirement Generation room trains players to turn a stakeholder statement into a customer need, then into a measurable, verifiable, technology-neutral engineering requirement. Project-specific stakeholder name, role, statement, priority, Level 2-5 tags, need, requirement, and feedback are read from `Assets/Resources/ProductDesign/requirement_generation.json`. Yarn retains only opening, prerequisite, generic stakeholder-statement, and closing guidance, without hard-coding project facts such as airports or baggage transport. Correct requirements specify outcomes, metrics, boundary conditions, and verification evidence, without naming components, protocols, algorithms, data platforms, or physical implementations.
+
+`ProductDesignSessionCoordinator` takes the speaker’s name, role and statement from the stage JSON, passes them to Yarn variables, then plays `ProductDesign_Requirement_StakeholderStatement`. When the same stakeholder has consecutive statements, only the first includes an introduction.
+
+## Component responsibilities
+
+| Script | Overall function |
+|---|---|
+| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs | Coordinate Yarn dialogue, JSON loading, stakeholder-variable injection, and minigame flow in the Requirement Generation room. |
+| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs | Control selection from stakeholder statement to need and requirement, feedback, scoring, and progression. |
+| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs | Define data structures corresponding to the Requirement Generation JSON. |
+| Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | Reuse concept-room red/gray attempt hearts and wrong-answer sound. |
+| `Assets/Scenes/ConferenceRoom.unity` | Stores `AttemptsText`, `AttemptsHeartDisplay`, and the minigame controller's scoring, attempt, and option-shuffle settings. |
+
+## Scripts
+
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationWorkspaceView.cs
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationOptionCard.cs
+- Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
+- Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
 
 ## Integrated illustrated panel (Level 7)
 
@@ -105,18 +105,24 @@ This level adds no `metric` or `verificationMethod` column. Those historical dat
 
 In a test slot, work through the 12 stakeholder statements and match each illustration and its three choices to the JSON. Enlarge and close an image with a choice selected, check the attempt count, and scroll a long statement in a short window. On one statement answer incorrectly twice, then correctly for half credit. Leave after a completed statement and resume at the next stable checkpoint. Compare the 12-statement total and listen to the stakeholder dialogue during review.
 
-## Attempts, scoring, and option order for each statement
+## Teaching dialogue in targeted review
 
-`requirement_generation.json` currently contains 12 stakeholder statements, with the whole minigame fixed at 10 points. Equal weighting across 12 statements gives each a standard value of `10 / 12`. Correct answers on attempt 1 or 2 earn full credit, about 0.83 points; attempt 3 earns half, about 0.42. Three failures earn 0 for that statement and reveal the correct options. Accumulation and persistence use float, while panel feedback shows two decimal places. If all 12 questions are correct within the first two attempts, the final score is clamped to exactly 10. Priority currently supports requirement classification and later design judgment; it does not alter knowledge-training points per question in this room.
+`requirement_conversion` is one review unit containing all 12 stakeholder statements. `ProductDesignSessionCoordinator.RunTargetedReviewContent` first plays the Inspector-bound `ProductDesign_Requirement_Open`. For each statement it then hides the panel, prepares the current question, injects the role and statement from JSON, plays that statement's Yarn, and shows options. A person's second statement does not repeat their self-introduction. Review continues to use the scene's `playStakeholderStatementsBeforePanel` switch and JSON `speakerYarnNode`; statement dialogue is currently enabled in the scene.
 
-Each statement independently allows 3 submissions. Moving to the next resets attempt state, including flows with scene `skipStatementPreview` enabled that enter options directly. On entering a statement, customer-need and engineering-requirement options are separately Fisher-Yates shuffled in copied lists. The original `requirement_generation.json` data is not modified, and correctness is still determined by `needId` and `requirementId`. With `shuffleOptions` enabled, a result identical to JSON's original order is shuffled again so the displayed order actually changes, avoiding the ordering bias of a fixed swap. Different statements or playthroughs can still randomly produce the same nonoriginal permutation; this is normal.
+`RequirementGenerationMinigameController.AwaitTargetedReviewDialogue` is a runtime property saved neither to the scene nor to saves. Only that callback enables it for its lifetime, allowing `StatementTransitionRequested` to be handled by the coordinator during review as well. When dialogue ends, choices appear directly without an extra statement preview requiring Continue. Reviews using the controller directly without a dialogue coordinator, and existing validation, retain the original text preview. The callback's `finally` unsubscribes events and clears the wait flag; `EndTargetedReview` also clears it. Shared `ProductDesignReviewDialogueScope` manages dialogue cancellation. Switching units waits for old Yarn, speech, and presenters to finish so old statements cannot interfere with new practice.
 
-`ConferenceRoom/Canvas/RequirementGenerationPanel/RequirementWorkspace/Header/AttemptsText` is the scene-editable attempt-UI anchor bound to `AttemptsHeartDisplay`. The panel's upper right shows 3 hearts: remaining attempts are red, and attempts consumed by wrong answers turn gray. A correct answer does not consume another heart, so a correct third attempt keeps the last red heart. Hearts use `Assets/Resources/Training/UI/attempt_heart.png`, and wrong answers play `Assets/Resources/Training/Audio/heart_break_glass.ogg`. `heartSize`, `heartSpacing`, red/gray colors, Sprite, sound, and volume are adjustable in the Inspector.
+Review does not call the formal flow's `CommitCheckpoint`, first-time scoring explanation, or level-ending Marry submission flow. Verify that all 12 statements play once, each of the six stakeholders introduces themselves once, and the option panel remains hidden during dialogue so repeated clicks cannot skip questions. Switching/re-entering midway restarts from the first statement; formal scores and session files must remain unchanged.
 
-In the `ConferenceRoom` Inspector, check the minigame controller's `maxTotalScore = 10`, `thirdAttemptScoreMultiplier = 0.5`, `maxAttemptsPerStatement = 3`, and `shuffleOptions = true`. A new statement shows 3 red hearts; the first and second wrong answers leave 2 and 1; a third wrong answer makes all gray and reveals answers; two wrong answers followed by a correct third add about 0.42 points. The next statement restores 3 red hearts and reshuffles both option groups. All 12 answered for full credit yield 10/10.
+## Scene bindings
+
+Fixed UI in ConferenceRoom already exists as scene objects. Runtime only clones option templates, updates text, and handles submissions; it does not depend on Editor tool execution.
 
 ## Selection UI aligned with Level2 styling
 
 Each stakeholder statement in Requirement Generation requires selecting 1 customer need and 1 engineering requirement. `RequirementGenerationMinigameController` first shuffles both groups separately, then `ProductDesignMiniGameUi` prefixes cloned `NeedOption_*` and `RequirementOption_*` with radio dots `●`, retaining single-selection logic: only one option in each column can be selected.
 
 The minigame root panel, `SubmitButton`, and `NextButton` use the Level2 concept-room minigame's opaque dark-panel and blue-action-button styles. Normal TMP text and button text are raised to a projection-readable minimum. Correct requirement text is capped at 160 characters in data. In the new panel, `RequirementGenerationOptionCard` measures text against actual column width; options default to size 32 and share the maximum height required by the current page's six options, growing or shrinking together. Longer content scrolls in the body rather than shrinking text to 18. `textSize`, horizontal/vertical padding, and minimum card height can be adjusted on scene option templates in the Inspector. In ConferenceRoom, verify that the longest Fixed Requirement and Minimum Requirement stay inside their cards, the two columns' three rows align, need and requirement both use single-selection radios, correct/incorrect colors remain valid after submission, and Start Meeting, Choose Options, Submit, Next Statement, Next Speaker, Finish, and other buttons have consistent colors and readable sizes.
+
+## Verification points
+
+Opening Yarn must explicitly mention the player's earlier Mechatronics, IoT, CPS, and Big Data learning and correctly explain Fixed Requirement, Minimum Requirement, and Desired Demand in order. Opening and closing Yarn discuss only the Requirement Generation process and contain no case-specific airport, baggage, or conveyor facts. A fresh session plays scoring explanation once after Opening, and the first stakeholder statement waits until it finishes. The scene must contain only one directly saved scoring Canvas / Host, with no scoring Prefab, `ConceptTeachingSystem`, or runtime clone. Next advances directly, Hide/Show does not advance dialogue, and mentor/You portraits and text switch line by line. Completion state must not be written before the full node ends. Once viewed completely, continuing or replaying must not show it again; leaving midway should cause replay. Stakeholder statements use the generic Yarn node, with names, roles, and lines from requirement_generation.json. Maya, Elena, Jonas, Ravi, Martin, and Omar each have two adjacent statements; verify one introduction per person. Also verify panel buttons, option generation, correct/incorrect feedback, score writes, and scene-return guidance. Without the Project Introduction badge, the minigame must not start, and Dashboard Next Step must ask the player to complete Project Introduction without changing Task Panel to Locked. Failure or pending Marry feedback keeps Task Panel on Requirement Generation.

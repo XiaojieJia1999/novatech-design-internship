@@ -2,131 +2,58 @@
 
 **中文** · [English](../../en/overview/architecture.md)
 
-## 适用范围
+## 跟踪 Nick 的一道题
 
-本文说明运行时模块、编辑器工具和外部工具的职责及依赖边界。功能文档入口见 [项目文档导航](../README.md)。
+入职测验里，Nick 可能问 **“What is IoT?”**。玩家选一个回答，听 Nick 解释。答错且还有机会，就继续练同一个概念；答对则换到另一个未完成的概念。完成整轮测验后回到入职区，Marry 才会读取报告。想先了解这一关在十个工作日里的位置，可看[实习流程](internship-flow.md)。
 
-场景、Prefab 和 ScriptableObject 通过序列化引用连接组件。整理代码时应保留类型身份、序列化字段、程序集归属和 `.meta` GUID；目录调整与行为重构应分别验证。
+| 玩家看到的过程 | 在项目里从哪里读起 |
+| --- | --- |
+| Nick 提问，玩家选择 A、B 或 C。 | 在[内置入职题库](../../../Assets/Resources/Questions/questions.json)中搜索 `What is IoT?`，能看到题干、三个选项、正确答案和反馈。[Yarn 对话](../../../Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn)的 `DisplayQuestion` 节点将题干和选项填进角色台词。 |
+| 回答后出现反馈，下一题随作答而变。 | [YarnJsonLoader](../../../Assets/Scripts/Training/Onboarding/Runtime/YarnJsonLoader.cs) 把当前题写入 Yarn 变量。`CheckAnswer` 记录作答，`GetNextQuestionByCorrectness` 选择下一题。改题目文字通常编辑题库；改变答错后如何选题才需要改这段逻辑。 |
+| 测验结束后可以离开，回到入职区找 Marry。 | `PrepareConceptStats` 将完整结果写入当前槽。进入审核区域后，[ConceptStatsResultTrigger](../../../Assets/Scripts/Training/Onboarding/Results/ConceptStatsResultTrigger.cs) 启动结果对话；[ConceptStatsPersistentLoader](../../../Assets/Scripts/Training/Onboarding/Results/ConceptStatsPersistentLoader.cs) 在审核命令执行时更新记录。入职签字要求分数严格高于 6.25。 |
+| 首次签字后，Dashboard 和日期更新，玩家可以进入概念实验室。 | [GameManager](../../../Assets/Scripts/Core/Game/GameManager.cs) 汇总徽章、日期和下一步提示。[LearningPrerequisiteGuard](../../../Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs) 从运行时状态和当前存档核对入场资格。 |
 
-## 运行时协作
+这道题也会在离线模式下朗读。语音工具从相同的题库和 Yarn 模板生成候选清单；入职题与四个概念实验室的本地考核都进入精选包和全量包。要修改录音或核对某句是否随包发布，见[离线语音菜单说明](../systems/audio/offline-speech.md)。
+
+## 场景、内容和脚本怎样协作
 
 ```mermaid
-flowchart TD
-    Entry[主菜单与场景入口] --> Save[SaveSystem 存档槽与恢复]
-    Save --> Core[Core 主线状态与进度]
-    Entry --> Rooms[Training 各阶段会话协调器]
-    Rooms --> Dialogue[Dialogue / Yarn 教学与交互]
-    Rooms --> Games[阶段小游戏与数据]
-    Games --> Results[结果与会话持久化]
-    Results --> Review[Marry 审核与签字]
-    Review --> Core
-    Core --> UI[Dashboard / 日历 / 下一步提示]
-    Dialogue --> Audio[Audio 语音与音效]
-    Dialogue --> History[对话历史与所属存档槽]
+flowchart LR
+    Content["题库、Yarn、教学 Prefab"] --> Session["房间协调器与小游戏"]
+    Session --> Result["本轮结果"]
+    Result --> Review["Marry 审核"]
+    Review --> Progress["签字、徽章、日历与下一步"]
+    Result --> Slot["当前存档槽"]
+    Progress --> Slot
 ```
 
-各房间协调器组织教学、提交、结果、复习和继续学习；小游戏负责具体交互与评分。正式结果、未完成 session 和针对性复习记录分别持久化，避免将单项练习混入正式分数。`GameManager` 汇总主线状态并刷新共享界面，审核及前置条件结合当前徽章和当前槽的持久化签字结果。具体规则由训练、存档和进度模块文档维护。
+Unity 场景保存角色、入口、审核触发区以及 Inspector 中的组件引用。Yarn 描述导师说什么、何时进入交互。题库和教学 Prefab 保存具体内容。房间脚本控制开始、提交、暂停、继续和复习，小游戏处理玩家的操作与评分，审核脚本根据结果更新进度。
 
-## 一级目录职责
+例如，在机电实验室的传感器课上，可以修改导师讲解电压或电阻时点亮的表格区域。这要同时查看 Yarn 台词和它对应的教学 Prefab。图文指南给出了实际台词、Prefab 和 Inspector 操作。[编辑机电实验室教学高亮](../learning/concept-labs/teaching-content.md#高亮温度输出单元格)
 
-| 目录 | 职责 |
-|---|---|
-| `Core` | 全局游戏状态、主流程和跨场景进度控制。 |
-| `Player` | 玩家移动、角色外观选择和 Avatar 应用。 |
-| `Audio` | 背景音乐、对话 TTS、逐字音效和音频设置。 |
-| `Dialogue` | 通用 Yarn 运行时、对话历史和剧情可见性控制。 |
-| `SaveSystem` | 存档数据、slot 管理、启动恢复和持久化服务。 |
-| `SceneControl` | 场景入口、退出、返回和训练房间退出确认。 |
-| `UI` | Dashboard、引导效果、布局、反馈、导出、结尾和管理员界面。 |
-| `Platform` | 平台相关能力；当前包含 Windows 原生文件对话框。 |
-| `Training` | Onboarding、Concept Learning、Product Design 和训练模块共享代码。 |
-| `Tools` | 需要进入运行时程序集的游戏内内容制作工具；不要与 `Assets/Editor` 混用。 |
-| `DeveloperTools` | 运行时管理员或开发辅助能力，不代表 Unity Test。 |
-| `Legacy` | 尚未删除、仍需兼容或等待确认的旧代码。放入此目录不代表可以直接删除。 |
+## 从功能找到目录
 
-## Training 目录
+| 要修改或排查的行为 | 项目位置与职责 |
+| --- | --- |
+| 入职问答、图片和表现统计 | `Assets/Scripts/Training/Onboarding` 控制取题与审核。[入职测验](../learning/onboarding/README.md) |
+| 四个概念实验室的教学、小游戏、学习中断或成绩单 | `Training/ConceptLearning` 中的 [RoomSessionCoordinator](../../../Assets/Scripts/Training/ConceptLearning/Session/RoomSessionCoordinator.cs) 组织房间会话；Teaching、MiniGames 和 Results 分别处理讲解、作答与成绩。[概念实验室](../learning/concept-labs/README.md) |
+| 行李处理项目五个阶段 | `Training/ProductDesign/Stages` 按设计阶段分目录。Session 和 Results 管理阶段进度及技术审核。[产品设计实验室](../learning/product-design/README.md) |
+| 跨房间共用的训练逻辑 | `Training/Shared` 管理训练 HUD、暂停和前置条件。`Core` 汇总主线进度，`SceneControl` 处理场景入口、退出及返回。 |
+| 存档、角色、声音、对话或界面 | `SaveSystem` 处理槽与恢复，`Player` 处理移动和外观，`Dialogue` 和 `Audio` 处理对话、历史与播放，`UI` 显示 Dashboard、引导和报告。`Platform` 提供 Windows 文件对话框等平台能力。[共享系统导航](../systems/README.md) |
+| Unity 的内容制作工具 | `Assets/Editor` 提供语音清单、烘焙命令和教学高亮 Inspector。`Assets/Scripts/Tools` 放游戏内使用的制作工具，`DeveloperTools` 放运行时管理员辅助代码。[编辑器脚本](../tools/unity-editor-scripts.md) |
+| 线上题库、云语音或演示录制 | `Tools/TTSBackendPython` 是可独立部署的后端。`Tools/PresentationRecording` 用于录制与合成，`Tools/Validation` 有用于预览和截图的开发工具。[后端](../backend/README.md) · [演示录制](../tools/presentation-recording.md) |
 
-```text
-Training/
-├─ Shared/
-│  ├─ HUD/
-│  ├─ Prerequisites/
-│  ├─ Runtime/
-│  └─ UI/
-├─ Onboarding/
-│  ├─ Results/
-│  ├─ Runtime/
-│  └─ UI/
-├─ ConceptLearning/
-│  ├─ Data/
-│  ├─ HUD/
-│  ├─ MiniGames/
-│  ├─ Results/
-│  ├─ Session/
-│  └─ Teaching/
-└─ ProductDesign/
-   ├─ Progression/
-   ├─ Results/
-   ├─ Session/
-   ├─ Stages/
-   └─ UI/
-```
+表中的 `Training`、`Core` 等短路径都在 `Assets/Scripts` 下。场景、Prefab 和 ScriptableObject 可在 Unity 中编辑，依靠序列化引用连接组件。完整结果、未完成会话和针对性复习分别保存，所以复习某个知识点不会改写正式成绩。[存档结构](../systems/save-and-load.md)
 
-- `Shared` 只放已经被多个训练阶段实际复用的代码，例如机会次数显示、共享 HUD View、房间暂停和统一前置条件。
-- `Onboarding` 对应入职知识测验、题目图片、概念统计保存和结果读取。
-- `ConceptLearning` 对应 Mechatronics、IoT、CPS、Big Data 四个概念房间。
-- `ProductDesign/Stages` 按 Project Introduction、Requirement Generation、Function Modeling、Concept Development、Concept Test 分开保存各阶段脚本。
+## 修改后怎样验证
 
-## 放置规则
-
-1. 优先按功能归属放置，而不是按 `Controller`、`Manager`、`Data` 等类名后缀建立全局杂项目录。
-2. 只有被两个以上功能模块真实复用的代码才进入 `Shared`。
-3. 运行时脚本不得放入名为 `Editor`、`Plugins` 或 `Standard Assets` 的子目录，以免改变 Unity 编译语义。
-4. 移动 Unity 脚本时必须通过 `AssetDatabase.MoveAsset`，或保证 `.cs` 与原 `.meta` 成对移动，GUID 不得变化。
-5. `Assembly-CSharp.csproj` 和 `Assembly-CSharp-Editor.csproj` 由 Unity 生成，不手工维护脚本 Include 路径。
-6. `Legacy` 中的代码删除前仍需检查场景、Prefab、运行时自动创建、反射和 Yarn Command 引用。
-
-## 验证方式
-
-Unity 完成 Refresh 和项目文件重建后，运行：
+1. **改内容**。在对应场景或 Prefab 中查看 Inspector 引用。从相关关卡走到刚改的题目或台词，在游戏里核对实际文字、反馈及高亮。
+2. **改进度**。在新槽完成一次审核，确认徽章、日期和 **Next Step**。再从已有槽继续，检查最近一次成绩、历史最高分和房间恢复位置。
+3. **改脚本位置或类型**。保留原有 `.cs` 与 `.meta` 配对、序列化字段和组件身份。Yarn 命令、反射、运行时添加的组件和旧存档也可能引用脚本，尤其要检查 `Legacy` 目录的调用者。由 Unity 重建项目文件后可运行：
 
 ```powershell
 dotnet build .\Assembly-CSharp.csproj --no-restore
 dotnet build .\Assembly-CSharp-Editor.csproj --no-restore
 ```
 
-同时检查：
-
-- `Assets/Scripts` 根目录没有平铺 `.cs` 文件。
-- 所有脚本均有同名 `.meta`，迁移前后 GUID 一致。
-- Scene、Prefab 和 ScriptableObject 没有 Missing Script。
-- MainMenu、GameScene、Dialogue1、概念房间、产品设计房间、HR 结尾和题库编辑场景可以正常加载。
-- Yarn Command、反射创建、自动 `AddComponent`、存读档和 PDF 导出仍能正常工作。
-
-## 编辑器与外部工具
-
-| 位置 | 用途与边界 |
-|---|---|
-| `Assets/Editor` | 生成离线语音清单和录音、构建时检查语音资源，以及通过 Inspector 和 Yarn 索引把台词绑定到教学 Prefab 的高亮区域。逐个文件的职责见[编辑器脚本功能清单](../tools/unity-editor-scripts.md)。 |
-| `Tools/Validation` | 开发者可在编辑器中预览证书界面或截取场景细节。 |
-| `Tools/TTSBackendPython` | `/tts` 与在线题库服务，按 API、题库存储／生成、内容契约、诊断和部署分工。见 [后端说明](../backend/speech-service.md)。 |
-| `Tools/PresentationRecording` | 真实录屏、演示动作、清单构建、合成与媒体检查，独立于游戏构建。见 [录屏说明](../tools/presentation-recording.md)。 |
-
-首次克隆后直接打开仓库中的场景即可。主菜单的退出按钮和对白场景的题图引用保存在场景里，本地题库编辑器的卡片绑定保存在 Prefab 里。调整这些内容时，在 Inspector 中编辑现有对象即可。[主菜单按钮](../systems/interface/main-menu-buttons.md) · [本地题库编辑器](../tools/local-question-editor.md)
-
-## 可维护性与局部整理边界
-
-当前功能目录无需整体迁移。以下是后续可选整理方向，尚不代表已执行重构：
-
-| 位置 | 可改善之处 | 保持的契约 |
-|---|---|---|
-| `ConceptTeachingPlayer` | 教学流程、UI 绑定／生成和动画集中，可沿用已有 partial 分文件帮助阅读，再评估独立辅助逻辑。 | Yarn 命令、教学状态、场景原生 Panel 优先级与 fallback 行为。 |
-| `ConceptDevelopmentMinigameController` | 评分、反馈文本、展示与 JSON 状态集中，优先明确职责再分小步处理。 | 分数、序列化字段、旧状态兼容和调用顺序。 |
-| `GameManager` | 状态聚合与 Dashboard／日历展示可逐步区分。 | 公开入口、签字顺序、退出指引和存档恢复时序。 |
-| 后端 `app.py` | 有独立维护需要时可提取无状态语音文本转换。 | 原接口、转换规则与缓存键；新增运行文件须同步部署白名单。 |
-
-分文件只能改善阅读，不自动降低耦合。即使使用 partial，也要核对字段初始化顺序并保留 Unity 主脚本身份。私有方法可能被验证工具反射访问，改名同样需要检查调用。
-
-不将批量添加命名空间、引入 `.asmdef`、修改存档 DTO、删除 Legacy／UI 回退或统一不同评分／连线路由算法纳入常规整理。两个实现看似相似，可能承担不同约束；删除前须查场景、Prefab、Yarn、反射、动态创建及恢复资源。
-
-执行代码整理前先建立可回滚基线，并记录当前编译与运行状态；每次只处理一个模块，复用对应验证入口，检查旧存档恢复、暂停／退出／重置、review／revision、评分／签字和界面绑定。无法充分验证时保留原实现。文档更新本身不要求同步重构代码。
+最后在 Unity 打开受影响的场景，检查 Missing Script，并实际走一次改动涉及的交互。

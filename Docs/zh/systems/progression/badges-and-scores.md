@@ -2,18 +2,7 @@
 
 **中文** · [English](../../../en/systems/progression/badges-and-scores.md)
 
-## 系统职责
-
-`GameManager` 汇总各关分数、历史签字、主任务和日期，并为 Dashboard 提供数据。完成任务、达到分数线和获得首次徽章是不同状态：未签字关卡先保存结果，Marry 读取并确认通过后才点亮徽章和触发通知。
-
-| 模块 | 职责 |
-|---|---|
-| `Assets/Scripts/Core/Game/GameManager.cs` | 分数汇总、任务状态、Next Step、日期、Dashboard 文本及徽章通知。 |
-| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | 统一查询运行时徽章、当前槽已签字结果和主存档签字。 |
-| `Assets/Scripts/UI/Dashboard/DashboardPlayerProfilePanel.cs` | 展示头像、玩家姓名与由徽章数推导的等级。 |
-| `Assets/Scripts/UI/Feedback/BadgeAchievementPopup.cs` | 新徽章通知队列、关闭及暂停期间的层级/计时。 |
-| `Assets/Scripts/UI/Dashboard/DashboardGuideController.cs` | Inspector 配置的交互式新手引导。 |
-| `Assets/Scripts/UI/Admin/SuperAdminBadgePanel.cs`、`Assets/Scripts/DeveloperTools/Admin/SuperAdminBadgeGrantService.cs` | 生成隔离测试时使用的指定关卡待审核成绩，不直接代替 Marry 签字。 |
+完成一关后，房间先保存这一轮的成绩。首次通过时，玩家还要找 Marry 审核。她签字后，对应徽章才点亮，Dashboard 随之更新任务或下一步指引。
 
 ## 分数和资格规则
 
@@ -55,6 +44,19 @@
 | 无分数且未完成 | Pending |
 
 这些标签表示游戏内规则状态，不构成独立学习效果测量。七个任务和日期推进见 [故事框架](../../overview/internship-flow.md)。
+
+## 系统职责
+
+`GameManager` 汇总各关分数、历史签字、主任务和实习日期，为 Dashboard 提供数据。
+
+| 模块 | 职责 |
+|---|---|
+| `Assets/Scripts/Core/Game/GameManager.cs` | 分数汇总、任务状态、Next Step、日期、Dashboard 文本及徽章通知。 |
+| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | 统一查询运行时徽章、当前槽已签字结果和主存档签字。 |
+| `Assets/Scripts/UI/Dashboard/DashboardPlayerProfilePanel.cs` | 展示头像、玩家姓名与由徽章数推导的等级。 |
+| `Assets/Scripts/UI/Feedback/BadgeAchievementPopup.cs` | 新徽章通知队列、关闭及暂停期间的层级/计时。 |
+| `Assets/Scripts/UI/Dashboard/DashboardGuideController.cs` | Inspector 配置的交互式新手引导。 |
+| `Assets/Scripts/UI/Admin/SuperAdminBadgePanel.cs`、`Assets/Scripts/DeveloperTools/Admin/SuperAdminBadgeGrantService.cs` | 生成隔离测试时使用的指定关卡待审核成绩，不直接代替 Marry 签字。 |
 
 ## 场景配置与交互
 

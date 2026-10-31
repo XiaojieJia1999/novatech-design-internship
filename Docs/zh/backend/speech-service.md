@@ -2,13 +2,11 @@
 
 **中文** · [English](../../en/backend/speech-service.md)
 
-[线上服务地址、接口与部署](README.md)
-
-Unity 将最终显示的 Yarn 台词交给语音控制器。服务端的 `app.py` 接收 `POST /tts`，根据角色配置选择声线和缓存键，返回 WAV。缓存未命中时，后端通过 OpenAI Realtime 合成并校验这段语音。[服务端实现](../../../Tools/TTSBackendPython/app.py) · [客户端预加载和回退](../systems/audio/cloud-dialogue.md)
+玩家开启人声并选择云端语音后，导师说出的台词和屏幕上显示的文字来自同一行 Yarn 对白。Unity 根据实际说话人和最终台词请求录音。服务器已有匹配的 WAV 时直接返回，第一次遇到新台词时则合成、校验并缓存。Windows 客户端遇到前台云语音故障时，可以用本地 Kokoro 接续朗读当前句。[客户端预加载和回退](../systems/audio/cloud-dialogue.md)
 
 ## 语音请求
 
-请求 JSON 包含 `speaker`、`text`、`language`、`voice` 及可选的 `lineId`。成功响应的类型是 `audio/wav`。
+服务端 `app.py` 通过 `POST /tts` 接收 `speaker`、`text`、`language`、`voice` 及可选的 `lineId`。它按角色配置选择声线和缓存键，未命中时调用 OpenAI Realtime，成功后返回 `audio/wav`。[服务端实现](../../../Tools/TTSBackendPython/app.py) · [服务地址与部署](README.md)
 
 Unity 向 `POST /tts` 发送 JSON，不携带管理员会话或 OpenAI API 密钥。该路由会限流，并要求**服务端环境**已配置 `OPENAI_API_KEY`，即使缓存命中也要满足这一条件。缓存未命中时，由后端使用该密钥向 OpenAI 认证。管理员登录和会话检查适用于受保护的题库管理操作。
 

@@ -6,6 +6,14 @@
 
 对象闪烁用于提示玩家下一步可交互目标，例如房间入口、结果评审点或返回出口。Yarn 命令和运行时代码都可以请求某场景中的指定对象闪烁。
 
+## 流程说明
+
+调用请求接口后，目标对象在对应场景消费请求并开始闪烁；停止时恢复视觉目标原颜色，并关闭运行时光晕和 2D 灯光。
+
+Day 1–9 的首次成功签字分支先通过 `RequestBlinkInScene` 登记下一场景目标，再由 `InternshipDayTransitionController` 执行日终转场。玩家回到大厅后先看到已推进日期的日历和区域入口提示，进入 `GameScene2` 或 `GameSceneProject` 后再看到内部目标闪烁。
+
+Day 10 的最终 technical sign-off 不触发日终转场：`ProductDesignResult.yarn` 在 `GameSceneProject` 直接点亮 `ExitTrigger`，并登记 `GameScene` 的 HR Department 入口。尚未签字的首次结果仍使用当前阶段 `ResultTrigger` 闪烁。已签字 Level 1 / Level 2-5 revision 不再请求 Room1 或 GameScene2 的旧 `ResultTrigger` blink，以免把玩家引向已经隐藏或已经离开的 Marry；Level 6-10 revision 仍可在 GameSceneProject 使用产品设计阶段的可选复盘闪烁。
+
 ## 对应脚本
 
 - `Assets/Scripts/UI/Guidance/ObjectBlinker.cs`
@@ -22,14 +30,6 @@
 - `BlinkLight2D` 仍创建在交互根对象下，但初始化到视觉目标的世界位置。
 
 在 `GameSceneProject` 中，入口、Marry 评审点和出口的交互根对象保存触发与流程组件，发光目标指向 `NovaTechGuidanceVisual` 地面标记。可在 Inspector 中查看每个 `ObjectBlinker` 的 `visualTarget` 引用。Yarn 通过 `StartBlink`、`StopBlink` 和 `RequestBlinkInScene` 控制提示。
-
-## 流程说明
-
-调用请求接口后，目标对象在对应场景消费请求并开始闪烁；停止时恢复视觉目标原颜色，并关闭运行时光晕和 2D 灯光。
-
-Day 1–9 的首次成功签字分支先通过 `RequestBlinkInScene` 登记下一场景目标，再由 `InternshipDayTransitionController` 执行日终转场。玩家回到大厅后先看到已推进日期的日历和区域入口提示，进入 `GameScene2` 或 `GameSceneProject` 后再看到内部目标闪烁。
-
-Day 10 的最终 technical sign-off 不触发日终转场：`ProductDesignResult.yarn` 在 `GameSceneProject` 直接点亮 `ExitTrigger`，并登记 `GameScene` 的 HR Department 入口。尚未签字的首次结果仍使用当前阶段 `ResultTrigger` 闪烁。已签字 Level 1 / Level 2-5 revision 不再请求 Room1 或 GameScene2 的旧 `ResultTrigger` blink，以免把玩家引向已经隐藏或已经离开的 Marry；Level 6-10 revision 仍可在 GameSceneProject 使用产品设计阶段的可选复盘闪烁。
 
 ## 验证要点
 

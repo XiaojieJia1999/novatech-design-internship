@@ -6,62 +6,7 @@
 
 ## 功能说明
 
-Concept Development 房间训练玩家为已经确定的 12 个子功能探索具体实现方法，再比较完整概念并依据需求选择最终方案。本关运行时数据全部读取 `Assets/Resources/ProductDesign/concept_development.json`：子功能标识、名称、Physical/Control/Data 分类、项目语境、实现方法、固定概念、requirement 及其 priority、指标和专家反馈均由该文件维护，不读取 Level 7 或 Level 8 的 JSON，也不创建或读取 `function_modeling_output.json`。当前内容版本为 `contentVersion: 4`；会话检查点会同时保存该版本，恢复时若保存版本与当前 JSON 不一致则直接拒绝恢复。因此，缺少版本号以及版本 1、2 或 3 的旧 Level9 checkpoint 不会带入当前流程，玩家会从当前版本重新开始本关。可恢复的 checkpoint 只提交在 Step 1、Step 2、Step 3 的起点；未完成 Step 的实时选择、尝试、对话状态和结果页状态不会替换该 Step 的起点快照。
-
-## 对应场景
-
-Assets/Scenes/ConceptDevelopmentRoom.unity。场景已包含实验室背景、导师、ConceptDevelopmentRoot、内容面板、选项区域和结果反馈区域。
-
-## 对应脚本
-
-- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentSessionCoordinator.cs
-- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMinigameController.cs
-- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentData.cs
-- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentWorkspaceView.cs
-- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMethodVisualViewer.cs
-
-## 组件职责
-
-| 脚本 | 总体功能 |
-|---|---|
-| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentSessionCoordinator.cs | 协调开场、Control-to-Data、Step 1-to-Step 2、Step 2-to-Step 3、提交后 Expert Evaluation 四类过渡；只在三个 Step 起点提交 checkpoint，恢复时先重播对应 Step 的引导对话，再显示小游戏面板。 |
-| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMinigameController.cs | 控制 Concept Development 的实现任务、概念评估、方案选择、反馈和计分。 |
-| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentData.cs | 定义 Concept Development JSON 对应的数据结构。 |
-| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentWorkspaceView.cs | 绑定场景中的原生表格、图文审阅和专家报告模板，按 JSON 填充内容并调整行高；不判断答案或计分。 |
-| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMethodVisualViewer.cs | 保留 Step 1 方法图库；为概念工作区提供独立的架构详情和纯图片放大层，并管理弹层焦点与背景交互。 |
-| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentScopeView.cs | 在 Step 1 方法图区上方显示当前子功能及 Purpose，可展开其余功能说明；浏览方法不改变说明或展开状态。 |
-
-## 对应 Yarn
-
-`Assets/Yarn/ConceptDevelopment/ProductDesignConceptDevelopment.yarn` 包含开场、前置条件、Data 方法过渡、Concept Generation 过渡、Requirement Evaluation 过渡、提交后 Expert Evaluation 和结束节点。所有 Yarn 使用领域中性的教学表述，不出现 baggage、airport、conveyor、flight 等具体项目对象或实现，也不使用 Step 1、Step 2、Step 3 或其他 `step` 措辞；每段过渡都会先总结已完成内容，再说明接下来的活动。Requirement Evaluation 会告知玩家提交后由专家组审查证据和优先级；Expert Evaluation 则在结果揭示前说明审查已完成，并引导玩家按 Fixed、Minimum、Desired 理解三套结论。场景中的 `ConceptDevelopmentSessionCoordinator` 绑定：
-
-- `ProductDesign_ConceptDevelopment_Open`
-- `ProductDesign_ConceptDevelopment_ScoringExplanation`
-- `ProductDesign_ConceptDevelopment_DataTransition`
-- `ProductDesign_ConceptDevelopment_ConceptGenerationTransition`
-- `ProductDesign_ConceptDevelopment_RequirementTransition`
-- `ProductDesign_ConceptDevelopment_ExpertEvaluation`
-- `ProductDesign_ConceptDevelopment_Close`
-
-## 得分说明与首次触发
-
-`ProductDesign_ConceptDevelopment_ScoringExplanation` 在 Opening 后、实现方法活动显示前说明本 Lab 的 10 分结构：Implementation Methods 6 分，最终 Concept Selection 最高 4 分，Concept Generation 不独立计分。12 个子功能等分前 6 分；每个子功能第一或第二次完成获得该题全分，第三次完成获得一半，三次仍未完成为 0。最终概念依证据与需求的匹配获得 1、2 或 4 分。该 Yarn 节点继续遵守领域中性和不使用 `step` 玩家措辞的约束。
-
-`ConceptDevelopmentRoom` 直接保存本关评分 Canvas / Host 和固定内容，`ConceptDevelopmentSessionCoordinator.scoringExplanationHost` 显式绑定该场景 Host；文字与布局可在本场景独立调整。一次性播放条件、Mentor/You 同步、Next 与 Hide/Show 行为，以及 `>= 5/10` 整关通过和 `>= 50%` 分项掌握规则，统一见 [首次评分说明与会话规则](results-and-sessions.md#首次评分说明线性正式流程)。
-
-## 已审核关卡的针对性复习
-
-首次学习及未完成关卡仍走下述线性流程。已经过 Marry 审核的关卡可以通过共享 HUD 的复习目录按成绩单粒度选择 `implementation_methods`、`concept_generation` 或 `concept_selection`；第三项使用成绩单 ID `concept_selection`，不是线性 HUD 内部的 `requirement_selection`。
-
-`ConceptDevelopmentMinigameController` 实现 `IProductDesignTargetedReviewParticipant`。Implementation Methods 仍练习本项全部 12 个子功能，沿用三次尝试和 6 分规则，最后一题反馈之后返回复习目录，不进入 Concept Generation。Concept Generation 直接提供标准 Morphological Box，依次查看三套完整概念后结束，保持不独立计分。Concept Selection 直接提供标准概念、需求和性能证据，仅评估本次选择的最高 4 分；提供的前置材料不补发 Implementation Methods 分数。
-
-针对性复习由 coordinator 的 `RunTargetedReviewContent` 播放当前单位的教学 Yarn：Implementation Methods 先播放 `openingNode`，进入 Data 部分时播放 `dataImplementationNode`；Concept Generation 先播放 `conceptGenerationNode`；Concept Selection 先播放 `requirementEvaluationNode`，提交后播放 `expertEvaluationNode` 再进入专家比较。对话期间操作面板隐藏，Yarn 与语音完成后再显示。节点沿用场景 Inspector 引用，内容仍由 Yarn 与 JSON 维护。单项完成不播放宣告整关完成或要求 Marry 签字的 `closingNode`，也不重写首次正式评分说明的完成标记。
-
-复习单项只置 `IsTargetedReviewComplete`，不置正式关卡的 `IsFinished`，也不向正式统计发出 `SubmissionEvaluated`。练习期间所有 `SetConceptDevelopmentScore` 写入被拦截，结束时恢复控制器进入练习前的内存状态；正式 checkpoint、成绩、徽章和 Marry 审核由原流程独立管理。共享 `ProductDesignReviewDialogueScope` 在取消时停止当前 Yarn，并等待 presenter/TTS 清理后再开始下一单位。运行时 `AwaitTargetedReviewDialogue` 只在 coordinator 托管的复习期间启用，退出时清除；直接控制器验证仍可无 Yarn 运行。控制器在场景存在 coordinator 时不自行从 `Start()` 初始化，避免模式选择时提前刷新正式分数。
-
-验证时应分别完成三种复习入口，并确认它们在对应单项边界结束；连续两次进入 Concept Selection 时选项都可点击。检查每次练习前后正式分数、正式 session 文件和审核状态不变，并确认练习结果仅保存到针对性复习记录。Implementation Methods 应保留全对 6 分、第三次答对的单题半分及耗尽机会 0 分规则；Concept Generation 不应显示伪造的成绩。
-
-在测试槽中从目录进入一个 Step，完成后返回目录，再次进入验证按钮仍可用。中途退出后检查正式成绩、签字状态和完整学习断点，再开始另一个单位，确认上一段导师对话已经结束。
+上一关确定了系统该做什么，这一关要决定怎么做。玩家为物理、控制和数据子功能选择合适的实现方法，随后在形态矩阵里查看这些方法怎样组合成三个完整方案。最后逐项对照工程需求和性能证据，选定一个方案，并查看专家评价。
 
 ## 运行流程
 
@@ -117,23 +62,46 @@ Expert Evaluation 对话完成后，`ContinueAfterDialogue()` 才调用 `ShowFin
 
 Step 1 与 Step 3 合计满分 10 分。结束后写入 ConceptDevelopmentScore、保存结果，并提示玩家回 GameSceneProject 找 Marry 查看反馈。只有结果达到徽章阈值且 Marry 成功 sign off 后，Task Panel 才推进到 Concept Test。
 
-## 验证要点
+## 得分说明与首次触发
 
-验证开场 Yarn 明确“从上一房间的最终子功能开始”，并说明 Physical/Control 基础、Data 智能能力、完整 Concept 和 requirement evaluation 的顺序，同时全文不得出现具体项目对象、设备、性能指标或 `step` 单词。还需要验证：运行时只加载 `concept_development.json`，不请求 Level 7 或 Level 8 JSON；该文件必须恰好提供 4 个 Physical、3 个 Control、5 个 Data，共 12 个子功能，且按 Physical、Control、Data 显示。每个子功能必须选中全部可独立实现目标的方法且不含不适合方法，第一次或第二次完成得等分后的满分，第三次完成只得 50%，三次未完成为 0，且未解决时不能进入下一子功能。错误提交不得标出未选择的可行方法或显示 expert list，只能针对已选不适合方法给出具体引导，并对漏选提供不含方法名的判断方向；三颗心必须按错误次数依次变灰并同步播放一次失误音效。最后一个 Control 的 Next 必须先触发 Data Yarn，最后一个 Data 的 Next 必须先触发 Concept Generation Yarn，最后一个 Concept 的 Next 必须先触发 Requirement Yarn，Step 3 提交则必须先触发 Expert Evaluation Yarn；四段过渡都要总结或审查上一段并说明下一活动。对话期间 `ConceptDevelopmentPanel` 必须隐藏，结束后恢复到正确页面且不重复计分。分别在 Step 1、Step 2、Step 3 中途退出并重进时，必须先播放该 Step 对应的 Opening、Concept Generation 或 Requirement Evaluation 对话，不能在进入房间时直接打开游戏面板。
+`ProductDesign_ConceptDevelopment_ScoringExplanation` 在 Opening 后、实现方法活动显示前说明本 Lab 的 10 分结构：Implementation Methods 6 分，最终 Concept Selection 最高 4 分，Concept Generation 不独立计分。12 个子功能等分前 6 分；每个子功能第一或第二次完成获得该题全分，第三次完成获得一半，三次仍未完成为 0。最终概念依证据与需求的匹配获得 1、2 或 4 分。该 Yarn 节点继续遵守领域中性和不使用 `step` 玩家措辞的约束。
 
-`concept_development.json` 必须保持 `contentVersion: 4`，并恰好包含当前 12 个 `subfunctions[]`。每行包含非空且唯一的 `functionId`、非空 `functionLabel`、有效 `functionType`、按 Purpose/Inputs/Process/Outputs/Boundary 顺序组织且不含 Step 3 数值的 `context`，以及 4 个 `methods[]`；4 个方法必须恰好为 2 个 `isCorrect: true` 和 2 个 `isCorrect: false`，因此当前 UI 与校验覆盖 48 个 Step 1 选项。所有方法必须具有全局唯一 `methodId`，以及非空的 name、description、application、operationalSequence、systemIntegration、input/output、优缺点、反馈和 `isCorrect`；Physical/Control 的 `coverage.principleDomain` 与 Data 的 `coverage.dataRoles`、`coverage.industry40Concepts`、`dataImplementation` 继续按既有规则校验，但 UI 不显示这些分类标签。还需人工确认方法只使用用户选定 Level 2-5 submodule 大纲的知识深度。Step 1 每行首次显示必须对四个 `methodId` 执行 Fisher-Yates 洗牌，同题重试顺序必须稳定；状态 JSON 中非空的 `displayedMethodIds` 必须是当前该行 methods 的完整唯一排列，但不得在 Step 1 内逐题提交 checkpoint。Step 2 必须仍以规范顺序显示 12 行、每行 2 个正确方法的 Morphological Box；`Local Feedback Conveyor`、`Connected Pneumatic Roller Network`、`Balanced Hybrid Feedback System` 三个固定 Concept 的 `methodSelections[]` 均必须恰好覆盖这 12 个 functionId，且每个 methodId 必须属于对应行的正确方法。Balanced Hybrid 只在存在明确互补作用时组合多个正确方法，不堆叠错误方法或无关技术。`methodSelections[]` 只供内部验证和概念生成，不得出现在 Step 2/3 的玩家正文；Step 2 右侧正文和 Step 3 的 View architecture 详情必须按四段功能特点呈现；矩阵本身只放需求、目标与指标。Step 3 的 `evaluation` 必须包含 12 个唯一 requirements；每条都必须具有非空 name、target 和受控 priority，priority 只能为 `Fixed Requirement`、`Minimum Requirement` 或 `Desired Demand`，当前计数必须为 3/6/3。数据还必须包含唯一 expertConceptId，以及 3 个各含 12 个非空、不重复且完整覆盖同一 requirementId 集合的 concepts，即共 36 个指标；三个 Concept 的 selectionScore 必须保持 1、2、4。提交 Concept 后必须播放 Expert Evaluation，且在对话完成前不得改变 Step 3 分数或显示答案；对话完成后才可计分并显示三套 Expert/Not expert 标识及其 Fixed/Minimum/Desired/Unmet requirements/Expert conclusion 五段理由。必须核对 A、B、C 的未满足项数量分别为 6、1、0；A 的六项和 B 的一项都要显示完整 requirement 名称、priority 与 indicator 证据，C 要明确说明满足全部 12 项。Expert Evaluation 前后均不得提交 Step 3 内部 checkpoint；完整报告中的需求名称、priority 和证据不得因去重而遗漏。
+`ConceptDevelopmentRoom` 直接保存本关评分 Canvas / Host 和固定内容，`ConceptDevelopmentSessionCoordinator.scoringExplanationHost` 显式绑定该场景 Host；文字与布局可在本场景独立调整。一次性播放条件、Mentor/You 同步、Next 与 Hide/Show 行为，以及 `>= 5/10` 整关通过和 `>= 50%` 分项掌握规则，统一见 [首次评分说明与会话规则](results-and-sessions.md#首次评分说明线性正式流程)。
 
-内容验收还需逐行人工确认 12 个 `context` 已覆盖 Purpose、Inputs、Process、Outputs、Boundary、异常或安全条件和项目目标的定性贡献，同时未直接复述 Step 3 的具体参数指标；还需确认 36 个 indicators 与各自 Concept 的实际方法组合一致，并人工复核三个 `comparison` 的优先级计数、未满足项完整名称、priority 和证据。结构校验只验证 priority 词表、字段和 indicator 覆盖，不解析自然语言来判断达标，不能替代工程语义审查。恢复测试应至少包含缺少 `contentVersion`、版本 1、版本 2 和版本 3 的旧 checkpoint，它们都必须被版本 4 内容拒绝；只有版本 4 且内容合法的 Step 起点 checkpoint 才可恢复。版本 4 恢复还要分别覆盖 Step 1、Step 2、Step 3 中途退出，以及 Expert Evaluation 对话期间和 Final Summary 报告期间退出；五种情况都必须丢弃未完成 Step 的进度、回到相应 Step 起点并先播放该 Step 的引导对话，其中后两种情况都回到 Step 3 起点并重播 Requirement Evaluation。
+## 对应场景
 
-没有 Function Modeling 徽章时不得启动小游戏，Dashboard 的 Next Step 应提示先完成 Function Modeling，但 Task Panel 不会被改成 Locked；失败或尚未找 Marry 反馈时 Task Panel 仍显示 Concept Development。
+Assets/Scenes/ConceptDevelopmentRoom.unity。场景已包含实验室背景、导师、ConceptDevelopmentRoot、内容面板、选项区域和结果反馈区域。
 
-## 场景结构
+## 组件职责
 
-当前 `ConceptDevelopmentRoom.unity` 的既有实验室、导师、Coordinator、方法选择控件、评分说明和底部操作区域保留。`IntegratedConceptWorkspace` 是 `ContentScrollView` 的同级对象，内含 `MorphologyWorkspace`、`ConceptReviewWorkspace`、`RequirementComparisonWorkspace` 和 `ExpertReportWorkspace` 四个互斥活动面板；控制器通过 `workspaceView` 绑定。场景同时保存行模板、列标题模板、ScrollRect、图片、文本和按钮引用，运行时按 JSON 复制模板填行，不把项目名称、方法或指标写死在脚本中。`FixedRequirementsPanel` 保留为旧界面回退，在新工作区显示期间隐藏。
+| 脚本 | 总体功能 |
+|---|---|
+| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentSessionCoordinator.cs | 协调开场、Control-to-Data、Step 1-to-Step 2、Step 2-to-Step 3、提交后 Expert Evaluation 四类过渡；只在三个 Step 起点提交 checkpoint，恢复时先重播对应 Step 的引导对话，再显示小游戏面板。 |
+| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMinigameController.cs | 控制 Concept Development 的实现任务、概念评估、方案选择、反馈和计分。 |
+| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentData.cs | 定义 Concept Development JSON 对应的数据结构。 |
+| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentWorkspaceView.cs | 绑定场景中的原生表格、图文审阅和专家报告模板，按 JSON 填充内容并调整行高；不判断答案或计分。 |
+| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMethodVisualViewer.cs | 保留 Step 1 方法图库；为概念工作区提供独立的架构详情和纯图片放大层，并管理弹层焦点与背景交互。 |
+| Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentScopeView.cs | 在 Step 1 方法图区上方显示当前子功能及 Purpose，可展开其余功能说明；浏览方法不改变说明或展开状态。 |
 
-`ProductDesignScoringExplanationCanvas` / Host / 外壳 / Level 9 内容直接保存在场景中，不是运行时从 Resources 注入的 Prefab。`FeedbackPanel` 使用深青蓝色；新工作区和旧滚动区背景统一为深灰蓝，viewport 为透明。Level9 gameplay Canvas 使用 `sortingOrder: 40`，共享 HUD 使用 `overrideSorting` 与 `sortingOrder: 100`，评分 Canvas 使用 `120`，详情与纯图片放大层使用 `180`。`ConceptDevelopmentSessionCoordinator.expertEvaluationNode` 继续绑定 `ProductDesign_ConceptDevelopment_ExpertEvaluation`，对话、计分、检查点和尝试心形规则不变。
+## 对应脚本
 
-`ConceptDevelopmentRoom` 保存面板层级、整合工作区和纯图片弹层。在 Edit Mode 选中小游戏控制器，一起检查 `methodVisualViewer`、`scopeView` 和 `workspaceView`；这些引用将现有界面与本关数据及阶段转换连接起来。
+- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentSessionCoordinator.cs
+- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMinigameController.cs
+- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentData.cs
+- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentWorkspaceView.cs
+- Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMethodVisualViewer.cs
+
+## 对应 Yarn
+
+`Assets/Yarn/ConceptDevelopment/ProductDesignConceptDevelopment.yarn` 包含开场、前置条件、Data 方法过渡、Concept Generation 过渡、Requirement Evaluation 过渡、提交后 Expert Evaluation 和结束节点。所有 Yarn 使用领域中性的教学表述，不出现 baggage、airport、conveyor、flight 等具体项目对象或实现，也不使用 Step 1、Step 2、Step 3 或其他 `step` 措辞；每段过渡都会先总结已完成内容，再说明接下来的活动。Requirement Evaluation 会告知玩家提交后由专家组审查证据和优先级；Expert Evaluation 则在结果揭示前说明审查已完成，并引导玩家按 Fixed、Minimum、Desired 理解三套结论。场景中的 `ConceptDevelopmentSessionCoordinator` 绑定：
+
+- `ProductDesign_ConceptDevelopment_Open`
+- `ProductDesign_ConceptDevelopment_ScoringExplanation`
+- `ProductDesign_ConceptDevelopment_DataTransition`
+- `ProductDesign_ConceptDevelopment_ConceptGenerationTransition`
+- `ProductDesign_ConceptDevelopment_RequirementTransition`
+- `ProductDesign_ConceptDevelopment_ExpertEvaluation`
+- `ProductDesign_ConceptDevelopment_Close`
 
 ## 数据来源与实现方法结构
 
@@ -170,13 +138,15 @@ subfunctions[]
 
 Concept 与 Step 3 数据统一位于 `evaluation`：`requirements[]` 保存 requirementId、name、priority 和 target；`concepts[]` 保存 name、summary、description、四类 `implementations`、`methodSelections[]`、selectionScore、comparison 和 `indicators[]`；`expertConceptId` 指定专家方案。当前三个概念依次为 Concept A `Local Feedback Conveyor`、Concept B `Connected Pneumatic Roller Network` 和专家方案 Concept C `Balanced Hybrid Feedback System`。每个 `methodSelections[]` 对象保存一个 functionId 和一个或多个 methodId，不重复保存方法名称；运行时通过子功能的 `methods[]` 校验并拒绝未知、重复、不适合或放错子功能行的方法，C 仅在互补项上组合多个正确 methodId。该字段只承担内部验证和生成依据，不直接渲染到 Step 2/3。玩家看到的概念内容来自 description、summary 与四类 `implementations`，对应 Physical handling、Control and safety、Information、System integration 四段功能特点。每个 indicator 只保存 requirementId 和具体 value，不保存是否满足的预判；当前 12 条 requirements × 3 个 concepts 共 36 个 indicators，均已随新组合重写。每个 `comparison` 是依据这些证据人工维护的项目解释，提交后按 Fixed、Minimum、Desired、Unmet requirements 和 Expert conclusion 五段说明该概念为什么是或不是专家方案；A/B/C 分别明确列出 6/1/0 条未满足项。
 
-## 选择 UI 与场景样式
+Concept Development 房间训练玩家为已经确定的 12 个子功能探索具体实现方法，再比较完整概念并依据需求选择最终方案。本关运行时数据全部读取 `Assets/Resources/ProductDesign/concept_development.json`：子功能标识、名称、Physical/Control/Data 分类、项目语境、实现方法、固定概念、requirement 及其 priority、指标和专家反馈均由该文件维护，不读取 Level 7 或 Level 8 的 JSON，也不创建或读取 `function_modeling_output.json`。当前内容版本为 `contentVersion: 4`；会话检查点会同时保存该版本，恢复时若保存版本与当前 JSON 不一致则直接拒绝恢复。因此，缺少版本号以及版本 1、2 或 3 的旧 Level9 checkpoint 不会带入当前流程，玩家会从当前版本重新开始本关。可恢复的 checkpoint 只提交在 Step 1、Step 2、Step 3 的起点；未完成 Step 的实时选择、尝试、对话状态和结果页状态不会替换该 Step 的起点快照。
 
-Concept Development 的 Step 1 implementation method 选择保留多选控件。四个方法是并列替代关系，玩家必须识别全部可行方法才能通过。`ContentScrollView` 先显示共享子功能说明，再按当前子功能的稳定随机顺序显示方法图文卡片，完整方法介绍在 Enlarge & details 中查看；全无图时回退到详细方法正文。所有选项卡只显示编号和方法 `name`，不显示内部 coverage 分类。成功后的 idea tree 只显示具体方法名；错误后的深青蓝 `FeedbackPanel` 位于内容顶部，解释已选不适合方法，漏选时不提前给出答案名称。缩写在完整正文首次出现处内联展开。
+## 场景结构
 
-Step 2 的 Morphological Box 用实际 12 行图文方法表承担组合参考；每个可行方法展示缩略图和名称，点击图片只放大该图，不重复方法说明；Review concepts 用左侧架构图、右侧完整说明承担理解任务。Review 的 Enlarge diagram 只扩大图片，底部 Next 是唯一概念推进按钮。Step 3 则用全宽“需求/目标 × 三个概念”矩阵承担比较任务，列标题 View architecture 是查阅入口，底部 `ConceptChoice_1-3` 是答案选择入口，两者互不代替。答案按钮用 radio 圆点 `●` 表示单选，选中底色为可在 Inspector 调整的深青色 `selectedColor`，避免原黄底白字的低对比度。提交后的 Expert Evaluation 对话仍隐藏整个面板，对话完成后才显示一次完整专家报告及分数；报告中的架构入口不重复报告正文，并标明 Your selection / Expert answer / Not the expert answer。结果页隐藏已锁定的答案按钮，只保留 Finish。
+当前 `ConceptDevelopmentRoom.unity` 的既有实验室、导师、Coordinator、方法选择控件、评分说明和底部操作区域保留。`IntegratedConceptWorkspace` 是 `ContentScrollView` 的同级对象，内含 `MorphologyWorkspace`、`ConceptReviewWorkspace`、`RequirementComparisonWorkspace` 和 `ExpertReportWorkspace` 四个互斥活动面板；控制器通过 `workspaceView` 绑定。场景同时保存行模板、列标题模板、ScrollRect、图片、文本和按钮引用，运行时按 JSON 复制模板填行，不把项目名称、方法或指标写死在脚本中。`FixedRequirementsPanel` 保留为旧界面回退，在新工作区显示期间隐藏。
 
-`ConceptDevelopmentMinigameController` 会通过 `ProductDesignMiniGameUi` 套用与现有产品设计房间一致的深色半透明面板和蓝色 Submit / Next 操作按钮样式。既有方法区、选项卡、按钮及反馈继续使用公共可读性样式，原正文下限为 32；新工作区排除在这一统一字号提升之外，表格与架构正文使用场景模板中的字号（默认正文 28、辅助信息 24、概念标题 34），避免被运行时强制放大后挤破多列表格。可在 Inspector 调整字号、边距和列权重。`StepBar/AttemptsText` 使用公共 `AttemptsHeartDisplay`，参数与概念房间一致：3 颗 34px 心形、8px 间距、红色剩余状态、灰色失去状态和 0.55 音量的失误音效；StepText 右侧预留 280px，避免与心形重叠。Level9 gameplay Canvas 使用 `sortingOrder: 40`，HUD 使用 `overrideSorting` 与 `sortingOrder: 100`；验证时应确认 HUD 标题、步骤和实时分数始终显示在游戏面板上方。进入 ConceptDevelopmentRoom 后还要检查 Step 1 可多选、卡片顺序在同题重试期间保持一致，提交后 checkbox 实心填充状态不变，错误时心形与音效同步，Step 2/3 隐藏心形。Step 2/3 的概念正文不得出现按子功能排列的实现方法清单，只显示四段功能特点；Step 3 只能选择一个 concept。点击 Submit Concept 后 HUD 应仍只包含当前 Step 1 已得分，并在面板隐藏时播放 Expert Evaluation；对话结束后才出现 1/2/4 的 Step 3 分数和含明确未满足项的完整报告。分别在 Expert Evaluation 和报告页退出后重进，面板都必须保持隐藏直到 Requirement Evaluation 重播完毕，并从未选择 Concept 的 Step 3 初始页面开始。Submit Concept 与 Finish 等主按钮颜色一致且字号清晰。
+`ProductDesignScoringExplanationCanvas` / Host / 外壳 / Level 9 内容直接保存在场景中，不是运行时从 Resources 注入的 Prefab。`FeedbackPanel` 使用深青蓝色；新工作区和旧滚动区背景统一为深灰蓝，viewport 为透明。Level9 gameplay Canvas 使用 `sortingOrder: 40`，共享 HUD 使用 `overrideSorting` 与 `sortingOrder: 100`，评分 Canvas 使用 `120`，详情与纯图片放大层使用 `180`。`ConceptDevelopmentSessionCoordinator.expertEvaluationNode` 继续绑定 `ProductDesign_ConceptDevelopment_ExpertEvaluation`，对话、计分、检查点和尝试心形规则不变。
+
+`ConceptDevelopmentRoom` 保存面板层级、整合工作区和纯图片弹层。在 Edit Mode 选中小游戏控制器，一起检查 `methodVisualViewer`、`scopeView` 和 `workspaceView`；这些引用将现有界面与本关数据及阶段转换连接起来。
 
 ## Level 9 全关卡图文展示
 
@@ -320,3 +290,35 @@ Level 9 的方法、图示和指标比较应与 Level 2-5 实际教学内容保�
 验证全部 12 题、48 个方法在随机顺序下与选择卡的编号、名称和图片一致；逐张浏览及放大、关闭后，原有选择、心形、分数和会话 JSON 应保持不变。检查图文卡片下没有重复的纯文字正文，功能卡保留题目 context，方法详情保留完整方法说明，并沿用 JSON 术语表展开首次出现的缩写。提交反馈与正确提交后的 idea tree 保留，是否展示 idea tree 由已提交的正确选择决定，与得分系数无关；错误用尽机会不额外公开答案。检查不同宽高比图片不被拉伸，以及缺失一张图片、全部无图时的回退。进入下一子功能、Step 2/3、导师对话或结束针对性练习后，不应残留上题插图或放大层。
 
 在 Step 1 打开子功能范围卡，展开 Purpose 以外的四段，再切换方法或放大图片。范围卡应继续显示同一子功能，方法详情无需重复范围说明；折叠后应收回空间。切题后默认只显示 Purpose，进入 Step 2/3 后范围卡隐藏。
+
+## 已审核关卡的针对性复习
+
+首次学习及未完成关卡仍走下述线性流程。已经过 Marry 审核的关卡可以通过共享 HUD 的复习目录按成绩单粒度选择 `implementation_methods`、`concept_generation` 或 `concept_selection`；第三项使用成绩单 ID `concept_selection`，不是线性 HUD 内部的 `requirement_selection`。
+
+`ConceptDevelopmentMinigameController` 实现 `IProductDesignTargetedReviewParticipant`。Implementation Methods 仍练习本项全部 12 个子功能，沿用三次尝试和 6 分规则，最后一题反馈之后返回复习目录，不进入 Concept Generation。Concept Generation 直接提供标准 Morphological Box，依次查看三套完整概念后结束，保持不独立计分。Concept Selection 直接提供标准概念、需求和性能证据，仅评估本次选择的最高 4 分；提供的前置材料不补发 Implementation Methods 分数。
+
+针对性复习由 coordinator 的 `RunTargetedReviewContent` 播放当前单位的教学 Yarn：Implementation Methods 先播放 `openingNode`，进入 Data 部分时播放 `dataImplementationNode`；Concept Generation 先播放 `conceptGenerationNode`；Concept Selection 先播放 `requirementEvaluationNode`，提交后播放 `expertEvaluationNode` 再进入专家比较。对话期间操作面板隐藏，Yarn 与语音完成后再显示。节点沿用场景 Inspector 引用，内容仍由 Yarn 与 JSON 维护。单项完成不播放宣告整关完成或要求 Marry 签字的 `closingNode`，也不重写首次正式评分说明的完成标记。
+
+复习单项只置 `IsTargetedReviewComplete`，不置正式关卡的 `IsFinished`，也不向正式统计发出 `SubmissionEvaluated`。练习期间所有 `SetConceptDevelopmentScore` 写入被拦截，结束时恢复控制器进入练习前的内存状态；正式 checkpoint、成绩、徽章和 Marry 审核由原流程独立管理。共享 `ProductDesignReviewDialogueScope` 在取消时停止当前 Yarn，并等待 presenter/TTS 清理后再开始下一单位。运行时 `AwaitTargetedReviewDialogue` 只在 coordinator 托管的复习期间启用，退出时清除；直接控制器验证仍可无 Yarn 运行。控制器在场景存在 coordinator 时不自行从 `Start()` 初始化，避免模式选择时提前刷新正式分数。
+
+验证时应分别完成三种复习入口，并确认它们在对应单项边界结束；连续两次进入 Concept Selection 时选项都可点击。检查每次练习前后正式分数、正式 session 文件和审核状态不变，并确认练习结果仅保存到针对性复习记录。Implementation Methods 应保留全对 6 分、第三次答对的单题半分及耗尽机会 0 分规则；Concept Generation 不应显示伪造的成绩。
+
+在测试槽中从目录进入一个 Step，完成后返回目录，再次进入验证按钮仍可用。中途退出后检查正式成绩、签字状态和完整学习断点，再开始另一个单位，确认上一段导师对话已经结束。
+
+## 选择 UI 与场景样式
+
+Concept Development 的 Step 1 implementation method 选择保留多选控件。四个方法是并列替代关系，玩家必须识别全部可行方法才能通过。`ContentScrollView` 先显示共享子功能说明，再按当前子功能的稳定随机顺序显示方法图文卡片，完整方法介绍在 Enlarge & details 中查看；全无图时回退到详细方法正文。所有选项卡只显示编号和方法 `name`，不显示内部 coverage 分类。成功后的 idea tree 只显示具体方法名；错误后的深青蓝 `FeedbackPanel` 位于内容顶部，解释已选不适合方法，漏选时不提前给出答案名称。缩写在完整正文首次出现处内联展开。
+
+Step 2 的 Morphological Box 用实际 12 行图文方法表承担组合参考；每个可行方法展示缩略图和名称，点击图片只放大该图，不重复方法说明；Review concepts 用左侧架构图、右侧完整说明承担理解任务。Review 的 Enlarge diagram 只扩大图片，底部 Next 是唯一概念推进按钮。Step 3 则用全宽“需求/目标 × 三个概念”矩阵承担比较任务，列标题 View architecture 是查阅入口，底部 `ConceptChoice_1-3` 是答案选择入口，两者互不代替。答案按钮用 radio 圆点 `●` 表示单选，选中底色为可在 Inspector 调整的深青色 `selectedColor`，避免原黄底白字的低对比度。提交后的 Expert Evaluation 对话仍隐藏整个面板，对话完成后才显示一次完整专家报告及分数；报告中的架构入口不重复报告正文，并标明 Your selection / Expert answer / Not the expert answer。结果页隐藏已锁定的答案按钮，只保留 Finish。
+
+`ConceptDevelopmentMinigameController` 会通过 `ProductDesignMiniGameUi` 套用与现有产品设计房间一致的深色半透明面板和蓝色 Submit / Next 操作按钮样式。既有方法区、选项卡、按钮及反馈继续使用公共可读性样式，原正文下限为 32；新工作区排除在这一统一字号提升之外，表格与架构正文使用场景模板中的字号（默认正文 28、辅助信息 24、概念标题 34），避免被运行时强制放大后挤破多列表格。可在 Inspector 调整字号、边距和列权重。`StepBar/AttemptsText` 使用公共 `AttemptsHeartDisplay`，参数与概念房间一致：3 颗 34px 心形、8px 间距、红色剩余状态、灰色失去状态和 0.55 音量的失误音效；StepText 右侧预留 280px，避免与心形重叠。Level9 gameplay Canvas 使用 `sortingOrder: 40`，HUD 使用 `overrideSorting` 与 `sortingOrder: 100`；验证时应确认 HUD 标题、步骤和实时分数始终显示在游戏面板上方。进入 ConceptDevelopmentRoom 后还要检查 Step 1 可多选、卡片顺序在同题重试期间保持一致，提交后 checkbox 实心填充状态不变，错误时心形与音效同步，Step 2/3 隐藏心形。Step 2/3 的概念正文不得出现按子功能排列的实现方法清单，只显示四段功能特点；Step 3 只能选择一个 concept。点击 Submit Concept 后 HUD 应仍只包含当前 Step 1 已得分，并在面板隐藏时播放 Expert Evaluation；对话结束后才出现 1/2/4 的 Step 3 分数和含明确未满足项的完整报告。分别在 Expert Evaluation 和报告页退出后重进，面板都必须保持隐藏直到 Requirement Evaluation 重播完毕，并从未选择 Concept 的 Step 3 初始页面开始。Submit Concept 与 Finish 等主按钮颜色一致且字号清晰。
+
+## 验证要点
+
+验证开场 Yarn 明确“从上一房间的最终子功能开始”，并说明 Physical/Control 基础、Data 智能能力、完整 Concept 和 requirement evaluation 的顺序，同时全文不得出现具体项目对象、设备、性能指标或 `step` 单词。还需要验证：运行时只加载 `concept_development.json`，不请求 Level 7 或 Level 8 JSON；该文件必须恰好提供 4 个 Physical、3 个 Control、5 个 Data，共 12 个子功能，且按 Physical、Control、Data 显示。每个子功能必须选中全部可独立实现目标的方法且不含不适合方法，第一次或第二次完成得等分后的满分，第三次完成只得 50%，三次未完成为 0，且未解决时不能进入下一子功能。错误提交不得标出未选择的可行方法或显示 expert list，只能针对已选不适合方法给出具体引导，并对漏选提供不含方法名的判断方向；三颗心必须按错误次数依次变灰并同步播放一次失误音效。最后一个 Control 的 Next 必须先触发 Data Yarn，最后一个 Data 的 Next 必须先触发 Concept Generation Yarn，最后一个 Concept 的 Next 必须先触发 Requirement Yarn，Step 3 提交则必须先触发 Expert Evaluation Yarn；四段过渡都要总结或审查上一段并说明下一活动。对话期间 `ConceptDevelopmentPanel` 必须隐藏，结束后恢复到正确页面且不重复计分。分别在 Step 1、Step 2、Step 3 中途退出并重进时，必须先播放该 Step 对应的 Opening、Concept Generation 或 Requirement Evaluation 对话，不能在进入房间时直接打开游戏面板。
+
+`concept_development.json` 必须保持 `contentVersion: 4`，并恰好包含当前 12 个 `subfunctions[]`。每行包含非空且唯一的 `functionId`、非空 `functionLabel`、有效 `functionType`、按 Purpose/Inputs/Process/Outputs/Boundary 顺序组织且不含 Step 3 数值的 `context`，以及 4 个 `methods[]`；4 个方法必须恰好为 2 个 `isCorrect: true` 和 2 个 `isCorrect: false`，因此当前 UI 与校验覆盖 48 个 Step 1 选项。所有方法必须具有全局唯一 `methodId`，以及非空的 name、description、application、operationalSequence、systemIntegration、input/output、优缺点、反馈和 `isCorrect`；Physical/Control 的 `coverage.principleDomain` 与 Data 的 `coverage.dataRoles`、`coverage.industry40Concepts`、`dataImplementation` 继续按既有规则校验，但 UI 不显示这些分类标签。还需人工确认方法只使用用户选定 Level 2-5 submodule 大纲的知识深度。Step 1 每行首次显示必须对四个 `methodId` 执行 Fisher-Yates 洗牌，同题重试顺序必须稳定；状态 JSON 中非空的 `displayedMethodIds` 必须是当前该行 methods 的完整唯一排列，但不得在 Step 1 内逐题提交 checkpoint。Step 2 必须仍以规范顺序显示 12 行、每行 2 个正确方法的 Morphological Box；`Local Feedback Conveyor`、`Connected Pneumatic Roller Network`、`Balanced Hybrid Feedback System` 三个固定 Concept 的 `methodSelections[]` 均必须恰好覆盖这 12 个 functionId，且每个 methodId 必须属于对应行的正确方法。Balanced Hybrid 只在存在明确互补作用时组合多个正确方法，不堆叠错误方法或无关技术。`methodSelections[]` 只供内部验证和概念生成，不得出现在 Step 2/3 的玩家正文；Step 2 右侧正文和 Step 3 的 View architecture 详情必须按四段功能特点呈现；矩阵本身只放需求、目标与指标。Step 3 的 `evaluation` 必须包含 12 个唯一 requirements；每条都必须具有非空 name、target 和受控 priority，priority 只能为 `Fixed Requirement`、`Minimum Requirement` 或 `Desired Demand`，当前计数必须为 3/6/3。数据还必须包含唯一 expertConceptId，以及 3 个各含 12 个非空、不重复且完整覆盖同一 requirementId 集合的 concepts，即共 36 个指标；三个 Concept 的 selectionScore 必须保持 1、2、4。提交 Concept 后必须播放 Expert Evaluation，且在对话完成前不得改变 Step 3 分数或显示答案；对话完成后才可计分并显示三套 Expert/Not expert 标识及其 Fixed/Minimum/Desired/Unmet requirements/Expert conclusion 五段理由。必须核对 A、B、C 的未满足项数量分别为 6、1、0；A 的六项和 B 的一项都要显示完整 requirement 名称、priority 与 indicator 证据，C 要明确说明满足全部 12 项。Expert Evaluation 前后均不得提交 Step 3 内部 checkpoint；完整报告中的需求名称、priority 和证据不得因去重而遗漏。
+
+内容验收还需逐行人工确认 12 个 `context` 已覆盖 Purpose、Inputs、Process、Outputs、Boundary、异常或安全条件和项目目标的定性贡献，同时未直接复述 Step 3 的具体参数指标；还需确认 36 个 indicators 与各自 Concept 的实际方法组合一致，并人工复核三个 `comparison` 的优先级计数、未满足项完整名称、priority 和证据。结构校验只验证 priority 词表、字段和 indicator 覆盖，不解析自然语言来判断达标，不能替代工程语义审查。恢复测试应至少包含缺少 `contentVersion`、版本 1、版本 2 和版本 3 的旧 checkpoint，它们都必须被版本 4 内容拒绝；只有版本 4 且内容合法的 Step 起点 checkpoint 才可恢复。版本 4 恢复还要分别覆盖 Step 1、Step 2、Step 3 中途退出，以及 Expert Evaluation 对话期间和 Final Summary 报告期间退出；五种情况都必须丢弃未完成 Step 的进度、回到相应 Step 起点并先播放该 Step 的引导对话，其中后两种情况都回到 Step 3 起点并重播 Requirement Evaluation。
+
+没有 Function Modeling 徽章时不得启动小游戏，Dashboard 的 Next Step 应提示先完成 Function Modeling，但 Task Panel 不会被改成 Locked；失败或尚未找 Marry 反馈时 Task Panel 仍显示 Concept Development。

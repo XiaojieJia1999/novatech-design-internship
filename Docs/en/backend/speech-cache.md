@@ -2,11 +2,11 @@
 
 [中文](../../zh/backend/speech-cache.md) · **English**
 
-[Hosted service: endpoints and deployment](README.md)
+When a player first enters a lab with cloud speech enabled, the mentor's opening line can play from an existing server recording. The spoken text and voice configuration must match. A maintainer can prepare recordings after a dialogue edit or before releasing a new lesson so students are less likely to wait for synthesis on their first visit. The WAV files stay on the server and do not change the game download size.
 
-## Purpose and module boundaries
+## Which recordings can be prepared in advance
 
-`Tools/CloudTts/` exports actual spoken text from saved Unity scenes, compiled Yarn, and finite domain data, then pregenerates missing WAV files through the existing server `/tts`. The game's first identical request can hit the server cache. This does not increase the game installation size or generate Kokoro resources.
+`Tools/CloudTts/` extracts spoken text from saved Unity scenes, compiled Yarn, and the finite question data. It sends lines that need recordings to `/tts` on the server. [Service addresses and deployment](README.md)
 
 Cloud voice configuration is governed by the deployed [voice_profiles.json](../../../Tools/TTSBackendPython/voice_profiles.json). Tools reuse the actual backend's profiles, styles, and cache keys rather than maintaining another role mapping. Roles that share a voice remain distinct through their complete keys.
 

@@ -8,6 +8,16 @@
 
 完整学习结果、进行中会话、针对性复习和证书领取各自保存，不能用一类记录替代另一类。界面展示与玩法流程见 [概念训练房间](../learning/concept-labs/room-runtime.md)、[产品设计数据流程](../learning/product-design/results-and-sessions.md) 和 [徽章与积分](progression/badges-and-scores.md)。
 
+## 主菜单、多槽和删除
+
+Continue 按 `savedAtUtc` 选择最近槽；无存档时 Continue / Load Game 不可交互。New Game 先提交旧槽待保存历史，再创建新槽、建立空历史、清理全局头像选择并请求下一次进入 GameScene 时选择角色和姓名。
+
+Load Game 使用 `LoadGamePanel/Dialog/LoadGameRuntimeList` 分页显示，每页最多四张卡片。卡片显示姓名、Day、徽章、总分、任务、场景与保存时间，点击主体读档。删除按钮从场景模板 `LoadGameSlotDeleteButtonTemplate` 复制；确认面板 `LoadGamePanel/DeleteSaveConfirmPanel` 显示存档和玩家姓名，Cancel 不修改文件。
+
+确认删除移除该槽整个目录，包含全部结果、会话和历史。路径检查拒绝 Saves 根目录之外的删除；删除 active slot 后选择剩余最新槽，没有槽时清空选择并禁用入口。删除非 active slot 不改变当前选择。
+
+在 `MainMenu` 的 `Canvas/LoadGamePanel` 下编辑存档列表、卡片模板和删除确认面板，在 `MainMenuSaveSlotController` 上核对相应引用。列表为空时，依次检查 `SavesRootPath`、槽元数据以及 `LoadGamePanel/Dialog` 父节点的活动状态。
+
 ## 模块分工
 
 | 脚本 | 职责 |
@@ -41,16 +51,6 @@
 | `module_certificate_claims.json` | 四模块证书首次领取时间；不表示学习通过或 PDF 已导出。 |
 
 题库覆盖、图片导出和训练配置覆盖仍使用全局持久化位置，不随槽切换。没有槽且存在旧全局进度文件时，`SaveSlotManager` 创建 `Legacy Save` 并复制支持的结果文件，保留旧来源。
-
-## 主菜单、多槽和删除
-
-Continue 按 `savedAtUtc` 选择最近槽；无存档时 Continue / Load Game 不可交互。New Game 先提交旧槽待保存历史，再创建新槽、建立空历史、清理全局头像选择并请求下一次进入 GameScene 时选择角色和姓名。
-
-Load Game 使用 `LoadGamePanel/Dialog/LoadGameRuntimeList` 分页显示，每页最多四张卡片。卡片显示姓名、Day、徽章、总分、任务、场景与保存时间，点击主体读档。删除按钮从场景模板 `LoadGameSlotDeleteButtonTemplate` 复制；确认面板 `LoadGamePanel/DeleteSaveConfirmPanel` 显示存档和玩家姓名，Cancel 不修改文件。
-
-确认删除移除该槽整个目录，包含全部结果、会话和历史。路径检查拒绝 Saves 根目录之外的删除；删除 active slot 后选择剩余最新槽，没有槽时清空选择并禁用入口。删除非 active slot 不改变当前选择。
-
-在 `MainMenu` 的 `Canvas/LoadGamePanel` 下编辑存档列表、卡片模板和删除确认面板，在 `MainMenuSaveSlotController` 上核对相应引用。列表为空时，依次检查 `SavesRootPath`、槽元数据以及 `LoadGamePanel/Dialog` 父节点的活动状态。
 
 ## 显式读档与启动屏障
 

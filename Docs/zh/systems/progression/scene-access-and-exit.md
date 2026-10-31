@@ -2,17 +2,7 @@
 
 **中文** · [English](../../../en/systems/progression/scene-access-and-exit.md)
 
-## 组件职责
-
-| 文件 | 用途 |
-|---|---|
-| `Assets/Scripts/SceneControl/SceneControl.cs` | Player 进入触发器后切场景，可选入口徽章检查。 |
-| `Assets/Scripts/SceneControl/LoadSceneOnClick.cs` | UI 按钮加载 Inspector 指定场景。 |
-| `Assets/Scripts/SceneControl/OpenWebPageOnClick.cs` | 在浏览器打开 HTTP/HTTPS 地址，保留当前游戏场景。 |
-| `Assets/Scripts/SceneControl/Escape.cs` | ESC 输入优先级、退出确认及单次场景返回；同文件的 `TrainingRoomExitGuidance` 保存退出后的指引。 |
-| `Assets/Scripts/SceneControl/TrainingRoomExitConfirmDialog.cs` | 原生场景弹窗、暂停、确认/取消和防重复回调。 |
-| `Assets/Scripts/SceneControl/MainMenuExitController.cs` | 主菜单退出应用确认，与训练房间返回分开。 |
-| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | 统一签字资格查询。 |
+玩家从大厅走向房间入口时，游戏先检查该入口要求的徽章。缺少签字时，玩家留在原场景，Dashboard 的 Next Step 提示要先完成哪一步。进入培训房间后，按 Esc 可以离开；本轮任务尚未完成时，游戏先让玩家选择 STAY 或 LEAVE。
 
 ## 场景入口门禁
 
@@ -52,6 +42,18 @@ ESC 依次交给对话历史、RESET 确认、当前退出确认和统一暂停�
 十关各配置一个 `Assets/Prefab/UI/TrainingRoomExitConfirmDialog.prefab` 实例。`ExitConfirmCanvas` 默认未激活，运行时初始化也隐藏；编辑文案可临时启用，保存前恢复。`Dialog/PromptText`、`ConfirmButton/Text`、`CancelButton/Text` 是可编辑 TMP，单关改动作为 Prefab override 保留，统一样式修改共享 Prefab。
 
 弹窗使用 Screen Space Overlay、1920×1080 Scale With Screen Size 和 sorting order 32767。HRDepartment 不属于这十关配置，保留自身 ESC 行为。
+
+## 组件职责
+
+| 文件 | 用途 |
+|---|---|
+| `Assets/Scripts/SceneControl/SceneControl.cs` | Player 进入触发器后切场景，可选入口徽章检查。 |
+| `Assets/Scripts/SceneControl/LoadSceneOnClick.cs` | UI 按钮加载 Inspector 指定场景。 |
+| `Assets/Scripts/SceneControl/OpenWebPageOnClick.cs` | 在浏览器打开 HTTP/HTTPS 地址，保留当前游戏场景。 |
+| `Assets/Scripts/SceneControl/Escape.cs` | ESC 输入优先级、退出确认及单次场景返回；同文件的 `TrainingRoomExitGuidance` 保存退出后的指引。 |
+| `Assets/Scripts/SceneControl/TrainingRoomExitConfirmDialog.cs` | 原生场景弹窗、暂停、确认/取消和防重复回调。 |
+| `Assets/Scripts/SceneControl/MainMenuExitController.cs` | 主菜单退出应用确认，与训练房间返回分开。 |
+| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | 统一签字资格查询。 |
 
 ## 场景绑定与验证
 

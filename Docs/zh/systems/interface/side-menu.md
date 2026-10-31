@@ -2,22 +2,7 @@
 
 **中文** · [English](../../../en/systems/interface/side-menu.md)
 
-## 功能与场景结构
-
-`Assets/Scenes/GameScene.unity` 的侧边菜单收纳 Dashboard、设置、Dialogue History、退出和测试用 Admin 按钮。`CollapsibleSideMenu` 控制按钮组与背景展开／收起，`SideMenuToggle` 切换状态和图标。大厅另有动态实习日历，与 Dashboard 读取相同进度。
-
-场景使用 `SideButtonBackdrop`、`SideMenuToggle` 和既有侧边按钮。`GameManager/Canvas` 下包含 SuperAdminPanel 和 `InternshipCalendarWidget`，其引用和布局可在 Inspector 调整。
-
-## 组件协作
-
-| 组件 | 职责 |
-|---|---|
-| `Assets/Scripts/UI/Navigation/CollapsibleSideMenu.cs` | `Toggle()` 切换状态，`SetOpen(bool)` 供指引等调用方显式展开或收起。 |
-| `Assets/Scripts/Core/Game/GameManager.cs` | 维护 Dashboard 的主线任务、Next Step、分数、徽章和日历文本。 |
-| `Assets/Scripts/UI/Dashboard/DashboardGuideController.cs` | 引导玩家实际打开侧栏与 Dashboard，介绍分数、概念掌握、任务、设置和历史。 |
-| `Assets/Scripts/UI/Admin/SuperAdminBadgePanel.cs` | 生成待审核的测试成绩，提供单关 Set 和勾选后的 Apply。 |
-| `TrainingRoomExitGuidance`（定义在 `Assets/Scripts/SceneControl/Escape.cs`） | 保存进房前主线并在退出时排队恢复正确 Next Step，防止自动读档覆盖退出指引。 |
-| `Assets/Scripts/SceneControl/Escape.cs` / `TrainingRoomExitConfirmDialog.cs` | 房间 ESC、退出确认和底层输入冻结；布局与门禁见 [场景控制配置](../progression/scene-access-and-exit.md)。 |
+在办公大厅展开侧边菜单，打开 **Dashboard**，可以看到当前任务、成绩、徽章和下一步应去哪里。同一菜单也能调整声音、回看对话。返回大厅后，如果本轮练习仍待审核，Next Step 会提示玩家去找 Marry。
 
 ## Dashboard 与退出指引
 
@@ -41,6 +26,23 @@ Task Panel 只显示七个大任务：Intro Quiz、Concept Understanding、Proje
 Dashboard 引导依次介绍玩家资料、总分、能力分数、ConceptMasteryPanel、Next Step、Progress、Task Panel、Learning Details 和徽章，再关闭 Dashboard 介绍 Setting 与 Dialogue History。概念掌握步骤结束后关闭详情面板。
 
 历史系统独立于菜单持续记录台词和实际选项。Continue／Load 读取所选槽，新游戏为新槽建立空历史并保留旧槽；关闭历史保留行对象池与阅读位置。数据格式、分页、输入屏蔽和指引 Done 后的推进保护统一见 [对话历史系统](../dialogue/history.md)。
+
+## 功能与场景结构
+
+`Assets/Scenes/GameScene.unity` 的侧边菜单收纳 Dashboard、设置、Dialogue History、退出和测试用 Admin 按钮。`CollapsibleSideMenu` 控制按钮组与背景展开／收起，`SideMenuToggle` 切换状态和图标。大厅另有动态实习日历，与 Dashboard 读取相同进度。
+
+场景使用 `SideButtonBackdrop`、`SideMenuToggle` 和既有侧边按钮。`GameManager/Canvas` 下包含 SuperAdminPanel 和 `InternshipCalendarWidget`，其引用和布局可在 Inspector 调整。
+
+## 组件协作
+
+| 组件 | 职责 |
+|---|---|
+| `Assets/Scripts/UI/Navigation/CollapsibleSideMenu.cs` | `Toggle()` 切换状态，`SetOpen(bool)` 供指引等调用方显式展开或收起。 |
+| `Assets/Scripts/Core/Game/GameManager.cs` | 维护 Dashboard 的主线任务、Next Step、分数、徽章和日历文本。 |
+| `Assets/Scripts/UI/Dashboard/DashboardGuideController.cs` | 引导玩家实际打开侧栏与 Dashboard，介绍分数、概念掌握、任务、设置和历史。 |
+| `Assets/Scripts/UI/Admin/SuperAdminBadgePanel.cs` | 生成待审核的测试成绩，提供单关 Set 和勾选后的 Apply。 |
+| `TrainingRoomExitGuidance`（定义在 `Assets/Scripts/SceneControl/Escape.cs`） | 保存进房前主线并在退出时排队恢复正确 Next Step，防止自动读档覆盖退出指引。 |
+| `Assets/Scripts/SceneControl/Escape.cs` / `TrainingRoomExitConfirmDialog.cs` | 房间 ESC、退出确认和底层输入冻结；布局与门禁见 [场景控制配置](../progression/scene-access-and-exit.md)。 |
 
 ## Admin 测试入口
 

@@ -6,34 +6,7 @@
 
 ## 功能说明
 
-本文说明产品设计 Level 6-10 的本地结果保存、Marry 签字审核、读档恢复和前置条件 fallback 流程。Level 6-10 的题目/任务数据仍来自 `Assets/Resources/ProductDesign/*.json`，玩家完成后的成绩和签字状态统一保存到当前存档槽的 `product_design_results.json`。
-
-## 保存位置
-
-运行时保存路径由 `SaveSlotManager.GetActiveSlotFilePath(ProductDesignResultsPersistence.DefaultFileName)` 生成：
-
-`Application.persistentDataPath/Saves/{slotId}/product_design_results.json`
-
-其中 `{slotId}` 是当前 active save slot。`SaveSlotManager.EnsureActiveSlot()` 会在没有 active slot 时选择最近存档、迁移旧进度文件，或创建新的 Autosave 槽。不要把该文件与 `Assets/Resources/ProductDesign/*.json` 混用：Resources 下的 JSON 是关卡内容数据，`Saves/{slotId}/product_design_results.json` 是玩家结果数据。
-
-## 组件职责与数据流
-
-| 文件 | 作用 |
-|---|---|
-| `Assets/Scripts/Training/ProductDesign/Results/ProductDesignResultsPersistence.cs` | Level 6-10 结果结构、读写、签字判断、GameManager 恢复入口。 |
-| `Assets/Scripts/Training/ProductDesign/Results/ProductDesignResultTrigger.cs` | 玩家回到 GameSceneProject 找 Marry 时读取最新结果、标记 Marry 已审核，并写入 Yarn 变量。 |
-| `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn` | Marry 根据结果变量决定签字、要求重做、推进下一天或引导去 HR。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionSessionCoordinator.cs` | Level 6 完成后创建并保存 Project Introduction 结果。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs` | Level 7 完成后创建并保存 Requirement Generation 结果。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingSessionCoordinator.cs` | Level 8 完成后创建并保存 Function Modeling 结果。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentSessionCoordinator.cs` | Level 9 完成后创建并保存 Concept Development 结果。 |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestSessionCoordinator.cs` | Level 10 完成后创建并保存 Concept Test 结果。 |
-| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | Badge 6-10 前置条件缺失时，从当前 slot 的本地签字结果 fallback。 |
-| `Assets/Scripts/SaveSystem/GameSaveService.cs` | 保存/读档时把 `product_design_results.json` 套回 GameManager。 |
-| `Assets/Scenes/ProjectIntroductionRoom.unity`、`ConferenceRoom.unity`、`FunctionModelingRoom.unity`、`ConceptDevelopmentRoom.unity`、`ConceptTestRoom.unity` | 各自直接保存一套 `ProductDesignScoringExplanationCanvas`、Host、外壳、按钮和本关固定评分内容；五关互不共享 Prefab。 |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationHost.cs` | 控制场景内评分面板、人物区、`Next` 与独立的 `Hide/Show`，并校验当前场景 Host 所属的 `levelId`。 |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringDialoguePresenter.cs` | 监听评分 Yarn 台词，更新当前说话人、正文和头像，并提供产品设计专属的显示/隐藏命令。 |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationPresenter.cs` | 将 Coordinator 显式绑定的场景 Host 接入当前 `DialogueRunner`，同时保留 Runner 原有 presenter。 |
+一关结束时，玩家先看到本次结果，再回项目大厅找 Marry。首次达到通过线并取得签字后才解锁下一关；最后一关签字后前往 HR。重玩或针对薄弱步骤复习时，项目报告仍区分最近一次完整学习、历史最佳成绩和复习状态。中途退出后能否接着玩取决于最近一次已保存的检查点。
 
 ## Level 与 Badge 映射
 
@@ -46,6 +19,56 @@
 | 10 | 10 | `concept_test` | Concept Test | `ConceptTestRoom` | 无下一产品设计关卡；Marry 最终 technical sign-off 后引导去 HR |
 
 Level 6-10 统一使用 `ProductDesignResultsPersistence.BadgeThreshold = 5f` 和包含式 `score >= 5` 判定本次尝试达到签字线；五关满分均为 10 分，因此恰好 `5.0/10` 也通过。所有产品设计关卡都通过 `ProductDesignResultsPersistence.MeetsBadgeThreshold(levelId, score)` 使用这条统一规则，不再为 Level 8 保留例外。总结反馈同样按统一边界生成：`score < 5` 为未通过反馈，`5 <= score < 8.5` 为 Good，`score >= 8.5` 为 Excellent。
+
+## Marry 审核与签字流程
+
+1. 玩家进入 `ProductDesignResultTrigger` 后，触发 Yarn 节点 `ProductDesign_Result`。
+2. Yarn 开头执行 `<<LoadLatestProductDesignResult>>`，该命令由 `ProductDesignResultTrigger.LoadLatestResultIntoDialogue()` 注册。
+3. Trigger 读取 `product_design_results.json`，取 `snapshot.GetLatestResult()` 作为本次报告。
+4. 在标记审核前，Trigger 会先计算：
+   - `currentAttemptSignedOff = IsCurrentAttemptBadgeUnlocked(result)`
+   - `previouslySignedOff = IsBadgeUnlocked(result)`
+5. Trigger 调用 `ProductDesignResultsPersistence.MarkLatestResultReviewed(...)`。该函数把最新结果的 `marryReviewed` 写为 `true`；如果本次尝试达到对应 Level 的签字线，同时写 `signedOffEver = true`。
+6. 审核后立即 `ApplySnapshotToGameManager(snapshot)` 并保存主存档。GameManager 会恢复分数、完成任务状态，并在结果已签字时点亮对应 Badge 6-10。
+7. Trigger 把 Level、分数、反馈、是否已签字、是否新签字、下一阶段等变量写入 Yarn。
+8. `ProductDesignResult.yarn` 根据变量分支：
+   - 没有结果：提示先完成一个产品设计房间。
+   - 已经签字过：作为 revision/review 处理，不推进日期。
+   - 本次达到签字线且是首次签字：Marry 签字；Level 6-9 调用 `EndInternshipDay project_continue` 进入下一天，Level 10 引导去 HR。
+   - 本次未达到签字线：提示回对应房间重做，不解锁下一阶段。
+
+已签字 Level 重玩后，Marry 会说明成绩单主体更新为最近一次完整学习及其弱项，历史最高分单独显示，正式总分继续采用历史最佳。即使本次低于过线标准，也保留原签字及最佳正式分数，并提示可复习弱项或重新完整学习；这一轮较低成绩仍如实显示在成绩单主体。
+
+## Product Design Project Report
+
+`GameSceneProject/NovaTechProjectPracticeArt/AnimatedDisplays/ProjectStatusDisplay` 同时作为项目报告终端。玩家与该屏幕的 trigger 碰撞后播放 `ProductDesign_ProjectReportTerminal`：没有 Level 6-10 结果时提示暂无报告；已有结果时显示已记录阶段数、Marry 技术签字数和 Official approval in progress / Officially approved 状态，玩家可以选择打开报告或离开。该入口是可选交互，不修改 Dashboard Next Step，也不请求 blink。
+
+对应实现文件：
+
+| 文件 | 作用 |
+|---|---|
+| `Assets/Scripts/Training/ProductDesign/Results/ProductDesignProjectReportController.cs` | 读取当前 slot 的 `product_design_results.json`，按 Level 6-10 顺序生成报告，并负责关闭和展开滚动区 PDF 导出。 |
+| `Assets/Scripts/Training/ProductDesign/Results/ProductDesignProjectReportTrigger.cs` | 处理 ProjectStatusDisplay 碰撞、写入 Yarn 变量，并在玩家选择打开后于对话结束时显示报告；不注册自定义 Yarn Command。 |
+| `Assets/Yarn/ProductDesignResult/ProductDesignProjectReport.yarn` | 项目报告终端选择对话。 |
+| `Assets/Scenes/GameSceneProject.unity` | 保存终端触发器和可编辑报告面板。修改报告控件时在本场景检查两处引用。 |
+
+报告章节标题只显示产品设计阶段名称：`Project Introduction`、`Requirement Generation`、`Function Modeling`、`Concept Development`、`Concept Test`，不显示 `Level 6`、`Level 7` 等游戏关卡编号。页首 `Latest total` 合计各关最近完整学习分数；摘要中的 `Official total (best)` 单独列出历史最佳正式合计。每关依次显示 `Latest full learning`、`Historical best`、最近完整学习的 `Recorded` 时间、有效反馈和一份 Step 列表。最近得分、分项、反馈与时间都来自同一 `latestAttempt*` 快照；得分较低也会替换成绩单主体及红色弱项，而正式 JSON 中的最佳分数、最佳完整快照、签字和 GameManager 正式总分保持原规则。成绩单展示只读，不修改或迁移玩家存档。
+
+最新一轮的 `Passed this full learning` / `Revision required for this full learning` 与最佳分数旁的 `Technical sign-off retained` 分开显示；未审核的新一轮标记 `pending Marry review`，不能用历史签字伪装为本轮已通过。报告顶端使用 `OFFICIAL: APPROVED` / `OFFICIAL: IN PROGRESS` 明确标注正式审批来源，公章仍代表保留的技术签字身份，不表示最近一轮全部通过。旧记录没有 `hasLatestAttempt` 时以现有唯一完整记录显示；已经标记有 latest attempt 时，缺少最新 Step 或反馈明确显示 `Unavailable for this full learning`，缺少最新时间显示 `Not recorded`，不得用最佳轮次补齐。缺少评分满分也显示 `Unavailable`，不生成虚假的 `0 / 0`。
+
+Step 列表按针对性复习使用的 16 项教学顺序排列，同一稳定 `stepId` 只显示一次；无 ID 的旧扩展项按标题合并，未知扩展项保留在已知教学顺序后。重复项沿用复习基准读取的第一条评分，合并其中不重复的具体说明，不改原始数据。`outcome` 仅为 `Mastered`、`Needs review`、`Completed [同一标题]` 等重复状态时不另起一行，避免每项先显示状态又重复相同状态。含有实际任务说明、建议或具体反馈的文字仍展示；总评若只是 `Review: [已标红的 Step 名称]` 列表也不再重复打印，但含有具体指导的总评保留。五个小游戏原有 `BuildProjectReportStepResults` 已各自按正确粒度生成 Step，无需删除教学 Step 或重建场景 UI。
+
+报告另外只读 `training_review.json`：每个已记录关卡读取一次本关练习记录，使用共享 `TrainingReviewReportAnnotations` 判断原计分弱项是否在当前完整学习基准下完成了最近一次达标复习。符合条件时，同一 Step 原来的分数和红色 `REVIEW REQUIRED` 保留，旁边追加紫色 `REVIEW PASS`，表示完整学习时是弱项、之后已复习通过。完整学习本就达到一半的 Step，以及未计分项，即使手动练习也不加这个标记；最近一次练习再降到一半以下、或者完成了新一轮完整学习，旧紫色标记失效。原弱项计数、最新完整学习分数、历史最高分、正式总分和签字状态都不变。滚动区顶部说明两种颜色的来源，不增加固定摘要区的行数；PDF 使用同一份报告内容。
+
+场景中的可编辑 UI 路径为 `Dialogue System/Canvas/ProductDesignProjectReportPanel`。报告面板在 Scene 编辑状态保持可见，运行时由 controller 的 `Awake` 隐藏；可直接调整 Card、Header、Summary、ScrollView、Seal 和两个按钮。最终五关全部签字时才在运行时显示 NovaTech technical approval seal。`Save PDF` 复用 `ScreenshotPdfExporter.SaveRectTransformWithExpandedScrollAsPdf`，由玩家选择保存位置，导出时展开全部 Level 内容并隐藏 Close / Save PDF 按钮。
+
+Card 下的 `ProductDesignProjectReportProjectTitle` 由 `ProductDesignProjectReportController.FillReport` 调用 `ResolveProjectTitle` 填入。名称来自 `Assets/Resources/ProductDesign/project_introduction.json` 的 `projectName`，显示为 `Project Name: Check-in Conveyor Merge System`；资源位置由 `projectTitleResourcePath` 指定。教学页仍使用独立 `projectTitle`。修改项目名称应改 JSON，单改场景 TMP 文字会在打开报告时被覆盖；PDF 沿用面板内容。
+
+验证时至少覆盖：无结果提示；Level 6 后 OFFICIAL: IN PROGRESS；五关全部签字后的 OFFICIAL: APPROVED 与公章；未审核的最近结果显示 pending Marry review；失败审核显示 Revision required；已签字低分 revision 的主体显示最近分数/弱项，同时历史最高分和正式总分不降低；Step 小于 50% 时红色标记及摘要计数正确，达到 50% 即 Mastered；旧唯一记录回退可读；最新明细/时间/反馈缺失不混入旧最佳内容；同一 Step 只出现一次且具体指导仍在；关闭、滚动和 PDF 导出可用。低分 revision 回归需在重玩前记录 official `score`、`feedback`、`stepResults` 和 `completedAtUtc`：重玩后这些正式字段必须保持原值，latest attempt 更新为本轮；项目报告面板与导出 PDF 的 `Recorded` 改为最新完整学习时间。再用更高分重玩，确认正式分数、详情和 `completedAtUtc` 一起更新为新尝试，不能形成跨尝试拼接。
+
+用测试槽记录最近完整学习的 Step 分数、红色弱项和报告弱项总数，再复习其中一个弱项。在刚好达到 50% 时重新打开报告，原红标旁应多出紫色 `REVIEW PASS`，原分数和弱项总数保持一致。复习已通过的 Step 不加紫标；新练习低于阈值或完成新一轮完整学习后重新检查旧标。`BuildDetailTextWithReviews` 按教学顺序处理分项与扩展 Step，合并重复记录，保留具体反馈；缺时间或明细的旧存档按缺失信息显示。
+
+五个场景还各保存一个 `Assets/Prefab/UI/TrainingRoomExitConfirmDialog.prefab` 实例。`PromptText`、`LEAVE` 和 `STAY` 都可直接在 Scene 中覆盖编辑；运行时只读取场景绑定，不生成或覆盖文案。弹窗打开时复用 `ConceptRoomPauseController` 冻结时间、音频、Yarn 和底层 UI，取消后恢复当前 Step，确认退出后仍遵循“恢复最近 Step 起点”的 checkpoint 规则。`ConferenceRoom` 只保留 `RequirementGenerationRoot` 上的一份 Escape，旧的 `Engineer` 重复组件已移除。
 
 ## 已审核关卡的针对性复习
 
@@ -104,136 +127,6 @@ Level 6 和 7 各只有一个 10 分计分单位，因此同一轮不会同时�
 
 复习沿用完整学习的题目与判分。需要上游产物的单位使用上表所列的标准前置材料，玩家无需先重做上一关。
 
-## 首次评分说明（线性正式流程）
-
-Level 6-10 各有一个评分说明 Yarn 节点。正常首次进入时，协调器在本关 Opening 完成后、任何小游戏面板或首条 stakeholder statement 出现前播放对应节点：
-
-| Level | 评分说明节点 | 真实计分内容 |
-|---:|---|---|
-| 6 Project Introduction | `ProjectIntroduction_ScoringExplanation` | 只有 Concept Recall 计分；5 题各 2 分。前两次完整正确得全分，第三次完整正确得 1 分；第三次仅漏选时按正确项比例计分后再减半，仍含错选则为 0。 |
-| 7 Requirement Generation | `ProductDesign_Requirement_ScoringExplanation` | 12 条 statement 等分 10 分；前两次正确得该题全分，第三次正确得一半，三次未完成为 0；priority 不改变题目权重。 |
-| 8 Function Modeling | `ProductDesign_FunctionModeling_ScoringExplanation` | Overall Function 2 分、Subfunctions 4 分、Connections 4 分；前两项使用前两次全分/第三次半分规则，Connections 三次内完整通过得 4 分，否则按最终正确连接比例计分并四舍五入到 1 位小数。 |
-| 9 Concept Development | `ProductDesign_ConceptDevelopment_ScoringExplanation` | Implementation Methods 6 分、Concept Selection 最高 4 分；Concept Generation 不独立计分。12 个子功能等分前 6 分，最终方案按证据匹配获得 1、2 或 4 分。 |
-| 10 Concept Test | `ProductDesign_ConceptTest_ScoringExplanation` | Verification Matrix 4 分、Failure Diagnosis 6 分；planning/revision 不独立加分，但 revision 会改变最终 matrix 正确格数。6 个 diagnosis decision 等分 6 分且各提交一次。 |
-
-评分节点先用五句普通人物对话承接 Opening，先消化当前项目任务，再说明逐步开展工作和获得反馈的方式，最后才引出结果记录与评分，不直接转入练习或询问分数。五关分别从学习知识进入真实项目、分辨需求与建议方案、保持整体功能目标、先比较方法再选完整方案、理解测试证据的覆盖范围展开；功能建模由导师继续提醒，其余关卡承接玩家对任务的理解。随后执行 `ShowProductDesignScoringExplanation`。说明结束执行 `HideProductDesignScoringExplanation` 后，导师再接回实际首项活动：Project Brief、第一位 stakeholder、Overall Function、首个 Physical 子功能或首项 requirement 的 Test Planning。过渡台词均保存在各关现有评分节点中，Opening 本身不预告评分，因此重玩和针对性复习跳过评分时仍可直接进入活动。节点名、显示/隐藏命令和一次性状态共同构成此流程的绑定契约。
-
-验证衔接时，首次进入应按“开场 → 承接任务理解 → 逐步工作与反馈预期 → 引出结果记录 → 评分说明 → 普通对话中的活动引导 → 首项活动”播放；已完成说明后的再次进入与针对性复习不应出现这些评分过渡台词。评分引出及收尾台词也属于完整评分节点，收尾未读完就退出时仍不提前写入说明完成状态。
-
-一次性状态按 Level 保存在当前 slot 的 `product_design_sessions.json`。只有 `runKind = initial` 且尚未完成说明时才触发；完整看完后立即写入 `scoringExplanationCompleted = true`。说明期间退出不会提前写完成标记，因此恢复时会重新播放；完整看完后退出再进入不会重播。失败后的 `retry`、已经签字后的 `revision`、恢复 `finishing` 结束流程以及已有进度的旧 session 均跳过说明，避免重玩或升级存档时突然插入教学。
-
-评分说明使用与项目报告相同的学习反馈口径：独立计分部分只有在得分**大于或等于**该部分满分的一半时才标记为 `Mastered`；得分小于一半时为 `Need Review`。`Need Review` 只用于指出需要复习的部分，不参与 Lab 是否通过的判定；Lab 仍只按总分判断，`score >= 5` 通过，`score < 5` 未通过，完成后再由 Marry 审核与签字。
-
-Level 6-10 的评分说明完全由各关场景自己拥有。五个场景都直接保存 `ProductDesignScoringExplanationCanvas`，其下包含 `ProductDesignScoringExplanationTable`、人物对话区、本关固定评分内容、左下 `Next`，以及位于主面板外的 `ProductDesignScoringExplanationControls` / `Hide/Show`。这些对象不是 Prefab 实例，也不从 Resources 加载；标题、分数组成、文案和 RectTransform 都可在对应 Scene 中单独调整，修改一关不会影响其余四关。运行时不生成或注入外壳和内容，也不使用 `ConceptTeachingPlayer`、`ConceptTeachingFullScreenPanel` 或 `ConceptTeachingDialoguePresenter`。
-
-每个 SessionCoordinator 的 `scoringExplanationHost` 必须显式绑定本场景的 `ProductDesignScoringExplanationHost`。播放前，`ProductDesignScoringExplanationPresenter.Prepare(host, expectedLevelId, dialogueRunner)` 校验 Host、保持页面隐藏，并无重复地注册 `ProductDesignScoringDialoguePresenter`，同时保留 Runner 原有 presenter。评分 Yarn 使用 `ShowProductDesignScoringExplanation` 与 `HideProductDesignScoringExplanation` 控制本场景面板；presenter 将每条 Yarn line 的 speaker 与正文同步到人物区：导师使用 Host 在 Scene 中配置的头像，`You` 使用玩家当前选择的大头像。Canvas sorting order 为 120。`Next` 会立即结束当前逐字显示并进入下一句；Hide 只隐藏主面板和 Next，保留 Show 用于恢复，不推进 Yarn。Coordinator 只有在完整评分 Yarn node 返回后才再次收起 Host 并写入 `scoringExplanationCompleted`，因此单次 Next、Hide 或中途离场都不会提前完成一次性标记。在五个房间的 Inspector 中检查 Host 和 Coordinator 绑定、面板初始隐藏、Next 与 Hide/Show 的目标。用测试槽首次进入，检查导师与 You 的头像切换、正文同步、隐藏后恢复和最后一行结束时收起。
-
-## JSON 结构
-
-`product_design_results.json` 保存为 `ProductDesignResultsSnapshot`：
-
-| 字段 | 含义 |
-|---|---|
-| `latestLevelId` | 最近一次完成并写入的 Level，用于 Marry 优先读取最新报告。 |
-| `levels` | 每个产品设计 Level 的结果列表，同一 `levelId` 只保留一条当前记录。 |
-
-每条 `ProductDesignLevelResultEntry` 的关键字段如下：
-
-| 字段 | 含义 |
-|---|---|
-| `levelId` / `levelNumber` / `levelName` | 关卡身份信息，用于保存、恢复、Yarn 展示和 Badge 映射。 |
-| `score` / `maxScore` / `badgeUnlocked` / `feedback` | 正式记录分数、满分、是否达到阈值、正式反馈。已签字关卡重玩低分时，这组字段会保留较高的正式记录。 |
-| `hasLatestAttempt` / `latestAttemptScore` / `latestAttemptMaxScore` / `latestAttemptBadgeUnlocked` / `latestAttemptFeedback` | 最近一次尝试的数据。Marry 复盘时优先展示这组字段，即使正式记录没有被低分重玩覆盖。 |
-| `marryReviewed` | 当前最新结果是否已经被 Marry 读取审核。完成房间后先写 `false`，找 Marry 后写 `true`。 |
-| `signedOffEver` | 该 Level 是否曾经被 Marry 签字通过。只要曾通过，就用于长期解锁前置条件和 Badge fallback。 |
-| `previouslySignedOff` | 保存最新尝试时，记录该 Level 在尝试前是否已经签字。Yarn 用它区分首次签字和 revision/review。 |
-| `completedAtUtc` | official/best 快照的完成时间，UTC ISO 字符串。低分 revision 只更新 latest attempt 时必须保留原最佳尝试时间；只有旧记录没有 latest attempt 时，项目报告才将它作为唯一完整学习的时间。 |
-| `latestAttemptCompletedAtUtc` | 最近一次完整学习的独立完成时间；每次完整提交都更新，作为项目报告/PDF 的 `Recorded` 时间，并用于判定针对性复习记录是否晚于本轮完整学习。 |
-| `nextLevelId` / `nextLevelName` / `nextSceneName` / `nextTriggerName` / `nextRequiredBadgeNumber` | Marry 签字成功后提示下一阶段和入口闪烁所需的元数据。 |
-| `stepResults` | 当前 official/best Level 记录对应的精简 Step 成果与分数。 |
-| `latestAttemptStepResults` | 最近一次完整尝试对应的精简 Step 成果与分数；用于针对性复习基准、Marry 本轮点评及项目成绩单主体，不受历史签字状态影响。 |
-
-`stepResults` 不保存逐题答案。Project Introduction 保存六个 Part，其中只有 Concept Recall 计分；Requirement Generation 将 12 个同形式 statement 合并为一项转换成果；Function Modeling 保存 Overall Function、Subfunctions、Connections；Concept Development 保存 Implementation Methods、Concept Generation、Concept Selection；Concept Test 保存 Test Planning、Verification Matrix、Failure Diagnosis。未独立计分的 Step 使用 `hasScore = false`，报告显示 `Completed`，不会显示为 0 分。
-
-项目成绩单会在每个 Step 后显示 Review 状态。对于独立计分的 Step，得分大于或等于该 Step 满分的 50% 时显示 `Mastered`；得分小于 50% 时显示红色加粗 `REVIEW REQUIRED`。未独立计分的 Step 显示 `Completed | Review not required`。报告摘要同时统计当前展示记录中的 `Steps needing review`。该 Step 级别标记仅供学习复盘，不改变现有的 Level 总分徽章阈值、Marry 签字或关卡解锁逻辑。
-
-## 完成房间后的保存流程
-
-1. 玩家进入产品设计房间时，SessionCoordinator 先检查前置 Badge。Level 7-10 通过 `ProductDesignPrerequisiteGuard.HasBadge(requiredPreviousBadgeNumber)` 间接调用 `LearningPrerequisiteGuard.HasBadgeOrLocalResult()`；如果 GameManager 没有徽章，会回退读取当前 slot 的本地签字结果。
-2. 小游戏 controller 计算 `AwardedScore` 和 `MaxScore`，并同步对应的 GameManager 分数，例如 `SetProjectIntroductionScore()`、`SetRequirementGenerationScore()`。
-3. SessionCoordinator 在流程结束后调用 `ProductDesignResultsPersistence.CreateResult(...)` 创建结果。新结果默认 `marryReviewed = false`、`signedOffEver = false`，`badgeUnlocked` 由 `MeetsBadgeThreshold(levelId, score)` 判定。
-4. SessionCoordinator 调用 `ProductDesignResultsPersistence.SaveLatestResult(result)` 写入当前 active slot 的 `product_design_results.json`。
-5. `SaveLatestResult()` 会先读取旧 snapshot，查找同一 `levelId` 的旧记录，并计算 `wasPreviouslySignedOff = IsBadgeUnlocked(existingEntry)`。
-6. 保存时会写入 latest attempt 字段，并把 `marryReviewed` 重置为 `false`。如果该 Level 之前已经签字，`signedOffEver` 会保留为 `true`。
-7. 如果已签字关卡重玩得到更低分，正式快照 `score/maxScore/badgeUnlocked/feedback/stepResults/completedAtUtc` 必须整体保留旧的较高签字记录；最新尝试仍保存在 `latestAttempt*` 字段，供 Marry 对话展示并作为下一次针对性复习的基准。不能只保留旧分数和 Step 详情、却用低分 revision 的新 `completedAtUtc` 覆盖正式时间。
-8. snapshot 的 `latestLevelId` 更新为刚完成的 `levelId`，文件写入后调用 `GameSaveService.SaveCurrentGame()`，让主存档的分数、徽章、任务状态同步刷新。
-9. 房间结束后调用 `BlinkRequestRegistry.Request("GameSceneProject", "ResultTrigger")`，提示玩家回项目区找 Marry 查看报告。
-
-注意：完成房间并达到阈值只会生成 pending result。只有找 Marry 审核后，结果才会成为可用于前置条件和长期进度的签字结果。
-
-Level 6-10 的 SessionCoordinator 会在写入房间内 activeInstruction 前保存进入房间时的主线 Next Step，并登记当前 Level 对应的 Badge 6-10。玩家中途退出尚未签字的房间时，返回 GameSceneProject 后提示回来完成当前房间；已签字关卡的重玩中途退出时，恢复进入房间前的 Next Step；结果已经完整保存后退出时保持找 Marry 的 completionInstruction。前置条件不足时保留先完成上一阶段的提示。当前轮未完整保存时，首次 ESC 只打开场景内确认弹窗；`STAY` 或第二次 ESC 不提交退出状态，只有 `LEAVE` 才恢复该结果并切换场景。SessionCoordinator 完整保存结果并调用 `MarkRoomCompleted` 后，ESC 会直接返回且不再弹窗；已有 Badge 的 revision 在本轮完成前仍按未完成处理。在 GameManager 完成大厅提交前，每次自动存档恢复结束都会重新覆盖待恢复 Next Step，随后 GameManager 把正确值保存到 `game_save.json` 并清除待提交状态，避免重叠恢复再次带回 activeInstruction。静态退出状态在每次 Play Mode 启动时重置，以兼容关闭 Domain Reload 的编辑器设置。
-
-## 入场重置
-
-Level 6–10 继承共享 `ConceptRoomStatusHUD.prefab` 中暂停旁的 `RESET` 按钮和确认框。`ProductDesignRoomSessionRuntime.Configure` 在各 SessionCoordinator 已等待启动恢复后建立入场快照，`BeginOrResume` 完成初始/恢复 checkpoint 后开放重置。确认后恢复本次进房时的 Step、session 用时与提交统计，再重载同一房间。初始轮次保留原 runId 并重播开场；原本续学的轮次仍回到入场的 Step 介绍。多次重置不会把后来的自动存档当成新基准。
-
-本次完成后尚未离开也可重置：精确恢复进入前的正式结果及 latest 指针，撤销本次新增分数、latest attempt 和完成任务标记，保留进入前的签字、徽章与最佳成绩。不能使用 `SaveLatestResult` 实施回退，因为它是提交/合并入口。恢复事务会阻止旧实例的周期保存、`OnDisable/OnDestroy.Flush` 和晚到回调，旧场景卸载后才开放正常保存。
-
-针对性复习遵守同一入房边界，撤销本次所有新单项结果并恢复原掌握状态。重载后保持 review 模式，返回目录等待选择；不自动进入弱项，也不影响进入前的正式 session。确认框明确说明已完成单项的新成绩也会撤销；取消或 ESC 原地继续。对话历史、音量、头像保留。共用数据实现、限制与验证见 [存档与读档系统](../../systems/save-and-load.md)。
-
-验收应包含五关各自的首次开场、Step checkpoint 续学、完整保存结果后重置，以及 review 目录回退；检查主线 Next Step、正式结果和 HUD 一致，没有返回大厅或额外推进剧情。在各场景的 Inspector 对照共享 Prefab 检查重置按钮、确认弹窗及其点击事件的绑定，再以测试槽确认取消会回到当前 Step。
-
-## Marry 审核与签字流程
-
-1. 玩家进入 `ProductDesignResultTrigger` 后，触发 Yarn 节点 `ProductDesign_Result`。
-2. Yarn 开头执行 `<<LoadLatestProductDesignResult>>`，该命令由 `ProductDesignResultTrigger.LoadLatestResultIntoDialogue()` 注册。
-3. Trigger 读取 `product_design_results.json`，取 `snapshot.GetLatestResult()` 作为本次报告。
-4. 在标记审核前，Trigger 会先计算：
-   - `currentAttemptSignedOff = IsCurrentAttemptBadgeUnlocked(result)`
-   - `previouslySignedOff = IsBadgeUnlocked(result)`
-5. Trigger 调用 `ProductDesignResultsPersistence.MarkLatestResultReviewed(...)`。该函数把最新结果的 `marryReviewed` 写为 `true`；如果本次尝试达到对应 Level 的签字线，同时写 `signedOffEver = true`。
-6. 审核后立即 `ApplySnapshotToGameManager(snapshot)` 并保存主存档。GameManager 会恢复分数、完成任务状态，并在结果已签字时点亮对应 Badge 6-10。
-7. Trigger 把 Level、分数、反馈、是否已签字、是否新签字、下一阶段等变量写入 Yarn。
-8. `ProductDesignResult.yarn` 根据变量分支：
-   - 没有结果：提示先完成一个产品设计房间。
-   - 已经签字过：作为 revision/review 处理，不推进日期。
-   - 本次达到签字线且是首次签字：Marry 签字；Level 6-9 调用 `EndInternshipDay project_continue` 进入下一天，Level 10 引导去 HR。
-   - 本次未达到签字线：提示回对应房间重做，不解锁下一阶段。
-
-已签字 Level 重玩后，Marry 会说明成绩单主体更新为最近一次完整学习及其弱项，历史最高分单独显示，正式总分继续采用历史最佳。即使本次低于过线标准，也保留原签字及最佳正式分数，并提示可复习弱项或重新完整学习；这一轮较低成绩仍如实显示在成绩单主体。
-
-## 读档恢复与前置条件 fallback
-
-主存档 `game_save.json` 会保存当前分数、已签字徽章和任务状态，但 Level 6-10 的官方结果来源仍是 `product_design_results.json`。`GameSaveService` 在以下时机调用 `ApplyPersistentResultSnapshots()`：
-
-- `SaveCurrentGame()` 捕获主存档前
-- `RestoreActiveSlotRuntimeState()` 读档或场景恢复时
-
-五个产品设计 SessionCoordinator 都在启动正式门禁和 Yarn 前等待同一个可靠的全局恢复终态。协调器会先登记早期退出上下文，等待后再调用一次 `TrainingRoomExitGuidance.BeginSession`，确保 revision 中途退出恢复的是当前 slot 的主线 Next Step；随后才判断 prerequisite、mandatory pending review、写 Dashboard、调用 `BeginOrResume` 并启动开场或 checkpoint Yarn。Level 6-10 的 `product_design_sessions.json` 与 `product_design_results.json` 仍通过场景加载前已确定的 active slot 直接读取，检查点数据本身不依赖全局 GameManager 恢复信号。
-
-显式 Continue/Load 的跨场景协程由 `DontDestroyOnLoad` 的 `GameSaveRuntime` 承载。恢复状态在目标场景、GameManager、玩家位置和最后一次结果同步完成后才进入 `Restored`；无效或中断加载进入 `Failed` 并解除等待。不能把旧的静态 bool 无限轮询重新引入任一产品设计房间。即使没有显式读档，普通游戏内导航和 New Game 也会先等待至少一帧，给当前场景的自动恢复任务留出登记时间。任务完成或按条件跳过后，只有 `IsLoadingSavedGame` 为 false、`RestoreState` 不为 `Loading` 且 `GameSaveRuntime.IsSceneRestorePending` 为 false，房间才继续启动。
-
-`ApplyPersistentResultSnapshots()` 会读取 `product_design_results.json` 并调用 `ProductDesignResultsPersistence.ApplySnapshotToGameManager(snapshot)`。每条已签字结果会执行对应恢复：
-
-| levelId | GameManager 恢复 |
-|---|---|
-| `project_intro` | `SetProjectIntroductionScore(entry.score)`、`SetLearningTaskCompleted("project_intro")`、签字时 `SetBadgeSignedOff(6)` |
-| `requirement_generation` | `SetRequirementGenerationScore(entry.score)`、`SetLearningTaskCompleted("requirement_generation")`、签字时 `SetBadgeSignedOff(7)` |
-| `function_modeling` | `SetFunctionModelingScore(entry.score)`、`SetLearningTaskCompleted("function_modeling")`、签字时 `SetBadgeSignedOff(8)` |
-| `concept_development` | `SetConceptDevelopmentScore(entry.score)`、`SetLearningTaskCompleted("concept_development")`、签字时 `SetBadgeSignedOff(9)` |
-| `concept_test` | `SetConceptTestScore(entry.score)`、`SetLearningTaskCompleted("concept_test")`、签字时 `SetBadgeSignedOff(10)` |
-
-前置条件检查也使用同一套逻辑。`LearningPrerequisiteGuard.HasLocalResultForBadge(6-10)` 调用 `ProductDesignResultsPersistence.IsBadgeUnlockedForBadgeNumber(badgeNumber)`。因此只要当前 active slot 中某个 Level 已经 `signedOffEver = true`，或 `marryReviewed = true` 且本次尝试达到阈值，即使当前场景的 GameManager 尚未完全恢复，也能允许进入下一个产品设计房间。
-
-## 结果状态示例
-
-| 情况 | 最新尝试 | 审核与签字 | 正式记录及主线 |
-|---|---|---|---|
-| 首次完成 8/10，尚未找 Marry | latest 为 8/10 | `marryReviewed=false`、`signedOffEver=false` | `badgeUnlocked=true` 只表示过线，仍为 pending，不放行下一关。 |
-| Marry 审核上述结果 | latest 仍为 8/10 | `marryReviewed=true`、`signedOffEver=true` | 获得徽章；Level 6-9 进入日终，Level 10 指向 HR。 |
-| 已签字后完成更低分 revision | latest 记录低分与本轮明细/时间 | 保留历史签字；最新尝试等待可选复盘 | 保留历史最佳整份正式快照；报告主体显示最新完整学习，不推进日期。 |
-| 针对性复习一个 Step | 不生成完整 latest attempt | 不改变审核、签字 | 仅更新 `training_review.json`，不合并为整关成绩。 |
-
 ## 房间内 Session 存档与 HUD
 
 `product_design_results.json` 继续只保存已经完成的正式结果；房间内尚未完成的本次尝试独立写入当前 slot 的 `product_design_sessions.json`。这样历史签字成绩不会混入 HUD，也不会覆盖本次进入房间的分数、用时、提交准确率和 Step 进度。`SaveSlotManager` 在迁移存档槽时会与其他进度文件一起迁移该文件。
@@ -278,36 +171,145 @@ Session Runtime 退出、暂停和普通 checkpoint 只写独立的 session 文�
 
 在九关各自的场景中选中 HUD，确认每关只有一个有效实例，实例直接引用同一 Prefab，并检查 runtime、review、pause 的绑定。在 Play Mode 打开和收起状态栏，暂停再恢复，并进入和退出一次复习。
 
-## Product Design Project Report
+## 入场重置
 
-`GameSceneProject/NovaTechProjectPracticeArt/AnimatedDisplays/ProjectStatusDisplay` 同时作为项目报告终端。玩家与该屏幕的 trigger 碰撞后播放 `ProductDesign_ProjectReportTerminal`：没有 Level 6-10 结果时提示暂无报告；已有结果时显示已记录阶段数、Marry 技术签字数和 Official approval in progress / Officially approved 状态，玩家可以选择打开报告或离开。该入口是可选交互，不修改 Dashboard Next Step，也不请求 blink。
+Level 6–10 继承共享 `ConceptRoomStatusHUD.prefab` 中暂停旁的 `RESET` 按钮和确认框。`ProductDesignRoomSessionRuntime.Configure` 在各 SessionCoordinator 已等待启动恢复后建立入场快照，`BeginOrResume` 完成初始/恢复 checkpoint 后开放重置。确认后恢复本次进房时的 Step、session 用时与提交统计，再重载同一房间。初始轮次保留原 runId 并重播开场；原本续学的轮次仍回到入场的 Step 介绍。多次重置不会把后来的自动存档当成新基准。
 
-对应实现文件：
+本次完成后尚未离开也可重置：精确恢复进入前的正式结果及 latest 指针，撤销本次新增分数、latest attempt 和完成任务标记，保留进入前的签字、徽章与最佳成绩。不能使用 `SaveLatestResult` 实施回退，因为它是提交/合并入口。恢复事务会阻止旧实例的周期保存、`OnDisable/OnDestroy.Flush` 和晚到回调，旧场景卸载后才开放正常保存。
+
+针对性复习遵守同一入房边界，撤销本次所有新单项结果并恢复原掌握状态。重载后保持 review 模式，返回目录等待选择；不自动进入弱项，也不影响进入前的正式 session。确认框明确说明已完成单项的新成绩也会撤销；取消或 ESC 原地继续。对话历史、音量、头像保留。共用数据实现、限制与验证见 [存档与读档系统](../../systems/save-and-load.md)。
+
+验收应包含五关各自的首次开场、Step checkpoint 续学、完整保存结果后重置，以及 review 目录回退；检查主线 Next Step、正式结果和 HUD 一致，没有返回大厅或额外推进剧情。在各场景的 Inspector 对照共享 Prefab 检查重置按钮、确认弹窗及其点击事件的绑定，再以测试槽确认取消会回到当前 Step。
+
+## 保存位置
+
+运行时保存路径由 `SaveSlotManager.GetActiveSlotFilePath(ProductDesignResultsPersistence.DefaultFileName)` 生成：
+
+`Application.persistentDataPath/Saves/{slotId}/product_design_results.json`
+
+其中 `{slotId}` 是当前 active save slot。`SaveSlotManager.EnsureActiveSlot()` 会在没有 active slot 时选择最近存档、迁移旧进度文件，或创建新的 Autosave 槽。不要把该文件与 `Assets/Resources/ProductDesign/*.json` 混用：Resources 下的 JSON 是关卡内容数据，`Saves/{slotId}/product_design_results.json` 是玩家结果数据。
+
+本文说明产品设计 Level 6-10 的本地结果保存、Marry 签字审核、读档恢复和前置条件 fallback 流程。Level 6-10 的题目/任务数据仍来自 `Assets/Resources/ProductDesign/*.json`，玩家完成后的成绩和签字状态统一保存到当前存档槽的 `product_design_results.json`。
+
+## 组件职责与数据流
 
 | 文件 | 作用 |
 |---|---|
-| `Assets/Scripts/Training/ProductDesign/Results/ProductDesignProjectReportController.cs` | 读取当前 slot 的 `product_design_results.json`，按 Level 6-10 顺序生成报告，并负责关闭和展开滚动区 PDF 导出。 |
-| `Assets/Scripts/Training/ProductDesign/Results/ProductDesignProjectReportTrigger.cs` | 处理 ProjectStatusDisplay 碰撞、写入 Yarn 变量，并在玩家选择打开后于对话结束时显示报告；不注册自定义 Yarn Command。 |
-| `Assets/Yarn/ProductDesignResult/ProductDesignProjectReport.yarn` | 项目报告终端选择对话。 |
-| `Assets/Scenes/GameSceneProject.unity` | 保存终端触发器和可编辑报告面板。修改报告控件时在本场景检查两处引用。 |
+| `Assets/Scripts/Training/ProductDesign/Results/ProductDesignResultsPersistence.cs` | Level 6-10 结果结构、读写、签字判断、GameManager 恢复入口。 |
+| `Assets/Scripts/Training/ProductDesign/Results/ProductDesignResultTrigger.cs` | 玩家回到 GameSceneProject 找 Marry 时读取最新结果、标记 Marry 已审核，并写入 Yarn 变量。 |
+| `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn` | Marry 根据结果变量决定签字、要求重做、推进下一天或引导去 HR。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionSessionCoordinator.cs` | Level 6 完成后创建并保存 Project Introduction 结果。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs` | Level 7 完成后创建并保存 Requirement Generation 结果。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingSessionCoordinator.cs` | Level 8 完成后创建并保存 Function Modeling 结果。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentSessionCoordinator.cs` | Level 9 完成后创建并保存 Concept Development 结果。 |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestSessionCoordinator.cs` | Level 10 完成后创建并保存 Concept Test 结果。 |
+| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | Badge 6-10 前置条件缺失时，从当前 slot 的本地签字结果 fallback。 |
+| `Assets/Scripts/SaveSystem/GameSaveService.cs` | 保存/读档时把 `product_design_results.json` 套回 GameManager。 |
+| `Assets/Scenes/ProjectIntroductionRoom.unity`、`ConferenceRoom.unity`、`FunctionModelingRoom.unity`、`ConceptDevelopmentRoom.unity`、`ConceptTestRoom.unity` | 各自直接保存一套 `ProductDesignScoringExplanationCanvas`、Host、外壳、按钮和本关固定评分内容；五关互不共享 Prefab。 |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationHost.cs` | 控制场景内评分面板、人物区、`Next` 与独立的 `Hide/Show`，并校验当前场景 Host 所属的 `levelId`。 |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringDialoguePresenter.cs` | 监听评分 Yarn 台词，更新当前说话人、正文和头像，并提供产品设计专属的显示/隐藏命令。 |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationPresenter.cs` | 将 Coordinator 显式绑定的场景 Host 接入当前 `DialogueRunner`，同时保留 Runner 原有 presenter。 |
 
-报告章节标题只显示产品设计阶段名称：`Project Introduction`、`Requirement Generation`、`Function Modeling`、`Concept Development`、`Concept Test`，不显示 `Level 6`、`Level 7` 等游戏关卡编号。页首 `Latest total` 合计各关最近完整学习分数；摘要中的 `Official total (best)` 单独列出历史最佳正式合计。每关依次显示 `Latest full learning`、`Historical best`、最近完整学习的 `Recorded` 时间、有效反馈和一份 Step 列表。最近得分、分项、反馈与时间都来自同一 `latestAttempt*` 快照；得分较低也会替换成绩单主体及红色弱项，而正式 JSON 中的最佳分数、最佳完整快照、签字和 GameManager 正式总分保持原规则。成绩单展示只读，不修改或迁移玩家存档。
+## 首次评分说明（线性正式流程）
 
-最新一轮的 `Passed this full learning` / `Revision required for this full learning` 与最佳分数旁的 `Technical sign-off retained` 分开显示；未审核的新一轮标记 `pending Marry review`，不能用历史签字伪装为本轮已通过。报告顶端使用 `OFFICIAL: APPROVED` / `OFFICIAL: IN PROGRESS` 明确标注正式审批来源，公章仍代表保留的技术签字身份，不表示最近一轮全部通过。旧记录没有 `hasLatestAttempt` 时以现有唯一完整记录显示；已经标记有 latest attempt 时，缺少最新 Step 或反馈明确显示 `Unavailable for this full learning`，缺少最新时间显示 `Not recorded`，不得用最佳轮次补齐。缺少评分满分也显示 `Unavailable`，不生成虚假的 `0 / 0`。
+Level 6-10 各有一个评分说明 Yarn 节点。正常首次进入时，协调器在本关 Opening 完成后、任何小游戏面板或首条 stakeholder statement 出现前播放对应节点：
 
-Step 列表按针对性复习使用的 16 项教学顺序排列，同一稳定 `stepId` 只显示一次；无 ID 的旧扩展项按标题合并，未知扩展项保留在已知教学顺序后。重复项沿用复习基准读取的第一条评分，合并其中不重复的具体说明，不改原始数据。`outcome` 仅为 `Mastered`、`Needs review`、`Completed [同一标题]` 等重复状态时不另起一行，避免每项先显示状态又重复相同状态。含有实际任务说明、建议或具体反馈的文字仍展示；总评若只是 `Review: [已标红的 Step 名称]` 列表也不再重复打印，但含有具体指导的总评保留。五个小游戏原有 `BuildProjectReportStepResults` 已各自按正确粒度生成 Step，无需删除教学 Step 或重建场景 UI。
+| Level | 评分说明节点 | 真实计分内容 |
+|---:|---|---|
+| 6 Project Introduction | `ProjectIntroduction_ScoringExplanation` | 只有 Concept Recall 计分；5 题各 2 分。前两次完整正确得全分，第三次完整正确得 1 分；第三次仅漏选时按正确项比例计分后再减半，仍含错选则为 0。 |
+| 7 Requirement Generation | `ProductDesign_Requirement_ScoringExplanation` | 12 条 statement 等分 10 分；前两次正确得该题全分，第三次正确得一半，三次未完成为 0；priority 不改变题目权重。 |
+| 8 Function Modeling | `ProductDesign_FunctionModeling_ScoringExplanation` | Overall Function 2 分、Subfunctions 4 分、Connections 4 分；前两项使用前两次全分/第三次半分规则，Connections 三次内完整通过得 4 分，否则按最终正确连接比例计分并四舍五入到 1 位小数。 |
+| 9 Concept Development | `ProductDesign_ConceptDevelopment_ScoringExplanation` | Implementation Methods 6 分、Concept Selection 最高 4 分；Concept Generation 不独立计分。12 个子功能等分前 6 分，最终方案按证据匹配获得 1、2 或 4 分。 |
+| 10 Concept Test | `ProductDesign_ConceptTest_ScoringExplanation` | Verification Matrix 4 分、Failure Diagnosis 6 分；planning/revision 不独立加分，但 revision 会改变最终 matrix 正确格数。6 个 diagnosis decision 等分 6 分且各提交一次。 |
 
-报告另外只读 `training_review.json`：每个已记录关卡读取一次本关练习记录，使用共享 `TrainingReviewReportAnnotations` 判断原计分弱项是否在当前完整学习基准下完成了最近一次达标复习。符合条件时，同一 Step 原来的分数和红色 `REVIEW REQUIRED` 保留，旁边追加紫色 `REVIEW PASS`，表示完整学习时是弱项、之后已复习通过。完整学习本就达到一半的 Step，以及未计分项，即使手动练习也不加这个标记；最近一次练习再降到一半以下、或者完成了新一轮完整学习，旧紫色标记失效。原弱项计数、最新完整学习分数、历史最高分、正式总分和签字状态都不变。滚动区顶部说明两种颜色的来源，不增加固定摘要区的行数；PDF 使用同一份报告内容。
+评分节点先用五句普通人物对话承接 Opening，先消化当前项目任务，再说明逐步开展工作和获得反馈的方式，最后才引出结果记录与评分，不直接转入练习或询问分数。五关分别从学习知识进入真实项目、分辨需求与建议方案、保持整体功能目标、先比较方法再选完整方案、理解测试证据的覆盖范围展开；功能建模由导师继续提醒，其余关卡承接玩家对任务的理解。随后执行 `ShowProductDesignScoringExplanation`。说明结束执行 `HideProductDesignScoringExplanation` 后，导师再接回实际首项活动：Project Brief、第一位 stakeholder、Overall Function、首个 Physical 子功能或首项 requirement 的 Test Planning。过渡台词均保存在各关现有评分节点中，Opening 本身不预告评分，因此重玩和针对性复习跳过评分时仍可直接进入活动。节点名、显示/隐藏命令和一次性状态共同构成此流程的绑定契约。
 
-场景中的可编辑 UI 路径为 `Dialogue System/Canvas/ProductDesignProjectReportPanel`。报告面板在 Scene 编辑状态保持可见，运行时由 controller 的 `Awake` 隐藏；可直接调整 Card、Header、Summary、ScrollView、Seal 和两个按钮。最终五关全部签字时才在运行时显示 NovaTech technical approval seal。`Save PDF` 复用 `ScreenshotPdfExporter.SaveRectTransformWithExpandedScrollAsPdf`，由玩家选择保存位置，导出时展开全部 Level 内容并隐藏 Close / Save PDF 按钮。
+验证衔接时，首次进入应按“开场 → 承接任务理解 → 逐步工作与反馈预期 → 引出结果记录 → 评分说明 → 普通对话中的活动引导 → 首项活动”播放；已完成说明后的再次进入与针对性复习不应出现这些评分过渡台词。评分引出及收尾台词也属于完整评分节点，收尾未读完就退出时仍不提前写入说明完成状态。
 
-Card 下的 `ProductDesignProjectReportProjectTitle` 由 `ProductDesignProjectReportController.FillReport` 调用 `ResolveProjectTitle` 填入。名称来自 `Assets/Resources/ProductDesign/project_introduction.json` 的 `projectName`，显示为 `Project Name: Check-in Conveyor Merge System`；资源位置由 `projectTitleResourcePath` 指定。教学页仍使用独立 `projectTitle`。修改项目名称应改 JSON，单改场景 TMP 文字会在打开报告时被覆盖；PDF 沿用面板内容。
+一次性状态按 Level 保存在当前 slot 的 `product_design_sessions.json`。只有 `runKind = initial` 且尚未完成说明时才触发；完整看完后立即写入 `scoringExplanationCompleted = true`。说明期间退出不会提前写完成标记，因此恢复时会重新播放；完整看完后退出再进入不会重播。失败后的 `retry`、已经签字后的 `revision`、恢复 `finishing` 结束流程以及已有进度的旧 session 均跳过说明，避免重玩或升级存档时突然插入教学。
 
-验证时至少覆盖：无结果提示；Level 6 后 OFFICIAL: IN PROGRESS；五关全部签字后的 OFFICIAL: APPROVED 与公章；未审核的最近结果显示 pending Marry review；失败审核显示 Revision required；已签字低分 revision 的主体显示最近分数/弱项，同时历史最高分和正式总分不降低；Step 小于 50% 时红色标记及摘要计数正确，达到 50% 即 Mastered；旧唯一记录回退可读；最新明细/时间/反馈缺失不混入旧最佳内容；同一 Step 只出现一次且具体指导仍在；关闭、滚动和 PDF 导出可用。低分 revision 回归需在重玩前记录 official `score`、`feedback`、`stepResults` 和 `completedAtUtc`：重玩后这些正式字段必须保持原值，latest attempt 更新为本轮；项目报告面板与导出 PDF 的 `Recorded` 改为最新完整学习时间。再用更高分重玩，确认正式分数、详情和 `completedAtUtc` 一起更新为新尝试，不能形成跨尝试拼接。
+评分说明使用与项目报告相同的学习反馈口径：独立计分部分只有在得分**大于或等于**该部分满分的一半时才标记为 `Mastered`；得分小于一半时为 `Need Review`。`Need Review` 只用于指出需要复习的部分，不参与 Lab 是否通过的判定；Lab 仍只按总分判断，`score >= 5` 通过，`score < 5` 未通过，完成后再由 Marry 审核与签字。
 
-用测试槽记录最近完整学习的 Step 分数、红色弱项和报告弱项总数，再复习其中一个弱项。在刚好达到 50% 时重新打开报告，原红标旁应多出紫色 `REVIEW PASS`，原分数和弱项总数保持一致。复习已通过的 Step 不加紫标；新练习低于阈值或完成新一轮完整学习后重新检查旧标。`BuildDetailTextWithReviews` 按教学顺序处理分项与扩展 Step，合并重复记录，保留具体反馈；缺时间或明细的旧存档按缺失信息显示。
+Level 6-10 的评分说明完全由各关场景自己拥有。五个场景都直接保存 `ProductDesignScoringExplanationCanvas`，其下包含 `ProductDesignScoringExplanationTable`、人物对话区、本关固定评分内容、左下 `Next`，以及位于主面板外的 `ProductDesignScoringExplanationControls` / `Hide/Show`。这些对象不是 Prefab 实例，也不从 Resources 加载；标题、分数组成、文案和 RectTransform 都可在对应 Scene 中单独调整，修改一关不会影响其余四关。运行时不生成或注入外壳和内容，也不使用 `ConceptTeachingPlayer`、`ConceptTeachingFullScreenPanel` 或 `ConceptTeachingDialoguePresenter`。
 
-五个场景还各保存一个 `Assets/Prefab/UI/TrainingRoomExitConfirmDialog.prefab` 实例。`PromptText`、`LEAVE` 和 `STAY` 都可直接在 Scene 中覆盖编辑；运行时只读取场景绑定，不生成或覆盖文案。弹窗打开时复用 `ConceptRoomPauseController` 冻结时间、音频、Yarn 和底层 UI，取消后恢复当前 Step，确认退出后仍遵循“恢复最近 Step 起点”的 checkpoint 规则。`ConferenceRoom` 只保留 `RequirementGenerationRoot` 上的一份 Escape，旧的 `Engineer` 重复组件已移除。
+每个 SessionCoordinator 的 `scoringExplanationHost` 必须显式绑定本场景的 `ProductDesignScoringExplanationHost`。播放前，`ProductDesignScoringExplanationPresenter.Prepare(host, expectedLevelId, dialogueRunner)` 校验 Host、保持页面隐藏，并无重复地注册 `ProductDesignScoringDialoguePresenter`，同时保留 Runner 原有 presenter。评分 Yarn 使用 `ShowProductDesignScoringExplanation` 与 `HideProductDesignScoringExplanation` 控制本场景面板；presenter 将每条 Yarn line 的 speaker 与正文同步到人物区：导师使用 Host 在 Scene 中配置的头像，`You` 使用玩家当前选择的大头像。Canvas sorting order 为 120。`Next` 会立即结束当前逐字显示并进入下一句；Hide 只隐藏主面板和 Next，保留 Show 用于恢复，不推进 Yarn。Coordinator 只有在完整评分 Yarn node 返回后才再次收起 Host 并写入 `scoringExplanationCompleted`，因此单次 Next、Hide 或中途离场都不会提前完成一次性标记。在五个房间的 Inspector 中检查 Host 和 Coordinator 绑定、面板初始隐藏、Next 与 Hide/Show 的目标。用测试槽首次进入，检查导师与 You 的头像切换、正文同步、隐藏后恢复和最后一行结束时收起。
+
+## 完成房间后的保存流程
+
+1. 玩家进入产品设计房间时，SessionCoordinator 先检查前置 Badge。Level 7-10 通过 `ProductDesignPrerequisiteGuard.HasBadge(requiredPreviousBadgeNumber)` 间接调用 `LearningPrerequisiteGuard.HasBadgeOrLocalResult()`；如果 GameManager 没有徽章，会回退读取当前 slot 的本地签字结果。
+2. 小游戏 controller 计算 `AwardedScore` 和 `MaxScore`，并同步对应的 GameManager 分数，例如 `SetProjectIntroductionScore()`、`SetRequirementGenerationScore()`。
+3. SessionCoordinator 在流程结束后调用 `ProductDesignResultsPersistence.CreateResult(...)` 创建结果。新结果默认 `marryReviewed = false`、`signedOffEver = false`，`badgeUnlocked` 由 `MeetsBadgeThreshold(levelId, score)` 判定。
+4. SessionCoordinator 调用 `ProductDesignResultsPersistence.SaveLatestResult(result)` 写入当前 active slot 的 `product_design_results.json`。
+5. `SaveLatestResult()` 会先读取旧 snapshot，查找同一 `levelId` 的旧记录，并计算 `wasPreviouslySignedOff = IsBadgeUnlocked(existingEntry)`。
+6. 保存时会写入 latest attempt 字段，并把 `marryReviewed` 重置为 `false`。如果该 Level 之前已经签字，`signedOffEver` 会保留为 `true`。
+7. 如果已签字关卡重玩得到更低分，正式快照 `score/maxScore/badgeUnlocked/feedback/stepResults/completedAtUtc` 必须整体保留旧的较高签字记录；最新尝试仍保存在 `latestAttempt*` 字段，供 Marry 对话展示并作为下一次针对性复习的基准。不能只保留旧分数和 Step 详情、却用低分 revision 的新 `completedAtUtc` 覆盖正式时间。
+8. snapshot 的 `latestLevelId` 更新为刚完成的 `levelId`，文件写入后调用 `GameSaveService.SaveCurrentGame()`，让主存档的分数、徽章、任务状态同步刷新。
+9. 房间结束后调用 `BlinkRequestRegistry.Request("GameSceneProject", "ResultTrigger")`，提示玩家回项目区找 Marry 查看报告。
+
+注意：完成房间并达到阈值只会生成 pending result。只有找 Marry 审核后，结果才会成为可用于前置条件和长期进度的签字结果。
+
+Level 6-10 的 SessionCoordinator 会在写入房间内 activeInstruction 前保存进入房间时的主线 Next Step，并登记当前 Level 对应的 Badge 6-10。玩家中途退出尚未签字的房间时，返回 GameSceneProject 后提示回来完成当前房间；已签字关卡的重玩中途退出时，恢复进入房间前的 Next Step；结果已经完整保存后退出时保持找 Marry 的 completionInstruction。前置条件不足时保留先完成上一阶段的提示。当前轮未完整保存时，首次 ESC 只打开场景内确认弹窗；`STAY` 或第二次 ESC 不提交退出状态，只有 `LEAVE` 才恢复该结果并切换场景。SessionCoordinator 完整保存结果并调用 `MarkRoomCompleted` 后，ESC 会直接返回且不再弹窗；已有 Badge 的 revision 在本轮完成前仍按未完成处理。在 GameManager 完成大厅提交前，每次自动存档恢复结束都会重新覆盖待恢复 Next Step，随后 GameManager 把正确值保存到 `game_save.json` 并清除待提交状态，避免重叠恢复再次带回 activeInstruction。静态退出状态在每次 Play Mode 启动时重置，以兼容关闭 Domain Reload 的编辑器设置。
+
+## JSON 结构
+
+`product_design_results.json` 保存为 `ProductDesignResultsSnapshot`：
+
+| 字段 | 含义 |
+|---|---|
+| `latestLevelId` | 最近一次完成并写入的 Level，用于 Marry 优先读取最新报告。 |
+| `levels` | 每个产品设计 Level 的结果列表，同一 `levelId` 只保留一条当前记录。 |
+
+每条 `ProductDesignLevelResultEntry` 的关键字段如下：
+
+| 字段 | 含义 |
+|---|---|
+| `levelId` / `levelNumber` / `levelName` | 关卡身份信息，用于保存、恢复、Yarn 展示和 Badge 映射。 |
+| `score` / `maxScore` / `badgeUnlocked` / `feedback` | 正式记录分数、满分、是否达到阈值、正式反馈。已签字关卡重玩低分时，这组字段会保留较高的正式记录。 |
+| `hasLatestAttempt` / `latestAttemptScore` / `latestAttemptMaxScore` / `latestAttemptBadgeUnlocked` / `latestAttemptFeedback` | 最近一次尝试的数据。Marry 复盘时优先展示这组字段，即使正式记录没有被低分重玩覆盖。 |
+| `marryReviewed` | 当前最新结果是否已经被 Marry 读取审核。完成房间后先写 `false`，找 Marry 后写 `true`。 |
+| `signedOffEver` | 该 Level 是否曾经被 Marry 签字通过。只要曾通过，就用于长期解锁前置条件和 Badge fallback。 |
+| `previouslySignedOff` | 保存最新尝试时，记录该 Level 在尝试前是否已经签字。Yarn 用它区分首次签字和 revision/review。 |
+| `completedAtUtc` | official/best 快照的完成时间，UTC ISO 字符串。低分 revision 只更新 latest attempt 时必须保留原最佳尝试时间；只有旧记录没有 latest attempt 时，项目报告才将它作为唯一完整学习的时间。 |
+| `latestAttemptCompletedAtUtc` | 最近一次完整学习的独立完成时间；每次完整提交都更新，作为项目报告/PDF 的 `Recorded` 时间，并用于判定针对性复习记录是否晚于本轮完整学习。 |
+| `nextLevelId` / `nextLevelName` / `nextSceneName` / `nextTriggerName` / `nextRequiredBadgeNumber` | Marry 签字成功后提示下一阶段和入口闪烁所需的元数据。 |
+| `stepResults` | 当前 official/best Level 记录对应的精简 Step 成果与分数。 |
+| `latestAttemptStepResults` | 最近一次完整尝试对应的精简 Step 成果与分数；用于针对性复习基准、Marry 本轮点评及项目成绩单主体，不受历史签字状态影响。 |
+
+`stepResults` 不保存逐题答案。Project Introduction 保存六个 Part，其中只有 Concept Recall 计分；Requirement Generation 将 12 个同形式 statement 合并为一项转换成果；Function Modeling 保存 Overall Function、Subfunctions、Connections；Concept Development 保存 Implementation Methods、Concept Generation、Concept Selection；Concept Test 保存 Test Planning、Verification Matrix、Failure Diagnosis。未独立计分的 Step 使用 `hasScore = false`，报告显示 `Completed`，不会显示为 0 分。
+
+项目成绩单会在每个 Step 后显示 Review 状态。对于独立计分的 Step，得分大于或等于该 Step 满分的 50% 时显示 `Mastered`；得分小于 50% 时显示红色加粗 `REVIEW REQUIRED`。未独立计分的 Step 显示 `Completed | Review not required`。报告摘要同时统计当前展示记录中的 `Steps needing review`。该 Step 级别标记仅供学习复盘，不改变现有的 Level 总分徽章阈值、Marry 签字或关卡解锁逻辑。
+
+## 读档恢复与前置条件 fallback
+
+主存档 `game_save.json` 会保存当前分数、已签字徽章和任务状态，但 Level 6-10 的官方结果来源仍是 `product_design_results.json`。`GameSaveService` 在以下时机调用 `ApplyPersistentResultSnapshots()`：
+
+- `SaveCurrentGame()` 捕获主存档前
+- `RestoreActiveSlotRuntimeState()` 读档或场景恢复时
+
+五个产品设计 SessionCoordinator 都在启动正式门禁和 Yarn 前等待同一个可靠的全局恢复终态。协调器会先登记早期退出上下文，等待后再调用一次 `TrainingRoomExitGuidance.BeginSession`，确保 revision 中途退出恢复的是当前 slot 的主线 Next Step；随后才判断 prerequisite、mandatory pending review、写 Dashboard、调用 `BeginOrResume` 并启动开场或 checkpoint Yarn。Level 6-10 的 `product_design_sessions.json` 与 `product_design_results.json` 仍通过场景加载前已确定的 active slot 直接读取，检查点数据本身不依赖全局 GameManager 恢复信号。
+
+显式 Continue/Load 的跨场景协程由 `DontDestroyOnLoad` 的 `GameSaveRuntime` 承载。恢复状态在目标场景、GameManager、玩家位置和最后一次结果同步完成后才进入 `Restored`；无效或中断加载进入 `Failed` 并解除等待。不能把旧的静态 bool 无限轮询重新引入任一产品设计房间。即使没有显式读档，普通游戏内导航和 New Game 也会先等待至少一帧，给当前场景的自动恢复任务留出登记时间。任务完成或按条件跳过后，只有 `IsLoadingSavedGame` 为 false、`RestoreState` 不为 `Loading` 且 `GameSaveRuntime.IsSceneRestorePending` 为 false，房间才继续启动。
+
+`ApplyPersistentResultSnapshots()` 会读取 `product_design_results.json` 并调用 `ProductDesignResultsPersistence.ApplySnapshotToGameManager(snapshot)`。每条已签字结果会执行对应恢复：
+
+| levelId | GameManager 恢复 |
+|---|---|
+| `project_intro` | `SetProjectIntroductionScore(entry.score)`、`SetLearningTaskCompleted("project_intro")`、签字时 `SetBadgeSignedOff(6)` |
+| `requirement_generation` | `SetRequirementGenerationScore(entry.score)`、`SetLearningTaskCompleted("requirement_generation")`、签字时 `SetBadgeSignedOff(7)` |
+| `function_modeling` | `SetFunctionModelingScore(entry.score)`、`SetLearningTaskCompleted("function_modeling")`、签字时 `SetBadgeSignedOff(8)` |
+| `concept_development` | `SetConceptDevelopmentScore(entry.score)`、`SetLearningTaskCompleted("concept_development")`、签字时 `SetBadgeSignedOff(9)` |
+| `concept_test` | `SetConceptTestScore(entry.score)`、`SetLearningTaskCompleted("concept_test")`、签字时 `SetBadgeSignedOff(10)` |
+
+前置条件检查也使用同一套逻辑。`LearningPrerequisiteGuard.HasLocalResultForBadge(6-10)` 调用 `ProductDesignResultsPersistence.IsBadgeUnlockedForBadgeNumber(badgeNumber)`。因此只要当前 active slot 中某个 Level 已经 `signedOffEver = true`，或 `marryReviewed = true` 且本次尝试达到阈值，即使当前场景的 GameManager 尚未完全恢复，也能允许进入下一个产品设计房间。
+
+## 结果状态示例
+
+| 情况 | 最新尝试 | 审核与签字 | 正式记录及主线 |
+|---|---|---|---|
+| 首次完成 8/10，尚未找 Marry | latest 为 8/10 | `marryReviewed=false`、`signedOffEver=false` | `badgeUnlocked=true` 只表示过线，仍为 pending，不放行下一关。 |
+| Marry 审核上述结果 | latest 仍为 8/10 | `marryReviewed=true`、`signedOffEver=true` | 获得徽章；Level 6-9 进入日终，Level 10 指向 HR。 |
+| 已签字后完成更低分 revision | latest 记录低分与本轮明细/时间 | 保留历史签字；最新尝试等待可选复盘 | 保留历史最佳整份正式快照；报告主体显示最新完整学习，不推进日期。 |
+| 针对性复习一个 Step | 不生成完整 latest attempt | 不改变审核、签字 | 仅更新 `training_review.json`，不合并为整关成绩。 |
 
 ## Marry 点名复习 Step
 

@@ -4,9 +4,9 @@
 
 ## 功能与模块边界
 
-`DialogueTtsController` 将 Yarn 最终台词转换为语音，支持 Azure HTTPS 云端和 Windows Kokoro 本地合成。当前首次启动默认开启人声、关闭离线模式并选择 Cloud；已有偏好优先，统一来源见[游戏音频设置](settings.md)。云端最终失败时同一句转本地，本地也不可用时保留文字。键盘打字音不参与任何兜底。
+导师说话或实习生选定回答后，游戏朗读对话框中最终显示的英文台词，包括已经代入的题目内容或玩家姓名。首次启动默认使用云端人声。若云端请求最终失败，当前句会尝试本地 Kokoro；本地仍然不可用时，屏幕保留文字，玩家可以继续对话。[人声与音量设置](settings.md)
 
-本文负责 Yarn 文本来源、预加载、请求合并、首句等待与播放。提供方策略、本地运行和打包见[Kokoro 离线语音](offline-speech.md)；服务器接口、朗读校验及配音配置见[Python 后端](../../backend/speech-service.md)。
+Yarn 提供最终台词，`DialogueTtsController` 负责在合适的时机请求、播放或取消语音。离线录音与随包制作见 [Kokoro 离线语音](offline-speech.md)。服务端接口和角色音色配置见 [Python 后端](../../backend/speech-service.md)。
 
 ## 从 Yarn 到播放
 

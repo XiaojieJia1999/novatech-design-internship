@@ -2,131 +2,58 @@
 
 [中文](../../zh/overview/architecture.md) · **English**
 
-## Scope
+## Trace one of Nick's questions
 
-This document describes the responsibilities and dependency boundaries of runtime modules, editor tools, and external tools. For feature documentation, see the [project documentation index](../README.md).
+During onboarding, Nick can ask **“What is IoT?”**. The player chooses an answer and hears his feedback. A wrong answer leads to more practice on that concept while attempts remain. A correct answer moves the player to another unfinished concept. Only after the full quiz does the player return to Marry for a review. See [the internship flow](internship-flow.md) for where this fits into the ten working days.
 
-Scenes, Prefabs, and ScriptableObjects connect components through serialized references. Code organization must preserve type identity, serialized fields, assembly membership, and `.meta` GUIDs. Directory changes and behavior refactoring should be verified separately.
+| What the player sees | Where to look in the project |
+| --- | --- |
+| Nick asks a question and the player chooses A, B, or C. | Search the [bundled onboarding bank](../../../Assets/Resources/Questions/questions.json) for `What is IoT?`. Each record holds the question, three options, the correct answer, and feedback. The `DisplayQuestion` node in the [Yarn dialogue](../../../Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn) places the question and options into character lines. |
+| Feedback appears and the next question depends on the answer. | [YarnJsonLoader](../../../Assets/Scripts/Training/Onboarding/Runtime/YarnJsonLoader.cs) supplies Yarn's variables. `CheckAnswer` records the response and `GetNextQuestionByCorrectness` selects the next question. Edit the bank to change wording. Edit the selection logic to change what happens after a wrong answer. |
+| The player finishes the quiz and returns to the onboarding area to see Marry. | `PrepareConceptStats` saves the completed result in the active slot. [ConceptStatsResultTrigger](../../../Assets/Scripts/Training/Onboarding/Results/ConceptStatsResultTrigger.cs) starts the review dialogue. [ConceptStatsPersistentLoader](../../../Assets/Scripts/Training/Onboarding/Results/ConceptStatsPersistentLoader.cs) updates the record when the review command runs. Onboarding requires a score strictly above 6.25 for sign-off. |
+| A first sign-off updates the Dashboard and date and opens the concept labs. | [GameManager](../../../Assets/Scripts/Core/Game/GameManager.cs) brings together badges, dates, and the next action. [LearningPrerequisiteGuard](../../../Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs) checks entry against the runtime state and the active save slot. |
 
-## Runtime Collaboration
+The same question can be spoken offline. The audio tools use the same bank and Yarn templates. Both release scopes include onboarding questions and the local assessments in all four concept labs. To change a recording or check whether a line is selected for a build, see the [offline speech menu guide](../systems/audio/offline-speech.md).
+
+## How scenes, content, and scripts work together
 
 ```mermaid
-flowchart TD
-    Entry[Main menu and scene entry] --> Save[SaveSystem slots and restoration]
-    Save --> Core[Core story state and progression]
-    Entry --> Rooms[Training stage session coordinators]
-    Rooms --> Dialogue[Dialogue / Yarn teaching and interaction]
-    Rooms --> Games[Stage minigames and data]
-    Games --> Results[Result and session persistence]
-    Results --> Review[Marry review and sign-off]
-    Review --> Core
-    Core --> UI[Dashboard / calendar / next-step guidance]
-    Dialogue --> Audio[Audio speech and sound effects]
-    Dialogue --> History[Dialogue history and its save slot]
+flowchart LR
+    Content["Question banks, Yarn, teaching prefabs"] --> Session["Room coordinators and minigames"]
+    Session --> Result["Attempt result"]
+    Result --> Review["Marry's review"]
+    Review --> Progress["Sign-off, badge, date and next action"]
+    Result --> Slot["Active save slot"]
+    Progress --> Slot
 ```
 
-Each room coordinator organizes teaching, submission, results, review, and resumption; minigames implement the specific interactions and scoring. Formal results, unfinished sessions, and targeted-review records are persisted separately so that individual practice does not enter formal scores. `GameManager` aggregates story state and refreshes shared interfaces. Review and prerequisites combine current badges with persisted sign-offs in the active slot. The training, persistence, and progression module documents maintain the detailed rules.
+Unity scenes hold characters, entrances, review triggers, and Inspector references. Yarn specifies what mentors say and when the dialogue hands control to an activity. Question banks and teaching prefabs hold the content. Room scripts control when to start, submit, pause, resume, or review an activity. Minigames handle input and scoring, and review scripts update progress from the result.
 
-## Top-Level Directory Responsibilities
+For example, a Mechatronics mentor explains how heat becomes voltage or resistance while a region on the sensor table lights up. To change that region, open the teaching prefab and find the corresponding Yarn line. The illustrated guide shows both assets and the Inspector controls. [Edit the Mechatronics teaching highlight](../learning/concept-labs/teaching-content.md#highlight-the-temperature-output-cell)
 
-| Directory | Responsibility |
-|---|---|
-| `Core` | Global game state, the main flow, and progression across scenes. |
-| `Player` | Player movement, character appearance selection, and Avatar application. |
-| `Audio` | Background music, dialogue TTS, typing sound effects, and audio settings. |
-| `Dialogue` | Shared Yarn runtime, dialogue history, and story visibility control. |
-| `SaveSystem` | Save data, slot management, startup restoration, and persistence services. |
-| `SceneControl` | Scene entry, exit, return navigation, and training-room exit confirmation. |
-| `UI` | Dashboard, guidance effects, layout, feedback, export, ending, and administrator interfaces. |
-| `Platform` | Platform-specific capabilities; currently includes native Windows file dialogs. |
-| `Training` | Onboarding, Concept Learning, Product Design, and shared training code. |
-| `Tools` | In-game content-authoring tools that must be included in the runtime assembly; do not confuse this with `Assets/Editor`. |
-| `DeveloperTools` | Runtime administrator or development utilities, not necessarily Unity Tests. |
-| `Legacy` | Older code retained for compatibility or pending review. Placement here does not mean it can be deleted directly. |
+## Find the code by feature
 
-## The Training Directory
+| Behavior to change or inspect | Location and responsibility |
+| --- | --- |
+| Onboarding questions, images, and performance records | `Assets/Scripts/Training/Onboarding` handles question selection and review. [Onboarding quiz](../learning/onboarding/README.md) |
+| Lessons, minigames, interrupted sessions, and transcripts in the four concept labs | [RoomSessionCoordinator](../../../Assets/Scripts/Training/ConceptLearning/Session/RoomSessionCoordinator.cs) in `Training/ConceptLearning` runs the room session. Teaching, MiniGames, and Results handle instruction, answers, and results. [Concept labs](../learning/concept-labs/README.md) |
+| The five baggage-handling project stages | `Training/ProductDesign/Stages` groups code by design stage. Session and Results track stage progress and technical review. [Product design labs](../learning/product-design/README.md) |
+| Training behavior shared across rooms | `Training/Shared` holds training HUDs, pause behavior, and prerequisites. `Core` tracks internship progress. `SceneControl` handles scene entry, exit, and return. |
+| Saves, characters, audio, dialogue, and interface | `SaveSystem` manages slots and restoration. `Player` handles movement and appearance. `Dialogue` and `Audio` manage conversations, history, and playback. `UI` displays the Dashboard, guidance, and reports. `Platform` provides Windows file dialogs and other platform features. [Shared game systems](../systems/README.md) |
+| Authoring in Unity | `Assets/Editor` provides speech export and bake commands and the teaching-highlight Inspector. `Assets/Scripts/Tools` contains in-game authoring tools. `DeveloperTools` contains runtime administration helpers. [Editor scripts](../tools/unity-editor-scripts.md) |
+| Online questions, cloud speech, or presentation recording | `Tools/TTSBackendPython` is the optional backend. `Tools/PresentationRecording` handles recording and composition. `Tools/Validation` contains developer preview and capture utilities. [Backend](../backend/README.md) · [Presentation recording](../tools/presentation-recording.md) |
 
-```text
-Training/
-├─ Shared/
-│  ├─ HUD/
-│  ├─ Prerequisites/
-│  ├─ Runtime/
-│  └─ UI/
-├─ Onboarding/
-│  ├─ Results/
-│  ├─ Runtime/
-│  └─ UI/
-├─ ConceptLearning/
-│  ├─ Data/
-│  ├─ HUD/
-│  ├─ MiniGames/
-│  ├─ Results/
-│  ├─ Session/
-│  └─ Teaching/
-└─ ProductDesign/
-   ├─ Progression/
-   ├─ Results/
-   ├─ Session/
-   ├─ Stages/
-   └─ UI/
-```
+Short paths such as `Training` and `Core` in the table are under `Assets/Scripts`. Scenes, prefabs, and ScriptableObjects connect components through serialized references in Unity. Completed results, unfinished sessions, and targeted review have separate records, so practising one topic leaves the official score intact. [Save structure](../systems/save-and-load.md)
 
-- `Shared` contains only code already reused by multiple training stages, such as attempt counters, shared HUD Views, room pausing, and common prerequisites.
-- `Onboarding` covers the introductory knowledge quiz, question images, concept-statistics persistence, and result loading.
-- `ConceptLearning` covers the four concept rooms: Mechatronics, IoT, CPS, and Big Data.
-- `ProductDesign/Stages` keeps stage scripts separate for Project Introduction, Requirement Generation, Function Modeling, Concept Development, and Concept Test.
+## Verify a change
 
-## Placement Rules
-
-1. Organize by feature ownership first, rather than creating global miscellaneous directories based on class-name suffixes such as `Controller`, `Manager`, or `Data`.
-2. Code belongs in `Shared` only when two or more feature modules actually reuse it.
-3. Do not put runtime scripts in subdirectories named `Editor`, `Plugins`, or `Standard Assets`, as this changes Unity compilation semantics.
-4. Move Unity scripts through `AssetDatabase.MoveAsset`, or ensure that the `.cs` file and its original `.meta` move together. GUIDs must remain unchanged.
-5. Unity generates `Assembly-CSharp.csproj` and `Assembly-CSharp-Editor.csproj`; do not manually maintain their script Include paths.
-6. Before deleting code in `Legacy`, still check scene, Prefab, runtime creation, reflection, and Yarn Command references.
-
-## Verification
-
-After Unity completes Refresh and regenerates the project files, run:
+1. **Content.** Inspect the references in the scene or prefab. Play the affected activity through the edited line and check the text, feedback, and highlight on screen.
+2. **Progress.** Complete a review in a fresh slot and check the badge, date, and **Next Step**. Continue from an existing slot and verify the latest result, historical best, and room checkpoint.
+3. **Scripts.** When moving a script or changing a type, preserve its `.meta`, serialized fields, and component identity. Check Yarn commands, reflection, dynamically created components, and older saves for references, especially for code under `Legacy`. After Unity regenerates the project files, run:
 
 ```powershell
 dotnet build .\Assembly-CSharp.csproj --no-restore
 dotnet build .\Assembly-CSharp-Editor.csproj --no-restore
 ```
 
-Also check that:
-
-- No `.cs` files are placed directly in the `Assets/Scripts` root.
-- Every script has a corresponding `.meta`, with the same GUID before and after migration.
-- Scenes, Prefabs, and ScriptableObjects contain no Missing Script references.
-- MainMenu, GameScene, Dialogue1, concept rooms, product-design rooms, the HR ending, and the question-editor scene load correctly.
-- Yarn Commands, reflection-based creation, automatic `AddComponent`, saving/loading, and PDF export still work.
-
-## Editor and External Tools
-
-| Location | Purpose and boundaries |
-|---|---|
-| `Assets/Editor` | Offline speech catalogs, baking and Windows build checks, plus the Inspectors and Yarn index used to bind dialogue to teaching-prefab highlights. See the [editor script inventory](../tools/unity-editor-scripts.md). |
-| `Tools/Validation` | Developer utilities for previewing certificate screens and capturing scene details in the editor. |
-| `Tools/TTSBackendPython` | `/tts` and the online question-library service, divided into API, question storage/generation, content contracts, diagnostics, and deployment. See the [backend documentation](../backend/speech-service.md). |
-| `Tools/PresentationRecording` | Actual recording, demonstration actions, manifest construction, composition, and media inspection, independent of the game build. See the [recording documentation](../tools/presentation-recording.md). |
-
-After cloning, open the checked-in scenes directly. The main menu's Exit button and the dialogue scene's question image reference are saved in their scenes. The local question editor's card reference is saved in its prefab. Edit those objects in the Inspector to change them. [Main menu buttons](../systems/interface/main-menu-buttons.md) · [Local question editor](../tools/local-question-editor.md)
-
-## Maintainability and the Boundaries of Local Cleanup
-
-The current feature directories do not need an overall migration. The following are optional future cleanup directions, not refactors that have already been performed:
-
-| Location | Potential improvement | Contracts to preserve |
-|---|---|---|
-| `ConceptTeachingPlayer` | Teaching flow, UI binding/generation, and animation are concentrated here. Follow the existing partial-file pattern to improve readability before considering independent helpers. | Yarn commands, teaching state, the priority of scene-native Panels, and fallback behavior. |
-| `ConceptDevelopmentMinigameController` | Scoring, feedback text, presentation, and JSON state are concentrated here. Clarify responsibilities first, then proceed in small steps. | Scores, serialized fields, compatibility with older state, and call order. |
-| `GameManager` | State aggregation can gradually be distinguished from Dashboard/calendar presentation. | Public entry points, sign-off order, exit guidance, and save-restoration timing. |
-| Backend `app.py` | Stateless speech-text transformations could be extracted if independent maintenance becomes necessary. | Existing interfaces, transformation rules, and cache keys; new runtime files must also be added to the deployment allowlist. |
-
-Splitting files improves readability but does not automatically reduce coupling. Even with partial classes, check field-initialization order and preserve the Unity primary script identity. Validation tools may access private methods through reflection, so renaming also requires caller checks.
-
-Routine cleanup does not include adding namespaces in bulk, introducing `.asmdef` files, changing save DTOs, deleting Legacy/UI fallbacks, or unifying different scoring/routing algorithms. Two apparently similar implementations may enforce different constraints. Before deletion, check scenes, Prefabs, Yarn, reflection, dynamic creation, and restoration resources.
-
-Before code cleanup, establish a rollback baseline and record the current compilation and runtime state. Handle one module at a time, reuse its validation entry points, and check older-save restoration, pause/exit/reset, review/revision, scoring/sign-off, and UI bindings. Keep the original implementation when adequate verification is unavailable. Documentation updates do not themselves require code refactoring.
+Open the affected scene in Unity, check for Missing Script references, and play through the changed interaction.

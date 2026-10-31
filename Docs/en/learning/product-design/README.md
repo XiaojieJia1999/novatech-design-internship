@@ -4,25 +4,53 @@
 
 [Results and sessions](results-and-sessions.md) · [Project hall](project-hall.md) · [Concept test data and dialogue](test-data-and-dialogue.md)
 
-## Function
+## The intern’s project
 
-This document explains how the product-design training-room data model extends to Requirement Generation, Function Modeling, Concept Development, and Concept Test. It focuses on extension boundaries for data structures and runtime scripts.
+In the second week, the intern joins a project to design a check-in conveyor merge system. The five labs follow one case from the project brief and stakeholder interviews through a function model, competing concepts and test evidence. Return to Marry in the project hall for a review after each lab.
 
-Player-facing Yarn lines and options consistently call these training stages `lab`, such as `requirements lab`, `concept development lab`, and `concept test lab`. Filenames, scene names, Yarn node titles, `Room` types/variables, and internal identifiers such as `Enter*RoomTrigger` remain unchanged and must not be renamed through global replacement.
+## The five stages in play order
 
-## Module Boundaries
-
-Each stage has its own JSON, SessionCoordinator, and minigame Controller. The shared layer handles prerequisites, scoring-explanation shells, sessions, results, review, and separation of targeted practice. Each level maintains its questions and flow; the shared layer does not interpret specific project answers.
-
-| Stage | Scene implementation and documentation |
+| Stage | What the intern does |
 |---|---|
-| Project Introduction | [Six Parts and concept recall](project-introduction.md) |
-| Requirement Generation | [Statements, customer needs, and engineering requirements](requirements.md) |
-| Function Modeling | [Function selection and connection modeling](function-modeling.md) |
-| Concept Development | [Implementation methods and concept comparison](concept-development.md) |
-| Concept Test | [Verification matrix and diagnosis](concept-test.md) |
+| [Project introduction](project-introduction.md) | Study the brief, situation and goals, then answer five concept-recall questions. |
+| [Requirement generation](requirements.md) | Hear stakeholder statements, identify the customer need and choose a verifiable engineering requirement. |
+| [Function modeling](function-modeling.md) | Select the overall function and subfunctions, then connect their inputs and outputs into a directed model. |
+| [Concept development](concept-development.md) | Compare ways to implement the subfunctions and evaluate three complete concepts against twelve requirements. |
+| [Concept testing](concept-test.md) | Revise the test plan in a verification matrix and diagnose a failure from the case evidence. |
+
+Earn sign-off in all four concept labs to enter Project Introduction. Each later lab opens after Marry signs off the preceding one. Each lab is scored out of ten and a total of five passes.
+
+## Room Admission Requirements
+
+Product-design rooms require the preceding stage's badge. Each SessionCoordinator calls IsMissingPrerequisite() near the start of Start(). If a prerequisite badge is missing, it stops the room flow, plays prerequisiteMissingNode, and writes Dashboard Next guidance through ProductDesignPrerequisiteGuard.ApplyMissingPrerequisiteDashboard, without changing the InternshipTaskPanel's Task, Task Goal, or Why This Matters.
+
+Current default dependencies are:
+
+| Room | Prerequisite field | Default requirement |
+|---|---|---|
+| Project Introduction | requiredPreviousBadgeNumbers | The saved scene requires Badges 2–5, one sign-off from each concept lab. |
+| Requirement Generation | requiredPreviousBadgeNumber = 6 | Requires the Project Introduction badge. |
+| Function Modeling | requiredPreviousBadgeNumber = 7 | Requires the Requirement Generation badge. |
+| Concept Development | requiredPreviousBadgeNumber = 8 | Requires the Function Modeling badge. |
+| Concept Test | requiredPreviousBadgeNumber = 9 | Requires the Concept Development badge. |
+
+ProductDesignPrerequisiteGuard.HasBadge(int badgeNumber) delegates to LearningPrerequisiteGuard. LearningPrerequisiteGuard first checks GameManager.HasBadge(badgeNumber). If complete GameManager state is absent in the current scene or badges have not synchronized, it falls back by badge number to local results in the active slot: Badge 1 reads `concept_stats.json`, Badges 2-5 read `concept_room_results.json`, and Badges 6-10 call `ProductDesignResultsPersistence.IsBadgeUnlockedForBadgeNumber(badgeNumber)`. These results require `signedOffEver = true`, or `marryReviewed = true` with the current score meeting the corresponding threshold. A passing pending result not yet taken to Marry does not satisfy prerequisites. A low-scoring replay of a signed-off level does not revoke them. Thus Project Introduction and later product-design rooms support both current runtime badges and previously saved Marry sign-offs.
+
+## Scoring Explanations and Completion Rules
+
+Scoring explanations for Levels 6-10 appear after Opening and before formal gameplay. Level 7 must show its explanation before the first stakeholder statement. The authoritative nodes, one-time flags, score components, and validation are in [Persistence and Sessions](results-and-sessions.md#first-time-scoring-explanation-linear-formal-flow).
+
+Sessions, formal results, and individual review practice use `product_design_sessions.json`, `product_design_results.json`, and `training_review.json` respectively. [Persistence and Sessions](results-and-sessions.md) centralizes fields and state transitions; new stages should use the same boundaries.
+
+Scoring explanations do not use a shared Prefab. Each Level 6-10 Scene directly stores its own `ProductDesignScoringExplanationCanvas`, `ProductDesignScoringExplanationHost`, shell, character area, lower-left `Next`, independent upper-right `Hide/Show`, and fixed scoring content for that level. A new Lab should create its own direct scene nodes and text rather than append data to a shared `levels` list. Runtime must neither instantiate scoring UI from Resources nor depend on `ConceptTeachingPlayer` or other ConceptLearning components. Edit RectTransforms, text, and styling directly in the corresponding Scene.
+
+The Coordinator must configure its dedicated scoring Yarn node and explicitly bind `scoringExplanationHost` to the scene's Host. Before playback, it calls `ProductDesignScoringExplanationPresenter.Prepare(host, levelId, dialogueRunner)`, preserving the Runner's existing presenters and adding `ProductDesignScoringDialoguePresenter` as needed. Scoring Yarn must retain accurate speaker labels and control the local panel through `ShowProductDesignScoringExplanation` / `HideProductDesignScoringExplanation`. Mentor lines show the mentor Sprite configured in the Scene; `You` lines show the player's currently selected large portrait. Speaker name and body refresh for every line. Next advances directly to the next line. Hide temporarily hides the main panel and Next while retaining Show, without advancing dialogue. The Coordinator writes the one-time completion state only after the complete Yarn node returns, never early from a button click. Do not use Level 2-5 `concept_room_scoring` or ConceptTeaching Yarn commands for product design.
+
+All five levels use a 10-point scale and pass at a total `>= 5`. A scored component is Mastered when it reaches half its own maximum; component states do not determine the whole-level pass. `ProductDesignResultsPersistence.MeetsBadgeThreshold` and `StepNeedsReview` are authoritative; do not add a separate threshold implementation for new stages.
 
 ## Shared Interfaces and Data Models
+
+Each stage reads its case data from its own JSON file. A stage coordinator runs the mentor dialogue and minigame. Shared code handles prerequisites, saving, sign-off and targeted practice.
 
 | Script | Overall purpose |
 |---|---|
@@ -38,34 +66,6 @@ Each stage has its own JSON, SessionCoordinator, and minigame Controller. The sh
 ## Extending a Stage
 
 For a new room, define the JSON data model first, then implement its session coordinator and minigame controller, and finally connect scores to GameManager and the Dashboard. The Dashboard's InternshipTaskPanel shows only the major product-design task, not temporary Locked, Retry, Review, or minigame steps. Room-level steps and instructions to return to Marry belong only in Next Step.
-
-## Scoring Explanations and Completion Rules
-
-Scoring explanations for Levels 6-10 appear after Opening and before formal gameplay. Level 7 must show its explanation before the first stakeholder statement. The authoritative nodes, one-time flags, score components, and validation are in [Persistence and Sessions](results-and-sessions.md#first-time-scoring-explanation-linear-formal-flow).
-
-Sessions, formal results, and individual review practice use `product_design_sessions.json`, `product_design_results.json`, and `training_review.json` respectively. [Persistence and Sessions](results-and-sessions.md) centralizes fields and state transitions; new stages should use the same boundaries.
-
-Scoring explanations do not use a shared Prefab. Each Level 6-10 Scene directly stores its own `ProductDesignScoringExplanationCanvas`, `ProductDesignScoringExplanationHost`, shell, character area, lower-left `Next`, independent upper-right `Hide/Show`, and fixed scoring content for that level. A new Lab should create its own direct scene nodes and text rather than append data to a shared `levels` list. Runtime must neither instantiate scoring UI from Resources nor depend on `ConceptTeachingPlayer` or other ConceptLearning components. Edit RectTransforms, text, and styling directly in the corresponding Scene.
-
-The Coordinator must configure its dedicated scoring Yarn node and explicitly bind `scoringExplanationHost` to the scene's Host. Before playback, it calls `ProductDesignScoringExplanationPresenter.Prepare(host, levelId, dialogueRunner)`, preserving the Runner's existing presenters and adding `ProductDesignScoringDialoguePresenter` as needed. Scoring Yarn must retain accurate speaker labels and control the local panel through `ShowProductDesignScoringExplanation` / `HideProductDesignScoringExplanation`. Mentor lines show the mentor Sprite configured in the Scene; `You` lines show the player's currently selected large portrait. Speaker name and body refresh for every line. Next advances directly to the next line. Hide temporarily hides the main panel and Next while retaining Show, without advancing dialogue. The Coordinator writes the one-time completion state only after the complete Yarn node returns, never early from a button click. Do not use Level 2-5 `concept_room_scoring` or ConceptTeaching Yarn commands for product design.
-
-All five levels use a 10-point scale and pass at a total `>= 5`. A scored component is Mastered when it reaches half its own maximum; component states do not determine the whole-level pass. `ProductDesignResultsPersistence.MeetsBadgeThreshold` and `StepNeedsReview` are authoritative; do not add a separate threshold implementation for new stages.
-
-## Room Admission Requirements
-
-Product-design rooms require the preceding stage's badge. Each SessionCoordinator calls IsMissingPrerequisite() near the start of Start(). If a prerequisite badge is missing, it stops the room flow, plays prerequisiteMissingNode, and writes Dashboard Next guidance through ProductDesignPrerequisiteGuard.ApplyMissingPrerequisiteDashboard, without changing the InternshipTaskPanel's Task, Task Goal, or Why This Matters.
-
-Current default dependencies are:
-
-| Room | Prerequisite field | Default requirement |
-|---|---|---|
-| Project Introduction | requiredPreviousBadgeNumbers | Multiple concept badges can be configured in the Inspector; an empty list imposes no entry restriction. |
-| Requirement Generation | requiredPreviousBadgeNumber = 6 | Requires the Project Introduction badge. |
-| Function Modeling | requiredPreviousBadgeNumber = 7 | Requires the Requirement Generation badge. |
-| Concept Development | requiredPreviousBadgeNumber = 8 | Requires the Function Modeling badge. |
-| Concept Test | requiredPreviousBadgeNumber = 9 | Requires the Concept Development badge. |
-
-ProductDesignPrerequisiteGuard.HasBadge(int badgeNumber) delegates to LearningPrerequisiteGuard. LearningPrerequisiteGuard first checks GameManager.HasBadge(badgeNumber). If complete GameManager state is absent in the current scene or badges have not synchronized, it falls back by badge number to local results in the active slot: Badge 1 reads `concept_stats.json`, Badges 2-5 read `concept_room_results.json`, and Badges 6-10 call `ProductDesignResultsPersistence.IsBadgeUnlockedForBadgeNumber(badgeNumber)`. These results require `signedOffEver = true`, or `marryReviewed = true` with the current score meeting the corresponding threshold. A passing pending result not yet taken to Marry does not satisfy prerequisites. A low-scoring replay of a signed-off level does not revoke them. Thus Project Introduction and later product-design rooms support both current runtime badges and previously saved Marry sign-offs.
 
 ## Verification Priorities
 

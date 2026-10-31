@@ -4,9 +4,9 @@
 
 ## Functionality and Module Boundaries
 
-`DialogueTtsController` converts final Yarn dialogue text into speech, supporting Azure HTTPS cloud synthesis and local Windows Kokoro synthesis. On first launch, voice is enabled, offline mode is disabled, and Cloud is selected. Existing preferences take precedence; see [Game Audio Settings](settings.md) for the shared source of these settings. A final cloud failure sends the same line to local synthesis; if that is also unavailable, text remains visible. Keyboard typing sounds are never used as a fallback.
+When a mentor speaks or the intern gives an answer, the game reads the final English line shown in the dialogue box, including any question text or player name inserted into it. A fresh installation defaults to cloud speech. If the cloud request ultimately fails, the current line can play through Kokoro. If local speech is also unavailable, the text stays on screen and the player can advance. [Voice and volume settings](settings.md)
 
-This document covers Yarn text sources, preloading, request coalescing, first-line waiting, and playback. See [Kokoro Offline Speech](offline-speech.md) for provider policy, local operation, and packaging, and [Python Backend](../../backend/speech-service.md) for server APIs, spoken-text validation, and voice profiles.
+Yarn supplies the final text. `DialogueTtsController` requests, plays or cancels speech as the conversation progresses. See [Kokoro offline speech](offline-speech.md) for recording and packaging, or the [Python backend](../../backend/speech-service.md) for server endpoints and character voices.
 
 ## From Yarn to Playback
 

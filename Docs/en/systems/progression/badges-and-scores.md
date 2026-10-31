@@ -2,18 +2,7 @@
 
 [中文](../../../zh/systems/progression/badges-and-scores.md) · **English**
 
-## System Responsibilities
-
-`GameManager` aggregates level scores, historical sign-offs, major tasks, and dates for Dashboard. Task completion, reaching a score threshold, and earning a first badge are distinct states. Unsigned levels save results first; only after Marry reads and confirms a passing result does the badge light up and generate a notification.
-
-| Module | Responsibility |
-|---|---|
-| `Assets/Scripts/Core/Game/GameManager.cs` | Score aggregation, task state, Next Step, date, Dashboard text, and badge notifications. |
-| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | Query runtime badges, signed results in the current slot, and main-save sign-offs consistently. |
-| `Assets/Scripts/UI/Dashboard/DashboardPlayerProfilePanel.cs` | Avatar, player name, and level derived from badge count. |
-| `Assets/Scripts/UI/Feedback/BadgeAchievementPopup.cs` | New-badge notification queue, dismissal, and layering/timing during pause. |
-| `Assets/Scripts/UI/Dashboard/DashboardGuideController.cs` | Inspector-configured interactive tutorial. |
-| `Assets/Scripts/UI/Admin/SuperAdminBadgePanel.cs`, `Assets/Scripts/DeveloperTools/Admin/SuperAdminBadgeGrantService.cs` | Generate specified-level pending-review scores for isolated testing, without replacing Marry's sign-off. |
+Finishing a room saves the result of that attempt. After a first pass, the player takes the result to Marry for review. Her sign-off lights the corresponding badge and updates the task or next-step guidance on the Dashboard.
 
 ## Scoring and Eligibility Rules
 
@@ -55,6 +44,19 @@ The ten score labels are Onboarding Readiness, Mechatronics Understanding, IoT C
 | No score, incomplete | Pending |
 
 These labels describe in-game rule states, not independent measures of learning effectiveness. See [Story and Learning Flow](../../overview/internship-flow.md) for the seven tasks and date progression.
+
+## System Responsibilities
+
+`GameManager` supplies the Dashboard with level scores, sign-offs, major tasks and the internship date.
+
+| Module | Responsibility |
+|---|---|
+| `Assets/Scripts/Core/Game/GameManager.cs` | Score aggregation, task state, Next Step, date, Dashboard text, and badge notifications. |
+| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | Query runtime badges, signed results in the current slot, and main-save sign-offs consistently. |
+| `Assets/Scripts/UI/Dashboard/DashboardPlayerProfilePanel.cs` | Avatar, player name, and level derived from badge count. |
+| `Assets/Scripts/UI/Feedback/BadgeAchievementPopup.cs` | New-badge notification queue, dismissal, and layering/timing during pause. |
+| `Assets/Scripts/UI/Dashboard/DashboardGuideController.cs` | Inspector-configured interactive tutorial. |
+| `Assets/Scripts/UI/Admin/SuperAdminBadgePanel.cs`, `Assets/Scripts/DeveloperTools/Admin/SuperAdminBadgeGrantService.cs` | Generate specified-level pending-review scores for isolated testing, without replacing Marry's sign-off. |
 
 ## Scene Configuration and Interaction
 

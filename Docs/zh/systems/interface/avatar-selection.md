@@ -12,6 +12,24 @@ Player Avatar 选择系统在玩家从 `MainMenu` 进入 `GameScene`，或当前
 
 头像选择弹窗是模态层。弹窗打开时，`EnterToAdvanceDialogue` 会通过 `AvatarSelectionBootstrap.IsSelectionOpen` 暂停全局 Yarn 对话推进输入，因此鼠标左键、触摸和 Enter 都不会推进当前 Yarn 台词。
 
+## 交互规则
+
+- 弹窗只在进入 `GameScene` 且需要选择 avatar 时显示。
+- 显示弹窗期间禁用 `PlayerController2D`，确认后恢复原启用状态。
+- 显示弹窗期间暂停 `EnterToAdvanceDialogue` 的全局 Yarn 推进输入，避免选择 avatar 时鼠标左键误推进对话。
+- 头像卡片点击后会立即预览应用该 avatar。
+- 头像卡片不显示预设名或编号，通过头像图、年龄、性别和选中底色表达选择。
+- 姓名输入框默认填入当前 avatar 的预设名；玩家开始输入后，切换 avatar 不再覆盖自定义文本。
+- 输入框常驻浅蓝描边，弹窗打开后会自动获得焦点；焦点状态下描边变成更亮、更厚的蓝色，输入框底色也会提亮。
+- 输入框使用标准 TMP_InputField 结构，包含 `Text Area` / `RectMask2D` / `textViewport`，光标由 TMP_InputField 自身绘制。
+- 输入框下方显示 `Editable name` 提示，用于说明该姓名可修改。
+- 输入框会限制最大长度为 `PlayerAvatarProfile.MaxDisplayNameLength`。
+- 展示名会读取 `Tools/TTSBackendPython/voice_profiles.json` 顶层 profile 名称作为保留名来源。除玩家 avatar 默认名 Alex、Ben、Mia、Noah、Emma 和特殊 speaker `you` 外，已有 voice profile 名会被视为 NPC/角色保留名，不能作为玩家展示名。
+
+## TTS 边界
+
+头像选择 UI 不在卡片上显示 TTS 默认名，但 `PlayerAvatar.SelectedAvatarName` 仍会保存 Alex、Ben、Mia、Noah 或 Emma。`DialogueTtsController` 遇到 Yarn speaker `You` 时读取该值来选择 TTS voice profile。玩家自定义展示名只影响 `$playerDisplayName` 和玩家可见文本，不改变 `You` 的 TTS 声音。
+
 ## 对应场景
 
 - `Assets/Scenes/GameScene.unity`
@@ -36,24 +54,6 @@ Player Avatar 选择系统在玩家从 `MainMenu` 进入 `GameScene`，或当前
 | `PlayerAvatar.SelectedAvatarName` | 所选 avatar 默认名，例如 Alex、Ben、Mia、Noah 或 Emma；该值用于 TTS speaker/voice profile 匹配。 |
 | `PlayerAvatar.PlayerDisplayName` | 玩家确认的展示名；默认会使用输入框中的 avatar 默认名，玩家可改成自定义姓名。 |
 | `PlayerAvatar.SelectedAvatarGender` | 所选 avatar 的 gender。 |
-
-## 交互规则
-
-- 弹窗只在进入 `GameScene` 且需要选择 avatar 时显示。
-- 显示弹窗期间禁用 `PlayerController2D`，确认后恢复原启用状态。
-- 显示弹窗期间暂停 `EnterToAdvanceDialogue` 的全局 Yarn 推进输入，避免选择 avatar 时鼠标左键误推进对话。
-- 头像卡片点击后会立即预览应用该 avatar。
-- 头像卡片不显示预设名或编号，通过头像图、年龄、性别和选中底色表达选择。
-- 姓名输入框默认填入当前 avatar 的预设名；玩家开始输入后，切换 avatar 不再覆盖自定义文本。
-- 输入框常驻浅蓝描边，弹窗打开后会自动获得焦点；焦点状态下描边变成更亮、更厚的蓝色，输入框底色也会提亮。
-- 输入框使用标准 TMP_InputField 结构，包含 `Text Area` / `RectMask2D` / `textViewport`，光标由 TMP_InputField 自身绘制。
-- 输入框下方显示 `Editable name` 提示，用于说明该姓名可修改。
-- 输入框会限制最大长度为 `PlayerAvatarProfile.MaxDisplayNameLength`。
-- 展示名会读取 `Tools/TTSBackendPython/voice_profiles.json` 顶层 profile 名称作为保留名来源。除玩家 avatar 默认名 Alex、Ben、Mia、Noah、Emma 和特殊 speaker `you` 外，已有 voice profile 名会被视为 NPC/角色保留名，不能作为玩家展示名。
-
-## TTS 边界
-
-头像选择 UI 不在卡片上显示 TTS 默认名，但 `PlayerAvatar.SelectedAvatarName` 仍会保存 Alex、Ben、Mia、Noah 或 Emma。`DialogueTtsController` 遇到 Yarn speaker `You` 时读取该值来选择 TTS voice profile。玩家自定义展示名只影响 `$playerDisplayName` 和玩家可见文本，不改变 `You` 的 TTS 声音。
 
 ## 验证要点
 

@@ -2,6 +2,8 @@
 
 [中文](../../../zh/systems/interface/main-menu-buttons.md) · **English**
 
+In the main menu, choose **New Game** to start an internship, **Continue** to return to the most recently saved slot, or **Load Game** to choose another slot. **Enter Editor** opens the question administration page in a browser and leaves the game at the menu. [Save slot controls](../save-and-load.md)
+
 ## Scene Styling and Runtime Responsibilities
 
 Fixed buttons in `Assets/Scenes/MainMenu.unity` store their Image, Button Color Tint, Outline, and text styling directly. `Canvas/ButtonEnterGame` is the style source; other menu buttons share its blue highlight, pressed, and selected states. Disabled colors are darker and grayer.

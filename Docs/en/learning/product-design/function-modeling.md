@@ -6,92 +6,13 @@
 
 ## Features
 
-The Function Modeling room trains players to build a product function model at three levels: overall function, subfunctions, and function connections. Project-specific requirements, overall-function options, inputs/outputs, subfunctions, and connections are read from `Assets/Resources/ProductDesign/function_modeling.json`. Yarn and C# retain only explanations of the function-modeling process, without hard-coding project facts such as airports or baggage transport.
-
-## Scene
-
-Assets/Scenes/FunctionModelingRoom.unity. The scene contains Function Modeling UI, a graphical workspace, the player's Engineer avatar, Yarn Dialogue System, and runtime controller.
-
-## Scripts
-
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingSessionCoordinator.cs
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingMinigameController.cs
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingDiagramRenderer.cs
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingData.cs
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingWorkspaceView.cs
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingOptionCard.cs
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingOrthogonalRouter.cs
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingOrthogonalLineGraphic.cs
-- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingDiagramViewport.cs
-
-## Illustrated workspace and image maintenance
-
-The Level 8 panel has three activity sections switched by scene `FunctionModelingWorkspaceView`; the original controller continues managing questions, scoring, selection order, and sessions. Step 1 places a system-boundary diagram on the left and four overall-function options on the right, retaining a question mark for the overall function in the diagram. Step 2 groups all 16 candidates, including 4 distractors, by Physical / Control / Data, using equally sized illustrated cards, two per row with aligned heights. Images show candidate actions or information processing without marking correct answers or prescribing the next level's device implementations. Cards retain default font size 32 and grow with text; the long list uses the body scroll area. Requirements opens a reference drawer instead of leaving a long requirements list permanently on screen.
-
-Step 3 uses an independent diagram viewport, with arrange, undo arrange, fit, and zoom at the top and feedback plus one primary action at the bottom. Selecting a line highlights it and both connected modules and shows its source, target, and flow type. The result page retains the current diagram's red/green validation state and one Continue button. The diagram remains zoomable, pannable, and inspectable, but answers cannot be edited. Image Enlarge shows only the image and title, without repeating prompts, options, or feedback. The original opening, two stage-teaching dialogues, closing, and three targeted-review-unit Yarn flows remain.
-
-Illustrated data is stored in `Assets/Resources/ProductDesign/function_modeling.json`:
-
-- `boundaryImageResourcePath` / `boundaryImageTitle`: Step 1 system-boundary diagram.
-- `subfunctionOptions[].imageResourcePath` / `imageTitle` / `description`: candidate image, title, and brief neutral description.
-- `diagramBlocks[].defaultPosition`: default module layout for replaceable projects; currently grouped by three function types, preserving stable `functionId`, original ports, and connection definitions.
-
-The 17 runtime images are in `Assets/Resources/ProductDesign/FunctionModelingVisuals/`, all 1280 × 720 and imported as Sprite / Single. Paths are Resources-relative without extensions. Preserve `.meta` when replacing PNGs at the same path, or change JSON references. Missing images retain readable text while collapsing the image and enlargement control. Artwork is maintained through `DesignReferences/Level8Visuals/manifest.json` and `svg/`; `level8-contact-sheet.png` shows the complete set.
-
-Offline tools in `Tools/Level8Visuals/` require Node.js and `sharp`. `render-visuals.cjs` generates SVGs, PNGs, and a contact sheet from the manifest. Regeneration overwrites exported SVGs, so lasting adjustments belong in the manifest or drawing functions. `bind-data.cjs` only binds illustration fields and does not reset default layout. `validate-assets.cjs` checks resource coverage, dimensions, and preservation of question data against the backup. Update the validation baseline when replacing a project. Illustrations do not change the original 12 requirements, answer flags, scoring data, or 24 port connections and flow types.
-
-Inspect the saved Function Modeling panel, controller, and renderer together in `FunctionModelingRoom`. The scene stores option font sizes, image widths, padding, grouping, and button layout. The renderer's Inspector exposes logical canvas dimensions, routing spacing, and obstacle clearance.
-
-## Automatic orthogonal connections and layout
-
-Connections automatically use horizontal/vertical segments according to port positions: OUT exits horizontally to the right, and IN enters horizontally from the left. Ports at the same height connect directly when the route is clear; otherwise routes turn automatically. Generic `FunctionModelingOrthogonalRouter` receives only module obstacles, endpoints, and currently visible lines. It seeks paths through safe space outside modules and routing channels, with costs for bends, parallel congestion, and crossings. It does not use unanswered relationships to snap, complete connections, or arrange the layout. Complex models may still contain crossings; a crossing is neither a connection nor a new node. Module dragging no longer uses routing-channel spacing as a hard collision constraint. While held, a module can be dragged continuously across others, constrained only by the system boundary, read-only state, and optional grid. On release, overlaps are handled using visible module/port extents: only the current module moves to the nearest available position near the release point, without moving others or rearranging the whole diagram. Routes refresh immediately after dragging. If manual Inspector settings or external project data still overlap modules so severely that routing fails, the connection remains as an outside orthogonal fallback with an amber obstruction marker, allowing the player to find, select, and delete it. The marker indicates layout obstruction, not a scoring error, and does not guarantee that this exceptional fallback avoids every obstacle. Arrange or module adjustments can restore a route.
-
-`FunctionModelingOrthogonalLineGraphic` uses one reusable UGUI mesh per line, drawing Material double lines, Energy solid lines, and Signal/Data dashed lines along the polyline, with arrows toward the target. Hit tests follow actual segments; blank bounding-box areas do not intercept module interactions. Right-click deletion applies only to player lines. Lines are layered beneath modules/text and update on module movement while retaining their blue/black/green/red state.
-
-Release-time overlap spacing is controlled by Renderer Inspector `moduleDropSpacing`, default 6 logical-canvas units, separately from `routingClearance` / `laneSpacing`. When adjacent modules approach, port-entry/exit bends tighten to the available channel; players do not need to reserve a fixed width for each line. Bottom Data modules use the same drag rules as other modules.
-
-Drag blank space to pan; use the wheel or + / − to zoom; Fit restores the full view. Arrange restores the project's configured orderly layout and records previous positions for Undo. Adding connections does not automatically rearrange modules. Layout affects presentation only: answers are judged by directed function-module pairs, one port still allows one line, and wrong module relationships remain drawable and are judged on submission. The result page disables arrange, module dragging, and connection editing while retaining diagram-reading operations.
-
-## Component responsibilities
-
-| Script | Overall function |
-|---|---|
-| Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingSessionCoordinator.cs | Coordinate opening dialogue, minigame execution, and closing dialogue. |
-| Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingMinigameController.cs | Control overall-function selection, subfunction selection, connection modeling, validation, and scoring. |
-| Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingDiagramRenderer.cs | Render black-box diagrams, subfunction blocks, ports, connections, and drag interactions. |
-| Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingData.cs | Define data structures corresponding to the Function Modeling JSON. |
+Start from the design requirements and select the overall function that explains the system's purpose. Choose its physical, control and data subfunctions, then connect outputs to inputs to show how the flows move through the system. Inspect the completed diagram on the results page before returning to the project hall for review.
 
 ## Runtime flow
 
-Entry first checks requiredPreviousBadgeNumber, defaulting to the Requirement Generation badge. If absent, ProductDesignPrerequisiteGuard writes the missing-prerequisite message to Next Step, plays ProductDesign_FunctionModeling_PrerequisiteMissing, and stops the room without changing InternshipTaskPanel. After passing, GameManager.SetDashboardTaskById("function_modeling") keeps Task Panel on Function Modeling and ProductDesign_FunctionModeling_Open plays first. The first initial session then plays `ProductDesign_FunctionModeling_ScoringExplanation`, and the minigame panel appears only after it ends. The opening explains in advance that the final workspace is a partially completed Function Model: the locked scaffold is correct, and the player must complete missing flows. After Step 1, the panel hides and ProductDesign_FunctionModeling_AfterOverallFunction reviews the overall function and introduces Physical, Control, and Data subfunctions. After Step 2, ProductDesign_FunctionModeling_AfterSubfunctions reviews decomposition and explicitly explains Material, Energy, Signal/Data, clicking OUT then IN, and one line per port. The system determines flow type automatically; players no longer classify it manually. Step 3 appears only after dialogue ends. A correct Step 3 submission or third failure first opens a read-only Function Modeling result page. The player reviews the diagram and feedback and presses Continue; only then does the Coordinator hide the panel and play ProductDesign_FunctionModeling_Close to summarize boundaries, inputs/outputs, and the connection model. Room completion saves results and directs the player back to Marry in GameSceneProject for feedback. Task Panel advances to Concept Development only when the result meets the badge threshold and Marry successfully signs it off.
-
-## Scoring explanation and first-time trigger
-
-`ProductDesign_FunctionModeling_ScoringExplanation` explains the Lab's 10 points: Overall Function 2, Subfunctions 4, and Connections 4. The first two selection parts earn full credit when completely correct on attempt 1 or 2, half on attempt 3, and 0 if still unsuccessful after three. Completing Connections within three attempts earns 4 points. If still incomplete on the third, credit is proportional to final correct connections and rounded to one decimal place.
-
-`FunctionModelingRoom` directly saves this level's scoring Canvas / Host and fixed content. `FunctionModelingSessionCoordinator.scoringExplanationHost` explicitly binds that scene Host; text and layout can be adjusted independently here. See [First-time scoring explanation and session rules](results-and-sessions.md#first-time-scoring-explanation-linear-formal-flow) for one-time playback, Mentor/You synchronization, Next and Hide/Show behavior, the `>= 5/10` whole-level pass rule, and `>= 50%` per-item mastery.
-
-## Teaching dialogue in targeted review
-
-`FunctionModelingSessionCoordinator.RunTargetedReviewContent` plays the corresponding teaching Yarn before displaying practice: `overall_function` uses `openingNode`, `subfunctions` uses `overallToSubfunctionsNode`, and `connections` uses `subfunctionsToConnectionsNode`. Nodes remain Scene Inspector bindings. Direct Connections review therefore still introduces flow types, the locked scaffold, OUT → IN, and one line per port. The latter two units retain standard prerequisite material and score only the selected unit.
-
-Completion retains each unit's boundary. It does not call formal `ContinuePendingTransition()` into the next stage or play first-time scoring explanation or the formal closing directions to Marry. Shared `ProductDesignReviewDialogueScope` manages the unit's Yarn, waiting for old speech and presenter cleanup when switching or leaving before entering another unit. No formal session checkpoint is created or committed.
-
-Verify direct entry to all three units: the panel remains unusable until dialogue ends and the relevant teaching opening plays completely. Completing Overall Function or Subfunctions returns to individual-review results. Connections still requires viewing Summary and pressing Continue. Switching units during dialogue must leave no old text, speech, or completion events; formal scores and main-story state remain unchanged.
-
-## Verification points
-
-Verify that the four normal-flow Yarn sections explain systematic Function Modeling without repeating specific JSON answers. The opening introduces the unfinished final model; the two stage nodes each review the previous step and explain the next; the closing summarizes Step 3 and the complete function structure. A fresh session must have only one directly saved scoring Canvas / Host, without a scoring Prefab, `ConceptTeachingSystem`, or runtime clone. Next advances directly, Hide/Show does not advance, mentor/You portraits and text switch per line, and completion state is not written before the full node ends. Correct submission and exhausted attempts in Step 1/2 must both enter their respective same stage dialogue. The panel hides and cannot be resubmitted during dialogue; the step changes only afterward, and prior scores must not be accumulated twice. A correct Step 3 submission and third failure both enter the same read-only Summary instead of immediately hiding the panel or starting closing dialogue; only Continue completes Summary. All three minigames begin with 3 red hearts. Valid wrong submissions lose a heart and play the shatter effect; empty and correct submissions must not trigger it incorrectly. Session restoration displays losses for the current stage. The diagram boundary title comes from projectTitle in function_modeling.json. Step 3 also requires checks for 16 locked scaffold lines and 8 player lines, 24 unique OUT and 24 unique IN ports, rejection of occupied-port reuse, release of both endpoints after player-line deletion, and automatic Material/Energy/Signal rendering from the answer relation or selected OUT. Unoccupied but wrong OUT→IN endpoints must still allow a line and mark it incorrect on submission. When restoring old sessions, missing or duplicate Step 2 display-order IDs are filtered while valid within-category order and checked selections remain consistent. Unknown or duplicate port connections are safely skipped, and manually chosen flowType in old saves is recomputed from current endpoints. Without the Requirement Generation badge, the minigame does not start; Dashboard Next Step asks for its completion without setting Task Panel to Locked. Failure or pending Marry feedback keeps Task Panel on Function Modeling.
-
-## Stepwise Yarn dialogue and stage transitions
-
-`FunctionModelingMinigameController.PendingTransition` permits only `OverallToSubfunctions` and `SubfunctionsToConnections` intermediate transitions. Step 1/2 completion first settles points and saves feedback, then enters waiting state and hides Submit instead of directly showing the next step. `FunctionModelingSessionCoordinator.RunFunctionModelingWithStageDialogues` watches this state, hides FunctionModelingPanel, plays the Scene Inspector-bound stage Yarn, calls `ContinuePendingTransition()` to prepare the next step, and shows the panel again. An empty node name or unavailable DialogueRunner continues directly to avoid blocking the room.
-
-The coordinator in `FunctionModelingRoom` stores the two stage nodes: `overallToSubfunctionsNode = ProductDesign_FunctionModeling_AfterOverallFunction` and `subfunctionsToConnectionsNode = ProductDesign_FunctionModeling_AfterSubfunctions`. Dialogue describes completed modeling actions and the next method without reading or repeating project names, specific requirements, function answers, or flow answers from `function_modeling.json`. `Assets/Yarn/FunctionModeling/ProductDesignFunctionModeling.yarn` reflects unordered-port rules: `ProductDesign_FunctionModeling_Open` introduces the unfinished workspace; `ProductDesign_FunctionModeling_AfterSubfunctions` explains that locked lines cannot change, multiple IN or OUT ports on one function look identical and have no order, and the player should focus on correct directed module pairs.
-
-## Function-module port dimensions
-
-Input/output ports generated by `FunctionModelingDiagramRenderer` measure `44 × 28`, with font size 24. Even when a subfunction has multiple inputs/outputs, labels show only `IN` or `OUT`, without numbers; their vertical positions convey no semantic order. Internal JSON `portId` stays unique, solely locating port geometry, saving player lines, and enforcing one line per port, not judging function relationships. Each system-boundary terminal has a single purpose: an input terminal shows only `OUT` with fixed port ID `out`; an output terminal shows only `IN` with fixed port ID `in`. Diagram body text defaults to 36, and function-block auto-fit has a minimum of 30. These are logical-canvas sizes, with actual screen size affected by zoom. Verify repeated identical IN/OUT labels on multiport blocks, centered text, and accurate port clicks and connection geometry.
+1. Read the requirements and choose the overall function that explains the system’s purpose.
+2. Identify the required subfunctions and how their physical, control and data roles fit together.
+3. Complete the connections on the partially wired diagram, check the direction of each input and output, then submit. Inspect the result and return to Marry in the hall.
 
 ## One line per port and the partially completed model
 
@@ -135,6 +56,73 @@ All stages share the scene heart display at `IllustratedFunctionWorkspace/Header
 
 Function Modeling totals 10 points: overall-function selection 2, subfunction selection 4, and connections 4. For the first two stages, complete correctness on attempt 1 or 2 earns full stage credit; correctness only on attempt 3 earns 50%; failing all three earns 0. A complete connection result within three attempts earns 4. If still incomplete on attempt 3, compute `4 × 正确连接数 / 总连接数`—4 times correct connections divided by total connections—and round to 1 decimal place. Level 8 shares the inclusive `score >= 5` pass threshold with the other Level 6-10 stages; exactly 5 passes. Passing and completing Marry's review/sign-off unlock Badge 8. Feedback bands also match product-design stages: `score < 5` fails, `5 <= score < 8.5` is Good, and `score >= 8.5` is Excellent.
 
+## Scoring explanation and first-time trigger
+
+`ProductDesign_FunctionModeling_ScoringExplanation` explains the Lab's 10 points: Overall Function 2, Subfunctions 4, and Connections 4. The first two selection parts earn full credit when completely correct on attempt 1 or 2, half on attempt 3, and 0 if still unsuccessful after three. Completing Connections within three attempts earns 4 points. If still incomplete on the third, credit is proportional to final correct connections and rounded to one decimal place.
+
+`FunctionModelingRoom` directly saves this level's scoring Canvas / Host and fixed content. `FunctionModelingSessionCoordinator.scoringExplanationHost` explicitly binds that scene Host; text and layout can be adjusted independently here. See [First-time scoring explanation and session rules](results-and-sessions.md#first-time-scoring-explanation-linear-formal-flow) for one-time playback, Mentor/You synchronization, Next and Hide/Show behavior, the `>= 5/10` whole-level pass rule, and `>= 50%` per-item mastery.
+
+## Scene
+
+Assets/Scenes/FunctionModelingRoom.unity. The scene contains Function Modeling UI, a graphical workspace, the player's Engineer avatar, Yarn Dialogue System, and runtime controller.
+
+The Function Modeling room trains players to build a product function model at three levels: overall function, subfunctions, and function connections. Project-specific requirements, overall-function options, inputs/outputs, subfunctions, and connections are read from `Assets/Resources/ProductDesign/function_modeling.json`. Yarn and C# retain only explanations of the function-modeling process, without hard-coding project facts such as airports or baggage transport.
+
+## Component responsibilities
+
+| Script | Overall function |
+|---|---|
+| Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingSessionCoordinator.cs | Coordinate opening dialogue, minigame execution, and closing dialogue. |
+| Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingMinigameController.cs | Control overall-function selection, subfunction selection, connection modeling, validation, and scoring. |
+| Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingDiagramRenderer.cs | Render black-box diagrams, subfunction blocks, ports, connections, and drag interactions. |
+| Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingData.cs | Define data structures corresponding to the Function Modeling JSON. |
+
+## Scripts
+
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingSessionCoordinator.cs
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingMinigameController.cs
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingDiagramRenderer.cs
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingData.cs
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingWorkspaceView.cs
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingOptionCard.cs
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingOrthogonalRouter.cs
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingOrthogonalLineGraphic.cs
+- Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingDiagramViewport.cs
+
+## Illustrated workspace and image maintenance
+
+The Level 8 panel has three activity sections switched by scene `FunctionModelingWorkspaceView`; the original controller continues managing questions, scoring, selection order, and sessions. Step 1 places a system-boundary diagram on the left and four overall-function options on the right, retaining a question mark for the overall function in the diagram. Step 2 groups all 16 candidates, including 4 distractors, by Physical / Control / Data, using equally sized illustrated cards, two per row with aligned heights. Images show candidate actions or information processing without marking correct answers or prescribing the next level's device implementations. Cards retain default font size 32 and grow with text; the long list uses the body scroll area. Requirements opens a reference drawer instead of leaving a long requirements list permanently on screen.
+
+Step 3 uses an independent diagram viewport, with arrange, undo arrange, fit, and zoom at the top and feedback plus one primary action at the bottom. Selecting a line highlights it and both connected modules and shows its source, target, and flow type. The result page retains the current diagram's red/green validation state and one Continue button. The diagram remains zoomable, pannable, and inspectable, but answers cannot be edited. Image Enlarge shows only the image and title, without repeating prompts, options, or feedback. The original opening, two stage-teaching dialogues, closing, and three targeted-review-unit Yarn flows remain.
+
+Illustrated data is stored in `Assets/Resources/ProductDesign/function_modeling.json`:
+
+- `boundaryImageResourcePath` / `boundaryImageTitle`: Step 1 system-boundary diagram.
+- `subfunctionOptions[].imageResourcePath` / `imageTitle` / `description`: candidate image, title, and brief neutral description.
+- `diagramBlocks[].defaultPosition`: default module layout for replaceable projects; currently grouped by three function types, preserving stable `functionId`, original ports, and connection definitions.
+
+The 17 runtime images are in `Assets/Resources/ProductDesign/FunctionModelingVisuals/`, all 1280 × 720 and imported as Sprite / Single. Paths are Resources-relative without extensions. Preserve `.meta` when replacing PNGs at the same path, or change JSON references. Missing images retain readable text while collapsing the image and enlargement control. Artwork is maintained through `DesignReferences/Level8Visuals/manifest.json` and `svg/`; `level8-contact-sheet.png` shows the complete set.
+
+Offline tools in `Tools/Level8Visuals/` require Node.js and `sharp`. `render-visuals.cjs` generates SVGs, PNGs, and a contact sheet from the manifest. Regeneration overwrites exported SVGs, so lasting adjustments belong in the manifest or drawing functions. `bind-data.cjs` only binds illustration fields and does not reset default layout. `validate-assets.cjs` checks resource coverage, dimensions, and preservation of question data against the backup. Update the validation baseline when replacing a project. Illustrations do not change the original 12 requirements, answer flags, scoring data, or 24 port connections and flow types.
+
+Inspect the saved Function Modeling panel, controller, and renderer together in `FunctionModelingRoom`. The scene stores option font sizes, image widths, padding, grouping, and button layout. The renderer's Inspector exposes logical canvas dimensions, routing spacing, and obstacle clearance.
+
+## Automatic orthogonal connections and layout
+
+Connections automatically use horizontal/vertical segments according to port positions: OUT exits horizontally to the right, and IN enters horizontally from the left. Ports at the same height connect directly when the route is clear; otherwise routes turn automatically. Generic `FunctionModelingOrthogonalRouter` receives only module obstacles, endpoints, and currently visible lines. It seeks paths through safe space outside modules and routing channels, with costs for bends, parallel congestion, and crossings. It does not use unanswered relationships to snap, complete connections, or arrange the layout. Complex models may still contain crossings; a crossing is neither a connection nor a new node. Module dragging no longer uses routing-channel spacing as a hard collision constraint. While held, a module can be dragged continuously across others, constrained only by the system boundary, read-only state, and optional grid. On release, overlaps are handled using visible module/port extents: only the current module moves to the nearest available position near the release point, without moving others or rearranging the whole diagram. Routes refresh immediately after dragging. If manual Inspector settings or external project data still overlap modules so severely that routing fails, the connection remains as an outside orthogonal fallback with an amber obstruction marker, allowing the player to find, select, and delete it. The marker indicates layout obstruction, not a scoring error, and does not guarantee that this exceptional fallback avoids every obstacle. Arrange or module adjustments can restore a route.
+
+`FunctionModelingOrthogonalLineGraphic` uses one reusable UGUI mesh per line, drawing Material double lines, Energy solid lines, and Signal/Data dashed lines along the polyline, with arrows toward the target. Hit tests follow actual segments; blank bounding-box areas do not intercept module interactions. Right-click deletion applies only to player lines. Lines are layered beneath modules/text and update on module movement while retaining their blue/black/green/red state.
+
+Release-time overlap spacing is controlled by Renderer Inspector `moduleDropSpacing`, default 6 logical-canvas units, separately from `routingClearance` / `laneSpacing`. When adjacent modules approach, port-entry/exit bends tighten to the available channel; players do not need to reserve a fixed width for each line. Bottom Data modules use the same drag rules as other modules.
+
+Drag blank space to pan; use the wheel or + / − to zoom; Fit restores the full view. Arrange restores the project's configured orderly layout and records previous positions for Undo. Adding connections does not automatically rearrange modules. Layout affects presentation only: answers are judged by directed function-module pairs, one port still allows one line, and wrong module relationships remain drawable and are judged on submission. The result page disables arrange, module dragging, and connection editing while retaining diagram-reading operations.
+
+## Stepwise Yarn dialogue and stage transitions
+
+`FunctionModelingMinigameController.PendingTransition` permits only `OverallToSubfunctions` and `SubfunctionsToConnections` intermediate transitions. Step 1/2 completion first settles points and saves feedback, then enters waiting state and hides Submit instead of directly showing the next step. `FunctionModelingSessionCoordinator.RunFunctionModelingWithStageDialogues` watches this state, hides FunctionModelingPanel, plays the Scene Inspector-bound stage Yarn, calls `ContinuePendingTransition()` to prepare the next step, and shows the panel again. An empty node name or unavailable DialogueRunner continues directly to avoid blocking the room.
+
+The coordinator in `FunctionModelingRoom` stores the two stage nodes: `overallToSubfunctionsNode = ProductDesign_FunctionModeling_AfterOverallFunction` and `subfunctionsToConnectionsNode = ProductDesign_FunctionModeling_AfterSubfunctions`. Dialogue describes completed modeling actions and the next method without reading or repeating project names, specific requirements, function answers, or flow answers from `function_modeling.json`. `Assets/Yarn/FunctionModeling/ProductDesignFunctionModeling.yarn` reflects unordered-port rules: `ProductDesign_FunctionModeling_Open` introduces the unfinished workspace; `ProductDesign_FunctionModeling_AfterSubfunctions` explains that locked lines cannot change, multiple IN or OUT ports on one function look identical and have no order, and the player should focus on correct directed module pairs.
+
 ## Subfunction type structure
 
 Each `subfunctionOptions` entry in `function_modeling.json` has `functionType` set to `physical`, `control`, or `data`. This level defines three responsibility layers. Physical describes receiving, transferring, transporting, sorting, routing, or isolating material itself. Control covers only start/stop, drive, regulation, route setting, and isolation-state execution at the mechanical-actuation layer. Data covers identification, reading, sensing, judgment, monitoring/diagnosis, recording, and information display. Weight sensing, route decisions, operational monitoring, fault detection, and security-flag judgment formerly grouped under Control are now Data, avoiding confusion between intelligent decisions and mechanical control.
@@ -144,6 +132,10 @@ The 12 correct subfunctions are fixed at 4 Physical, 3 Control, and 5 Data. Phys
 Step 2 displays 16 candidates grouped in Physical, Control, Data order, with 12 correct and 4 distractors, using light green, light orange, and light blue cards. Category order stays fixed. On first entering Step 2 in each new session, an independent local random generator shuffles candidates separately inside each category. If a category remains in JSON order, its first two items are swapped to ensure an actual change. The resulting 16 `functionId` order is saved in session state and retained across refresh/restoration. Older saves without it safely generate new within-category order; added candidates are inserted in their category, and merged restored/new entries are checked again against accidental restoration of the original JSON order. Step 2 InstructionText is the short task sentence `Select the functions needed to meet the requirements.`. Responsibilities are explained in stage Yarn, category headers organize the panel, and cards do not repeat type text. Four distractors retain three-category membership. The mechanical Control distractor `Continuously cycle all routing paths` is unsupported by any requirement, avoiding organizational activities being mistaken for function-modeling answers.
 
 Connection preview, Step 3, and the final model read the same `functionType`, using dark green Physical, orange Control, and blue Data blocks. The boundary has 7 single-purpose inputs in this display order: `Checked baggage`, `Handling energy`, `Motion energy`, `Baggage data`, `Operator command`, `Routing energy`, `Operation data`. This places terminals near their target functions and reduces crossings without altering boundary semantics. The 3 outputs remain `Routed baggage`, `Exception or isolated baggage`, and `Status, reports and alerts`. The 24 complete connections use Material for baggage movement between Physical functions, Energy for energy or physical action required by actuation functions, and Signal for data, state, and commands. Of these, 16 are locked and 8 are automatically classified after the player selects OUT→IN. Verify all 12 correct functions appear, every connection uses unique ports, every boundary terminal corresponds to exactly one connection, and inputs, subfunctions, and three system outputs form a complete acyclic flow.
+
+## Function-module port dimensions
+
+Input/output ports generated by `FunctionModelingDiagramRenderer` measure `44 × 28`, with font size 24. Even when a subfunction has multiple inputs/outputs, labels show only `IN` or `OUT`, without numbers; their vertical positions convey no semantic order. Internal JSON `portId` stays unique, solely locating port geometry, saving player lines, and enforcing one line per port, not judging function relationships. Each system-boundary terminal has a single purpose: an input terminal shows only `OUT` with fixed port ID `out`; an output terminal shows only `IN` with fixed port ID `in`. Diagram body text defaults to 36, and function-block auto-fit has a minimum of 30. These are logical-canvas sizes, with actual screen size affected by zoom. Verify repeated identical IN/OUT labels on multiport blocks, centered text, and accurate port clicks and connection geometry.
 
 ## Game-panel Scene layout
 
@@ -188,11 +180,23 @@ The simplified 12 `isCorrect` subfunctions cover all 12 Level 7 requirements thr
 - `FunctionModelingOrthogonalRouter.Route()` computes paths, and `FunctionModelingOrthogonalLineGraphic.Raycast()` hits actual segments. Rendering/routing do not determine answers.
 - Workspace View manages sections, equal-height cards, scrolling feedback, and selected-line details. Old scenes without the new workspace retain compatibility layout; new scenes do not execute old layout resets.
 
+## Teaching dialogue in targeted review
+
+`FunctionModelingSessionCoordinator.RunTargetedReviewContent` plays the corresponding teaching Yarn before displaying practice: `overall_function` uses `openingNode`, `subfunctions` uses `overallToSubfunctionsNode`, and `connections` uses `subfunctionsToConnectionsNode`. Nodes remain Scene Inspector bindings. Direct Connections review therefore still introduces flow types, the locked scaffold, OUT → IN, and one line per port. The latter two units retain standard prerequisite material and score only the selected unit.
+
+Completion retains each unit's boundary. It does not call formal `ContinuePendingTransition()` into the next stage or play first-time scoring explanation or the formal closing directions to Marry. Shared `ProductDesignReviewDialogueScope` manages the unit's Yarn, waiting for old speech and presenter cleanup when switching or leaving before entering another unit. No formal session checkpoint is created or committed.
+
+Verify direct entry to all three units: the panel remains unusable until dialogue ends and the relevant teaching opening plays completely. Completing Overall Function or Subfunctions returns to individual-review results. Connections still requires viewing Summary and pressing Continue. Switching units during dialogue must leave no old text, speech, or completion events; formal scores and main-story state remain unchanged.
+
 ## Selection UI aligned with Level2 styling
 
 Step 1 `overallFunctionOptions` uses single selection. At runtime, radio dots precede the four overall-function options and align vertically with centered text. Step 2 `subfunctionOptions` uses multiple selection, with checkbox markers before `Candidate_*` cards and solid fill when checked. Step 3 connects ports and uses neither radio nor checkbox markers.
 
 `FunctionModelingMinigameController` continues to use shared concept-room selection markers, root panel, and blue primary-button styling through `ProductDesignMiniGameUi`. New illustrated-panel body text, options, feedback, and buttons default to 32. Options wrap and grow as needed; long content uses native scrolling. Step 3 has a separate zoomable logical canvas: body default 36, function-block auto-fit minimum 30, ports 24. The complete diagram can be enlarged after Fit. The new workspace does not display old size-20 floating feedback. Verify one overall-function selection in Step 1, clear multiple selections in Step 2, and scrolling requirements/feedback. Connections shows Submit; Summary shows Continue in the same place, entering closing Yarn only after it is clicked.
+
+## Verification points
+
+Verify that the four normal-flow Yarn sections explain systematic Function Modeling without repeating specific JSON answers. The opening introduces the unfinished final model; the two stage nodes each review the previous step and explain the next; the closing summarizes Step 3 and the complete function structure. A fresh session must have only one directly saved scoring Canvas / Host, without a scoring Prefab, `ConceptTeachingSystem`, or runtime clone. Next advances directly, Hide/Show does not advance, mentor/You portraits and text switch per line, and completion state is not written before the full node ends. Correct submission and exhausted attempts in Step 1/2 must both enter their respective same stage dialogue. The panel hides and cannot be resubmitted during dialogue; the step changes only afterward, and prior scores must not be accumulated twice. A correct Step 3 submission and third failure both enter the same read-only Summary instead of immediately hiding the panel or starting closing dialogue; only Continue completes Summary. All three minigames begin with 3 red hearts. Valid wrong submissions lose a heart and play the shatter effect; empty and correct submissions must not trigger it incorrectly. Session restoration displays losses for the current stage. The diagram boundary title comes from projectTitle in function_modeling.json. Step 3 also requires checks for 16 locked scaffold lines and 8 player lines, 24 unique OUT and 24 unique IN ports, rejection of occupied-port reuse, release of both endpoints after player-line deletion, and automatic Material/Energy/Signal rendering from the answer relation or selected OUT. Unoccupied but wrong OUT→IN endpoints must still allow a line and mark it incorrect on submission. When restoring old sessions, missing or duplicate Step 2 display-order IDs are filtered while valid within-category order and checked selections remain consistent. Unknown or duplicate port connections are safely skipped, and manually chosen flowType in old saves is recomputed from current endpoints. Without the Requirement Generation badge, the minigame does not start; Dashboard Next Step asks for its completion without setting Task Panel to Locked. Failure or pending Marry feedback keeps Task Panel on Function Modeling.
 
 ## Validation tools and scope
 

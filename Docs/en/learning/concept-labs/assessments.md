@@ -4,6 +4,8 @@
 
 [Concept lab guide](README.md) · [Room runtime and verification](room-runtime.md)
 
+The mentor follows each topic with practice in the same lab. A Mechatronics exercise might ask you to match an actuator to its selection profile or put a sequence of actions in order. Each submission gives feedback, and the completed lab report carries the results to Marry for review.
+
 ## Minigames
 
 | Minigame | Player action | Validation |

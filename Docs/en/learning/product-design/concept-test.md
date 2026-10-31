@@ -2,52 +2,7 @@
 
 [中文](../../../zh/learning/product-design/concept-test.md) · **English**
 
-## Files
-
-| File | Description |
-|---|---|
-| `Assets/Scenes/ConceptTestRoom.unity` | Concept Test room with native IllustratedConceptTestWorkspace, four equal-height option cards, verification matrix, result-evidence cards, diagnosis panel, and one main button. |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.cs` | Control verification-matrix planning for 12 requirements, requirement-paged weak-cell revision, failure diagnosis, content validation, save versions, scoring, and progression. |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.Visuals.cs` | Map existing assessment state to illustrated panels without creating another UI scoring or answer source. |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestWorkspaceView.cs` | Native UI bindings, four-category switching, equal-height 2×2 options, matrix-cell details, test-evidence cards, and image enlargement. |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestIllustrationCaptionLayout.cs` | Display complete wrapping image titles using TMP-required height and reserve matching image space. |
-| `Assets/Resources/ProductDesign/ConceptTestVisuals/` | Situation images for 12 requirements and progressive diagnosis images, with paths referenced by JSON. |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestData.cs` | Define `concept_test.json` structures, including `contentVersion`, canonical `requirementId`, player-visible `displayId`, and `priority`. |
-| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestSessionCoordinator.cs` | Pause panels between minigame stages, play bridging Yarn dialogue, and resume the next activity afterward. |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationHost.cs` | Control the scoring shell saved directly in ConceptTestRoom, fixed Level 10 content, character area, Next, and Hide/Show. |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringDialoguePresenter.cs` | Synchronize scoring Yarn speaker, text, and portrait to this scene Host and handle product-design Show/Hide commands. |
-| `Assets/Resources/ProductDesign/concept_test.json` | Questions, correct objective/method/metric/pass criteria, diagnosis options, failure introduction, and final engineering conclusions. |
-| `Assets/Yarn/ConceptTest/ProductDesignConceptTest.yarn` | Opening, first-time scoring explanation, four minigame-stage transitions, prerequisites, and closing. |
-| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignMiniGameUi.cs` | Shared product-design minigame styles: radio/checkbox markers, Level2 opaque panel colors, button colors, and projection font size of at least 32. |
-| `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | The sole shared Level 2-10 HUD. This scene instance retains its product-design controller and independently sorted root Canvas at 100 to remain above room gameplay. |
-
-## Scoring explanation and first-time trigger
-
-After Opening and before Test Planning appears, `ProductDesign_ConceptTest_ScoringExplanation` explains the Lab's 10 points: Verification Matrix 4, Failure Diagnosis 6. Test Planning and revision add no separate points, but revision changes the final matrix's correct-cell count. Matrix earns up to 4 proportionally to correct cells after revision. 6 diagnosis decisions divide 6 points equally, with one submission each.
-
-`ConceptTestRoom` directly saves this level's scoring Canvas / Host and fixed content. `ConceptTestSessionCoordinator.scoringExplanationHost` explicitly binds that scene Host; text and layout can be adjusted independently. See [First-time scoring explanation and session rules](results-and-sessions.md#first-time-scoring-explanation-linear-formal-flow) for one-time playback, Mentor/You synchronization, Next and Hide/Show, the `>= 5/10` whole-level pass rule, and `>= 50%` per-item mastery.
-
-## Targeted review of an approved level
-
-First learning stays linear. After approval, transcript-based targeted review offers `test_planning`, `verification_matrix`, and `failure_diagnosis`, reusing existing scene panels/option slots without rebuilding UI.
-
-- Test Planning starts with a blank plan and practices four selection groups for R1-R12. It ends after the last submission without automatically entering the matrix. Consistent with the transcript, it records review completion only, with no independent score.
-- Verification Matrix directly supplies a standard draft: each requirement retains three correct contextual cells and one weak cell to revise. Weak cells rotate through Objective, Method, Metric, Pass Criteria, with all 12 requirements accessible by pages. Practice points use only player submissions for those 12 weak cells, up to 4; the 36 supplied correct context cells are not earned credit. Remaining errors follow the expert-matrix display and subsequent test flow, but expert corrections do not add practice points. Reviewing test results ends the unit without entering Failure Diagnosis.
-- Failure Diagnosis directly shows the standard concept's failure situation and includes 6 diagnostic decisions and the final conclusion. Its maximum 6 points count only current diagnosis choices, with no planning/matrix credit added.
-
-`ConceptTestMinigameController` implements `IProductDesignTargetedReviewParticipant`. Review restores the current unit's teaching Yarn: Test Planning plays `openingNode`; Verification Matrix plays `planningToMatrixNode`, then `matrixToTestingNode` before running tests; Failure Diagnosis plays `testsToDiagnosisNode`, then `diagnosisToSummaryNode` after six decisions before the conclusion. Nodes retain Inspector references. The action panel hides during dialogue and continues only after Yarn/speech finish. Standard prerequisite material provides context without awarding previous-stage credit. Individual completion does not run formal whole-level `closingNode` or rewrite the first scoring-explanation flag.
-
-Normal full-flow dialogue is unchanged. Practice completion sets only `IsTargetedReviewComplete`, not formal `IsFinished`, and neither emits formal `SubmissionEvaluated` nor calls `GameManager.SetConceptTestScore`. Exit restores the controller's pre-practice memory state. Formal checkpoints, scores, and approval remain unchanged. Shared `ProductDesignReviewDialogueScope` manages cancellation and presenter/TTS cleanup so old dialogue does not continue after switching units. Runtime `AwaitTargetedReviewDialogue` clears on exit. With a coordinator in the scene, `Start()` leaves initialization to it after mode selection, avoiding early formal-score reset during selection.
-
-Matrix review validation must cover no corrections (0/4), 6 corrections (2/4), and all corrections (4/4), confirming expert completion does not raise those scores. Each entry returns to the directory at its own boundary. Aborting or completing practice must not change formal sessions, total score, badges, or Marry state.
-
-Use a test slot to complete, leave and reopen each of the three review units. Check that re-entry starts at the chosen unit and completion returns to the directory. Compare the full-learning checkpoint, badges and score before and after practice, and listen for old dialogue or speech continuing when switching units.
-
-## 12 requirements and content version
-
-`concept_test.json` currently has `contentVersion` 2 and independently includes all 12 requirements in canonical Level 7, 8, 9 order. State uses stable `req_*` canonical IDs; UI shows `R1` through `R12` and `Fixed Requirement`, `Minimum Requirement`, or `Desired Demand`. Priority does not alter scoring weights. Priority counts must be 3/6/3. Each requirement has four options in each Objective, Method, Metric, Pass Criteria group, plus test results/feedback for Concept C `Balanced Hybrid Feedback System`.
-
-Loading validates content version, all 12 IDs/order, R1-R12 display numbering, priority distribution, unique options/correct-ID references, result text, and 6 diagnosis steps. Failure prevents startup. Session JSON also saves `contentVersion`; missing-version or old 6-requirement checkpoints are rejected. `ProductDesignRoomSessionRuntime` then deletes only that room's obsolete in-progress session and creates a clean checkpoint from the new opening, without affecting formal results, historical sign-offs, or best scores.
+Evaluate the concept carried forward from the previous lab. For each of twelve requirements, choose the test objective, method, metric and pass criterion. Revise weak cells in the verification matrix, then inspect the case evidence. Six diagnosis decisions reveal further clues about a failure. The matrix contributes four points and diagnosis six. Return to Marry for the final project review.
 
 ## Illustrated verification workspace
 
@@ -62,6 +17,12 @@ The workspace uses native scene RectTransform, TMP, Image, Button, ScrollRect, a
 Image-frame `ImageTitle` wraps automatically instead of single-line ellipsis. `ConceptTestIllustrationCaptionLayout` expands the bottom title area from current width, font size, and required text height while adjusting the image's bottom edge. It preserves outer frame size, horizontal offset, Enlarge position, and aspect ratio. Minimum title height, spacing, and room below the image are Inspector-adjustable. Inspect titles on all four image-frame types at the runtime viewport widths.
 
 `contentVersion` remains 2. Existing IDs, answers, deterministic within-group shuffling, matrix 4-point rule, and diagnosis 6-point rule remain unchanged. Optional save fields `activePlanningKey`, `revisionPageOrder`, and `expertCorrectedCells` store active category, revision visit order, and expert-correction markers. Older version 2 saves missing these fields still restore.
+
+## Scoring explanation and first-time trigger
+
+After Opening and before Test Planning appears, `ProductDesign_ConceptTest_ScoringExplanation` explains the Lab's 10 points: Verification Matrix 4, Failure Diagnosis 6. Test Planning and revision add no separate points, but revision changes the final matrix's correct-cell count. Matrix earns up to 4 proportionally to correct cells after revision. 6 diagnosis decisions divide 6 points equally, with one submission each.
+
+`ConceptTestRoom` directly saves this level's scoring Canvas / Host and fixed content. `ConceptTestSessionCoordinator.scoringExplanationHost` explicitly binds that scene Host; text and layout can be adjusted independently. See [First-time scoring explanation and session rules](results-and-sessions.md#first-time-scoring-explanation-linear-formal-flow) for one-time playback, Mentor/You synchronization, Next and Hide/Show, the `>= 5/10` whole-level pass rule, and `>= 50%` per-item mastery.
 
 ## Single selection and readability
 
@@ -81,10 +42,6 @@ Root panel and primary buttons receive Level2 concept-room opaque dark-panel and
 
 Phase 2 revision pages by requirements containing weak cells, reusing the four categories and four option cards. All categories can be viewed, but only weak answers can change. Valid answers carry read-only guidance, and callbacks also reject edits. A new requirement defaults to a weak category; players may inspect correct categories freely and resume in the same category after loading. Only final-page submission checks all 12 together, recalculates Phase 1 score, and shows the expert matrix if errors remain. Even with all 48 cells wrong, every cell is accessible without relying on the old panel's 96-slot capacity.
 
-## HUD display order
-
-Scene `ProductDesignRoomStatusHUD` directly references the sole shared `ConceptRoomStatusHUD.prefab`, with an independent Canvas from gameplay. Scene overrides retain `overrideSorting = true` and `sortingOrder = 100` on its root Canvas, above Concept Test gameplay and Yarn dialogue but below Pause/Exit modal layers at 32767. Thus gameplay cannot cover HUD whether `ConceptTestPanel` is visible or hidden for stage Yarn, while pause/exit confirmation remain topmost. The instance keeps `ProductDesignRoomStatusHudController`, Session binding, and product-design labels. Compare the instance with the shared Prefab in the Inspector, then open the gameplay and pause panels to check their draw order.
-
 ## Yarn transitions between minigame stages
 
 `ConceptTestMinigameController` enters `DialoguePause` at four stage boundaries. `ConceptTestSessionCoordinator` temporarily hides `ConceptTestPanel`, plays the corresponding Yarn, then restores the panel directly into the next activity:
@@ -99,6 +56,51 @@ All four node names are Inspector fields on `ConceptTestSessionCoordinator`, rep
 During stage Yarn, HUD computes progress from the upcoming stage. After the final diagnosis submission enters `DiagnosisToSummary`, all three HUD Steps remain Completed and progress stays 100% through Final Summary, Finish, and closing dialogue. This transition must not be mistaken for `FailureIntro`, regress from 100% to 70%, or show Step 3 as current again.
 
 Select `ConceptTestSessionCoordinator` in `ConceptTestRoom` to inspect or change the four transition-node fields listed above. Verify that every node exists in the bound Yarn project and that each transition plays at the intended stage.
+
+## Targeted review of an approved level
+
+First learning stays linear. After approval, transcript-based targeted review offers `test_planning`, `verification_matrix`, and `failure_diagnosis`, reusing existing scene panels/option slots without rebuilding UI.
+
+- Test Planning starts with a blank plan and practices four selection groups for R1-R12. It ends after the last submission without automatically entering the matrix. Consistent with the transcript, it records review completion only, with no independent score.
+- Verification Matrix directly supplies a standard draft: each requirement retains three correct contextual cells and one weak cell to revise. Weak cells rotate through Objective, Method, Metric, Pass Criteria, with all 12 requirements accessible by pages. Practice points use only player submissions for those 12 weak cells, up to 4; the 36 supplied correct context cells are not earned credit. Remaining errors follow the expert-matrix display and subsequent test flow, but expert corrections do not add practice points. Reviewing test results ends the unit without entering Failure Diagnosis.
+- Failure Diagnosis directly shows the standard concept's failure situation and includes 6 diagnostic decisions and the final conclusion. Its maximum 6 points count only current diagnosis choices, with no planning/matrix credit added.
+
+`ConceptTestMinigameController` implements `IProductDesignTargetedReviewParticipant`. Review restores the current unit's teaching Yarn: Test Planning plays `openingNode`; Verification Matrix plays `planningToMatrixNode`, then `matrixToTestingNode` before running tests; Failure Diagnosis plays `testsToDiagnosisNode`, then `diagnosisToSummaryNode` after six decisions before the conclusion. Nodes retain Inspector references. The action panel hides during dialogue and continues only after Yarn/speech finish. Standard prerequisite material provides context without awarding previous-stage credit. Individual completion does not run formal whole-level `closingNode` or rewrite the first scoring-explanation flag.
+
+Normal full-flow dialogue is unchanged. Practice completion sets only `IsTargetedReviewComplete`, not formal `IsFinished`, and neither emits formal `SubmissionEvaluated` nor calls `GameManager.SetConceptTestScore`. Exit restores the controller's pre-practice memory state. Formal checkpoints, scores, and approval remain unchanged. Shared `ProductDesignReviewDialogueScope` manages cancellation and presenter/TTS cleanup so old dialogue does not continue after switching units. Runtime `AwaitTargetedReviewDialogue` clears on exit. With a coordinator in the scene, `Start()` leaves initialization to it after mode selection, avoiding early formal-score reset during selection.
+
+Matrix review validation must cover no corrections (0/4), 6 corrections (2/4), and all corrections (4/4), confirming expert completion does not raise those scores. Each entry returns to the directory at its own boundary. Aborting or completing practice must not change formal sessions, total score, badges, or Marry state.
+
+Use a test slot to complete, leave and reopen each of the three review units. Check that re-entry starts at the chosen unit and completion returns to the directory. Compare the full-learning checkpoint, badges and score before and after practice, and listen for old dialogue or speech continuing when switching units.
+
+## Files
+
+| File | Description |
+|---|---|
+| `Assets/Scenes/ConceptTestRoom.unity` | Concept Test room with native IllustratedConceptTestWorkspace, four equal-height option cards, verification matrix, result-evidence cards, diagnosis panel, and one main button. |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.cs` | Control verification-matrix planning for 12 requirements, requirement-paged weak-cell revision, failure diagnosis, content validation, save versions, scoring, and progression. |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.Visuals.cs` | Map existing assessment state to illustrated panels without creating another UI scoring or answer source. |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestWorkspaceView.cs` | Native UI bindings, four-category switching, equal-height 2×2 options, matrix-cell details, test-evidence cards, and image enlargement. |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestIllustrationCaptionLayout.cs` | Display complete wrapping image titles using TMP-required height and reserve matching image space. |
+| `Assets/Resources/ProductDesign/ConceptTestVisuals/` | Situation images for 12 requirements and progressive diagnosis images, with paths referenced by JSON. |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestData.cs` | Define `concept_test.json` structures, including `contentVersion`, canonical `requirementId`, player-visible `displayId`, and `priority`. |
+| `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestSessionCoordinator.cs` | Pause panels between minigame stages, play bridging Yarn dialogue, and resume the next activity afterward. |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationHost.cs` | Control the scoring shell saved directly in ConceptTestRoom, fixed Level 10 content, character area, Next, and Hide/Show. |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringDialoguePresenter.cs` | Synchronize scoring Yarn speaker, text, and portrait to this scene Host and handle product-design Show/Hide commands. |
+| `Assets/Resources/ProductDesign/concept_test.json` | Questions, correct objective/method/metric/pass criteria, diagnosis options, failure introduction, and final engineering conclusions. |
+| `Assets/Yarn/ConceptTest/ProductDesignConceptTest.yarn` | Opening, first-time scoring explanation, four minigame-stage transitions, prerequisites, and closing. |
+| `Assets/Scripts/Training/ProductDesign/UI/ProductDesignMiniGameUi.cs` | Shared product-design minigame styles: radio/checkbox markers, Level2 opaque panel colors, button colors, and projection font size of at least 32. |
+| `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | The sole shared Level 2-10 HUD. This scene instance retains its product-design controller and independently sorted root Canvas at 100 to remain above room gameplay. |
+
+## 12 requirements and content version
+
+`concept_test.json` currently has `contentVersion` 2 and independently includes all 12 requirements in canonical Level 7, 8, 9 order. State uses stable `req_*` canonical IDs; UI shows `R1` through `R12` and `Fixed Requirement`, `Minimum Requirement`, or `Desired Demand`. Priority does not alter scoring weights. Priority counts must be 3/6/3. Each requirement has four options in each Objective, Method, Metric, Pass Criteria group, plus test results/feedback for Concept C `Balanced Hybrid Feedback System`.
+
+Loading validates content version, all 12 IDs/order, R1-R12 display numbering, priority distribution, unique options/correct-ID references, result text, and 6 diagnosis steps. Failure prevents startup. Session JSON also saves `contentVersion`; missing-version or old 6-requirement checkpoints are rejected. `ProductDesignRoomSessionRuntime` then deletes only that room's obsolete in-progress session and creates a clean checkpoint from the new opening, without affecting formal results, historical sign-offs, or best scores.
+
+## HUD display order
+
+Scene `ProductDesignRoomStatusHUD` directly references the sole shared `ConceptRoomStatusHUD.prefab`, with an independent Canvas from gameplay. Scene overrides retain `overrideSorting = true` and `sortingOrder = 100` on its root Canvas, above Concept Test gameplay and Yarn dialogue but below Pause/Exit modal layers at 32767. Thus gameplay cannot cover HUD whether `ConceptTestPanel` is visible or hidden for stage Yarn, while pause/exit confirmation remain topmost. The instance keeps `ProductDesignRoomStatusHudController`, Session binding, and product-design labels. Compare the instance with the shared Prefab in the Inspector, then open the gameplay and pause panels to check their draw order.
 
 ## Verification points
 

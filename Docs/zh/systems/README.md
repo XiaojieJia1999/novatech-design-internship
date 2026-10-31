@@ -2,7 +2,7 @@
 
 **中文** · [English](../../en/systems/README.md) · [中文文档首页](../README.md)
 
-这些系统跨场景使用。按遇到的问题找到对应实现，再查看该页列出的组件、配置位置和验证方法。
+同一次实习会经过多个场景。玩家在主菜单选择存档，进入办公大厅，通过侧栏查看下一步任务，再去培训房间学习。完成练习后，首次通过还要交给 Marry 审核；她的签字会点亮徽章，有些房间的入口要到此时才开放。按下面的问题查看这些环节如何衔接。
 
 ## 存档、进度与证书
 
@@ -28,6 +28,7 @@
 | 如何推进台词、显示选项和回看历史？ | [推进输入](dialogue/advance-input.md) · [Yarn 对话界面与生命周期](dialogue/yarn-ui.md) · [对话历史记录](dialogue/history.md) |
 | 主办公大厅里的工作人员怎样触发寒暄？ | [办公大厅的工作人员寒暄](dialogue/office-small-talk.md) |
 | 人声如何设置、预加载、播放和回退到本地引擎？ | [音量、引擎与离线设置](audio/settings.md) · [Unity 对话语音与回退](audio/cloud-dialogue.md) · [Windows Kokoro 离线语音](audio/offline-speech.md) |
+| 改过导师台词或本地题目，怎样在 Unity 中查看清单并生成随包录音？ | [五个语音菜单的用途和输出](audio/offline-speech.md#在-unity-中导出清单和生成录音) |
 | 老场景仍挂着打字音组件，它会播放声音吗？ | [旧打字音组件的兼容行为](audio/legacy-typing-sound.md) |
 
 云端语音合成、固定台词缓存和题库服务的维护入口见[后端服务](../backend/README.md)。

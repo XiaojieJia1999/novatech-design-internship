@@ -4,17 +4,39 @@
 
 [教学内容与大屏](teaching-content.md) · [小游戏与计分](assessments.md) · [学习进度、复习与恢复](progress-and-recovery.md)
 
-## 功能说明
+持有入职徽章后，玩家在大厅任选机电、物联网、CPS 或大数据实验室。Dashboard 的任务名始终为 **Concept Understanding**；具体该找谁、做哪一步，显示在 **Next Step**。
 
-本文说明四个概念实验室的运行架构、教学数据、四类小游戏、当前尝试与断点、针对性复习以及场景配置。完整结果的审核与展示由 [结果反馈模块](results-and-transcripts.md) 说明。
+## 学习流程
 
-说明：文件名和目录名中的 Level2-5 是历史命名。当前游戏内 InternshipTaskPanel 把 Mechatronics、IoT、CPS、Big Data 统一显示为一个大任务“Concept Understanding”，不再向玩家显示 Level 字样，也不会把 Task Panel 切成具体某个概念房间。四个概念房间没有严格学习顺序，玩家可自行选择。
+1. **入场。** 选一间实验室与导师交谈。首次学习该实验室时先听评分说明；如果还有一份首次报告待审核，要先回大厅找 Marry。
+2. **听讲。** 导师按话题展开教学。以机电实验室为例，Mike 讲传感器时，大屏会随台词高亮信号表中的对应区域。[教学内容与大屏](teaching-content.md)
+3. **练习。** 按当前话题完成匹配、排序、组装或选择题。做完含教学分段或测验的话题后，点 **Continue** 进入下一项。普通话题全部结束，再做最终综合题。[小游戏与计分](assessments.md)
+4. **交报告。** 一轮完整学习结束后，回大厅找 Marry。总分达到 5/10，首次签字并进入下一个工作日；未达标则先收到反馈，可以重做该实验室，也可以先选另一间。
+5. **复习。** 已签字后，可以重做整间实验室，也可以针对上次完整学习中的薄弱小节练习。重做会留下新的学习记录，已有徽章继续有效；针对性复习不占用新的工作日。[进度与恢复](progress-and-recovery.md) · [报告与成绩单](results-and-transcripts.md)
 
-玩家可见术语统一使用 `lab`：Level 2-5 的导师台词、玩家选项、Next Step、报告/成绩单提示及评分说明页不再把概念训练称为 `room`。内部技术契约仍保留既有命名，包括 `Room_*` Yarn node title、`ConceptRoom*` 类型和变量、`roomId`、场景/文件名、`Enter*RoomTrigger` 与 `concept_room_scoring` stepId；这些标识不得为了文案一致性而改名。工程知识中的 `room temperature` 仍表示室温，也不替换。
+### 首次游玩评分说明
+
+| 看哪项成绩 | 规则 |
+|---|---|
+| 房间总分 | 普通小节共 7 分，最终综合挑战 3 分，总分至少 5/10 即可通过。 |
+| 匹配、排序、组装 | 第一次或第二次答对得满分，第三次答对得半分。三次都失败得 0 分。 |
+| 选择题 | 第一次答对得满分，第二次得半分，第三次答对也没有分数。 |
+| 小节掌握情况 | 普通小节达到该节满分的一半即为 **Mastered**。未达到的标为 **Needs Review**，可据此安排复习。最终综合挑战单独显示。 |
 
 ## 对应场景
 
 RoomMechantronics、RoomIoT、RoomCPS、RoomBigData 四个场景。
+
+脚本和数据保留 `Room_*` Yarn 节点、`roomId` 和 `ConceptRoom*` 类型名，供场景绑定使用。
+
+## 房间与数据对应
+
+| 场景 | roomId | 概念 |
+|---|---|---|
+| Assets/Scenes/RoomMechantronics.unity | mechatronics | Mechatronics |
+| Assets/Scenes/RoomIoT.unity | iot | IoT |
+| Assets/Scenes/RoomCPS.unity | cps | CPS |
+| Assets/Scenes/RoomBigData.unity | big_data | Big Data & Analytics |
 
 ## 组件职责
 
@@ -73,24 +95,6 @@ RoomMechantronics、RoomIoT、RoomCPS、RoomBigData 四个场景。
 | `Assets\Resources\Training\TeachingScreens\level4\cps\cps_module_visual_sheet.png` | 保留的 4×3 拟物化对象素材图集，用于设备造型参考和旧页面辅助资源；最终 CPS 大屏不再把这些小模块图标裁切、排列后作为主体教学图。 |
 | `Assets\Resources\Training\TeachingScreens\level4\cps\scenes\*_scene.png` | CPS closed loop、sampling/aliasing、FSM、Von Neumann、numbers、interrupts、reliability、requirements、simulation 和 HIL 共 20 张独立高分辨率深色信息图。每张图使用完整纹理并至少为 1400×700，不再从图集中裁切。 |
 
-## 学习流程
-
-从主大厅进入概念学习区后，玩家可以自行选择 Mechatronics、IoT、CPS、Big Data 任一房间开始学习。房间内的具体步骤只写入 Dashboard 的 Next Step；Task、Task Goal 和 Why This Matters 保持为统一的 Concept Understanding 大任务。
-
-自由选择只发生在“当前没有尚未 review 的首次概念房间报告”的前提下。完成任意尚未 sign-off 的概念房间后，`concept_room_results.json` 的最新结果会保持 `marryReviewed = false`，RoomSessionCoordinator 会在所有概念房间启动前挡住教学流程，播放 `Room_*_DailyReportPending` 提示玩家今天任务已经完成，需要先回 GameScene2 找 Marry review/sign-off。Marry 成功 sign off 后会触发日终转场，下一工作日继续概念训练。若 Marry 已 review 但没有 sign off，日程门槛解除，玩家可以重做该概念房间，也可以选择其他尚未 sign off 的概念房间；没有成功 sign off 的概念不会计入 Day 2-5 的签字进度。已经 sign-off 的概念房间再次完成时视为 revision：保存结果后不登记 GameScene2 `ResultTrigger` blink、不把 Next Step 指向 Marry，而是恢复当前主线。该结果仍可带有 `marryReviewed = false`，但因 `signedOffEver = true` 而不属于 mandatory pending，不会触发日程门槛、占用工作日、阻止其它概念房间或触发日终转场。Revision 保留已签字的 official/best score，Dashboard 正式总分和前置条件使用该记录；成绩单主体及掌握详情使用最近完整学习，单列历史最佳，不混合两轮快照。
-
-四个概念房间现在都使用 topic-by-topic 流程。进入房间后先播放公司导师与实习生之间的自然开场对话；如果这是玩家第一次游玩该概念房间，紧接着播放一次评分说明，再按 `training.json` 中 `learningObjectives` 的顺序执行“当前话题 Yarn 教学与教学动画 -> 当前话题测试小游戏 -> 过渡 Continue”。同一房间的 Retry、Revision 和其它重玩都跳过评分说明；四个房间分别记录，第一次看过 Mechatronics 不会替 IoT、CPS 或 Big Data 标记完成。教学讲稿不写入 JSON，仍由 `Assets/Yarn/RoomMechantronics/StartEndNode.yarn` 的各房间 `Room_*_Topic_*` 节点负责；每个 topic 的 Yarn 结尾由导师和实习生自然引出当前测试，同一 objective 内的题目和教学分段依次进行。完整学习中，含教学分段或测试的 objective 完成并记录检查点后才显示一次 Continue 面板。面板使用 objective 的 `transitionText`，未配置时使用默认提示。只有教学、既无分段也无测试的 objective 在教学结束后直接继续。题目编号为 `S` 的 assessment 作为该房间所有普通 topic 后的最终综合题运行。JSON 只保存 assessment 题目、题型、正确答案、反馈和非教学性质的过渡提示。
-
-### 首次游玩评分说明
-
-开场与评分说明的衔接由 `StartEndNode.yarn` 中的四组 `Room_*_Open` / `Room_*_ScoringExplanation` 对话承担。开场最后一句介绍学习方向；评分节点先让玩家回应眼前的学习内容或表达具体疑惑，例如想看懂组件如何配合、容易跟丢数据路径、还不确定能否辨认另一套 CPS、面对多个数据主题需要逐步理解。导师先说明会一起看例子、逐步让玩家作出判断并获得反馈；玩家回应后，导师才将这些回答与 Lab 结果联系起来，执行 `TeachFullScreenStep concept_room_scoring` 并介绍计分。不要在过渡第一句突然宣布练习、测验或让玩家直接询问分数。说明结束后先隐藏评分页，再用玩家回应接回首个教学话题。过渡问答保存在首次评分节点中，跳过说明的 Retry、Revision 与复习流程不会出现只预告评分却没有讲解的断句。验证时分别连读“开场 → 内容回应 → 学习方式与反馈 → 评分规则 → 首个话题”，并检查跳过评分时“开场 → 首个话题”仍自然；本次对白调整不修改规则、节点标识或一次性触发条件。
-
-评分说明使用 Level 2-5 共用的 `concept_room_scoring` 全屏 Prefab，但由当前房间的导师 Yarn 节点负责讲解，并动态显示当前 Level、概念名称和普通 Submodule 数量。页面必须包含以下规则：普通 Submodule 合计 7 分，最终综合挑战 3 分，全房间总分 10 分；Hotspot、Sequence、Assembly 第 1、2 次答对得满分，第 3 次答对得半分，三次均失败为 0 分；Multiple Choice 第 1 次答对得满分，第 2 次得半分，第 3 次即使答对也为 0 分；总分 `>= 5/10` 即通过房间；单个普通 Submodule 得分达到自身满分的 50% 即标记为 `Mastered`，只有严格低于 50% 才标记为 `Needs Review`。`Needs Review` 只提供分项学习反馈，不参与房间通关判断；最终综合挑战计入房间总分，但仍独立显示，不进入普通 Submodule 掌握统计。
-
-触发条件由 `ConceptRoomSessionRuntime.ShouldPlayScoringExplanation()` 统一判断：当前 session 必须是 `Initial`、该房间历史 `completionCount == 0`、说明节点已配置且本 session 尚未完成说明。说明节点完整结束后，`MarkScoringExplanationCompleted()` 立即保存完成标记；因此已完整看完后退出再进入不会重复播放。若在说明播放途中退出，完成标记尚未写入，下次进入会从说明重新开始，确保不会漏掉规则。
-
-首次完成一个尚未签字的概念房间后，玩家返回 GameScene2 找 Marry 查看反馈。反馈模块会根据最近一次持久化结果判断该房间是否达到徽章阈值。Level 2-5 的通过判断和反馈统一按 10 分制分档：`score < 5` 为未通过反馈，`5 <= score < 8.5` 为 Good 通过反馈，`score >= 8.5` 为 Excellent 通过反馈；因此恰好 5 分不会再出现“需要复习”却同时获得 sign-off 的矛盾。达到阈值时，Marry 会 sign off 当前概念结果，并根据持久化结果计算剩余概念；未达到阈值时，Marry 不会 sign off，玩家可以回到刚才的概念房间重做，也可以先去做其他还没有 sign off 的概念房间。失败分支只更新 Next Step，不会把 Task Panel 改成 Review、Retry 或具体房间任务。已签字 revision 不走这次强制反馈；只有四个概念都获得 sign-off 后，Marry 才会把 Task Panel 推进到 Project Introduction，并在签字对话结束后从 GameScene2 整体隐藏、改为显示 GameSceneProject Marry。
-
 ## 当前实现结构
 
 1. RoomSessionCoordinator 按 roomId 从 TrainingDataLoader 读取当前房间数据。
@@ -102,6 +106,13 @@ RoomMechantronics、RoomIoT、RoomCPS、RoomBigData 四个场景。
 7. 所有测试都 Passed 或 FailedLocked、closing 完成后才保存完整结果并同步 GameManager。首次未签字结果进入待审核状态；revision 保存 latest attempt 并恢复当前主线。徽章与日期仍由 Marry 签字流程推进。
 8. 玩家回到 GameScene2 找 Marry 查看报告；Marry 根据最新房间结果区分 sign-off 成功或失败。成功时计算剩余概念或进入项目阶段；失败时提示玩家可重做当前房间，也可先完成其他未 sign-off 的概念房间。
 
+### 教学顺序、检查点与报告状态
+
+- **从话题到练习。** `learningObjectives` 决定话题顺序。`Room_*_Topic_*` 节点负责导师对白；`tests[]` 提供当前话题的题目。含教学分段或练习的话题完成时，协调器先记录检查点，再用 `transitionText` 或默认提示显示 **Continue**。没有分段或测验的纯讲解话题直接进入下一项；编号为 `S` 的题目最后执行。
+- **评分说明与续玩。** 开场节点 `Room_*_Open` 接本实验室的 `Room_*_ScoringExplanation`。`ConceptRoomSessionRuntime.ShouldPlayScoringExplanation()` 检查首次会话、历史完成次数和本轮播放标记。整段播完才保存标记；中途退出，下次从说明开头重新播放。完成后的续玩、重试和重学跳过这一步。
+- **首次报告。** `RoomSessionCoordinator` 检查 `concept_room_results.json`。实验室还未取得签字且 `marryReviewed = false` 时，播放 `Room_*_DailyReportPending`；等 Marry 审核后才允许开始别的实验室。首次通过时授予徽章并推进日期；四枚概念徽章齐全后，下一项任务是项目介绍。反馈按分数划分为未通过（低于 5）、Good（5 至不足 8.5）和 Excellent（至少 8.5）。
+- **已签字的重玩。** `signedOffEver = true` 保留历史签字。新结果可以尚未审核，但不会触发首次报告门槛、Marry 的 `ResultTrigger` 闪烁或日终转场。Dashboard 正式总分与通关资格使用正式最佳记录；成绩单展示最近完整学习并单列历史最佳。[结果字段与报告](results-and-transcripts.md)
+
 ## 远程整套题库
 
 四个房间从第一轮起，每次新开完整考核一轮均优先获取后端已审核发布、尚未完成的下一套题，不再要求先完成本地三套。没有新题、离线、下载或校验失败时，按完成轮数对三取余选择本地兜底题；进行中的一轮将完整题套保存在当前存档，续玩不换题。针对性复习优先复用最近完整学习的同一题组：本地沿用已完成轮次的 `assessmentVariantIndex`，远程沿用完成结果中的题套快照；不会下载或消耗下一套远程题。AI 由管理网页手动触发，游戏仅下载已发布内容。
@@ -109,15 +120,6 @@ RoomMechantronics、RoomIoT、RoomCPS、RoomBigData 四个场景。
 实现涉及 `RemoteQuizClient.cs`、`TrainingAtomicFile.cs`、`TrainingDataLoader`、`RoomSessionCoordinator`、`ConceptRoomSessionRuntime/Persistence`、`ConceptRoomResultsPersistence` 和 `RoomTtsPreloadPlan`。课程版本配置为 `Assets/Resources/Training/RemoteQuizSettings.json`，不改动场景、Prefab、教学绑定和评分结构。
 
 管理入口、发布步骤、回退和续玩规则、课程更新方法、验证方式见 [题库管理与AI生成](../../backend/question-library.md)。
-
-## 房间与数据对应
-
-| 场景 | roomId | 概念 |
-|---|---|---|
-| Assets/Scenes/RoomMechantronics.unity | mechatronics | Mechatronics |
-| Assets/Scenes/RoomIoT.unity | iot | IoT |
-| Assets/Scenes/RoomCPS.unity | cps | CPS |
-| Assets/Scenes/RoomBigData.unity | big_data | Big Data & Analytics |
 
 ## 场景绑定检查
 
@@ -139,10 +141,6 @@ RoomSessionCoordinator 进入房间时调用 SetRoomDashboardInstruction(GetFirs
 
 房间结果保存成功后，如果尚未签字且本次分数达到徽章阈值，RoomSessionCoordinator 会调用 GameManager.SetLearningTaskCompleted(roomId) 并把 LearningDetailsPanel 状态显示为 Awaiting Review；徽章、日期推进和前置条件放行仍要等 Marry 读取报告并写入 `signedOffEver`。如果尚未签字且没有达到徽章阈值，只更新 Next 提示让玩家回到 Marry 查看报告。Marry 的失败分支不会 sign off 当前概念，也不会把该概念计入剩余概念完成数量；Dashboard 的 Task Panel 仍显示 Concept Understanding，Next Step 会提示玩家重做当前概念，或选择其他尚未 sign off 的概念房间。失败结果被 Marry review 后，RoomSessionCoordinator 不再阻止玩家进入其他概念房间。对于已经 sign-off 的概念房间 revision，RoomSessionCoordinator 保存结果后不请求 `ResultTrigger` blink，也不把 Next Step 改成找 Marry，而是刷新当前主线；该 latest attempt 不形成日程阻塞，也不影响玩家继续进入其它可用概念房间。
 
-## 验证要点
-
-验证 roomId 与 training.json 一致；当前房间配置的所有小游戏可完成或锁定；四个房间都会按 Excel 编号对应的 topic-by-topic 顺序运行；未分段且没有题目的 objective 在教学后直接继续；`S` 综合题会在该房间普通 topic 完成后运行；分数写入 GameManager；首次结果保存后 GameScene2 的 ResultTrigger 可重复触发，并能显示最新反馈、成功/失败分支、剩余概念列表和下一步提示。还需要分别清空 Level 2-5 对应房间结果和 session 后进入四房，确认每个房间都在开场后显示一次自己的评分说明；完整看完后退出再进入、失败 review 后 Retry、已签字后的 Revision 都不得再次显示；说明途中退出则应在重进时重新显示。页面需要核对当前 Level/概念、普通 Submodule 数量、7+3=10 分值、两类尝试计分、`>= 5/10` 房间通过线、`>= 50%` 掌握线，以及 `Needs Review` 不影响房间是否通过。还需验证完成一个尚未 sign-off 的概念房间但尚未找 Marry 时，进入任意概念房间都会播放 `Room_*_DailyReportPending` 并停止教学；Marry review 后如果没有 sign off，进入其他尚未 sign-off 的概念房间应恢复可用；重玩已经 sign-off 的概念房间后，不找 Marry 也应能继续进入其它概念房间，并且不产生 GameScene2 `ResultTrigger` blink 或找 Marry 的 Next Step。
-
 ## 四个房间的试玩顺序
 
 用测试槽从主菜单进入，取得 Badge 1，再依次体验四个概念房间。每个房间跟随真实导师台词和教学画面，完成测验及 Continue 过渡，查看待审核报告，然后到 Marry 处签字并继续下一天。四个房间的 `learningObjectives` 共 43 项、79 道测验，含每个房间的综合题。CPS 为 14 项、22 题，Big Data 为 12 项、22 题。
@@ -150,3 +148,7 @@ RoomSessionCoordinator 进入房间时调用 SetRoomDashboardInstruction(GetFirs
 同一子模块内连续题目应直接衔接。在不同回合分别尝试一次答对、第三次答对和三次都答错，核对导师反馈和下一项只触发一次。重新进入后确认已冻结的题包、分数和检查点仍属于原来那轮。
 
 核对在线功能时，查看会话实际选择的题包与播放的语音。云端语音不可用时可能自动切换到本地 Kokoro；离线回退成功与云端合成成功是两种不同结果。另用正常测试槽重开对话历史，确认离开房间后记录仍可查看。
+
+## 验证要点
+
+验证 roomId 与 training.json 一致；当前房间配置的所有小游戏可完成或锁定；四个房间都会按 Excel 编号对应的 topic-by-topic 顺序运行；未分段且没有题目的 objective 在教学后直接继续；`S` 综合题会在该房间普通 topic 完成后运行；分数写入 GameManager；首次结果保存后 GameScene2 的 ResultTrigger 可重复触发，并能显示最新反馈、成功/失败分支、剩余概念列表和下一步提示。还需要分别清空 Level 2-5 对应房间结果和 session 后进入四房，确认每个房间都在开场后显示一次自己的评分说明；完整看完后退出再进入、失败 review 后 Retry、已签字后的 Revision 都不得再次显示；说明途中退出则应在重进时重新显示。页面需要核对当前 Level/概念、普通 Submodule 数量、7+3=10 分值、两类尝试计分、`>= 5/10` 房间通过线、`>= 50%` 掌握线，以及 `Needs Review` 不影响房间是否通过。还需验证完成一个尚未 sign-off 的概念房间但尚未找 Marry 时，进入任意概念房间都会播放 `Room_*_DailyReportPending` 并停止教学；Marry review 后如果没有 sign off，进入其他尚未 sign-off 的概念房间应恢复可用；重玩已经 sign-off 的概念房间后，不找 Marry 也应能继续进入其它概念房间，并且不产生 GameScene2 `ResultTrigger` blink 或找 Marry 的 Next Step。

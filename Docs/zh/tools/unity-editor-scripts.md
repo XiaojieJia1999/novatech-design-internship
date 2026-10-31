@@ -2,11 +2,23 @@
 
 **中文** · [English](../../en/tools/unity-editor-scripts.md)
 
-`Assets/Editor` 共保留 7 个脚本。5 个用于离线语音制作与 Windows 构建，2 个用于把 Yarn 台词绑定到教学 Prefab 的高亮区域。
+改过导师台词或入职题后，可以在 Unity 中生成随 Windows 游戏发布的录音。若要让一句讲解同时点亮教学图上的区域，打开对应教学 Prefab，通过 Inspector 绑定台词。下面先按这两种制作任务说明操作，再列出负责它们的脚本。
 
 ## 离线语音与 Windows 构建
 
-在 **Tools → Audio** 中，**Export Selected Bundle Manifest** 可以查看各房间的前 20 条固定台词，以及内置入职题和实验室考核的全部语音。**Bake Selected Bundle Audio** 会刷新同一份清单，补齐缺少的录音。要发布所有固定对白和本地题库语音，直接用 **Bake All Fixed Dialogue for Build**。两种范围都没有体积上限。[离线语音制作流程](../systems/audio/offline-speech.md#在-unity-中导出清单和生成录音)
+在 **Tools → Audio** 中按需要选择。两种发布范围都含内置入职题和四个概念实验室的本地考核语音。精选包另外收录每房前 20 条固定台词，全量包收录所有固定台词候选。
+
+| 想完成什么 | 菜单 |
+|---|---|
+| 改过台词，查看它能否预先合成 | **Export All Fixed Dialogue Candidates** |
+| 查看精选包会收录哪些台词和题目 | **Export Selected Bundle Manifest** |
+| 为下一次构建生成全部候选录音 | **Bake All Fixed Dialogue for Build** |
+| 为下一次构建只保留精选录音 | **Bake Selected Bundle Audio** |
+| 停止当前烘焙，保留录好的台词供下次复用 | **Stop Audio Bake** |
+
+两个 Export 只写清单。两个 Bake 都会先刷新对应清单，再复用已有 WAV、生成缺少的录音。等 Unity Console 显示完成后再构建 Windows 游戏。[查看输出位置和逐句核对示例](../systems/audio/offline-speech.md#在-unity-中导出清单和生成录音)
+
+### 对应的编辑器脚本
 
 | 文件 | 功能 |
 | --- | --- |

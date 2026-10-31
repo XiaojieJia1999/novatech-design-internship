@@ -4,9 +4,27 @@
 
 ## Features and responsibilities
 
-`AudioSettingsWindow` in `GameScene` provides the background music toggle and volume, `Human Voice` toggle and volume, `Offline mode`, `Voice engine`, and `Retry cloud`. Settings are saved through PlayerPrefs and restored across scenes and restarts. The window's `DashboardFloatingPanel` supports dragging.
+In the office, open the side menu and choose the sound settings to adjust music and speech separately. To hear a mentor offline, select **Offline mode** for local speech. To read the questions and feedback in silence, turn off **Human Voice** and background music. These settings carry across scenes and restarts. The settings window can be dragged. `GameScene` displays the controls in `AudioSettingsWindow`, and `DashboardFloatingPanel` handles dragging. [Dialogue speech](cloud-dialogue.md) · [Kokoro offline speech](offline-speech.md)
 
-This document covers setting sources, the interface, and background music rules. See [Realtime dialogue TTS](cloud-dialogue.md) for speech requests and playback, and [Kokoro offline speech](offline-speech.md) for connectivity detection, local execution, and distribution.
+## Cloud selection and failure display
+
+- Manual offline mode or a system without internet makes Kokoro the actual provider. Without internet, the Offline checkbox is forced on and disabled. Reconnecting only releases that forced state; it neither switches to cloud automatically nor overwrites the manual offline preference.
+- TTS service errors and internet state are handled separately. A 503, 429, DNS/TLS error, or timeout does not mean the computer has no network. A final foreground speech failure still saves local selection and the reason.
+- Selecting Cloud in `Voice engine` and pressing `Retry cloud` both use `TrySelectCloudAsync`. The provider remains local during the check, with `Checking cloud connection...` displayed. The default wait is at most 5 seconds. Cloud selection is saved only when the same backend's `/health` returns 200 and `ok=true`.
+- Closing the window, enabling offline mode, or manually selecting local cancels the check. A late response must not switch to cloud. Turning Offline off only permits a check; it does not directly restore an earlier cloud selection.
+- Cloud state remains selected during bounded synthesis retries. Background-only preload failures do not trigger global fallback. After a final foreground fallback, an English notice appears for about 6 seconds and the reason is persisted. Reconnecting, reopening settings, or restarting the game does not automatically retry cloud.
+
+The health check uses the endpoint of the current scene's non-preload Controller, falling back to the production default address if none is found. It does not synthesize speech and cannot prove that the upstream key, quota, or actual speech service works. See [Realtime dialogue TTS](cloud-dialogue.md) for retry counts and local continuation of the same line.
+
+## Background music rules
+
+`BackgroundMusicSceneController` handles only GameManager's background music AudioSource; TTS uses a separate AudioSource. These learning scenes fade out and stop background music:
+
+`dialogue1`, `Room1`, `RoomMechantronics`, `RoomIoT`, `RoomCPS`, `RoomBigData`, `ProjectIntroductionRoom`, `ConferenceRoom`, `FunctionModelingRoom`, `ConceptDevelopmentRoom`, `ConceptTestRoom`.
+
+When returning to the hall, stage map, or other scenes, music resumes according to the saved toggle and volume. `SetBackgroundEnabled` calls `RefreshActiveSceneMusicState()`, allowing already stopped music to fade in immediately when re-enabled in a scene that permits music. In a learning scene, it saves the enabled preference while keeping music silent.
+
+`SetBackgroundVolume` saves the new volume and refreshes scene music state. `StartFade` cancels the old coroutine before starting with the latest target, preventing an earlier fade target from overwriting a new slider value. Moving the slider in a learning scene changes only the target used after returning to the hall; it does not start music. Shared pause freezes audio through `AudioListener.pause`; fades wait for `ConceptRoomPauseController` to resume.
 
 ## Setting sources
 
@@ -39,26 +57,6 @@ The asset is at `Assets/Resources/Audio/GameAudioSettingsDefaults.asset`. Its fo
 While visible, the panel synchronizes volume and toggle states every 0.25 seconds and refreshes again on the frame after reopening. Refresh suppresses control callbacks and does not write preferences. Background controls show the saved toggle and target volume rather than following temporary AudioSource values during scene fades. Engine and offline controls show actual state through events and 0.5-second polling.
 
 `Setting` / `Close` only change the window's active state; they do not change `LineAdvancer.enabled`, input Actions, or `Time.timeScale`. On closing, `TtsModeControls.OnDisable` cancels connection checks and removes listeners. TMP dropdown lists and their click-blocking overlays are removed with the window. Hidden buttons must not become valid Submit targets for dialogue advancement.
-
-## Background music rules
-
-`BackgroundMusicSceneController` handles only GameManager's background music AudioSource; TTS uses a separate AudioSource. These learning scenes fade out and stop background music:
-
-`dialogue1`, `Room1`, `RoomMechantronics`, `RoomIoT`, `RoomCPS`, `RoomBigData`, `ProjectIntroductionRoom`, `ConferenceRoom`, `FunctionModelingRoom`, `ConceptDevelopmentRoom`, `ConceptTestRoom`.
-
-When returning to the hall, stage map, or other scenes, music resumes according to the saved toggle and volume. `SetBackgroundEnabled` calls `RefreshActiveSceneMusicState()`, allowing already stopped music to fade in immediately when re-enabled in a scene that permits music. In a learning scene, it saves the enabled preference while keeping music silent.
-
-`SetBackgroundVolume` saves the new volume and refreshes scene music state. `StartFade` cancels the old coroutine before starting with the latest target, preventing an earlier fade target from overwriting a new slider value. Moving the slider in a learning scene changes only the target used after returning to the hall; it does not start music. Shared pause freezes audio through `AudioListener.pause`; fades wait for `ConceptRoomPauseController` to resume.
-
-## Cloud selection and failure display
-
-- Manual offline mode or a system without internet makes Kokoro the actual provider. Without internet, the Offline checkbox is forced on and disabled. Reconnecting only releases that forced state; it neither switches to cloud automatically nor overwrites the manual offline preference.
-- TTS service errors and internet state are handled separately. A 503, 429, DNS/TLS error, or timeout does not mean the computer has no network. A final foreground speech failure still saves local selection and the reason.
-- Selecting Cloud in `Voice engine` and pressing `Retry cloud` both use `TrySelectCloudAsync`. The provider remains local during the check, with `Checking cloud connection...` displayed. The default wait is at most 5 seconds. Cloud selection is saved only when the same backend's `/health` returns 200 and `ok=true`.
-- Closing the window, enabling offline mode, or manually selecting local cancels the check. A late response must not switch to cloud. Turning Offline off only permits a check; it does not directly restore an earlier cloud selection.
-- Cloud state remains selected during bounded synthesis retries. Background-only preload failures do not trigger global fallback. After a final foreground fallback, an English notice appears for about 6 seconds and the reason is persisted. Reconnecting, reopening settings, or restarting the game does not automatically retry cloud.
-
-The health check uses the endpoint of the current scene's non-preload Controller, falling back to the production default address if none is found. It does not synthesize speech and cannot prove that the upstream key, quota, or actual speech service works. See [Realtime dialogue TTS](cloud-dialogue.md) for retry counts and local continuation of the same line.
 
 ## Editor and sound-effect boundaries
 

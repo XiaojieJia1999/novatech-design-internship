@@ -2,6 +2,16 @@
 
 **中文** · [English](../../en/tools/coplay-connection.md)
 
+用 Coplay 检查当前 Unity 场景时，先确认编辑器打开了正确工程，再读取编辑器状态。看到项目名、场景和 Play Mode 状态，就可以区分“编辑器已连接”和“工具只在客户端注册”。
+
+## 验证与常见分支
+
+1. 重新建立客户端连接，确认能发现 Coplay 工具。已经打开的会话可能缓存此前连接失败，配置写入成功不表示旧连接已重载。
+2. 先使用 `set_unity_project_root` 指向当前工程，再调用只读 `get_unity_editor_state`，检查返回的项目、场景与 Play Mode 状态。
+3. 若报告指定项目的 Unity Editor 未运行，先确认编辑器已打开正确工程。不要把这个状态当作 UTF-8 或项目脚本错误。
+4. 编译或域重载期间可能出现短暂工具超时。等待编辑器完成后重新读取状态并检查编译错误，不因一次超时重置项目或工具权限。
+5. 连接验证只需读取状态和日志，不需要保存场景、执行安装器或开始 Play Mode。
+
 ## 连接结构
 
 Coplay 通过 MCP 客户端、Python MCP 服务和 Unity 项目内的 `com.coplaydev.coplay` 插件连接编辑器。项目依赖见 `Packages/manifest.json` 和 `Packages/packages-lock.json`；客户端连接配置位于开发者自己的 Codex 配置中，不属于游戏运行资源。
@@ -12,17 +22,9 @@ Coplay 通过 MCP 客户端、Python MCP 服务和 Unity 项目内的 `com.copla
 
 本项目遇到过 `handshaking with MCP server failed: connection closed: initialize response`，同时客户端日志出现 `stream did not contain valid UTF-8`。原因是 Python 服务在 stderr 输出带边框字符和 emoji 的启动日志时采用了非 UTF-8 编码，客户端关闭管道后又引发服务端初始化错误。
 
-遇到相同编码证据时，在本机配置文件中现有 `[mcp_servers.coplay_mcp]` 的 `env` 表合并 `PYTHONIOENCODING = "utf-8"`。本机配置路径示例为 `C:/Users/51710/.codex/config.toml`；其他电脑使用自己的用户目录。
+遇到相同的编码错误时，打开当前用户的配置文件（Windows 默认位置为 `%USERPROFILE%\.codex\config.toml`），在已有的 `[mcp_servers.coplay_mcp]` 配置的 `env` 表中加入 `PYTHONIOENCODING = "utf-8"`。
 
 保留已有 command、args、超时、权限和其他环境变量，不用旧文档片段覆盖整个配置。修改前保留配置副本；回退时优先撤销这一项，避免恢复旧文件覆盖其他连接设置。插件升级不能替代这个编码修复。
-
-## 验证与常见分支
-
-1. 重新建立客户端连接，确认能发现 Coplay 工具。已经打开的会话可能缓存此前连接失败，配置写入成功不表示旧连接已重载。
-2. 先使用 `set_unity_project_root` 指向当前工程，再调用只读 `get_unity_editor_state`，检查返回的项目、场景与 Play Mode 状态。
-3. 若报告指定项目的 Unity Editor 未运行，先确认编辑器已打开正确工程。不要把这个状态当作 UTF-8 或项目脚本错误。
-4. 编译或域重载期间可能出现短暂工具超时。等待编辑器完成后重新读取状态并检查编译错误，不因一次超时重置项目或工具权限。
-5. 连接验证只需读取状态和日志，不需要保存场景、执行安装器或开始 Play Mode。
 
 ## 版本与维护
 

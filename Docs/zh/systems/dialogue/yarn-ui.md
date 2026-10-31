@@ -4,7 +4,7 @@
 
 ## 功能说明
 
-Yarn 对话 UI 使用深色背景提高文字可读性。 `Line Presenter/Background` 和 `Options Presenter/Background` 的 Image alpha 统一为 `0.95`，保留轻微背景透视，但整体更接近不透明深色框。
+在办公室和培训房间里，玩家从深色对话框读导师的台词；出现分支时，在同一界面选择回答。台词和选项都保留了轻微的背景透视。关于如何用 Enter 或鼠标继续，请参阅[对话推进与输入](advance-input.md)。
 
 ## 对应场景
 

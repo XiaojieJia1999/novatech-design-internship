@@ -2,22 +2,7 @@
 
 [中文](../../../zh/systems/interface/side-menu.md) · **English**
 
-## Functionality and Scene Structure
-
-The side menu in `Assets/Scenes/GameScene.unity` groups Dashboard, settings, Dialogue History, exit, and the testing Admin button. `CollapsibleSideMenu` expands/collapses the button group and background; `SideMenuToggle` changes state and icon. The hall also has a dynamic internship calendar reading the same progress as Dashboard.
-
-The scene uses `SideButtonBackdrop`, `SideMenuToggle`, and existing side buttons. `GameManager/Canvas` contains SuperAdminPanel and `InternshipCalendarWidget`; their references and layout are editable in the Inspector.
-
-## Component Collaboration
-
-| Component | Responsibility |
-|---|---|
-| `Assets/Scripts/UI/Navigation/CollapsibleSideMenu.cs` | `Toggle()` changes state; `SetOpen(bool)` lets guidance and other callers explicitly open/close it. |
-| `Assets/Scripts/Core/Game/GameManager.cs` | Maintain Dashboard main tasks, Next Step, scores, badges, and calendar text. |
-| `Assets/Scripts/UI/Dashboard/DashboardGuideController.cs` | Guide actual use of the sidebar/Dashboard and explain scores, concept mastery, tasks, settings, and history. |
-| `Assets/Scripts/UI/Admin/SuperAdminBadgePanel.cs` | Generate pending-review test scores through per-level Set and selected-row Apply. |
-| `TrainingRoomExitGuidance` (defined in `Assets/Scripts/SceneControl/Escape.cs`) | Preserve the pre-entry main story and queue correct Next Step restoration on exit, preventing automatic loading from overwriting exit guidance. |
-| `Assets/Scripts/SceneControl/Escape.cs` / `TrainingRoomExitConfirmDialog.cs` | Room ESC, exit confirmation, and underlying input freezing; see [Scene Control](../progression/scene-access-and-exit.md) for layout and access gates. |
+Expand the side menu in the office and open the **Dashboard** to see the current task, scores, badges and where to go next. The same menu gives access to sound settings and dialogue history. When the player returns with a first result awaiting review, Next Step directs them to Marry.
 
 ## Dashboard and Exit Guidance
 
@@ -41,6 +26,23 @@ The calendar uses `Assets/Resources/UI/InternshipSchedule/internship_dynamic_cal
 Dashboard guidance introduces player profile, total score, competency scores, ConceptMasteryPanel, Next Step, Progress, Task Panel, Learning Details, and badges, then closes Dashboard to introduce Setting and Dialogue History. The detail panel closes after the concept-mastery step.
 
 History records lines and accepted options independently of the menu. Continue/Load reads the selected slot; New Game creates empty history for a new slot while retaining old slots. Closing history retains its row pool and reading position. See [Dialogue History](../dialogue/history.md) for data format, paging, input blocking, and advancement protection after tutorial Done.
+
+## Functionality and Scene Structure
+
+The side menu in `Assets/Scenes/GameScene.unity` groups Dashboard, settings, Dialogue History, exit, and the testing Admin button. `CollapsibleSideMenu` expands/collapses the button group and background; `SideMenuToggle` changes state and icon. The hall also has a dynamic internship calendar reading the same progress as Dashboard.
+
+The scene uses `SideButtonBackdrop`, `SideMenuToggle`, and existing side buttons. `GameManager/Canvas` contains SuperAdminPanel and `InternshipCalendarWidget`; their references and layout are editable in the Inspector.
+
+## Component Collaboration
+
+| Component | Responsibility |
+|---|---|
+| `Assets/Scripts/UI/Navigation/CollapsibleSideMenu.cs` | `Toggle()` changes state; `SetOpen(bool)` lets guidance and other callers explicitly open/close it. |
+| `Assets/Scripts/Core/Game/GameManager.cs` | Maintain Dashboard main tasks, Next Step, scores, badges, and calendar text. |
+| `Assets/Scripts/UI/Dashboard/DashboardGuideController.cs` | Guide actual use of the sidebar/Dashboard and explain scores, concept mastery, tasks, settings, and history. |
+| `Assets/Scripts/UI/Admin/SuperAdminBadgePanel.cs` | Generate pending-review test scores through per-level Set and selected-row Apply. |
+| `TrainingRoomExitGuidance` (defined in `Assets/Scripts/SceneControl/Escape.cs`) | Preserve the pre-entry main story and queue correct Next Step restoration on exit, preventing automatic loading from overwriting exit guidance. |
+| `Assets/Scripts/SceneControl/Escape.cs` / `TrainingRoomExitConfirmDialog.cs` | Room ESC, exit confirmation, and underlying input freezing; see [Scene Control](../progression/scene-access-and-exit.md) for layout and access gates. |
 
 ## Admin Testing Entry
 

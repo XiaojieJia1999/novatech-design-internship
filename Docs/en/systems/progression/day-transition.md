@@ -8,18 +8,6 @@ End-of-day transitions present workday progression in the NovaTech internship. M
 
 Day 10 Concept Test/final technical sign-off is the exception: no end-of-day fadeout or `EndInternshipDay` call occurs. Marry directs the player straight from GameSceneProject to GameScene's HR Department for the certificate. The current scene highlights `ExitTrigger` and preregisters GameScene's `EnterHRDepartmentTrigger`.
 
-## Resources
-
-| Type | Path | Purpose |
-|---|---|---|
-| Runtime script | `Assets/Scripts/Core/Progression/InternshipDayTransitionController.cs` | Yarn command `EndInternshipDay`; fade out / scene load / fade in. |
-| Runtime script | `Assets/Scripts/Core/Game/GameManager.cs` | Derive internship day, refresh calendar, lock/commit its display during transition, and populate arrival-date Yarn variables. |
-| Yarn | `Assets/Yarn/InternshipDayArrival.yarn` | New-day dialogue after the hall fades in. |
-| Yarn | `Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn` | Day 1-to-Day 2 transition after Room1 onboarding sign-off. |
-| Yarn | `Assets/Yarn/RoomMechantronics/StartEndNode.yarn` | Date advancement after first sign-off in Level 2-5 concept rooms. |
-| Yarn | `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn` | Date advancement after first Level 6-9 sign-off; Level 10 guides directly to HR. |
-| UI image | `Assets/Resources/UI/InternshipSchedule/internship_dynamic_calendar.png` | Hall calendar background with TMP date text overlaid. |
-
 ## Execution Flow
 
 1. Marry's first successful sign-off branch calls `EndInternshipDay routeKey`.
@@ -51,6 +39,18 @@ Examples:
 | 10 | Day 10 |
 
 `GameManager.GetCurrentInternshipDay()` computes the actual day from badges/sign-offs. During transition, `GetHallCalendarDisplayDay()` prefers `hallCalendarDisplaySignedOffCount`, letting the calendar temporarily remain on the day just completed.
+
+## Resources
+
+| Type | Path | Purpose |
+|---|---|---|
+| Runtime script | `Assets/Scripts/Core/Progression/InternshipDayTransitionController.cs` | Yarn command `EndInternshipDay`; fade out / scene load / fade in. |
+| Runtime script | `Assets/Scripts/Core/Game/GameManager.cs` | Derive internship day, refresh calendar, lock/commit its display during transition, and populate arrival-date Yarn variables. |
+| Yarn | `Assets/Yarn/InternshipDayArrival.yarn` | New-day dialogue after the hall fades in. |
+| Yarn | `Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn` | Day 1-to-Day 2 transition after Room1 onboarding sign-off. |
+| Yarn | `Assets/Yarn/RoomMechantronics/StartEndNode.yarn` | Date advancement after first sign-off in Level 2-5 concept rooms. |
+| Yarn | `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn` | Date advancement after first Level 6-9 sign-off; Level 10 guides directly to HR. |
+| UI image | `Assets/Resources/UI/InternshipSchedule/internship_dynamic_calendar.png` | Hall calendar background with TMP date text overlaid. |
 
 ## Calendar Lock and Commit
 

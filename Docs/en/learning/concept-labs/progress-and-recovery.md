@@ -4,6 +4,8 @@
 
 [Concept lab guide](README.md) · [Room runtime and verification](room-runtime.md)
 
+When you return to an unfinished lab, it resumes from the latest saved checkpoint. Use **RESET** to restart the room. After review, you can also practice individual submodules. The HUD distinguishes a pass from the last full run (green), a later pass in targeted review (purple), and a submodule that still needs work (orange).
+
 ## Learning HUD and Checkpoint Resume
 
 Review-mode pass sources use both text and color: items already passed in latest complete learning are green `FULL PASS`; former weaknesses passed through review are purple `REVIEW PASS`; current weaknesses remain orange `REVIEW`. The single shared `ConceptRoomStatusHUD.prefab` row component exposes three `Review Passed` fields for purple background, label, and title, using pale purple backing with dark purple text suited to the cream HUD. All nine rooms inherit these fields while retaining scene-specific overrides. Preserve the purple/green source distinction during restyling. Show all three states in one review directory and confirm green/purple/orange persist after runtime refresh.

@@ -2,9 +2,15 @@
 
 [中文](../../zh/backend/README.md) · **English**
 
-The game requests character speech and published question packs from the same Azure backend. Administrators use a web interface to edit, review, and publish questions. The service source lives in `Tools/TTSBackendPython/`, where `app.py` creates the FastAPI application and registers the speech and question-library routes. [Application entry point](../../../Tools/TTSBackendPython/app.py)
+Players encounter the project's Azure service in two places. With cloud speech enabled, mentors and other characters can read their dialogue aloud. When a player starts a new assessment run in Mechatronics, IoT, CPS or Big Data, the game requests the next published set compatible with that room's curriculum. Administrators open **Enter Editor** from the main menu to edit, review and publish those sets in a browser. [Cloud speech](speech-service.md) · [Publishing a question set](question-library.md)
 
 **Deploying a new server?** The [optional self-hosting guide](self-hosting.md) starts with a clean Ubuntu VM and ends with a Unity client downloading a question set you published. The addresses and maintenance commands on this page refer to the existing Azure service.
+
+## Player data and offline fallback
+
+The player's computer stores save slots, progress, results, the completion cursor, and the question pack selected for the current round. Resuming a save keeps that round's pack. Server `quiz_data/library.json` stores question packs, publication sequences, and generation jobs. Server `cache/` stores generated speech. Cloud TTS receives the actual text to speak, and Unity holds its returned cloud audio in memory.
+
+The Windows client can continue with local Kokoro when the player selects offline mode or a foreground cloud speech request ultimately fails. If voice remains unavailable, dialogue continues as text. The four concept rooms use built-in sets when offline, after a timeout, when there is no compatible pack, or when validation fails. Selecting the Kokoro voice engine alone still permits online question downloads. [Cloud speech implementation](speech-service.md) · [Unity dialogue and fallback](../systems/audio/cloud-dialogue.md)
 
 ## Online entry points
 
@@ -28,12 +34,6 @@ Invoke-RestMethod -Uri $url | Select-Object roomId, setId, publishSequence
 
 New speech synthesis and administrator-initiated AI question generation invoke paid upstream services. AI output starts as a draft and requires administrator review before publication. [Question library and AI generation](question-library.md) · [Cloud speech cache and warming](speech-cache.md)
 
-## Player data and offline fallback
-
-The player's computer stores save slots, progress, results, the completion cursor, and the question pack selected for the current round. Resuming a save keeps that round's pack. Server `quiz_data/library.json` stores question packs, publication sequences, and generation jobs. Server `cache/` stores generated speech. Cloud TTS receives the actual text to speak, and Unity holds its returned cloud audio in memory.
-
-The Windows client can continue with local Kokoro when the player selects offline mode or a foreground cloud speech request ultimately fails. If voice remains unavailable, dialogue continues as text. The four concept rooms use built-in sets when offline, after a timeout, when there is no compatible pack, or when validation fails. Selecting the Kokoro voice engine alone still permits online question downloads. [Cloud speech implementation](speech-service.md) · [Unity dialogue and fallback](../systems/audio/cloud-dialogue.md)
-
 ## Where Unity gets the server address
 
 | Feature | Configuration |
@@ -44,7 +44,7 @@ The Windows client can continue with local Kokoro when the player selects offlin
 
 ## Local startup and production maintenance
 
-After cloning from GitHub, create a virtual environment in `Tools/TTSBackendPython/`, install `requirements.txt`, create local configuration from `.env.example`, and run `python app.py`. The default local address is `http://127.0.0.1:8787`. Starting a local service does not change Unity's configured production endpoints. The question client requires HTTPS. [Setup and startup steps](../../../Tools/TTSBackendPython/README.md)
+The source is in `Tools/TTSBackendPython/`, where `app.py` creates the FastAPI application and registers the speech and question-library routes. After cloning from GitHub, create a virtual environment in that directory, install `requirements.txt`, create local configuration from `.env.example`, and run `python app.py`. The default local address is `http://127.0.0.1:8787`. Starting a local service does not change Unity's configured production endpoints. The question client requires HTTPS. [Application entry point](../../../Tools/TTSBackendPython/app.py) · [Setup and startup steps](../../../Tools/TTSBackendPython/README.md)
 
 The production host is `https://seriousgame.polandcentral.cloudapp.azure.com`. Caddy forwards requests to the server's own `127.0.0.1:8787`. The `novatech-tts` systemd service runs one Uvicorn worker in `/opt/novatech-tts`, loading credentials and configuration from `/etc/novatech-tts.env`. After checking source into version control or pushing it to GitHub, updating server code still requires an explicit Deploy.
 

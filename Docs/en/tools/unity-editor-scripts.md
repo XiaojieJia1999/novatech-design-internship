@@ -2,11 +2,23 @@
 
 [中文](../../zh/tools/unity-editor-scripts.md) · **English**
 
-The seven scripts in `Assets/Editor` support two workflows. Five prepare offline dialogue or support its Windows build. Two let an author bind Yarn dialogue to highlight regions on a teaching prefab.
+After editing a mentor's line or an onboarding question, use Unity to prepare recordings for the Windows build. To highlight part of a diagram as the mentor speaks, open its teaching prefab and bind the line in the Inspector. The sections below show how to do each task and where it is implemented.
 
 ## Offline speech and the Windows build
 
-Under **Tools → Audio**, **Export Selected Bundle Manifest** lists the first 20 fixed lines per room and the spoken content of all built-in onboarding and lab questions. **Bake Selected Bundle Audio** refreshes that same manifest and generates any missing recordings. To ship every fixed-dialogue candidate and all built-in question audio, use **Bake All Fixed Dialogue for Build**. Neither release scope has a size cap. [Offline speech workflow](../systems/audio/offline-speech.md#export-manifests-and-bake-audio-in-unity)
+Choose a command under **Tools → Audio**. Both releases include the built-in onboarding questions and the local assessments in the four concept labs. The selected release also includes the first 20 fixed lines in each room. The full release includes every fixed-dialogue candidate.
+
+| What do you want to do? | Menu |
+|---|---|
+| Check whether an edited line can be recorded ahead of time | **Export All Fixed Dialogue Candidates** |
+| Inspect the lines and questions in the selected release | **Export Selected Bundle Manifest** |
+| Generate all candidate recordings for the next build | **Bake All Fixed Dialogue for Build** |
+| Prepare only the selected recordings for the next build | **Bake Selected Bundle Audio** |
+| Stop the current bake and keep completed recordings for reuse | **Stop Audio Bake** |
+
+Both Export commands only write manifests. Both Bake commands refresh the corresponding manifest, reuse existing WAVs and generate missing recordings. Wait for completion in the Unity Console before building the Windows player. [Output locations and an example using real dialogue](../systems/audio/offline-speech.md#export-manifests-and-bake-audio-in-unity)
+
+### Editor scripts behind these commands
 
 | File | Function |
 | --- | --- |

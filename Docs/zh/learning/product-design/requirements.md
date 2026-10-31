@@ -4,53 +4,29 @@
 
 ## 功能说明
 
-Requirement Generation 房间训练玩家把 stakeholder statement 转化为 customer need，再转化为可度量、可验证且技术中立的 engineering requirement。具体项目 stakeholder name、role、statement、priority、Level 2-5 tags、need、requirement 和反馈内容从 `Assets/Resources/ProductDesign/requirement_generation.json` 读取；Yarn 只保留开场、前置条件、通用 stakeholder 发言节点和结束流程引导，不写死机场、行李传送等具体项目事实。正确 requirement 只规定结果、指标、边界条件与验证证据，不指定组件、协议、算法、数据平台或物理实现。
-
-## 对应场景
-
-Assets/Scenes/ConferenceRoom.unity。场景已绑定会议室背景、六位 stakeholder、RequirementGenerationPanel、Yarn Dialogue System 和运行时协调器。
-
-## 对应脚本
-
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationWorkspaceView.cs
-- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationOptionCard.cs
-- Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
-- Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
-
-## 组件职责
-
-| 脚本 | 总体功能 |
-|---|---|
-| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs | 协调 Requirement Generation 房间的 Yarn 对话、JSON 数据加载、stakeholder 变量注入和小游戏流程。 |
-| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs | 控制 stakeholder statement 到 need 和 requirement 的选择、反馈、计分和流程推进。 |
-| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs | 定义 Requirement Generation JSON 对应的数据结构。 |
-| Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | 复用概念房间的红心/灰心机会显示和答错音效。 |
-| `Assets/Scenes/ConferenceRoom.unity` | 保存 `AttemptsText`、`AttemptsHeartDisplay` 及小游戏控制器的计分、机会次数和选项随机配置。 |
+玩家听六位相关人员依次提出 12 条陈述。每条都要做两次判断：先选出对方真正需要什么，再选出一条可以测量和验证的工程需求。提交后看反馈，辨清固定要求、最低要求和期望需求。完成访谈后，将结果交给项目大厅的 Marry，再进入功能建模。
 
 ## 运行流程
 
-进入 ConferenceRoom 后先检查 requiredPreviousBadgeNumber，默认需要 Project Introduction 徽章。若缺少前置徽章，则 ProductDesignPrerequisiteGuard 会写入 Next Step 缺失提示，播放 ProductDesign_Requirement_PrerequisiteMissing，并停止房间流程；此时不改 InternshipTaskPanel。通过检查后播放开场对话：Mentor 先提醒玩家前几天已经学习过 Mechatronics、IoT、CPS 和 Big Data，现在可以用这些知识理解 stakeholder 情境；随后介绍 Fixed Requirement、Minimum Requirement 和 Desired Demand 的接受含义，并强调最终 requirement 仍需可度量且技术中立。首次 initial 会话在开场结束后播放 `ProductDesign_Requirement_ScoringExplanation`，评分说明完成后才允许第一条 stakeholder statement 出现。之后通过 GameManager.SetDashboardTaskById("requirement_generation") 保持 Task Panel 为 Requirement Generation；每条 stakeholder statement 播放前由 ProductDesignSessionCoordinator 从 requirement_generation.json 读取 stakeholderName、role 和 statement，写入 Yarn 变量 `$requirementStakeholderName`、`$requirementStakeholderRole`、`$requirementStakeholderIntro`、`$requirementStakeholderStatement`，然后播放通用 Yarn 节点 ProductDesign_Requirement_StakeholderStatement；同一位 stakeholder 的多条 statement 按相邻顺序播放，只有该角色的第一条会播放自我介绍，后续 statement 直接继续发言。小游戏进度与 HUD 统一使用 `Statement x/12`，同一角色的下一条显示 `Next Statement`，切换角色时显示 `Next Speaker`。玩家为每条 statement 分别选择 need 和 requirement；提交后获得即时反馈和分数；全部完成后播放结束对话、保存结果，并提示玩家回 GameSceneProject 找 Marry 查看反馈。只有结果达到徽章阈值且 Marry 成功 sign off 后，Task Panel 才推进到 Function Modeling。
+1. 项目介绍获得签字后，进入需求生成实验室。导师介绍固定、最低和期望三种需求，首次正式学习还会说明计分。
+2. 听一条陈述，从选项中确定客户需要和可验证的工程需求。提交后阅读反馈。同一个人可能有多条陈述，界面用 **Next Statement** 继续，换人时用 **Next Speaker**。
+3. 处理完第 12 条陈述，回大厅找 Marry。首次签字后可以进入功能建模。
+
+## 每条 statement 的机会、计分与选项顺序
+
+`requirement_generation.json` 当前包含 12 条 stakeholder statement，整个小游戏满分固定为 10 分。12 条 statement 等权计分，因此每题标准分为 `10 / 12`；第 1 次或第 2 次答对获得该题完整分数（约 0.83 分），第 3 次答对获得一半（约 0.42 分），三次都答错则该 statement 得 0 分并显示正确选项。累计与保存使用 float，面板反馈显示至两位小数；12 题均在前两次答对时最终分数会限制为准确的 10 分。priority 当前用于需求分类和后续设计判断，不改变本房间每题的知识训练分值。
+
+每条 statement 独立拥有 3 次提交机会，切换到下一条 statement 时尝试状态会重置，包括场景启用 `skipStatementPreview`、直接进入选项的流程。进入每条 statement 时，customer need 与 engineering requirement 两组选项会分别在副本列表上执行 Fisher-Yates 随机洗牌；不会修改 `requirement_generation.json` 的原始数据，正确性仍按 `needId` 和 `requirementId` 判断。启用 `shuffleOptions` 后，如果随机结果恰好与 JSON 原顺序完全一致，系统会重新洗牌，确保玩家实际看到的顺序已被打乱，同时避免固定交换带来的顺序偏差。不同 statement 或不同游玩轮次仍可能随机得到相同的非原始排列，这是正常的随机结果。
+
+`ConferenceRoom/Canvas/RequirementGenerationPanel/RequirementWorkspace/Header/AttemptsText` 是场景中可编辑的机会 UI 锚点，并绑定 `AttemptsHeartDisplay`。面板右上角显示 3 颗心：剩余机会为红心，答错消耗的机会变为灰心；答对本身不额外消耗心，因此第三次答对后保留最后一颗红心。心形使用 `Assets/Resources/Training/UI/attempt_heart.png`，答错时播放 `Assets/Resources/Training/Audio/heart_break_glass.ogg`。`heartSize`、`heartSpacing`、红/灰颜色、Sprite、音效与音量均可在 Inspector 调整。
+
+在 `ConferenceRoom` 的 Inspector 检查小游戏控制器的 `maxTotalScore = 10`、`thirdAttemptScoreMultiplier = 0.5`、`maxAttemptsPerStatement = 3` 和 `shuffleOptions = true`。进入新 statement 显示 3 颗红心；第一次、第二次答错后分别显示 2、1 颗红心；第三次答错后全部变灰并揭示答案；先错两次、第三次答对时该题加约 0.42 分；进入下一条后恢复 3 颗红心且两组选项顺序重新随机；12 题均以完整分数答对时结果为 10/10。
 
 ## 得分说明与首次触发
 
 `ProductDesign_Requirement_ScoringExplanation` 说明 12 条 stakeholder statement 等分 10 分，每题为 `10 / 12`。每题有三次机会：第一或第二次正确获得该题全分，第三次正确获得一半，三次未完成为 0 分；Fixed、Minimum、Desired priority 不改变本 Lab 的题目权重。
 
 `ConferenceRoom` 直接保存本关评分 Canvas / Host 和固定内容，`ProductDesignSessionCoordinator.scoringExplanationHost` 显式绑定该场景 Host；文字与布局可在本场景独立调整。一次性播放条件、Mentor/You 同步、Next 与 Hide/Show 行为，以及 `>= 5/10` 整关通过和 `>= 50%` 分项掌握规则，统一见 [首次评分说明与会话规则](results-and-sessions.md#首次评分说明线性正式流程)。
-
-## 针对性复习中的教学对话
-
-`requirement_conversion` 是包含全部 12 条 stakeholder statement 的单项复习。`ProductDesignSessionCoordinator.RunTargetedReviewContent` 先播放 Inspector 绑定的 `ProductDesign_Requirement_Open`，再对每条 statement 执行“隐藏面板 → 准备当前题目 → 注入 JSON 中的角色与陈述 → 播放该 statement 的 Yarn → 显示选项”。同一角色的第二条陈述不重复自我介绍。复习继续使用场景的 `playStakeholderStatementsBeforePanel` 开关以及 JSON 的 `speakerYarnNode`；场景当前启用了陈述对话。
-
-`RequirementGenerationMinigameController.AwaitTargetedReviewDialogue` 是不保存到场景或存档的运行时属性，仅由上述回调在存续期间开启，使 `StatementTransitionRequested` 在复习中也能交给协调器。对话结束后直接显示选择题，不再额外显示一次需要 Continue 的陈述预览；直接使用控制器而没有对话协调器的复习与既有验证仍保留原来的文本预览。回调的 `finally` 会解除事件订阅并清除等待标记，`EndTargetedReview` 也会清除该标记。共享 `ProductDesignReviewDialogueScope` 管理对话取消，单位切换需等旧 Yarn、语音和 presenter 结束，避免旧发言干扰新练习。
-
-复习不调用正式流程的 `CommitCheckpoint`、首次评分说明或关尾 Marry 提交流程。验证时确认 12 条陈述各播放一次、六位 stakeholder 各自只介绍一次、对话期间选项面板隐藏且无法连点跳题；中途切换/重进后从第一条重新开始，并确认正式分数和 session 文件不变。
-
-## 验证要点
-
-验证开场 Yarn 应明确提到玩家前几天学过 Mechatronics、IoT、CPS 和 Big Data，并依次正确解释 Fixed Requirement、Minimum Requirement 和 Desired Demand；同时开场和结束 Yarn 只讲 Requirement Generation 流程，不出现机场、行李、传送带等具体项目事实。全新会话应在 Opening 后播放一次评分说明，且第一条 stakeholder 发言必须等待说明完成；场景内应只有一套直接保存的评分 Canvas / Host，没有评分 Prefab、`ConceptTeachingSystem` 或运行时 clone。Next 应可直接推进，Hide/Show 不推进对话，导师与 You 的头像和正文逐行切换，完整节点结束前不得写完成状态；完整看完后续玩或重玩不得再次显示，中途退出则应重播。stakeholder 发言应由通用 Yarn 节点播放，但人物名、角色和台词来自 requirement_generation.json。Maya、Elena、Jonas、Ravi、Martin 和 Omar 各有两条相邻 statement，应验证每人只自我介绍一次。还需要验证面板按钮、选项生成、正确/错误反馈、分数写入和场景返回提示；没有 Project Introduction 徽章时不会启动小游戏，Dashboard 的 Next Step 会提示先完成 Project Introduction，但 Task Panel 不会被改成 Locked；失败或尚未找 Marry 反馈时 Task Panel 仍显示 Requirement Generation。
 
 ## Level 2-5 tags 与 priority 分类
 
@@ -83,9 +59,33 @@ Assets/Scenes/ConferenceRoom.unity。场景已绑定会议室背景、六位 sta
 
 为降低阅读负担，12 组、共 36 条 requirement 选项已改为更短、更直接的英语句子；正确项只保留对象、条件、关键阈值和必须验证的结果，仍不指定组件、协议、算法或实现方式。正确 requirement 当前为 103-129 个字符，全部选项为 68-143 个字符。为避免玩家通过文本长度猜答案，12 条正确 requirement 的长度名次继续按 `Shortest = 4`、`Middle = 4`、`Longest = 4` 平衡分布；短句不会让正确项固定成为最长选项。相同 12 条正确正文同步写入 `function_modeling.json.requirements`，保证 Level 8 读取到一致而易懂的 requirement 输出。
 
-## 场景绑定
+## 对应场景
 
-ConferenceRoom 中的固定 UI 已经作为场景对象存在。运行时代码只克隆选项 template、更新文本和处理提交；不依赖 Editor 工具脚本执行。
+Assets/Scenes/ConferenceRoom.unity。场景已绑定会议室背景、六位 stakeholder、RequirementGenerationPanel、Yarn Dialogue System 和运行时协调器。
+
+Requirement Generation 房间训练玩家把 stakeholder statement 转化为 customer need，再转化为可度量、可验证且技术中立的 engineering requirement。具体项目 stakeholder name、role、statement、priority、Level 2-5 tags、need、requirement 和反馈内容从 `Assets/Resources/ProductDesign/requirement_generation.json` 读取；Yarn 只保留开场、前置条件、通用 stakeholder 发言节点和结束流程引导，不写死机场、行李传送等具体项目事实。正确 requirement 只规定结果、指标、边界条件与验证证据，不指定组件、协议、算法、数据平台或物理实现。
+
+`ProductDesignSessionCoordinator` 从本关 JSON 读取发言人的姓名、角色与陈述，写入 Yarn 变量后播放 `ProductDesign_Requirement_StakeholderStatement`。连续两条陈述来自同一位发言人时，只在第一条播放自我介绍。
+
+## 组件职责
+
+| 脚本 | 总体功能 |
+|---|---|
+| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs | 协调 Requirement Generation 房间的 Yarn 对话、JSON 数据加载、stakeholder 变量注入和小游戏流程。 |
+| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs | 控制 stakeholder statement 到 need 和 requirement 的选择、反馈、计分和流程推进。 |
+| Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs | 定义 Requirement Generation JSON 对应的数据结构。 |
+| Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | 复用概念房间的红心/灰心机会显示和答错音效。 |
+| `Assets/Scenes/ConferenceRoom.unity` | 保存 `AttemptsText`、`AttemptsHeartDisplay` 及小游戏控制器的计分、机会次数和选项随机配置。 |
+
+## 对应脚本
+
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/ProductDesignSessionCoordinator.cs
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationWorkspaceView.cs
+- Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationOptionCard.cs
+- Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
+- Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
 
 ## 整合图文面板（Level 7）
 
@@ -105,18 +105,24 @@ ConferenceRoom 中的固定 UI 已经作为场景对象存在。运行时代码�
 
 在测试槽依次处理 12 条角色陈述，对照 JSON 核对图片与三选一答案。放大再关闭图片，当前选择和尝试次数应保留；短窗口下检查较长的陈述与反馈是否可滚动。选一道题故意错两次再答对，核对该题半分，并在已答陈述后退出续玩，确认恢复到下一条稳定断点。完成后核对 12 题总分，再进入复习试听角色对话。
 
-## 每条 statement 的机会、计分与选项顺序
+## 针对性复习中的教学对话
 
-`requirement_generation.json` 当前包含 12 条 stakeholder statement，整个小游戏满分固定为 10 分。12 条 statement 等权计分，因此每题标准分为 `10 / 12`；第 1 次或第 2 次答对获得该题完整分数（约 0.83 分），第 3 次答对获得一半（约 0.42 分），三次都答错则该 statement 得 0 分并显示正确选项。累计与保存使用 float，面板反馈显示至两位小数；12 题均在前两次答对时最终分数会限制为准确的 10 分。priority 当前用于需求分类和后续设计判断，不改变本房间每题的知识训练分值。
+`requirement_conversion` 是包含全部 12 条 stakeholder statement 的单项复习。`ProductDesignSessionCoordinator.RunTargetedReviewContent` 先播放 Inspector 绑定的 `ProductDesign_Requirement_Open`，再对每条 statement 执行“隐藏面板 → 准备当前题目 → 注入 JSON 中的角色与陈述 → 播放该 statement 的 Yarn → 显示选项”。同一角色的第二条陈述不重复自我介绍。复习继续使用场景的 `playStakeholderStatementsBeforePanel` 开关以及 JSON 的 `speakerYarnNode`；场景当前启用了陈述对话。
 
-每条 statement 独立拥有 3 次提交机会，切换到下一条 statement 时尝试状态会重置，包括场景启用 `skipStatementPreview`、直接进入选项的流程。进入每条 statement 时，customer need 与 engineering requirement 两组选项会分别在副本列表上执行 Fisher-Yates 随机洗牌；不会修改 `requirement_generation.json` 的原始数据，正确性仍按 `needId` 和 `requirementId` 判断。启用 `shuffleOptions` 后，如果随机结果恰好与 JSON 原顺序完全一致，系统会重新洗牌，确保玩家实际看到的顺序已被打乱，同时避免固定交换带来的顺序偏差。不同 statement 或不同游玩轮次仍可能随机得到相同的非原始排列，这是正常的随机结果。
+`RequirementGenerationMinigameController.AwaitTargetedReviewDialogue` 是不保存到场景或存档的运行时属性，仅由上述回调在存续期间开启，使 `StatementTransitionRequested` 在复习中也能交给协调器。对话结束后直接显示选择题，不再额外显示一次需要 Continue 的陈述预览；直接使用控制器而没有对话协调器的复习与既有验证仍保留原来的文本预览。回调的 `finally` 会解除事件订阅并清除等待标记，`EndTargetedReview` 也会清除该标记。共享 `ProductDesignReviewDialogueScope` 管理对话取消，单位切换需等旧 Yarn、语音和 presenter 结束，避免旧发言干扰新练习。
 
-`ConferenceRoom/Canvas/RequirementGenerationPanel/RequirementWorkspace/Header/AttemptsText` 是场景中可编辑的机会 UI 锚点，并绑定 `AttemptsHeartDisplay`。面板右上角显示 3 颗心：剩余机会为红心，答错消耗的机会变为灰心；答对本身不额外消耗心，因此第三次答对后保留最后一颗红心。心形使用 `Assets/Resources/Training/UI/attempt_heart.png`，答错时播放 `Assets/Resources/Training/Audio/heart_break_glass.ogg`。`heartSize`、`heartSpacing`、红/灰颜色、Sprite、音效与音量均可在 Inspector 调整。
+复习不调用正式流程的 `CommitCheckpoint`、首次评分说明或关尾 Marry 提交流程。验证时确认 12 条陈述各播放一次、六位 stakeholder 各自只介绍一次、对话期间选项面板隐藏且无法连点跳题；中途切换/重进后从第一条重新开始，并确认正式分数和 session 文件不变。
 
-在 `ConferenceRoom` 的 Inspector 检查小游戏控制器的 `maxTotalScore = 10`、`thirdAttemptScoreMultiplier = 0.5`、`maxAttemptsPerStatement = 3` 和 `shuffleOptions = true`。进入新 statement 显示 3 颗红心；第一次、第二次答错后分别显示 2、1 颗红心；第三次答错后全部变灰并揭示答案；先错两次、第三次答对时该题加约 0.42 分；进入下一条后恢复 3 颗红心且两组选项顺序重新随机；12 题均以完整分数答对时结果为 10/10。
+## 场景绑定
+
+ConferenceRoom 中的固定 UI 已经作为场景对象存在。运行时代码只克隆选项 template、更新文本和处理提交；不依赖 Editor 工具脚本执行。
 
 ## 选择 UI 与 Level2 样式同步
 
 Requirement Generation 的每条 stakeholder statement 都要求玩家分别选择 1 个 customer need 和 1 个 engineering requirement。`RequirementGenerationMinigameController` 会先分别打乱两组选项，再通过 `ProductDesignMiniGameUi` 给克隆出的 `NeedOption_*` 和 `RequirementOption_*` 前置 radio 圆点 `●` 标识，并保持原有单选逻辑：同一列只能有一个选项处于选中状态。
 
 小游戏根面板和 `SubmitButton`、`NextButton` 会套用 Level2 概念房间小游戏的不透明深色面板与蓝色操作按钮样式。面板内普通 TMP 文本和按钮字体会提高到投影展示可读的最小字号；正确 requirement 文本在数据层限制为最多 160 个字符，新版面板由 `RequirementGenerationOptionCard` 按实际列宽测量文本高度，选项默认使用 32 字号，按当前页六个选项所需的最大高度统一增高或缩回，内容较长时通过正文滚动阅读，不再把字缩小到 18。`textSize`、横纵留白和最小卡片高度可以在场景选项模板的 Inspector 调整。验证时进入 ConferenceRoom，确认最长的 Fixed Requirement 和 Minimum Requirement 不越出选项卡、两列三行对齐，need 与 requirement 两列都是 radio 单选，提交后正确/错误颜色仍正常显示，Start Meeting、Choose Options、Submit、Next Statement、Next Speaker、Finish 等按钮颜色一致且字号清晰。
+
+## 验证要点
+
+验证开场 Yarn 应明确提到玩家前几天学过 Mechatronics、IoT、CPS 和 Big Data，并依次正确解释 Fixed Requirement、Minimum Requirement 和 Desired Demand；同时开场和结束 Yarn 只讲 Requirement Generation 流程，不出现机场、行李、传送带等具体项目事实。全新会话应在 Opening 后播放一次评分说明，且第一条 stakeholder 发言必须等待说明完成；场景内应只有一套直接保存的评分 Canvas / Host，没有评分 Prefab、`ConceptTeachingSystem` 或运行时 clone。Next 应可直接推进，Hide/Show 不推进对话，导师与 You 的头像和正文逐行切换，完整节点结束前不得写完成状态；完整看完后续玩或重玩不得再次显示，中途退出则应重播。stakeholder 发言应由通用 Yarn 节点播放，但人物名、角色和台词来自 requirement_generation.json。Maya、Elena、Jonas、Ravi、Martin 和 Omar 各有两条相邻 statement，应验证每人只自我介绍一次。还需要验证面板按钮、选项生成、正确/错误反馈、分数写入和场景返回提示；没有 Project Introduction 徽章时不会启动小游戏，Dashboard 的 Next Step 会提示先完成 Project Introduction，但 Task Panel 不会被改成 Locked；失败或尚未找 Marry 反馈时 Task Panel 仍显示 Requirement Generation。

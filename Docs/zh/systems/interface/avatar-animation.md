@@ -2,6 +2,8 @@
 
 **中文** · [English](../../../en/systems/interface/avatar-animation.md)
 
+在大厅选择角色以后，向前、向后或横向移动会切换对应的行走动画；停下时角色保持朝向并播放待机动画。脚底与地面对齐，经过墙边或房间入口时，移动范围由角色碰撞体决定。
+
 ## 当前资源
 
 玩家候选 avatar 使用 `InternEngineer_01` 到 `InternEngineer_05` 的方向 sprite sheet。运行时资源位于 `Assets/Resources/Avatars/Directional/RuntimeSheets/`，每张 sheet 为 13 列 x 3 行：

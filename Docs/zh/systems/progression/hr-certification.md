@@ -8,19 +8,6 @@ Nick 负责入职检查，概念及产品设计导师负责教学和即时反馈
 
 HR 提供四张可选概念模块证书及一张最终实习证书。进入 HR、询问条件、领取模块证书和返回大厅均不增加分数、徽章或实习日期，也不覆盖当前主线；只有主动选择符合资格的最终证书才播放结尾并设置最终完成提示。
 
-## 场景关系
-
-| 场景/对象 | 职责 |
-|---|---|
-| `GameScene/EnterHRDepartmentTrigger` | 通过 `SceneControl` 进入 HRDepartment。`enforceBadgeGate = false`，入口允许无资格玩家进入咨询；残留的 Badge 10 参数不构成入场限制。 |
-| `Room1/DialogueTrigger` 与 `Dialogue/dialogue1` | Nick 的入职知识检查。 |
-| Room1、GameScene2、GameSceneProject 的 `ResultTrigger` | Marry 分别处理入职、概念和产品设计结果；按进度只启用当前阶段的完整触发对象。 |
-| `HRDepartment/Sofia` | 接待、说明证书条件及颁证对白。 |
-| `HRCertificateServicesPanel/ServicesCard` | 原生 Unity UI，列出四模块资格与领取状态，并提供最终证书和返回大厅入口。 |
-| `CompletionCertificatePanel/CertificateCard` | 共用证书卡片，显示姓名、标题、正文、签名和模块徽章；支持 Save PDF、返回列表和返回大厅。 |
-
-Marry 的阶段、首次 pending、revision 和日历规则由 [故事框架](../../overview/internship-flow.md) 统一说明。Day 10 最终技术签字后，`ProductDesignResult.yarn` 点亮项目区 `ExitTrigger` 并登记主大厅 HR 入口闪烁，不调用日终转场。
-
 ## 接待与颁证流程
 
 ```mermaid
@@ -48,6 +35,19 @@ flowchart TD
 四模块资格分别绑定 `mechatronics:2`、`iot:3`、`cps:4`、`big_data:5`；最终证书绑定 Badge 10。模块证书说明玩家完成训练并获得签字，不声称每项技能都已完全掌握。已有历史签字后低分重玩仍可领取，四模块独立，不要求先获得最终证书；通关后可以回来补领或重复查看。资格来源详见 [HR Badge Fallback](certificate-eligibility.md)。
 
 首次 Collect 要完成 Sofia 的模块对白并经过 `showDelay`，控制器在展示前再次校验槽和资格，成功写入领取记录后才显示卡片。只打开列表或提前离开对白不算领取。已领取项显示 View 并直接重看。PDF 导出是可选操作，取消保存不会撤销领取。
+
+## 场景关系
+
+| 场景/对象 | 职责 |
+|---|---|
+| `GameScene/EnterHRDepartmentTrigger` | 通过 `SceneControl` 进入 HRDepartment。`enforceBadgeGate = false`，入口允许无资格玩家进入咨询；残留的 Badge 10 参数不构成入场限制。 |
+| `Room1/DialogueTrigger` 与 `Dialogue/dialogue1` | Nick 的入职知识检查。 |
+| Room1、GameScene2、GameSceneProject 的 `ResultTrigger` | Marry 分别处理入职、概念和产品设计结果；按进度只启用当前阶段的完整触发对象。 |
+| `HRDepartment/Sofia` | 接待、说明证书条件及颁证对白。 |
+| `HRCertificateServicesPanel/ServicesCard` | 原生 Unity UI，列出四模块资格与领取状态，并提供最终证书和返回大厅入口。 |
+| `CompletionCertificatePanel/CertificateCard` | 共用证书卡片，显示姓名、标题、正文、签名和模块徽章；支持 Save PDF、返回列表和返回大厅。 |
+
+Marry 的阶段、首次 pending、revision 和日历规则由 [故事框架](../../overview/internship-flow.md) 统一说明。Day 10 最终技术签字后，`ProductDesignResult.yarn` 点亮项目区 `ExitTrigger` 并登记主大厅 HR 入口闪烁，不调用日终转场。
 
 ## 运行时协作
 

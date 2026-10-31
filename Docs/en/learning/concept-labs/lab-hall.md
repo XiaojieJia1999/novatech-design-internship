@@ -2,6 +2,8 @@
 
 [中文](../../../zh/learning/concept-labs/lab-hall.md) · **English**
 
+Enter the concept hall from the main office. Its central aisle leads to four labs. After your first complete run in a lab, return to Marry just right of center for the report review. The exit at the bottom leads back to the main office.
+
 ## Scene Role
 
 `Assets/Scenes/GameScene2.unity` represents NovaTech's Concept Learning Center during Week 1. It shares GameSceneProject's warm corporate-internship art style without using product-design project content.

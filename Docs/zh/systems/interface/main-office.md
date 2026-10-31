@@ -2,15 +2,40 @@
 
 **中文** · [English](../../../en/systems/interface/main-office.md)
 
-## 当前效果与范围
+## 在大厅找下一站
 
-`Assets/Scenes/GameScene.unity` 的环境美术采用概念学习大厅和产品设计大厅的暖木色、奶油色墙面、深色描边与鼠尾草绿。原有办公室分区和通道保持原位：资源库、概念学习、产品设计、HR 休息区、入职培训、会议区、厨房、中央工位与前台。
+第一天，开场对话让你去找 Nick。大厅右侧的 **TRAINING LAB** 通往入职区。后续任务会让你从同一个大厅前往概念学习区、项目区或 HR。标牌上的地点名与对话和 Dashboard 的 **Next Step** 一致；要找成绩单打印机时，去资源库。路过中央工位时，还可以听八位工作人员闲聊，随时走开。[办公室寒暄](../dialogue/office-small-talk.md)
 
-场景包含暖橡木地板、分区地毯、可编辑墙面、统一房间标牌、NovaTech 迎宾地垫，以及概念学习展示台和产品设计工作台。继续使用原来的办公家具、NPC、角色和打印机动画。标牌采用 TMP 文字，文字没有烘焙进图片。
+暖橡木地板和分区地毯贯穿大厅。迎宾地垫、概念展示台、产品设计工作台和前台帮助玩家辨认所在区域。大厅与概念、产品设计两座大厅共用暖木色、奶油色墙面、深色描边和鼠尾草绿。
 
-大厅美术属于当前场景，位于根对象 `NovaTechMainOfficeArt`；不放入跨场景持久化的 `GameManager/Canvas`。日历、侧边菜单、Dashboard、设置、历史、Admin 和退出按钮继续使用原有 UI。
+## 场景如何连接入口与提示
 
-中央八位坐席工作人员提供可自由离开的环境寒暄，场景根对象为 `OfficeSmallTalk`。它通过引用绑定原坐席，不更改工作人员的位置或碰撞体；寒暄复用现有 Yarn 对话、TTS 和历史记录，台词、距离、场景绑定和验证记录见 [办公室寒暄](../dialogue/office-small-talk.md)。
+大厅布局保存在 `Assets/Scenes/GameScene.unity` 的 `NovaTechMainOfficeArt` 下。标牌用 TMP 显示可编辑文字。日历、侧边菜单和 Dashboard 则由跨场景的 `GameManager/Canvas` 提供。中央工位的闲聊由 `OfficeSmallTalk` 引用场景中的坐席角色，使用游戏现有的 Yarn 对话、语音和历史记录。
+
+### 标牌与对话用词一致
+
+大厅的玩家可见标牌以现有 Yarn 对话和 Dashboard Next Step 的地点称呼为准，统一如下（标牌沿用全大写样式）：
+
+| 标牌位置 | 当前名称 | 对话/指引依据 |
+| --- | --- | --- |
+| 右侧入职入口 | `TRAINING LAB` | `Assets/Yarn/Introduction.yarn`：Nick 在 training lab，Next Step 也要求去 training lab 找 Nick |
+| 上方概念学习入口 | `LAB AREA` | `Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn` 和 `GameManager.BuildCurrentInternshipNextInstruction`：进入 lab area 选择 concept room |
+| 左侧产品设计入口 | `PROJECT AREA` | `Assets/Yarn/RoomMechantronics/StartEndNode.yarn`、产品设计对话及 GameManager：去 project area，再进入具体项目房间 |
+| 右上方 HR 入口 | `HR DEPARTMENT` | `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn`：前往 HR Department 完成最终认证 |
+| 左上方打印机区域 | `LIBRARY` | `Assets/Yarn/ConceptTranscriptPrinter.yarn` 和概念训练结果对话：main office 的 library printer |
+
+标牌文字保存在 `CorporateSignage` 下的 `SignText.text`。可直接编辑玩家看到的文字，并保留 SignPanel 和入口对象的名称、目标场景、Yarn 节点及命令，这些值由对话、存档和导航使用。Meeting Room、Staff Kitchen 和 Reception 保留现有标牌；五个导航地点使用地点名。
+
+入口根对象、位置、缩放、碰撞体、SceneControl、门禁值以及用于 Yarn/blink 寻址的名称均保留：
+
+| 原入口 | 目标场景 | 新图标朝向 |
+| --- | --- | --- |
+| `EnterRoom1Trigger` | `Room1` | 右 |
+| `Arrangement/LabArea/EnterRoom2Trigger` | `GameScene2` | 上 |
+| `Arrangement/ProjectArea/EnterProjectRoomTrigger` | `GameSceneProject` | 上 |
+| `EnterHRDepartmentTrigger` | `HRDepartment` | 上 |
+
+每个入口的 `ObjectBlinker.visualTarget` 绑定自己的显示子对象 SpriteRenderer；原入口图形隐藏。闪烁使用奶油色高亮、金色光晕及 12% 的图标缩放脉冲，动画只影响显示子对象，不缩放入口或碰撞体。该绑定是大厅场景配置，不要求覆盖其他场景的共享入口。
 
 ## 资源与对象
 
@@ -47,33 +72,6 @@
 七个分区地面的边界沿当前墙线适配，延伸到墙面下方，消除墙内侧不均匀的木地板缝隙。主木地板限制在外墙围合范围内，外围由 `Background/OutsidePerimeterBackdrop` 的纯色 Sprite 承接，不再向墙外溢出木纹。
 
 外墙上下段与左右墙接齐；各房间墙段的接头、端点和高光边统一收口。培训室右侧共用现有外墙，关闭 `EditablePartitions/Arrangement_Wall_Classroom_Square (4)` 下四个重复的装饰 SpriteRenderer，保留这些对象及原始碰撞体。门口的原始空隙端点、入口触发器和碰撞体没有移动。
-
-## 功能保护
-
-### 标牌与对话用词一致
-
-大厅的玩家可见标牌以现有 Yarn 对话和 Dashboard Next Step 的地点称呼为准，统一如下（标牌沿用全大写样式）：
-
-| 标牌位置 | 当前名称 | 对话/指引依据 |
-| --- | --- | --- |
-| 右侧入职入口 | `TRAINING LAB` | `Assets/Yarn/Introduction.yarn`：Nick 在 training lab，Next Step 也要求去 training lab 找 Nick |
-| 上方概念学习入口 | `LAB AREA` | `Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn` 和 `GameManager.BuildCurrentInternshipNextInstruction`：进入 lab area 选择 concept room |
-| 左侧产品设计入口 | `PROJECT AREA` | `Assets/Yarn/RoomMechantronics/StartEndNode.yarn`、产品设计对话及 GameManager：去 project area，再进入具体项目房间 |
-| 右上方 HR 入口 | `HR DEPARTMENT` | `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn`：前往 HR Department 完成最终认证 |
-| 左上方打印机区域 | `LIBRARY` | `Assets/Yarn/ConceptTranscriptPrinter.yarn` 和概念训练结果对话：main office 的 library printer |
-
-标牌文字保存在 `CorporateSignage` 下的 `SignText.text`。可直接编辑玩家看到的文字，并保留 SignPanel 和入口对象的名称、目标场景、Yarn 节点及命令，这些值由对话、存档和导航使用。Meeting Room、Staff Kitchen 和 Reception 保留现有标牌；五个导航地点使用地点名。
-
-入口根对象、位置、缩放、碰撞体、SceneControl、门禁值以及用于 Yarn/blink 寻址的名称均保留：
-
-| 原入口 | 目标场景 | 新图标朝向 |
-| --- | --- | --- |
-| `EnterRoom1Trigger` | `Room1` | 右 |
-| `Arrangement/LabArea/EnterRoom2Trigger` | `GameScene2` | 上 |
-| `Arrangement/ProjectArea/EnterProjectRoomTrigger` | `GameSceneProject` | 上 |
-| `EnterHRDepartmentTrigger` | `HRDepartment` | 上 |
-
-每个入口的 `ObjectBlinker.visualTarget` 绑定自己的显示子对象 SpriteRenderer；原入口图形隐藏。闪烁使用奶油色高亮、金色光晕及 12% 的图标缩放脉冲，动画只影响显示子对象，不缩放入口或碰撞体。该绑定是大厅场景配置，不要求覆盖其他场景的共享入口。
 
 ## 场景编辑与预览
 

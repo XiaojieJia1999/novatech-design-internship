@@ -2,17 +2,7 @@
 
 [中文](../../../zh/systems/progression/scene-access-and-exit.md) · **English**
 
-## Component Responsibilities
-
-| File | Purpose |
-|---|---|
-| `Assets/Scripts/SceneControl/SceneControl.cs` | Change scenes when Player enters a trigger, optionally checking entrance badges. |
-| `Assets/Scripts/SceneControl/LoadSceneOnClick.cs` | Load an Inspector-selected scene from a UI button. |
-| `Assets/Scripts/SceneControl/OpenWebPageOnClick.cs` | Open an HTTP/HTTPS address in a browser while retaining the game scene. |
-| `Assets/Scripts/SceneControl/Escape.cs` | ESC priority, exit confirmation, and one-time return; `TrainingRoomExitGuidance` in the same file preserves post-exit guidance. |
-| `Assets/Scripts/SceneControl/TrainingRoomExitConfirmDialog.cs` | Native scene popup, pause, confirm/cancel, and duplicate-callback protection. |
-| `Assets/Scripts/SceneControl/MainMenuExitController.cs` | Confirm application exit from MainMenu, separately from training-room return. |
-| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | Unified sign-off eligibility queries. |
+When the player reaches a room entrance, the game checks the badges required there. If a sign-off is missing, the player stays in the current scene and the Dashboard’s Next Step points to the prerequisite. Inside a training room, Esc can take the player back. If the current run is unfinished, the game asks them to choose STAY or LEAVE first.
 
 ## Scene Entrance Gates
 
@@ -52,6 +42,18 @@ After the coordinator saves all results and calls `MarkRoomCompleted`, ESC retur
 Each of the ten levels has one `Assets/Prefab/UI/TrainingRoomExitConfirmDialog.prefab` instance. `ExitConfirmCanvas` is inactive by default and hidden during runtime initialization. It may be enabled temporarily to edit text, then restored before saving. `Dialog/PromptText`, `ConfirmButton/Text`, and `CancelButton/Text` are editable TMP elements. Per-level changes remain Prefab overrides; shared styling belongs in the shared Prefab.
 
 The popup uses Screen Space Overlay, 1920×1080 Scale With Screen Size, and sorting order 32767. HRDepartment is outside these ten-level settings and retains its own ESC behavior.
+
+## Component Responsibilities
+
+| File | Purpose |
+|---|---|
+| `Assets/Scripts/SceneControl/SceneControl.cs` | Change scenes when Player enters a trigger, optionally checking entrance badges. |
+| `Assets/Scripts/SceneControl/LoadSceneOnClick.cs` | Load an Inspector-selected scene from a UI button. |
+| `Assets/Scripts/SceneControl/OpenWebPageOnClick.cs` | Open an HTTP/HTTPS address in a browser while retaining the game scene. |
+| `Assets/Scripts/SceneControl/Escape.cs` | ESC priority, exit confirmation, and one-time return; `TrainingRoomExitGuidance` in the same file preserves post-exit guidance. |
+| `Assets/Scripts/SceneControl/TrainingRoomExitConfirmDialog.cs` | Native scene popup, pause, confirm/cancel, and duplicate-callback protection. |
+| `Assets/Scripts/SceneControl/MainMenuExitController.cs` | Confirm application exit from MainMenu, separately from training-room return. |
+| `Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs` | Unified sign-off eligibility queries. |
 
 ## Scene bindings and verification
 

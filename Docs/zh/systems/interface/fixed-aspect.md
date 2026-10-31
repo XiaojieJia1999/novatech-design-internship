@@ -2,6 +2,8 @@
 
 **中文** · [English](../../../en/systems/interface/fixed-aspect.md)
 
+无论玩家把窗口拉得多宽，办公室和教学界面都按 16:9 显示。多余的空间由黑边填充，这样场景里的角色、题目和对话框保持原来的比例。
+
 ## 功能与接入
 
 `Assets/Scripts/UI/Layout/FixedAspectLetterbox.cs` 将游戏相机画幅固定为 16:9，使不同窗口比例下的画面不被拉伸。它在首个场景加载前自动创建隐藏的常驻对象，无需为每个场景添加组件。

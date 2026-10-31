@@ -2,6 +2,8 @@
 
 **中文** · [English](../../../en/learning/onboarding/question-loading.md)
 
+在 Nick 的测验里，即使同一概念答错两次，下一题的题干、选项和反馈仍来自预设题库。维护者可以更换题目内容，同时保留测验原有的选题、计分与审核流程。完整玩法见[入职测验](README.md)。
+
 ## 功能与模块边界
 
 `Assets/Scripts/Training/Onboarding/Runtime/YarnJsonLoader.cs` 连接 onboarding 的 JSON 题库与 Yarn：载入题目，将题干、选项和反馈写入 Yarn 变量，根据答案选择下一题，并在完整结束后保存概念统计。主要运行在 `Assets/Scenes/Dialogue/dialogue1.unity`。

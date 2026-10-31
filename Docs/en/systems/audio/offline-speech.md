@@ -2,11 +2,33 @@
 
 [中文](../../../zh/systems/audio/offline-speech.md) · **English**
 
-## Features and reading scope
+## What players hear
 
-Kokoro provides local English speech for the Windows x64 game. Players do not need to install Python, .NET, or a GPU toolkit, and models are not downloaded at runtime. Players can select it directly, and it also continues the same line after a cloud speech failure.
+On Windows x64, Kokoro can voice a mentor's dialogue, an onboarding answer, or feedback in a concept lab. In offline mode the game plays packaged recordings when available. For a line that has no recording, such as a greeting that uses the player's name, it can synthesize and cache the line locally. If synthesis fails, the player can still read the text and advance. A fresh installation allows network access and defaults to Cloud; returning players keep their saved settings. [Game audio settings](settings.md)
 
-This document covers provider policy, the local service, caching, pregeneration, and distribution. [Game audio settings](settings.md) covers the interface and preferences; [Realtime dialogue TTS](cloud-dialogue.md) covers the first Yarn line, candidate preloading, and cloud retries. The current first-launch default permits network access and selects Cloud, with existing settings taking priority. Installing the offline model does not mean offline mode is forced by default.
+## Export manifests and bake audio in Unity
+
+After saving a change to Yarn dialogue or a built-in question bank, wait for Unity to import it and open **Tools → Audio**. Use **Export** to inspect which lines qualify. **Bake** refreshes the list and prepares recordings for a build. Players can run the game without using these menus. Both bake commands require Python 3 accessible as `py -3` or `python` on the Windows development machine. The Unity Console shows progress. Working files and logs are under `Library/KokoroFullBake/Work`.
+
+| Menu | When to use it and where to find the result |
+|---|---|
+| **Export All Fixed Dialogue Candidates** | After editing a line, check whether it can be recorded ahead of time. This scans fixed English dialogue and built-in questions and writes the [full candidate list](../../../../Tools/OfflineTts/PrebakeManifest.json). It generates no WAVs. |
+| **Export Selected Bundle Manifest** | Check which recordings the selected build would contain. This refreshes the full catalog, then writes the first 20 fixed lines per room and all built-in question audio to the [selected manifest](../../../../Tools/OfflineTts/RoomPrebakeManifest.json). It generates no WAVs. |
+| **Bake All Fixed Dialogue for Build** | Prepare a Windows build with every fixed-dialogue candidate and all built-in question audio. This refreshes the full catalog, reuses existing recordings and writes missing WAVs to `Assets/StreamingAssets/TTS/Prebaked`. |
+| **Bake Selected Bundle Audio** | Prepare the selected build or switch back after a full bake. This uses exactly the list produced by **Export Selected Bundle Manifest**, fills missing recordings in the same build directory and archives WAVs outside that scope after success. |
+| **Stop Audio Bake** | When a bake needs to pause, let in-flight synthesis finish and keep completed recordings. Run the desired Bake again to reuse those files. Build the game after the batch finishes. |
+
+### What the selected and full bundles include
+
+- **Room dialogue.** The selected bundle takes up to the first 20 distinct speaker/text pairs in each [configured room](../../../../Assets/Resources/Audio/RoomTtsPreload.json). It reads opening nodes first, followed by priority nodes and the other nodes in scope. Rooms with fewer than 20 eligible lines contribute them all. A line spoken by `You` takes one of those places and produces five avatar recordings. The full bundle includes every fixed-dialogue candidate. At runtime, `openingLineCount` separately controls how many lines the game waits for when a conversation starts.
+- **Built-in questions.** Both bundles include onboarding prompts, answer options, and correct and incorrect feedback. Both also include every authored local assessment variant in the Mechatronics, IoT, CPS, and Big Data concept labs, including spoken multiple-choice questions, answers, retry prompts and feedback, and the submissions and feedback that can be resolved for other minigames. Question audio does not count toward the 20 room lines. Neither bundle has a size cap. The number of recordings depends on the distinct text and voice settings.
+- **Content resolved during play.** The exporter reads the banks and scene bindings saved in the project. A player's question-bank overrides, questions obtained from the server later, and lines that depend on a player's name or running score are resolved at runtime. The regular Yarn scan skips raw lines containing `{` or `[`. For supported question templates, the exporter substitutes the built-in question data to obtain the spoken text.
+
+### Check a changed question or line before shipping
+
+1. Save the edited Yarn, question data or scene binding and wait for Unity to finish importing it. Two existing lines illustrate the difference. The [onboarding question](../../../../Assets/Resources/Questions/questions.json) `What is the best description of mechatronics?` appears in both manifests. Mike’s line `heat may become voltage or resistance,` appears in the full list and falls outside the Mechatronics lab’s first 20 fixed lines. The [sensor teaching screen example](../../learning/concept-labs/teaching-content.md#highlight-the-temperature-output-cell) shows where that line is used.
+2. To inspect what will ship, export the relevant manifest, search for the prompt or an answer, and note its `key` in `entries`. In the selected manifest, `rooms[].fixedLineIds` lists the fixed lines chosen for each room and `assessmentSources` identifies the source of the question audio. To prepare the build, run the corresponding Bake command and wait for completion in the Console. Exporting a manifest leaves the audio files in place.
+3. Listen to `<key>.wav` under `Assets/StreamingAssets/TTS/Prebaked`. Its `manifest.json` lists the recordings available to the build. To change release scope, let the corresponding Bake finish. It archives recordings outside the new scope in `Temp/KokoroInstall/PrebakeArchive`. Then build the Windows player so Unity copies the resulting files.
 
 ## Mode and connectivity policy
 
@@ -92,30 +114,6 @@ Background order is entry fixed nodes, other fixed nodes, then actual question-l
 The fixed buffer does not cover arbitrary names; the actual first line still performs its independent AudioClip readiness check. See the [dialogue document](cloud-dialogue.md) for empty names, loading, full queues, renaming, and retries after clearing the Controller.
 
 Reaching the total timeout, speech failure, disabling voice, or switching to cloud releases the opening wait and continues the original single-line flow. Stopping dialogue, starting a new session, or unloading cancels the old startup. Node completion does not clear room tasks. Leaving the room, disabling voice, or switching to cloud stops background tasks; Avatar changes rebuild the plan. A background error stops the current attempt to avoid an error loop. Pregeneration does not accelerate the model itself; first visits or rapid skipping may still require waits.
-
-## Export manifests and bake audio in Unity
-
-Choose the recordings to ship from **Tools → Audio**. Both bake commands require Python 3 accessible as `py -3` or `python` on the Windows development machine. The Unity Console shows progress. Working files and logs are under `Library/KokoroFullBake/Work`.
-
-| Menu | What it does |
-|---|---|
-| **Export All Fixed Dialogue Candidates** | Refreshes `Tools/OfflineTts/PrebakeManifest.json` with fixed dialogue and speech that can be resolved from the built-in question banks. |
-| **Export Selected Bundle Manifest** | Refreshes `Tools/OfflineTts/RoomPrebakeManifest.json` so you can inspect the selection before generating any recordings. |
-| **Bake All Fixed Dialogue for Build** | Refreshes the full catalog, reuses existing recordings, and generates missing WAVs for the next build. |
-| **Bake Selected Bundle Audio** | Runs the same export as **Export Selected Bundle Manifest**, then reuses or generates the recordings in that manifest. You can run Bake directly. |
-| **Stop Audio Bake** | Stops after in-flight synthesis finishes. Run the same Bake command again to reuse the completed recordings. |
-
-### What the selected and full bundles include
-
-- **Room dialogue.** The selected bundle takes up to the first 20 distinct speaker/text pairs in each [configured room](../../../../Assets/Resources/Audio/RoomTtsPreload.json). It reads opening nodes first, followed by priority nodes and the other nodes in scope. Rooms with fewer than 20 eligible lines contribute them all. A line spoken by `You` takes one of those places and produces five avatar recordings. The full bundle includes every fixed-dialogue candidate. At runtime, `openingLineCount` separately controls how many lines the game waits for when a conversation starts.
-- **Built-in questions.** Both bundles include onboarding prompts, answer options, and correct and incorrect feedback. Both also include every authored local assessment variant in the Mechatronics, IoT, CPS, and Big Data concept labs, including spoken multiple-choice questions, answers, retry prompts and feedback, and the submissions and feedback that can be resolved for other minigames. Question audio does not count toward the 20 room lines. Neither bundle has a size cap. The number of recordings depends on the distinct text and voice settings.
-- **Content resolved during play.** The exporter reads the banks and scene bindings saved in the project. A player's question-bank overrides, questions obtained from the server later, and lines that depend on a player's name or running score are resolved at runtime. The regular Yarn scan skips raw lines containing `{` or `[`. For supported question templates, the exporter substitutes the built-in question data to obtain the spoken text.
-
-### Check a changed question or line before shipping
-
-1. Save the edited Yarn, question data or scene binding and wait for Unity to finish importing it. For example, the [built-in onboarding question bank](../../../../Assets/Resources/Questions/questions.json) contains `What is the best description of mechatronics?`. You can search for that text in both manifests.
-2. To inspect what will ship, export the relevant manifest, search for the prompt or an answer, and note its `key` in `entries`. In the selected manifest, `rooms[].fixedLineIds` lists the fixed lines chosen for each room and `assessmentSources` identifies the source of the question audio. To prepare the build, run the corresponding Bake command and wait for completion in the Console. Exporting a manifest leaves the audio files in place.
-3. Listen to `<key>.wav` under `Assets/StreamingAssets/TTS/Prebaked`. Its `manifest.json` lists the recordings available to the build. To change release scope, let the corresponding Bake finish. It archives recordings outside the new scope in `Temp/KokoroInstall/PrebakeArchive`. Then build the Windows player so Unity copies the resulting files.
 
 ## Build checks and offline listening
 

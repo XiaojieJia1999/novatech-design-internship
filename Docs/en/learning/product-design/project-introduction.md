@@ -4,39 +4,25 @@
 
 ## Features
 
-The Project Introduction room introduces the product-design project's background, objectives, development steps, and concept recall. Specific project facts are read from `Assets/Resources/ProductDesign/project_introduction.json`, rather than written into Yarn dialogue, and first appear on the Project Brief page of the Project Introduction UI. Yarn guides the mentor's flow, explains why the company has accepted a new project, and connects the six Parts. Character lines describe the “project brief” and learning process naturally, without interface terms such as UI panel or revealing specific answers to the concept minigame in advance. Players earn the project-introduction score through the project brief, illustrated browsing, and concept-matching minigame.
-
-## Scene
-
-Assets/Scenes/ProjectIntroductionRoom.unity. The scene already contains the background, mentor, player, Project Introduction UI, and Yarn Dialogue System.
-
-## Scripts
-
-- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionSessionCoordinator.cs
-- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionMinigameController.cs
-- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionData.cs
-- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionWorkspaceView.cs
-- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionCardView.cs
-- Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
-- Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
-- Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs
-- Assets/Scripts/Core/Game/GameManager.cs
-
-## Component responsibilities
-
-| Script | Overall function |
-|---|---|
-| Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionSessionCoordinator.cs | Coordinate opening dialogue, Yarn transitions between Parts, minigame visibility, closing dialogue, and progress advancement. |
-| Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionMinigameController.cs | Control illustrated browsing, concept-recall questions, scoring, summary display, and requests to move between Parts. |
-| Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionData.cs | Define data structures corresponding to the Project Introduction JSON. |
-| Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | Reuse Level 7's red/gray attempt hearts and wrong-answer shattering sound. |
-| Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs | Check prerequisite concept-understanding badges or locally signed results to decide whether Project Introduction can start. |
-| Assets/Scripts/Core/Game/GameManager.cs | Manage global scores, progress, Dashboard text, badge unlocking, and badge popups. |
-| `Assets/Scenes/ProjectIntroductionRoom.unity` | Stores the Part 5 attempt display and its controller bindings. Check the StepBar and `AttemptsHeartDisplay` in the Inspector. |
+The mentor hands the intern the brief for a check-in conveyor merge system. Read the brief, inspect the current situation, review the goals and development steps, then identify the concepts that apply and read the summary. Only the fifth of the six parts is scored: five concept-recall questions worth two points each. Return to Marry in the project hall for the review.
 
 ## Runtime flow
 
-On scene entry, requiredPreviousBadgeNumbers are checked first. LearningPrerequisiteGuard performs the check: each prerequisite badge can be satisfied by GameManager's current badges or a local signed result confirmed by Marry in the current active slot. Project Introduction's usual Badge 2-5 prerequisites read `Saves/{slotId}/concept_room_results.json`. If a prerequisite badge and its corresponding local signed result are both absent, the flow writes prerequisiteMissingInstruction, plays ProjectIntroduction_PrerequisiteMissing, and stops the room. This updates only Next Step, not InternshipTaskPanel. After passing, the opening Yarn plays and GameManager.SetDashboardTaskById("project_introduction") keeps the Task Panel on Project Introduction. The opening can welcome players after their prerequisite training, explain that NovaTech has accepted a new product-design project and that the player can participate, introduce Project Introduction's place in the design process, the project brief reading order, and later stages such as Requirement Generation. It contains neither interface terms such as UI panel nor specific project facts such as baggage conveyors, airports, counters, or merging. In the first initial session, `ProjectIntroduction_ScoringExplanation` follows the opening; the Project Introduction panel appears only after the complete scoring explanation. Its first Project Brief screen reads projectTitle, projectContext, projectGoal, instruction, and stakeholders from project_introduction.json. When the player presses the main button to cross a Part boundary, the panel temporarily hides while mentor/player Yarn dialogue reviews the completed material and introduces the next part. Only after dialogue completes does the controller display that Part. Changing images or questions within one Part does not trigger transition dialogue. Finally, the player finishes the concept-selection questions and enters the summary. Completion saves the result and directs the player back to Marry in GameSceneProject for feedback. The Task Panel advances to Requirement Generation only after the result reaches the badge threshold and Marry successfully signs it off.
+1. Enter with all four concept-lab sign-offs. The mentor introduces the assignment and explains scoring on the first formal run.
+2. Read the brief, situation, goals and development steps. In Concept Recall, choose the engineering concepts relevant to each problem. Some questions allow several answers.
+3. Read the closing summary and see Marry in the project hall for review. Concept Recall determines the score. The earlier pages supply the case context.
+
+## Part 5: three attempts and heart feedback
+
+Each Part 5 concept question allows 3 attempts. On a new question, `currentAttempts` and `currentLostAttempts` reset to zero, and `AttemptsText` displays 3 red hearts through `AttemptsHeartDisplay`. A submission that is not completely correct consumes 1 heart, turns it gray, and plays `Assets/Resources/Training/Audio/heart_break_glass.ogg`. Hearts reuse `Assets/Resources/Training/UI/attempt_heart.png`. The first two failures provide only directional hints—incorrect concepts included or concepts still missing. Options remain editable, and expert answers are not revealed. The third submission ends the question and shows the correct concepts.
+
+Scoring retains the existing multiple-selection rules and adopts Level 7's third-attempt multiplier: a completely correct first or second attempt earns 100% credit; a completely correct third attempt earns 50%; a third attempt that still includes incorrect concepts earns 0%. If the third attempt only omits correct concepts without selecting incorrect ones, partial credit by correct-item count is multiplied by `thirdAttemptScoreMultiplier`, default 0.5. Final question credits are still averaged by question count into a total of 10 points and written with `GameManager.SetProjectIntroductionScore`.
+
+`CaptureSessionStateJson` saves the current question's `currentAttempts` and `currentLostAttempts`, preserving selections, remaining red hearts, and feedback phase when the session resumes. Hearts appear only during Part 5 questions and their feedback and hide automatically in other Parts. `ProjectIntroductionPanel/ProjectIntroductionWorkspace/StepBar/AttemptsText`, `AttemptsHeartDisplay`, assets, dimensions, colors, spacing, and volume are adjustable in the scene Inspector. If the hearts fail to update, check the controller's attempt-display reference and the StepBar bindings here.
+
+## Part 6: concept summary
+
+Part 6's `Concept recall result` displays, for every project problem, `Your selection`, `Correct concepts` from `correctConceptIds` in `project_introduction.json`, and a `Correct`, `Partly correct`, or `Needs review` status. Correct concepts always appear, even when the player omitted or chose incorrect concepts or a restored session has no saved selection for that question. The page must not show only the player's answer. To verify, select only one correct concept on one multiple-selection question and add an incorrect concept on another. Their summaries should show `Partly correct` and `Needs review` respectively, with the complete correct concepts on both.
 
 ## Scoring explanation and first-time trigger
 
@@ -56,29 +42,37 @@ On scene entry, requiredPreviousBadgeNumbers are checked first. LearningPrerequi
 
 `ProjectIntroductionMinigameController` only emits `PartTransitionRequested` and does not depend directly on Yarn. `ProjectIntroductionSessionCoordinator` subscribes at runtime, hides the introduction panel, plays the corresponding node, waits for `DialogueRunner.onDialogueComplete`, then calls `CompletePartTransition` and shows the panel again. If no coordinator subscribes in the scene, the controller moves directly to the next Part to avoid a permanently locked interaction. All five node names are exposed in the coordinator Inspector so Yarn nodes can be replaced without changing minigame code.
 
-## Part 5: three attempts and heart feedback
+## Scene
 
-Each Part 5 concept question allows 3 attempts. On a new question, `currentAttempts` and `currentLostAttempts` reset to zero, and `AttemptsText` displays 3 red hearts through `AttemptsHeartDisplay`. A submission that is not completely correct consumes 1 heart, turns it gray, and plays `Assets/Resources/Training/Audio/heart_break_glass.ogg`. Hearts reuse `Assets/Resources/Training/UI/attempt_heart.png`. The first two failures provide only directional hints—incorrect concepts included or concepts still missing. Options remain editable, and expert answers are not revealed. The third submission ends the question and shows the correct concepts.
+Assets/Scenes/ProjectIntroductionRoom.unity. The scene already contains the background, mentor, player, Project Introduction UI, and Yarn Dialogue System.
 
-Scoring retains the existing multiple-selection rules and adopts Level 7's third-attempt multiplier: a completely correct first or second attempt earns 100% credit; a completely correct third attempt earns 50%; a third attempt that still includes incorrect concepts earns 0%. If the third attempt only omits correct concepts without selecting incorrect ones, partial credit by correct-item count is multiplied by `thirdAttemptScoreMultiplier`, default 0.5. Final question credits are still averaged by question count into a total of 10 points and written with `GameManager.SetProjectIntroductionScore`.
+The Project Introduction room introduces the product-design project's background, objectives, development steps, and concept recall. Specific project facts are read from `Assets/Resources/ProductDesign/project_introduction.json`, rather than written into Yarn dialogue, and first appear on the Project Brief page of the Project Introduction UI. Yarn guides the mentor's flow, explains why the company has accepted a new project, and connects the six Parts. Character lines describe the “project brief” and learning process naturally, without interface terms such as UI panel or revealing specific answers to the concept minigame in advance. Players earn the project-introduction score through the project brief, illustrated browsing, and concept-matching minigame.
 
-`CaptureSessionStateJson` saves the current question's `currentAttempts` and `currentLostAttempts`, preserving selections, remaining red hearts, and feedback phase when the session resumes. Hearts appear only during Part 5 questions and their feedback and hide automatically in other Parts. `ProjectIntroductionPanel/ProjectIntroductionWorkspace/StepBar/AttemptsText`, `AttemptsHeartDisplay`, assets, dimensions, colors, spacing, and volume are adjustable in the scene Inspector. If the hearts fail to update, check the controller's attempt-display reference and the StepBar bindings here.
+The scene stores Badges 2–5 in `requiredPreviousBadgeNumbers`. `LearningPrerequisiteGuard` checks the current badges or signed results in the active save slot. A missing sign-off plays `ProjectIntroduction_PrerequisiteMissing` and updates the dashboard’s **Next Step**.
 
-## Teaching dialogue in targeted review
+## Component responsibilities
 
-For targeted review, `ProjectIntroductionSessionCoordinator.RunTargetedReviewContent` plays the current unit's teaching Yarn, then displays its prepared panel. Nodes continue to read the Coordinator's Inspector fields and reuse the stable-ID mapping from `GetCheckpointIntroductionNode`: `brief` maps to `ProjectIntroduction_Open`; `situation`, `goals`, `development_steps`, `concept_recall`, and `summary` map respectively to `ToSituation`, `ToGoals`, `ToDevelopmentSteps`, `ToConceptRecall`, and `ToSummary`. Entering a later Part directly from the review directory therefore still presents its method explanation.
+| Script | Overall function |
+|---|---|
+| Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionSessionCoordinator.cs | Coordinate opening dialogue, Yarn transitions between Parts, minigame visibility, closing dialogue, and progress advancement. |
+| Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionMinigameController.cs | Control illustrated browsing, concept-recall questions, scoring, summary display, and requests to move between Parts. |
+| Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionData.cs | Define data structures corresponding to the Project Introduction JSON. |
+| Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | Reuse Level 7's red/gray attempt hearts and wrong-answer shattering sound. |
+| Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs | Check prerequisite concept-understanding badges or locally signed results to decide whether Project Introduction can start. |
+| Assets/Scripts/Core/Game/GameManager.cs | Manage global scores, progress, Dashboard text, badge unlocking, and badge popups. |
+| `Assets/Scenes/ProjectIntroductionRoom.unity` | Stores the Part 5 attempt display and its controller bindings. Check the StepBar and `AttemptsHeartDisplay` in the Inspector. |
 
-Each unit returns to review results at its own ending boundary. It does not run the next Part, first-time formal scoring explanation, or the formal level-ending directions to submit to Marry. Dialogue runs through shared `ProductDesignReviewDialogueScope`. When changing review units or leaving, the shared Runner stops current Yarn and waits for speech and presenter cleanup before starting the new unit. This flow submits no formal checkpoint and changes neither formal scores nor main-story progress.
+## Scripts
 
-For verification, enter each of the six units from the directory and confirm the corresponding Yarn appears first and the panel only appears after dialogue ends. Switch to another unit while the mentor speaks and confirm old lines and speech stop and the new unit plays only its own opening. Re-entering Concept Recall should restart practice for that part, and completion should save only the individual review result.
-
-## Verification points
-
-Verify that opening Yarn can welcome the player after prerequisite training, explain that the company has a new project and the player can participate, and introduce process concepts such as Project Introduction, project brief, and Requirement Generation. Character lines must not use interface terms such as UI panel or include case-specific facts such as baggage conveyors, airports, counters, and merging. A fresh session must contain only one directly saved scoring Canvas / Host in the scene, with no scoring Prefab, `ConceptTeachingSystem`, or runtime clone. Next advances directly; Hide/Show does not advance dialogue; mentor and You portraits/text switch line by line; completion state is not written before the full node ends. Verify that the first Project Brief screen reads and displays the title, context, goal, and stakeholders from project_introduction.json, and that editing JSON changes the brief after re-entering the scene. Complete all six Parts in order: each cross-Part transition hides the panel, plays the corresponding Yarn node exactly once, and displays the next Part only after the dialogue. Within-Part actions such as `Next Visual`, `Next Question`, and `Start Mini-game` must not trigger Yarn. In Part 5, each question must reset to 3 red hearts; the first two incomplete answers leave 2 and then 1 red heart and play the effect; a third failure turns all gray and reveals answers. A correct third attempt after two failures earns only 50% credit, and the next question restores 3 hearts. Pausing and restoring a session must not reset heart counts. Also verify image loading, concept-selection scoring, and that GameManager.SetProjectIntroductionScore refreshes the total without lighting the badge before Marry signs off. With requiredPreviousBadgeNumbers configured, any missing badge without its local signed result blocks the minigame and updates only Next Step. The full flow becomes available only after all prerequisite badges or all prerequisite concepts' `signedOffEver` entries in concept_room_results.json are present. Failure or pending Marry feedback keeps the Task Panel on Project Introduction.
-
-## Part 6: concept summary
-
-Part 6's `Concept recall result` displays, for every project problem, `Your selection`, `Correct concepts` from `correctConceptIds` in `project_introduction.json`, and a `Correct`, `Partly correct`, or `Needs review` status. Correct concepts always appear, even when the player omitted or chose incorrect concepts or a restored session has no saved selection for that question. The page must not show only the player's answer. To verify, select only one correct concept on one multiple-selection question and add an incorrect concept on another. Their summaries should show `Partly correct` and `Needs review` respectively, with the complete correct concepts on both.
+- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionSessionCoordinator.cs
+- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionMinigameController.cs
+- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionData.cs
+- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionWorkspaceView.cs
+- Assets/Scripts/Training/ProductDesign/Stages/ProjectIntroduction/ProjectIntroductionCardView.cs
+- Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
+- Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
+- Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs
+- Assets/Scripts/Core/Game/GameManager.cs
 
 ## Native illustrated workspace for the six Parts
 
@@ -132,8 +126,20 @@ The first example on the Mechatronics card is an automatic door, matching the ex
 
 For question 5, `diagnostics_and_performance_analysis.correctFeedback` explains that IoT connects data sources and methods from Big Data and data-analysis courses help identify patterns. Actual processing tools depend on data volume, arrival speed, and types; ordinary operational logs alone do not imply a need for a Big Data platform. These applicability explanations do not change prompts, correct concept IDs, or scoring fields.
 
+## Teaching dialogue in targeted review
+
+For targeted review, `ProjectIntroductionSessionCoordinator.RunTargetedReviewContent` plays the current unit's teaching Yarn, then displays its prepared panel. Nodes continue to read the Coordinator's Inspector fields and reuse the stable-ID mapping from `GetCheckpointIntroductionNode`: `brief` maps to `ProjectIntroduction_Open`; `situation`, `goals`, `development_steps`, `concept_recall`, and `summary` map respectively to `ToSituation`, `ToGoals`, `ToDevelopmentSteps`, `ToConceptRecall`, and `ToSummary`. Entering a later Part directly from the review directory therefore still presents its method explanation.
+
+Each unit returns to review results at its own ending boundary. It does not run the next Part, first-time formal scoring explanation, or the formal level-ending directions to submit to Marry. Dialogue runs through shared `ProductDesignReviewDialogueScope`. When changing review units or leaving, the shared Runner stops current Yarn and waits for speech and presenter cleanup before starting the new unit. This flow submits no formal checkpoint and changes neither formal scores nor main-story progress.
+
+For verification, enter each of the six units from the directory and confirm the corresponding Yarn appears first and the panel only appears after dialogue ends. Switch to another unit while the mentor speaks and confirm old lines and speech stop and the new unit plays only its own opening. Re-entering Concept Recall should restart practice for that part, and completion should save only the individual review result.
+
 ## Selection UI aligned with Level2 styling
 
 `ProjectIntroductionMinigameController` chooses controls according to the number of `opportunities[].correctConceptIds` in `project_introduction.json`: 1 correct concept uses radio styling and single selection; more than 1 uses checkbox styling and multiple selection. At runtime, `ProductDesignMiniGameUi` prefixes `ConceptChoice_1-4` options with a radio dot `●` or checkbox marker. Selected multiple-choice boxes show a solid fill.
 
 The minigame root panel and main button also receive the Level2 concept-room minigame's opaque dark-panel and blue-action-button styles at runtime. TMP text, `ContentScrollView` content, option cards, and main-button text are raised to a projection-readable minimum, currently 32. Rich-text `<size>` tags are also clamped to at least 32. In ProjectIntroductionRoom, verify that a single-selection question retains only one radio choice, merging/diagnosis multiple-selection questions permit multiple solid-filled checkboxes, and Submit, Next Question, Finish, and other main buttons have consistent colors and readable font sizes.
+
+## Verification points
+
+Verify that opening Yarn can welcome the player after prerequisite training, explain that the company has a new project and the player can participate, and introduce process concepts such as Project Introduction, project brief, and Requirement Generation. Character lines must not use interface terms such as UI panel or include case-specific facts such as baggage conveyors, airports, counters, and merging. A fresh session must contain only one directly saved scoring Canvas / Host in the scene, with no scoring Prefab, `ConceptTeachingSystem`, or runtime clone. Next advances directly; Hide/Show does not advance dialogue; mentor and You portraits/text switch line by line; completion state is not written before the full node ends. Verify that the first Project Brief screen reads and displays the title, context, goal, and stakeholders from project_introduction.json, and that editing JSON changes the brief after re-entering the scene. Complete all six Parts in order: each cross-Part transition hides the panel, plays the corresponding Yarn node exactly once, and displays the next Part only after the dialogue. Within-Part actions such as `Next Visual`, `Next Question`, and `Start Mini-game` must not trigger Yarn. In Part 5, each question must reset to 3 red hearts; the first two incomplete answers leave 2 and then 1 red heart and play the effect; a third failure turns all gray and reveals answers. A correct third attempt after two failures earns only 50% credit, and the next question restores 3 hearts. Pausing and restoring a session must not reset heart counts. Also verify image loading, concept-selection scoring, and that GameManager.SetProjectIntroductionScore refreshes the total without lighting the badge before Marry signs off. With requiredPreviousBadgeNumbers configured, any missing badge without its local signed result blocks the minigame and updates only Next Step. The full flow becomes available only after all prerequisite badges or all prerequisite concepts' `signedOffEver` entries in concept_room_results.json are present. Failure or pending Marry feedback keeps the Task Panel on Project Introduction.

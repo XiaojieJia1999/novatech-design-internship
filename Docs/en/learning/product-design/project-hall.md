@@ -2,6 +2,8 @@
 
 [中文](../../../zh/learning/product-design/project-hall.md) · **English**
 
+The project hall connects the five product design labs. Start with Project Introduction. After each lab, return here for Marry's review and first sign-off before moving to the next one. After the final sign-off, leave the project hall and visit HR for the internship certificate.
+
 ## Scene Role
 
 `GameSceneProject` is the general product-design practice area for Week 2 of the NovaTech internship story, without being tightly tied to one product or teaching case.

@@ -2,6 +2,8 @@
 
 **中文** · [English](../../../en/learning/product-design/project-hall.md)
 
+项目大厅连接五个产品设计阶段。玩家从项目介绍开始；每次完成一关后回大厅找 Marry，首次签字后再去下一关。最后一关签字后，从大厅离开去 HR 领取实习证书。
+
 ## 场景定位
 
 `GameSceneProject` 是 NovaTech 公司实习故事线第 2 周的通用产品设计项目实践区，不与某个具体产品或教学案例强绑定。

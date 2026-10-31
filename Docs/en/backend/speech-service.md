@@ -2,13 +2,11 @@
 
 [中文](../../zh/backend/speech-service.md) · **English**
 
-[Hosted service: endpoints and deployment](README.md)
-
-Unity hands the final displayed Yarn line to its speech controller. The server's `app.py` accepts `POST /tts`, selects a voice and a cache key, and returns a WAV. On a cache miss it synthesizes and validates the line through OpenAI Realtime. [Server implementation](../../../Tools/TTSBackendPython/app.py) · [Client preloading and fallback](../systems/audio/cloud-dialogue.md)
+With character voice and cloud speech enabled, a mentor speaks the same Yarn line the player sees on screen. Unity requests a recording for the resolved speaker and text. The server returns a matching WAV if it already has one. For a new line it synthesizes, validates and caches the recording. If a foreground cloud request fails, the Windows client can use local Kokoro speech to continue with that line. [Client preloading and fallback](../systems/audio/cloud-dialogue.md)
 
 ## Speech request
 
-The JSON request includes `speaker`, `text`, `language`, `voice`, and an optional `lineId`. Successful responses use `audio/wav`.
+The server's `app.py` accepts `speaker`, `text`, `language`, `voice`, and an optional `lineId` through `POST /tts`. It chooses a voice and cache key from the speaker profile. On a cache miss it calls OpenAI Realtime. A successful response returns `audio/wav`. [Server implementation](../../../Tools/TTSBackendPython/app.py) · [Service addresses and deployment](README.md)
 
 Unity sends JSON to `POST /tts` without an administrator session or an OpenAI API key. The route rate-limits requests and requires `OPENAI_API_KEY` in the **server environment**, even for a cache hit. The backend uses that key to authenticate its own connection to OpenAI on a cache miss. Administrator login and session checks apply to the protected question-management operations.
 

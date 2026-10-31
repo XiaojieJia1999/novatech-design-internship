@@ -2,7 +2,16 @@
 
 **中文** · [English](../../../en/learning/concept-labs/README.md)
 
-四个概念实验室为 Mechatronics、IoT、CPS、Big Data & Analytics。玩家完成入职测验并取得 Badge 1 后可自由选择学习顺序；每个工作日的首次正式报告需先交给 Marry 审核，成功签字才推进日期。玩家界面使用 Concept Learning / Concept Understanding。
+入职签字取得 Badge 1 后，玩家可以按自己的顺序学习机电、物联网、CPS 和大数据分析。四间实验室各有导师、练习和一枚签字徽章。
+
+## 一次实验室学习怎样进行
+
+1. 在大厅选一间实验室，听导师介绍本次任务。首次学习这间实验室时，导师先解释计分方式。
+2. 每个话题先讲解，再动手练习。比如在机电实验室，Mike 用表格说明传感器如何把物理量变成信号，台词说到哪一部分，大屏就高亮对应区域。接下来玩家用匹配、排序、组装或选择题检验理解。
+3. 完成各话题及最终综合题后，回大厅找 Marry。首次报告审核后，达到签字条件才取得该实验室徽章；四枚概念徽章齐全后可进入产品设计。已签字的实验室仍可复习。
+
+## 按任务查找实现
+
 
 | 阅读目标 | 文档 |
 |---|---|
@@ -16,5 +25,3 @@
 | 理解跨场景恢复、存档槽及入房重置事务 | [存档与读档系统](../../systems/save-and-load.md) |
 
 运行时由 `RoomSessionCoordinator` 串联 Yarn 教学与小游戏，`TrainingDataLoader` 管理本轮答题和计分，`ConceptRoomSessionRuntime` 管理可恢复进度，`ConceptRoomResultsPersistence` 管理完整结果。HUD 只展示会话状态，Marry 审核和成绩单通过结果快照读取成绩。
-
-[中文历史索引](../../archive/concept-labs/)保存早期分阶段文档，仅供追溯。理解当前程序请以上述现行文档和实现为准。

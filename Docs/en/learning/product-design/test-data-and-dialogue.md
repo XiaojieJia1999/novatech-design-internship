@@ -2,6 +2,10 @@
 
 [中文](../../../zh/learning/product-design/test-data-and-dialogue.md) · **English**
 
+After revising the verification matrix, the player compares each requirement with the available test evidence. A measured value and pass criterion support a direct comparison. If the evidence is insufficient, the result remains **Inconclusive**. The diagnosis then reveals clues one decision at a time. [Concept testing walkthrough](concept-test.md)
+
+## Where the case evidence comes from
+
 Project-specific requirements, test options, test results, failure introduction, diagnostic steps, and final engineering conclusions are read from `Assets/Resources/ProductDesign/concept_test.json`. This file is self-contained at runtime, but its 12 canonical requirement IDs, order, names, priorities, and targets must match the current Level 7-9 requirement set. Current `contentVersion` is 2, and the selected solution is Level 9's expert `Concept C: Balanced Hybrid Feedback System`.
 
 Each of the 12 requirements has Objective, Method, Metric, Pass Criteria, and test evidence. Phase 3's 6 diagnosis steps form an independent integrated failure chain and need not match the requirement count. Project content is not assembled dynamically from other rooms' JSON, avoiding mixed versions from changed upstream resources during a saved session. Controller validates version, canonical IDs, order, and references for internal consistency.

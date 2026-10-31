@@ -4,25 +4,53 @@
 
 [成绩与会话](results-and-sessions.md) · [项目大厅](project-hall.md) · [概念测试数据与对白](test-data-and-dialogue.md)
 
-## 功能说明
+## 玩家承担的项目
 
-本文说明产品设计训练房间的数据模型如何扩展到 Requirement Generation、Function Modeling、Concept Development 和 Concept Test。重点是数据结构和运行时脚本的扩展边界。
+在第二周，玩家接下行李传送带合流系统的设计任务。先理解项目简报，再把访谈转成可验证的需求，建立功能模型，比较概念方案，最后用测试矩阵和故障证据验证方案。每一关结束都回项目大厅找 Marry 审核。
 
-玩家可见的 Yarn 台词与选项统一把这些训练阶段称为 `lab`，例如 `requirements lab`、`concept development lab` 和 `concept test lab`。文件名、场景名、Yarn node title、`Room` 类型/变量及 `Enter*RoomTrigger` 等内部标识继续保留，不能通过全局替换改名。
+## 五个阶段依次做什么
 
-## 模块边界
-
-各阶段由自有 JSON、SessionCoordinator 和小游戏 Controller 组成。公共层负责前置条件、评分说明外壳、会话、结果、审核与复习隔离。阶段内题目与流程由各关维护，公共层不解释具体项目答案。
-
-| 阶段 | 实现场景与说明 |
+| 阶段 | 玩家在这一关做什么 |
 |---|---|
-| Project Introduction | [六个 Part 与概念回忆](project-introduction.md) |
-| Requirement Generation | [陈述、客户需要与工程需求](requirements.md) |
-| Function Modeling | [功能选择与连接建模](function-modeling.md) |
-| Concept Development | [实现方法与方案比较](concept-development.md) |
-| Concept Test | [验证矩阵与诊断](concept-test.md) |
+| [项目介绍](project-introduction.md) | 读项目简报，分析现状和目标，完成五道概念回顾题。 |
+| [需求生成](requirements.md) | 听相关人员的陈述，选出客户需要，再把它转成可验证的工程需求。 |
+| [功能建模](function-modeling.md) | 确定总体功能和子功能，连接输入输出，形成有向的功能模型。 |
+| [概念开发](concept-development.md) | 比较子功能的实现方法，用 12 项需求评估三个完整方案。 |
+| [概念测试](concept-test.md) | 在验证矩阵中修订测试计划，用案例证据完成故障诊断。 |
+
+拿到四个概念实验室的签字徽章后可开始项目介绍。后续四关依次解锁，每一关都需要上一关由 Marry 签字。五关各占 10 分，单关总分达到 5 分即可通过。
+
+## 房间进入条件
+
+产品设计房间采用“上一阶段徽章”作为进入条件。各 SessionCoordinator 在 Start() 前段调用 IsMissingPrerequisite()，缺少前置徽章时会停止本房间流程，播放 prerequisiteMissingNode，并通过 ProductDesignPrerequisiteGuard.ApplyMissingPrerequisiteDashboard 写入 Dashboard Next 提示，但不会更改 InternshipTaskPanel 的 Task、Task Goal 或 Why This Matters。
+
+当前默认依赖关系如下：
+
+| 房间 | 前置字段 | 默认要求 |
+|---|---|---|
+| Project Introduction | requiredPreviousBadgeNumbers | 已配置 Badge 2–5，四个概念实验室都要取得签字。 |
+| Requirement Generation | requiredPreviousBadgeNumber = 6 | 需要 Project Introduction 徽章。 |
+| Function Modeling | requiredPreviousBadgeNumber = 7 | 需要 Requirement Generation 徽章。 |
+| Concept Development | requiredPreviousBadgeNumber = 8 | 需要 Function Modeling 徽章。 |
+| Concept Test | requiredPreviousBadgeNumber = 9 | 需要 Concept Development 徽章。 |
+
+ProductDesignPrerequisiteGuard.HasBadge(int badgeNumber) 会委托 LearningPrerequisiteGuard 判断。LearningPrerequisiteGuard 先检查 GameManager.HasBadge(badgeNumber)，如果当前场景没有完整 GameManager 状态或徽章尚未同步，则按徽章编号回退到当前 active slot 的本地结果：Badge 1 读取 `concept_stats.json`，Badge 2-5 读取 `concept_room_results.json`，Badge 6-10 读取 `ProductDesignResultsPersistence.IsBadgeUnlockedForBadgeNumber(badgeNumber)`。这些结果需要 `signedOffEver = true`，或已经 `marryReviewed = true` 且当前成绩达到对应阈值；只有过线但尚未找 Marry 的 pending result 不会作为前置条件。已签字关卡重玩低分也不会撤销前置条件。因此 Project Introduction 和后续产品设计房间都支持当前运行时徽章状态，也支持已经保存过的 Marry 签字结果。
+
+## 评分说明与通关口径
+
+Level 6-10 的评分说明位于 Opening 之后、正式玩法之前；Level 7 必须早于第一条 stakeholder statement。节点、一次性标记、分数组成与验证以 [数据保存与会话说明](results-and-sessions.md#首次评分说明线性正式流程) 为准。
+
+会话、正式结果和单项复习分别使用 `product_design_sessions.json`、`product_design_results.json` 与 `training_review.json`。字段与状态转换集中说明在 [数据保存与会话说明](results-and-sessions.md)，新阶段应接入相同的边界。
+
+评分说明不使用共享 Prefab。Level 6-10 的每个 Scene 都直接保存一套 `ProductDesignScoringExplanationCanvas`、`ProductDesignScoringExplanationHost`、外壳、人物区、左下 `Next`、独立的右上 `Hide/Show` 和该关固定评分内容。扩展新 Lab 时，应在新场景内建立自己的直接节点并填写该关文案，而不是向共享 `levels` 列表追加数据；运行时不得从 Resources 实例化评分 UI，也不得依赖 `ConceptTeachingPlayer` 或其他 ConceptLearning 组件。在对应场景中直接调整 RectTransform、文字和样式。
+
+Coordinator 需要配置专属评分 Yarn 节点，并把 `scoringExplanationHost` 显式绑定到本场景 Host；播放前调用 `ProductDesignScoringExplanationPresenter.Prepare(host, levelId, dialogueRunner)`。该调用保留 Runner 原有 presenter，并补齐 `ProductDesignScoringDialoguePresenter`。评分 Yarn 必须保留准确的 speaker 标注，并用 `ShowProductDesignScoringExplanation` / `HideProductDesignScoringExplanation` 控制本场景面板：导师行显示 Scene 中配置的导师 Sprite，`You` 行显示玩家当前选择的大头像，speaker name 和正文随每行刷新。Next 直接进入下一句；Hide 只临时隐藏主面板和 Next、保留 Show，不推进对话。Coordinator 只在完整 Yarn node 返回后写入一次性完成状态，不会因按钮点击提前完成。不要把 Level 2-5 的 `concept_room_scoring` 或 ConceptTeaching Yarn 命令用于产品设计。
+
+五关统一为 10 分制，总分 `>= 5` 通过；计分部分达到自身满分一半即 Mastered，分项状态不决定整关通过。权威判断为 `ProductDesignResultsPersistence.MeetsBadgeThreshold` 与 `StepNeedsReview`，新增阶段不要再实现另一套阈值。
 
 ## 公共接口与数据模型
+
+各阶段分别从本关的 JSON 读取项目内容，由阶段协调器安排导师对白和小游戏。共用代码处理入场条件、存档、签字和针对性复习。
 
 | 脚本 | 总体功能 |
 |---|---|
@@ -38,34 +66,6 @@
 ## 扩展一个阶段
 
 新增房间时优先定义 JSON 数据模型，再实现 session coordinator 和 minigame controller；最后把分数接入 GameManager 和 Dashboard。Dashboard 的 InternshipTaskPanel 只显示产品设计大任务本身，不显示临时的 Locked、Retry、Review 或小游戏步骤；房间内步骤和回去找 Marry 的提示只写入 Next Step。
-
-## 评分说明与通关口径
-
-Level 6-10 的评分说明位于 Opening 之后、正式玩法之前；Level 7 必须早于第一条 stakeholder statement。节点、一次性标记、分数组成与验证以 [数据保存与会话说明](results-and-sessions.md#首次评分说明线性正式流程) 为准。
-
-会话、正式结果和单项复习分别使用 `product_design_sessions.json`、`product_design_results.json` 与 `training_review.json`。字段与状态转换集中说明在 [数据保存与会话说明](results-and-sessions.md)，新阶段应接入相同的边界。
-
-评分说明不使用共享 Prefab。Level 6-10 的每个 Scene 都直接保存一套 `ProductDesignScoringExplanationCanvas`、`ProductDesignScoringExplanationHost`、外壳、人物区、左下 `Next`、独立的右上 `Hide/Show` 和该关固定评分内容。扩展新 Lab 时，应在新场景内建立自己的直接节点并填写该关文案，而不是向共享 `levels` 列表追加数据；运行时不得从 Resources 实例化评分 UI，也不得依赖 `ConceptTeachingPlayer` 或其他 ConceptLearning 组件。在对应场景中直接调整 RectTransform、文字和样式。
-
-Coordinator 需要配置专属评分 Yarn 节点，并把 `scoringExplanationHost` 显式绑定到本场景 Host；播放前调用 `ProductDesignScoringExplanationPresenter.Prepare(host, levelId, dialogueRunner)`。该调用保留 Runner 原有 presenter，并补齐 `ProductDesignScoringDialoguePresenter`。评分 Yarn 必须保留准确的 speaker 标注，并用 `ShowProductDesignScoringExplanation` / `HideProductDesignScoringExplanation` 控制本场景面板：导师行显示 Scene 中配置的导师 Sprite，`You` 行显示玩家当前选择的大头像，speaker name 和正文随每行刷新。Next 直接进入下一句；Hide 只临时隐藏主面板和 Next、保留 Show，不推进对话。Coordinator 只在完整 Yarn node 返回后写入一次性完成状态，不会因按钮点击提前完成。不要把 Level 2-5 的 `concept_room_scoring` 或 ConceptTeaching Yarn 命令用于产品设计。
-
-五关统一为 10 分制，总分 `>= 5` 通过；计分部分达到自身满分一半即 Mastered，分项状态不决定整关通过。权威判断为 `ProductDesignResultsPersistence.MeetsBadgeThreshold` 与 `StepNeedsReview`，新增阶段不要再实现另一套阈值。
-
-## 房间进入条件
-
-产品设计房间采用“上一阶段徽章”作为进入条件。各 SessionCoordinator 在 Start() 前段调用 IsMissingPrerequisite()，缺少前置徽章时会停止本房间流程，播放 prerequisiteMissingNode，并通过 ProductDesignPrerequisiteGuard.ApplyMissingPrerequisiteDashboard 写入 Dashboard Next 提示，但不会更改 InternshipTaskPanel 的 Task、Task Goal 或 Why This Matters。
-
-当前默认依赖关系如下：
-
-| 房间 | 前置字段 | 默认要求 |
-|---|---|---|
-| Project Introduction | requiredPreviousBadgeNumbers | 可在 Inspector 配置多个概念徽章；为空时不限制进入。 |
-| Requirement Generation | requiredPreviousBadgeNumber = 6 | 需要 Project Introduction 徽章。 |
-| Function Modeling | requiredPreviousBadgeNumber = 7 | 需要 Requirement Generation 徽章。 |
-| Concept Development | requiredPreviousBadgeNumber = 8 | 需要 Function Modeling 徽章。 |
-| Concept Test | requiredPreviousBadgeNumber = 9 | 需要 Concept Development 徽章。 |
-
-ProductDesignPrerequisiteGuard.HasBadge(int badgeNumber) 会委托 LearningPrerequisiteGuard 判断。LearningPrerequisiteGuard 先检查 GameManager.HasBadge(badgeNumber)，如果当前场景没有完整 GameManager 状态或徽章尚未同步，则按徽章编号回退到当前 active slot 的本地结果：Badge 1 读取 `concept_stats.json`，Badge 2-5 读取 `concept_room_results.json`，Badge 6-10 读取 `ProductDesignResultsPersistence.IsBadgeUnlockedForBadgeNumber(badgeNumber)`。这些结果需要 `signedOffEver = true`，或已经 `marryReviewed = true` 且当前成绩达到对应阈值；只有过线但尚未找 Marry 的 pending result 不会作为前置条件。已签字关卡重玩低分也不会撤销前置条件。因此 Project Introduction 和后续产品设计房间都支持当前运行时徽章状态，也支持已经保存过的 Marry 签字结果。
 
 ## 验证要点
 

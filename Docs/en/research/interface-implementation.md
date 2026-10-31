@@ -2,11 +2,9 @@
 
 [中文](../../zh/research/interface-implementation.md) · **English**
 
-This document organizes the game's design and implementation information from three perspectives—Interaction Design, User Interface Design, and Technical Architecture and Implementation—to support thesis writing and engineering checks.
+These thesis notes follow an intern from the company hall through accepting a task, submitting an answer, receiving mentor feedback and checking progress on the Dashboard. Section 5.3.1 describes how those interactions advance the learning activities. Section 5.3.2 examines the teaching pages, answer workspaces and results the player sees. Section 5.3.3 traces those features to the Unity scenes, Yarn dialogue, scoring logic and save files.
 
-The material comes from the Unity project's scene configuration, C# scripts, Yarn dialogue, JSON teaching content, and module documentation. “Implemented” means that the corresponding implementation exists in the project; it does not establish that the current version has completed full runtime acceptance, server checks, performance testing, or learning-effect evaluation. Research-version attribution and screenshot sources must be confirmed separately for thesis use.
-
-Code and internal documentation support the implementation descriptions here; they are not experimental evidence of learning effectiveness. A local source index appears at the end.
+The source index at the end identifies the Unity scenes, C# scripts, Yarn dialogue, JSON content and module documents behind the descriptions. “Implemented” means the feature can be traced to the project. Full runtime acceptance, server status and performance require separate testing. Claims about learning outcomes require research data. Verify the study version and screenshot sources before citing this material in the thesis.
 
 ## I. Game Context and Stage Roles
 

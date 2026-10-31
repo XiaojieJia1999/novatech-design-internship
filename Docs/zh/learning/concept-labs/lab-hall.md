@@ -2,6 +2,8 @@
 
 **中文** · [English](../../../en/learning/concept-labs/lab-hall.md)
 
+玩家从主办公室进入概念学习大厅。中央通道通往四间实验室；第一次完成一间后，回到中央偏右的 Marry 处审核报告。要返回主办公室，走底部出口。
+
 ## 场景定位
 
 `Assets/Scenes/GameScene2.unity` 现在表现为 NovaTech 的 Concept Learning Center。该场景属于 Week 1 概念学习阶段，与 GameSceneProject 的暖色公司实习美术风格保持一致，但不使用产品设计项目内容。

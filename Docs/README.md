@@ -1,19 +1,20 @@
-# NovaTech Design Internship 项目文档 / Project documentation
+# NovaTech Design Internship · 项目文档 / Project documentation
 
-两种语言的目录和文件名相同，可以在任一现行页面的页首切换语言。
-Both editions use the same paths. Use the language link at the top of any current guide to switch editions.
+你在 NovaTech 做两周工程实习。第一天跟 Nick 完成入职测验，随后自选四个概念实验室的学习顺序。第二周把学到的知识用于行李处理系统设计，完成技术审核后到 HR 领取证书。
+
+You join NovaTech for a two-week engineering internship. Start with Nick's onboarding quiz, choose the order of four concept labs, then use what you learned to design a baggage-handling system. After the final technical review, visit HR for certification.
 
 | 中文 | English |
 | --- | --- |
-| [从中文文档首页开始](zh/README.md) | [Start at the English documentation home](en/README.md) |
-| [了解玩家的两周实习流程](zh/overview/internship-flow.md) | [Follow the player's two-week internship](en/overview/internship-flow.md) |
-| [理解 Unity 程序架构与模块职责](zh/overview/architecture.md) | [Understand the Unity architecture and module responsibilities](en/overview/architecture.md) |
-| [查看入职测验](zh/learning/onboarding/README.md)、[概念实验室](zh/learning/concept-labs/README.md)或[产品设计阶段](zh/learning/product-design/README.md) | Explore the [onboarding quiz](en/learning/onboarding/README.md), [concept labs](en/learning/concept-labs/README.md), or [product design stages](en/learning/product-design/README.md) |
-| [查找存档、成绩、界面、对话或音频说明](zh/systems/README.md) | [Find help with saves, scores, UI, dialogue, or audio](en/systems/README.md) |
-| [为概念实验室编辑、审核或发布题套](zh/backend/question-library.md) | [Edit, review, or publish concept-lab question sets](en/backend/question-library.md) |
-| [维护线上语音和题库服务](zh/backend/README.md) | [Maintain the online speech and question services](en/backend/README.md) |
-| [可选：从新服务器开始部署并验证自己的后端](zh/backend/self-hosting.md) | [Optional: reproduce and verify the backend on a fresh server](en/backend/self-hosting.md) |
+| [中文文档首页](zh/README.md) | [English documentation home](en/README.md) |
+| [跟随玩家走过十个工作日](zh/overview/internship-flow.md) | [Follow the player through ten working days](en/overview/internship-flow.md) |
+| [入职测验](zh/learning/onboarding/README.md) · [概念实验室](zh/learning/concept-labs/README.md) · [产品设计](zh/learning/product-design/README.md) | [Onboarding](en/learning/onboarding/README.md) · [Concept labs](en/learning/concept-labs/README.md) · [Product design](en/learning/product-design/README.md) |
+| [跟踪一道题，从题库到存档和签字](zh/overview/architecture.md) | [Trace a question from the bank to the save slot and sign-off](en/overview/architecture.md) |
+| [修改教学台词和高亮区域](zh/learning/concept-labs/teaching-content.md#高亮温度输出单元格) | [Edit a mentor line and its on-screen highlight](en/learning/concept-labs/teaching-content.md#highlight-the-temperature-output-cell) |
+| [选择随包录音，查阅 Tools → Audio 的五个选项](zh/systems/audio/offline-speech.md) | [Choose recordings for a build and look up the five Tools → Audio commands](en/systems/audio/offline-speech.md) |
+| [存档、成绩、对话和界面](zh/systems/README.md) | [Saves, scores, dialogue, and interface](en/systems/README.md) |
+| [管理在线题库](zh/backend/question-library.md) · [可选的服务器自建指南](zh/backend/self-hosting.md) | [Manage the online question bank](en/backend/question-library.md) · [Optional self-hosting guide](en/backend/self-hosting.md) |
 
-游戏只需安装一次。默认使用已配置的线上服务，Windows 玩家也可在同一客户端中启用离线模式。题库管理员可从主菜单的 **Enter Editor** 打开[在线题库管理页](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions)。
+初次运行项目请从对应语言的文档首页开始。游戏默认可使用项目已有的线上服务；Windows 版也支持离线游玩。两种语言的现行页面路径一一对应，可在页首切换。
 
-Install the game once. It uses the configured online service by default, and Windows players can enable offline mode in the same client. Question administrators can use **Enter Editor** in the main menu to open [online question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions).
+For a first run, start at the documentation home for your language. The game can use the configured online service or run offline on Windows. Each current guide links to its counterpart in the other edition.

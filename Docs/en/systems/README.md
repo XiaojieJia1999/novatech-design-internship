@@ -2,7 +2,7 @@
 
 [中文](../../zh/systems/README.md) · **English** · [English documentation home](../README.md)
 
-These systems are shared across scenes. Each guide identifies the components involved, where to configure them, and how to verify the behavior.
+An internship spans several scenes. The player chooses a save in the main menu, checks the next task in the office, and enters a training room. After a first passing result, Marry reviews the work and awards the badge. Some entrances open only after that sign-off. Use the questions below to follow what happens at each step.
 
 ## Saves, progression, and certificates
 
@@ -28,6 +28,7 @@ These systems are shared across scenes. Each guide identifies the components inv
 | How do players advance lines, choose options, and revisit conversation history? | [Dialogue advancement and input](dialogue/advance-input.md) · [Yarn dialogue UI and lifecycle](dialogue/yarn-ui.md) · [Dialogue history](dialogue/history.md) |
 | What triggers staff greetings in the main office? | [Office small talk](dialogue/office-small-talk.md) |
 | How is speech configured, preloaded, played, and switched to the local engine? | [Voice engine, volume, and offline settings](audio/settings.md) · [Unity dialogue speech and fallback](audio/cloud-dialogue.md) · [Kokoro offline speech on Windows](audio/offline-speech.md) |
+| After editing a mentor’s line or a local question, how do I check and generate the audio that will ship? | [The five audio menus and their outputs](audio/offline-speech.md#export-manifests-and-bake-audio-in-unity) |
 | Do legacy typing-sound components on older scenes still play audio? | [Legacy typing sound compatibility](audio/legacy-typing-sound.md) |
 
 For server-side synthesis, fixed-dialogue caching, and the question service, use the [backend guide](../backend/README.md).

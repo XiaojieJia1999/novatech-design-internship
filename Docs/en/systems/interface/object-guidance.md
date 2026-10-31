@@ -6,6 +6,14 @@
 
 Object blinking highlights the next interactive target, such as a room entrance, result review point, or return exit. Yarn commands and runtime code can request blinking for a named object in a specified scene.
 
+## Flow
+
+After a request, the target consumes it in the corresponding scene and starts blinking. Stopping restores the visual target's original color and disables the runtime glow and 2D light.
+
+First successful sign-off on Days 1–9 registers the next scene's target with `RequestBlinkInScene`, then runs the end-of-day transition through `InternshipDayTransitionController`. Returning to the hall first shows the advanced calendar and area entrance hint; entering `GameScene2` or `GameSceneProject` then reveals its internal blinking target.
+
+Day 10's final technical sign-off does not trigger an end-of-day transition. `ProductDesignResult.yarn` directly highlights `ExitTrigger` in `GameSceneProject` and registers the HR Department entrance in `GameScene`. An unsigned initial result still blinks the current stage's `ResultTrigger`. Signed Level 1 / Level 2-5 revisions no longer request the old `ResultTrigger` in Room1 or GameScene2, avoiding guidance toward a hidden or departed Marry. Level 6-10 revisions may still use optional product-stage review blinking in GameSceneProject.
+
 ## Scripts
 
 - `Assets/Scripts/UI/Guidance/ObjectBlinker.cs`
@@ -22,14 +30,6 @@ Object blinking highlights the next interactive target, such as a room entrance,
 - `BlinkLight2D` remains a child of the interaction root but is initialized at the visual target's world position.
 
 In `GameSceneProject`, the interaction roots for entrances, Marry's review point, and the exit hold the trigger and flow components. Their glow targets are `NovaTechGuidanceVisual` ground markers. Inspect each `ObjectBlinker`'s `visualTarget` reference in Unity. Yarn controls the guidance through `StartBlink`, `StopBlink`, and `RequestBlinkInScene`.
-
-## Flow
-
-After a request, the target consumes it in the corresponding scene and starts blinking. Stopping restores the visual target's original color and disables the runtime glow and 2D light.
-
-First successful sign-off on Days 1–9 registers the next scene's target with `RequestBlinkInScene`, then runs the end-of-day transition through `InternshipDayTransitionController`. Returning to the hall first shows the advanced calendar and area entrance hint; entering `GameScene2` or `GameSceneProject` then reveals its internal blinking target.
-
-Day 10's final technical sign-off does not trigger an end-of-day transition. `ProductDesignResult.yarn` directly highlights `ExitTrigger` in `GameSceneProject` and registers the HR Department entrance in `GameScene`. An unsigned initial result still blinks the current stage's `ResultTrigger`. Signed Level 1 / Level 2-5 revisions no longer request the old `ResultTrigger` in Room1 or GameScene2, avoiding guidance toward a hidden or departed Marry. Level 6-10 revisions may still use optional product-stage review blinking in GameSceneProject.
 
 ## Verification
 

@@ -8,18 +8,6 @@
 
 Day 10 的 Concept Test / final technical sign-off 是例外：不触发日终 fadeout，也不调用 `EndInternshipDay`。Marry 会直接让玩家离开 GameSceneProject 去 GameScene 的 HR Department 拿证书，当前场景点亮 `ExitTrigger`，并预登记 GameScene 的 `EnterHRDepartmentTrigger`。
 
-## 对应资源
-
-| 类型 | 路径 | 用途 |
-|---|---|---|
-| Runtime script | `Assets/Scripts/Core/Progression/InternshipDayTransitionController.cs` | 提供 Yarn command `EndInternshipDay`，执行 fade out / scene load / fade in。 |
-| Runtime script | `Assets/Scripts/Core/Game/GameManager.cs` | 推导当前实习日、刷新大厅日历、在转场期间锁定和提交日期显示，并把到达新一天所需的日期变量写入 Yarn。 |
-| Yarn | `Assets/Yarn/InternshipDayArrival.yarn` | 大厅重新亮起后播放的新一天提示对话。 |
-| Yarn | `Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn` | Room1 onboarding sign-off 后触发 Day 1 到 Day 2 的转场。 |
-| Yarn | `Assets/Yarn/RoomMechantronics/StartEndNode.yarn` | Level 2-5 概念房间首次 sign-off 后触发日期推进。 |
-| Yarn | `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn` | Level 6-9 首次 sign-off 后触发日期推进；Level 10 直接引导 HR。 |
-| UI image | `Assets/Resources/UI/InternshipSchedule/internship_dynamic_calendar.png` | 大厅日期日历底图，由 TMP 文本叠加日期。 |
-
 ## 执行流程
 
 1. Marry 的首次成功 sign-off 分支调用 `EndInternshipDay routeKey`。
@@ -51,6 +39,18 @@ currentDay = signedOffCount >= 10 ? 10 : signedOffCount + 1
 | 10 | Day 10 |
 
 `GameManager.GetCurrentInternshipDay()` 使用当前 badge/sign-off 数量计算真实日期；`GetHallCalendarDisplayDay()` 在转场期间优先使用 `hallCalendarDisplaySignedOffCount`，所以日历可以暂时停在刚完成的当天。
+
+## 对应资源
+
+| 类型 | 路径 | 用途 |
+|---|---|---|
+| Runtime script | `Assets/Scripts/Core/Progression/InternshipDayTransitionController.cs` | 提供 Yarn command `EndInternshipDay`，执行 fade out / scene load / fade in。 |
+| Runtime script | `Assets/Scripts/Core/Game/GameManager.cs` | 推导当前实习日、刷新大厅日历、在转场期间锁定和提交日期显示，并把到达新一天所需的日期变量写入 Yarn。 |
+| Yarn | `Assets/Yarn/InternshipDayArrival.yarn` | 大厅重新亮起后播放的新一天提示对话。 |
+| Yarn | `Assets/Yarn/Dialogue/AdaptiveQuestionFlow.yarn` | Room1 onboarding sign-off 后触发 Day 1 到 Day 2 的转场。 |
+| Yarn | `Assets/Yarn/RoomMechantronics/StartEndNode.yarn` | Level 2-5 概念房间首次 sign-off 后触发日期推进。 |
+| Yarn | `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn` | Level 6-9 首次 sign-off 后触发日期推进；Level 10 直接引导 HR。 |
+| UI image | `Assets/Resources/UI/InternshipSchedule/internship_dynamic_calendar.png` | 大厅日期日历底图，由 TMP 文本叠加日期。 |
 
 ## 日历锁定与提交
 

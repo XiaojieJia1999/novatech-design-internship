@@ -4,35 +4,7 @@
 
 ## 功能说明
 
-结果反馈模块用于在玩家完成概念学习房间后，把最近完成房间的得分、最大分、文字反馈和是否获得 sign-off 的状态展示给玩家。同时它会根据持久化结果计算已完成概念、剩余概念和是否全部完成，并把概念房间结果同步回 GameManager 的概念分数与 Badge 2-5 状态，用于 Marry 对话、日期推进、入口闪烁和 Dashboard 任务面板更新。结果文件会记录 `marryReviewed`、`previouslySignedOff` 和 `signedOffEver`，因此系统可以区分“完成但尚未找 Marry”“首次签字”和“已签字后的重玩复盘”。玩家获得 Marry sign-off 后，Marry 会额外提示可以去 GameScene 图书馆的 printer 打印当前概念房间的正式成绩单；该提示不修改 Dashboard Next Step，也不是主线强制任务。
-
-## 可选 HR 模块证书
-
-首次成功签字的 `ConceptRoom_Result` 分支在图书馆成绩单打印提示后给出 Sofia/HR 领证提示。Mechatronics、IoT、CPS、Big Data & Analytics 各有独立模块证书；资格沿用对应 Badge 2–5 的历史签字，不新增成绩门槛。仅有过线结果、尚未 Marry 签字时不能领取；已经签字后的低分 revision 不撤销资格。
-
-领证不属于主线步骤。领证提示不调用 `SetNextInstruction`、不修改 blink、不改变 `EndInternshipDay` 或日期推进；玩家仍按现有流程选择下一概念或进入项目。跳过领取后，可随时从 GameScene 进入 HRDepartment 补领，包括完成所有关卡、领取最终实习证书以后，无需重玩或再次找 Marry。
-
-HR 服务菜单列出四张模块证书的未解锁／可领取／已领取状态。首次选中符合资格的模块后，`HREndingCertificateController` 设置 `$hrModuleCertificateName` 并启动 `HR_ModuleCertificate`，对话结束、显示延迟后复核资格和槽，在卡片开始出现前保存领取记录。已领取项点击 View 直接重看，不重复播放模块对白；只有主动选择且具有最终资格时才播放 `HR_FinalReview`。模块证书复用现有通关证书风格与原生卡片 UI，通过模块名称、徽章和能力摘要区分，保留场景手动调整。
-
-领取记录与学习结果分离，保存在当前存档槽的 `module_certificate_claims.json`。旧存档缺文件时视为未领取，历史签字仍可解锁；已领取可重看和再次导出 PDF。领取本身不增加分数、徽章、实习天数，也不要求保存 PDF。详细流程见 [HR 结尾与 NPC 功能架构说明](../../systems/progression/hr-certification.md)。
-
-## 对应场景
-
-Assets/Scenes/GameScene2.unity 中的结果桌/结果触发器。场景已配置 ResultTrigger 和对话绑定。GameScene 图书馆中的 `printer` 节点作为可选成绩单打印触发点，玩家碰撞后通过 Yarn 选择是否打印已有概念房间成绩单。
-
-## 组件职责
-
-| 脚本 | 总体功能 |
-|---|---|
-| Assets/Scripts/Training/ConceptLearning/Results/ConceptRoomResultTrigger.cs | 在结果触发区读取最近完成的概念房间结果，写入分数、反馈、是否首次 sign-off、是否已签过字、剩余概念等 Yarn 变量，并同步 GameManager 概念分数、Badge 2-5 状态和学习任务完成标记。 |
-| Assets/Scripts/Training/ConceptLearning/Results/ConceptRoomResultsPersistence.cs | 保存和读取概念房间结果快照，记录当前尝试是否过线、Marry 是否已查看、是否曾经签字、是否为重玩；为旧存档推导综合题分数，供 Dashboard 和成绩单展示。 |
-| Assets/Scripts/Dialogue/Progression/MarryProgressionVisibility.cs | 由 `MarryProgressionStageResolver` 推导 onboarding、concept training、product design 三阶段，并整体启停当前场景的 Marry `ResultTrigger` 根节点。 |
-| Assets/Scripts/Training/ConceptLearning/Results/ConceptTranscriptPrinterTrigger.cs | 挂在 GameScene 图书馆 `printer` 节点上，玩家碰撞后重新解析当前可用 `DialogueRunner`，并在启动 Yarn 前强制让成绩单控制器把打印机命令注册到同一个 runner。 |
-| Assets/Scripts/Training/ConceptLearning/Results/ConceptTranscriptPrinterController.cs | 读取 `concept_room_results.json`，为 Yarn 写入可打印状态，生成带 NovaTech 公章的概念成绩单 UI，并提供 Save PDF 按钮；运行时会先隐藏编辑态可见的成绩单面板，并只在 GameScene 期间注册打印机 Yarn command。 |
-| Assets/Scripts/Training/Shared/Review/TrainingReviewReportAnnotations.cs | 只读当前槽的单项复习记录，为成绩单与掌握详情的原弱项附加紫色 `REVIEW PASS`；复用 HUD 的完整学习基准绑定规则，不覆盖完整学习快照。 |
-| Assets/Scripts/UI/Dashboard/ConceptMasteryDashboardPanel.cs | 显示最近完整学习的概念掌握详情、独立历史最佳及单项复习通过标记，与打印成绩单采用同一基准。 |
-| Assets/Scripts/UI/Export/ScreenshotPdfExporter.cs | 截取指定 UI 卡片并嵌入 PDF；概念成绩单导出时会临时克隆 UI、展开 ScrollRect 内容，再保存到玩家通过系统对话框选择的位置。 |
-| Assets/Scripts/Platform/FileDialogs/NativeFileDialog.cs | 封装 Windows 原生打开/保存文件对话框；成绩单导出使用 PDF 保存对话框。 |
+完成一间概念实验室后，回大厅找 Marry。她会回顾最近一次完整学习，指出需要复习的小节；达到条件的首次签字授予该实验室徽章。签字后还可去主办公室的图书馆打印成绩单，或去 HR 找 Sofia 领取对应模块证书。打印和领证都可稍后办理。
 
 ## 审核、结果展示与导出
 
@@ -90,17 +62,35 @@ Level 2–5 成绩单与概念 Dashboard 详情不显示红色/紫色含义说�
 
 核对半分边界时，使用每个分项自己的 `maxScore * 0.5f`。各项满分累计可能略高于 10，Admin 总分 5 不能代替逐项检查。应按存档实际分项得分核对 Marry 点名的弱项。
 
-## 验证要点
+## 可选 HR 模块证书
 
-可选证书回归：四个概念首次签字时均出现 HR 提示，日终、下一关引导及入口闪烁保持原流程；未签字的过线结果不能领取，已签字的低分重玩仍能领取。跳过所有证书后应可继续完成项目，并在最终通关后回 HR 逐张补领；已领取可重复查看/导出，取消 PDF 不撤销领取，切换存档不共享领取标记。查看模块证书不能触发最终祝贺或覆盖当前 Next Step。
+首次成功签字的 `ConceptRoom_Result` 分支在图书馆成绩单打印提示后给出 Sofia/HR 领证提示。Mechatronics、IoT、CPS、Big Data & Analytics 各有独立模块证书；资格沿用对应 Badge 2–5 的历史签字，不新增成绩门槛。仅有过线结果、尚未 Marry 签字时不能领取；已经签字后的低分 revision 不撤销资格。
 
-验证尚未签字房间完成后结果文件存在、ResultTrigger 闪烁、触发前该 result 保持 `marryReviewed = false`，触发后能显示正确概念名、分数、反馈、sign-off 成功/失败状态和剩余概念列表，并把 `marryReviewed` 写为 true。失败时应提示可重做当前房间或先做其他未 sign-off 房间，并点亮所有未 sign-off 概念入口；首次成功但未全部完成时应点亮剩余概念入口；第四个概念结果待审核时 GameScene2 Marry 必须继续显示，首次完成全部概念并结束签字对话后才隐藏 GameScene2 的完整 `ResultTrigger`、显示 GameSceneProject Marry 并点亮项目入口。还需要验证当前阶段 ResultTrigger 可重复触发，读取结果后 GameManager 的概念分数、Badge 2-5 和概念完成标记被同步，LearningDetailsPanel 中已完成但未获徽章的概念任务会显示 Awaiting Review；首次成功签字触发日终转场时，日历在转场前保持当天，回到 GameScene 并重新亮起后显示下一工作日。签字成功后的 printer 提示不能覆盖 Next Step。GameScene 图书馆 printer 应显示四帧循环打印动画，包含状态灯亮起、纸张吐出和动作提示线；碰撞框覆盖 printer 可视范围，玩家碰撞时仍启动 `ConceptTranscript_Printer` 对话。printer 在没有结果时应提示暂无成绩单；有结果时应能打印最近成绩单和指定概念房间成绩单；成绩单应包含总分、sign-off 状态、Marry 反馈、每个 submodule 的掌握情况、learning objective、score/max score、attempts、review instruction、最后综合题 score/max score 与 NovaTech 公司公章。点击 Save PDF 时应弹出保存位置选择框；保存后的 PDF 应为展开后的成绩单长页截图，包含滚动区域中的全部 submodule 详情和最后综合题区块，且不包含 Close/Save PDF 按钮。
+领证不属于主线步骤。领证提示不调用 `SetNextInstruction`、不修改 blink、不改变 `EndInternshipDay` 或日期推进；玩家仍按现有流程选择下一概念或进入项目。跳过领取后，可随时从 GameScene 进入 HRDepartment 补领，包括完成所有关卡、领取最终实习证书以后，无需重玩或再次找 Marry。
 
-Submodule mastery 边界需要分别验证低于 50%、恰好 50% 和高于 50% 三种结果，确认 Dashboard、成绩单面板和导出 PDF 达到 50% 时显示 `Mastered`；只有严格低于 50% 才显示红色 `Needs review`。还需读取一份保存了旧 `mastered` 布尔值的结果，确认当前展示按 score/max score 重新规范化；综合题分数变化不得改变 `Submodules mastered` 分母。
+HR 服务菜单列出四张模块证书的未解锁／可领取／已领取状态。首次选中符合资格的模块后，`HREndingCertificateController` 设置 `$hrModuleCertificateName` 并启动 `HR_ModuleCertificate`，对话结束、显示延迟后复核资格和槽，在卡片开始出现前保存领取记录。已领取项点击 View 直接重看，不重复播放模块对白；只有主动选择且具有最终资格时才播放 `HR_FinalReview`。模块证书复用现有通关证书风格与原生卡片 UI，通过模块名称、徽章和能力摘要区分，保留场景手动调整。
 
-补充回归验证：进入任一已有成绩的概念房间后立即打开 Dashboard，确认四个正式概念分数保持不变；完成若干小游戏后中途退出，确认 Dashboard 仍保持进入前的正式分数；完整结束房间后，确认 latest attempt 和合并后的正式分数同步到 Dashboard 与主存档。再记录一个已签字高分结果的 `score`、`feedback`、`objectiveMastery`、`finalAssessments` 与 `completedAtUtc`，稍后完成一次低分 revision；保存后这些 official 字段应逐项保持原值，latest attempt 字段应反映低分本轮，成绩单面板/PDF 和 Dashboard 分项详情应显示本轮低分、红色弱项、本轮反馈及本轮 `Completed`，独立标出历史最高分和既往签字。清空 latest 明细/时间/反馈后必须显示 `Unavailable`，不能混入旧最佳记录；渲染前后源对象的序列化内容必须完全相同。若新尝试成为更高的正式最佳成绩，则正式分数、详情和 `completedAtUtc` 应一起切换到同一次新尝试，不能形成混合快照。
+领取记录与学习结果分离，保存在当前存档槽的 `module_certificate_claims.json`。旧存档缺文件时视为未领取，历史签字仍可解锁；已领取可重看和再次导出 PDF。领取本身不增加分数、徽章、实习天数，也不要求保存 PDF。详细流程见 [HR 结尾与 NPC 功能架构说明](../../systems/progression/hr-certification.md)。
 
-Next Step 与重玩回归还需验证：未签字房间中途退出显示完成当前房间；已签字房间重玩中途退出恢复进入前文字；完整完成首次结果或被 mandatory pending report 拦截时继续显示找 Marry；完整完成已签字 revision 后保持主线文字，不请求 GameScene2 `ResultTrigger` blink，任何 Learn/Submit/Continue 房间内操作都不能残留在 GameScene2。Revision 的 latest attempt 可以保持 `marryReviewed = false`，但必须保留 `signedOffEver = true`、official/best score、对应前置门禁和徽章，不能冻结其它房间、推进日期或把已经移到 GameSceneProject 的 Marry 拉回 GameScene2。加载 Room1 或 GameSceneProject 等非当前审核区域时，如果 active slot 有未签字 concept mandatory pending，隐藏当地 Marry 不得调用通用 guidance 覆盖该房间保存的精确“回 GameScene2 找 Marry”Next Step。退出游戏再 Continue、切换 active slot、New Game 以及从 Unity 直接打开 GameScene2 时，都应在存档恢复窗口结束后按该 slot 的 Badge 1、Badge 2-5 与首次 pending 状态重新计算可见性。还需删除某个已签字概念的详细结果条目但保留 `game_save.json` 中对应 Badge/正式分数：重玩后仍应保存为 revision，latest attempt 反映本轮，official 数值不得低于恢复出的历史分数。
+## 对应场景
+
+Assets/Scenes/GameScene2.unity 中的结果桌/结果触发器。场景已配置 ResultTrigger 和对话绑定。GameScene 图书馆中的 `printer` 节点作为可选成绩单打印触发点，玩家碰撞后通过 Yarn 选择是否打印已有概念房间成绩单。
+
+## 组件职责
+
+| 脚本 | 总体功能 |
+|---|---|
+| Assets/Scripts/Training/ConceptLearning/Results/ConceptRoomResultTrigger.cs | 在结果触发区读取最近完成的概念房间结果，写入分数、反馈、是否首次 sign-off、是否已签过字、剩余概念等 Yarn 变量，并同步 GameManager 概念分数、Badge 2-5 状态和学习任务完成标记。 |
+| Assets/Scripts/Training/ConceptLearning/Results/ConceptRoomResultsPersistence.cs | 保存和读取概念房间结果快照，记录当前尝试是否过线、Marry 是否已查看、是否曾经签字、是否为重玩；为旧存档推导综合题分数，供 Dashboard 和成绩单展示。 |
+| Assets/Scripts/Dialogue/Progression/MarryProgressionVisibility.cs | 由 `MarryProgressionStageResolver` 推导 onboarding、concept training、product design 三阶段，并整体启停当前场景的 Marry `ResultTrigger` 根节点。 |
+| Assets/Scripts/Training/ConceptLearning/Results/ConceptTranscriptPrinterTrigger.cs | 挂在 GameScene 图书馆 `printer` 节点上，玩家碰撞后重新解析当前可用 `DialogueRunner`，并在启动 Yarn 前强制让成绩单控制器把打印机命令注册到同一个 runner。 |
+| Assets/Scripts/Training/ConceptLearning/Results/ConceptTranscriptPrinterController.cs | 读取 `concept_room_results.json`，为 Yarn 写入可打印状态，生成带 NovaTech 公章的概念成绩单 UI，并提供 Save PDF 按钮；运行时会先隐藏编辑态可见的成绩单面板，并只在 GameScene 期间注册打印机 Yarn command。 |
+| Assets/Scripts/Training/Shared/Review/TrainingReviewReportAnnotations.cs | 只读当前槽的单项复习记录，为成绩单与掌握详情的原弱项附加紫色 `REVIEW PASS`；复用 HUD 的完整学习基准绑定规则，不覆盖完整学习快照。 |
+| Assets/Scripts/UI/Dashboard/ConceptMasteryDashboardPanel.cs | 显示最近完整学习的概念掌握详情、独立历史最佳及单项复习通过标记，与打印成绩单采用同一基准。 |
+| Assets/Scripts/UI/Export/ScreenshotPdfExporter.cs | 截取指定 UI 卡片并嵌入 PDF；概念成绩单导出时会临时克隆 UI、展开 ScrollRect 内容，再保存到玩家通过系统对话框选择的位置。 |
+| Assets/Scripts/Platform/FileDialogs/NativeFileDialog.cs | 封装 Windows 原生打开/保存文件对话框；成绩单导出使用 PDF 保存对话框。 |
+
+结果反馈模块用于在玩家完成概念学习房间后，把最近完成房间的得分、最大分、文字反馈和是否获得 sign-off 的状态展示给玩家。同时它会根据持久化结果计算已完成概念、剩余概念和是否全部完成，并把概念房间结果同步回 GameManager 的概念分数与 Badge 2-5 状态，用于 Marry 对话、日期推进、入口闪烁和 Dashboard 任务面板更新。结果文件会记录 `marryReviewed`、`previouslySignedOff` 和 `signedOffEver`，因此系统可以区分“完成但尚未找 Marry”“首次签字”和“已签字后的重玩复盘”。玩家获得 Marry sign-off 后，Marry 会额外提示可以去 GameScene 图书馆的 printer 打印当前概念房间的正式成绩单；该提示不修改 Dashboard Next Step，也不是主线强制任务。
 
 ## 场景绑定与维护
 
@@ -112,3 +102,15 @@ GameScene2 已绑定概念房间 Yarn Project，并确保 ResultTrigger 存在 C
 
 旧的概念统计触发器已不作为当前流程入口。GameScene 图书馆 `printer` 节点包含碰撞触发、`ConceptTranscriptPrinterTrigger`、`ConceptTranscriptPrinterController` 和 `ConceptTranscriptPanel`。`printer` 使用 `Assets/UI/GameScene/Printer/printer_interactive_sheet.png` 的四帧透明 sprite、`Assets/Animation/Printer/PrinterInteractive_PrintLoop.anim` 和 `Assets/Animation/Printer/PrinterInteractive.controller`，以 5 FPS 循环播放状态灯亮起和纸张吐出动画。`printer` 的 BoxCollider2D 保持 trigger，并扩大到 1.15 x 1.2，offset 为 (0, -0.03)，使玩家更容易感知可碰撞交互。进入 Play 后 `ConceptTranscriptPrinterController.Awake()` 会立即隐藏成绩单面板，玩家仍需通过图书馆 printer 对话打印后才会看到成绩单。面板包含 Close 与 Save PDF 两个按钮。`ConceptTranscriptPrinterController.savePdfButton` 绑定到 `ConceptTranscriptSavePdfButton`，`transcriptCard` 作为 PDF 截图目标，`detailScrollRect` 作为导出时需要展开的滚动内容。由于 GameManager 会跨场景保留，成绩单控制器现在只在 `activeSceneName` 指定的 GameScene 中注册 `LoadConceptTranscriptPrinterState`、`PrintLatestConceptTranscript`、`PrintConceptTranscript` 三个 Yarn command；离开 GameScene 时主动注销，返回 GameScene 时重新查找当前可用 `DialogueRunner`。注册前还会检查 Yarn runner 内部 command 表，如发现同名 command 残留则先移除，避免重复注册导致 printer 对话无法触发。`ConceptTranscriptPrinterTrigger` 在玩家碰撞时会重新解析当前 runner，并调用 `ConceptTranscriptPrinterController.PrepareForDialogueRunner(...)`，确保触发器即将启动的 runner 和打印机 command 注册的 runner 是同一个；注册失败时不会启动 Yarn，避免再次出现 No Command 的半截对话。
 教学、当前尝试与 checkpoint 的归属见 [训练房间实现说明](room-runtime.md)；本文件负责完整结果、审核与只读报告的显示规则。
+
+## 验证要点
+
+可选证书回归：四个概念首次签字时均出现 HR 提示，日终、下一关引导及入口闪烁保持原流程；未签字的过线结果不能领取，已签字的低分重玩仍能领取。跳过所有证书后应可继续完成项目，并在最终通关后回 HR 逐张补领；已领取可重复查看/导出，取消 PDF 不撤销领取，切换存档不共享领取标记。查看模块证书不能触发最终祝贺或覆盖当前 Next Step。
+
+验证尚未签字房间完成后结果文件存在、ResultTrigger 闪烁、触发前该 result 保持 `marryReviewed = false`，触发后能显示正确概念名、分数、反馈、sign-off 成功/失败状态和剩余概念列表，并把 `marryReviewed` 写为 true。失败时应提示可重做当前房间或先做其他未 sign-off 房间，并点亮所有未 sign-off 概念入口；首次成功但未全部完成时应点亮剩余概念入口；第四个概念结果待审核时 GameScene2 Marry 必须继续显示，首次完成全部概念并结束签字对话后才隐藏 GameScene2 的完整 `ResultTrigger`、显示 GameSceneProject Marry 并点亮项目入口。还需要验证当前阶段 ResultTrigger 可重复触发，读取结果后 GameManager 的概念分数、Badge 2-5 和概念完成标记被同步，LearningDetailsPanel 中已完成但未获徽章的概念任务会显示 Awaiting Review；首次成功签字触发日终转场时，日历在转场前保持当天，回到 GameScene 并重新亮起后显示下一工作日。签字成功后的 printer 提示不能覆盖 Next Step。GameScene 图书馆 printer 应显示四帧循环打印动画，包含状态灯亮起、纸张吐出和动作提示线；碰撞框覆盖 printer 可视范围，玩家碰撞时仍启动 `ConceptTranscript_Printer` 对话。printer 在没有结果时应提示暂无成绩单；有结果时应能打印最近成绩单和指定概念房间成绩单；成绩单应包含总分、sign-off 状态、Marry 反馈、每个 submodule 的掌握情况、learning objective、score/max score、attempts、review instruction、最后综合题 score/max score 与 NovaTech 公司公章。点击 Save PDF 时应弹出保存位置选择框；保存后的 PDF 应为展开后的成绩单长页截图，包含滚动区域中的全部 submodule 详情和最后综合题区块，且不包含 Close/Save PDF 按钮。
+
+Submodule mastery 边界需要分别验证低于 50%、恰好 50% 和高于 50% 三种结果，确认 Dashboard、成绩单面板和导出 PDF 达到 50% 时显示 `Mastered`；只有严格低于 50% 才显示红色 `Needs review`。还需读取一份保存了旧 `mastered` 布尔值的结果，确认当前展示按 score/max score 重新规范化；综合题分数变化不得改变 `Submodules mastered` 分母。
+
+补充回归验证：进入任一已有成绩的概念房间后立即打开 Dashboard，确认四个正式概念分数保持不变；完成若干小游戏后中途退出，确认 Dashboard 仍保持进入前的正式分数；完整结束房间后，确认 latest attempt 和合并后的正式分数同步到 Dashboard 与主存档。再记录一个已签字高分结果的 `score`、`feedback`、`objectiveMastery`、`finalAssessments` 与 `completedAtUtc`，稍后完成一次低分 revision；保存后这些 official 字段应逐项保持原值，latest attempt 字段应反映低分本轮，成绩单面板/PDF 和 Dashboard 分项详情应显示本轮低分、红色弱项、本轮反馈及本轮 `Completed`，独立标出历史最高分和既往签字。清空 latest 明细/时间/反馈后必须显示 `Unavailable`，不能混入旧最佳记录；渲染前后源对象的序列化内容必须完全相同。若新尝试成为更高的正式最佳成绩，则正式分数、详情和 `completedAtUtc` 应一起切换到同一次新尝试，不能形成混合快照。
+
+Next Step 与重玩回归还需验证：未签字房间中途退出显示完成当前房间；已签字房间重玩中途退出恢复进入前文字；完整完成首次结果或被 mandatory pending report 拦截时继续显示找 Marry；完整完成已签字 revision 后保持主线文字，不请求 GameScene2 `ResultTrigger` blink，任何 Learn/Submit/Continue 房间内操作都不能残留在 GameScene2。Revision 的 latest attempt 可以保持 `marryReviewed = false`，但必须保留 `signedOffEver = true`、official/best score、对应前置门禁和徽章，不能冻结其它房间、推进日期或把已经移到 GameSceneProject 的 Marry 拉回 GameScene2。加载 Room1 或 GameSceneProject 等非当前审核区域时，如果 active slot 有未签字 concept mandatory pending，隐藏当地 Marry 不得调用通用 guidance 覆盖该房间保存的精确“回 GameScene2 找 Marry”Next Step。退出游戏再 Continue、切换 active slot、New Game 以及从 Unity 直接打开 GameScene2 时，都应在存档恢复窗口结束后按该 slot 的 Badge 1、Badge 2-5 与首次 pending 状态重新计算可见性。还需删除某个已签字概念的详细结果条目但保留 `game_save.json` 中对应 Badge/正式分数：重玩后仍应保存为 revision，latest attempt 反映本轮，official 数值不得低于恢复出的历史分数。

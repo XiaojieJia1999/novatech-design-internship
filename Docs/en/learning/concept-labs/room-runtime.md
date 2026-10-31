@@ -4,17 +4,39 @@
 
 [Teaching content and screens](teaching-content.md) · [Minigames and scoring](assessments.md) · [Room progress, review, and recovery](progress-and-recovery.md)
 
-## Functionality
+After earning the onboarding badge, choose Mechatronics, IoT, CPS or Big Data in the concept hall. The dashboard keeps **Concept Understanding** as the assignment. **Next Step** tells you who to see or what to do next.
 
-This document describes the runtime architecture, teaching data, four minigame types, current attempts and checkpoints, targeted review, and scene configuration of the four concept labs. Review and presentation of completed results are documented in the [results feedback module](results-and-transcripts.md).
+## Learning Flow
 
-Note: Level2-5 in file and directory names is a historical designation. The current InternshipTaskPanel presents Mechatronics, IoT, CPS, and Big Data as one main task, “Concept Understanding.” It no longer shows Level terminology to players or switches the Task Panel to an individual concept room. The four concept rooms have no mandatory learning order; players choose where to start.
+1. **Enter a lab.** Meet the mentor and, on your first visit to that lab, hear how scoring works. If a first report is waiting for review, return to Marry in the hall before starting another lab.
+2. **Follow the lesson.** The mentor teaches one topic at a time. In Mechatronics, for example, the display highlights the relevant part of the signal table as Mike explains a sensor. [Teaching content and screens](teaching-content.md)
+3. **Practice.** Complete the topic's matching, sequencing, assembly or multiple-choice exercise. Choose **Continue** after a topic with teaching segments or tests. The final challenge follows the ordinary topics. [Minigames and scoring](assessments.md)
+4. **Submit the report.** After the full run, return to Marry in the hall. A score of at least 5/10 earns first sign-off and moves the internship to its next working day. If the score falls short, Marry gives feedback. Retry that lab or choose another.
+5. **Review.** After sign-off, you can replay the whole lab or practice weak submodules from the latest full run. A replay records a new attempt while preserving your badge. Targeted practice does not use another working day. [Progress and recovery](progress-and-recovery.md) · [Results and transcripts](results-and-transcripts.md)
 
-Player-facing terminology consistently uses `lab`: mentor lines, player choices, Next Step text, report/transcript prompts, and scoring explanation pages for Level 2-5 no longer call concept training a `room`. Internal contracts retain their existing names, including `Room_*` Yarn node titles, `ConceptRoom*` types and variables, `roomId`, scene/file names, `Enter*RoomTrigger`, and the `concept_room_scoring` stepId. Do not rename these identifiers merely to match the prose. The engineering term `room temperature` still means ambient room temperature and must not be replaced.
+### First-Time Scoring Explanation
+
+| Result | How it is scored |
+|---|---|
+| Lab total | Ordinary submodules share 7 points. The final challenge is worth 3. At least 5/10 passes. |
+| Matching, sequencing and assembly | A correct first or second attempt earns full credit. A correct third attempt earns half. Three unsuccessful attempts earn zero. |
+| Multiple choice | A correct first attempt earns full credit, the second earns half, and the third earns zero even when correct. |
+| Submodule mastery | An ordinary submodule is **Mastered** at half its available points. A lower result is **Needs Review** and can guide later practice. The final challenge appears separately. |
 
 ## Scenes
 
 The four scenes are RoomMechantronics, RoomIoT, RoomCPS, and RoomBigData.
+
+The scene bindings use `Room_*` Yarn node names, `roomId` and `ConceptRoom*` types.
+
+## Scene and Data Mapping
+
+| Scene | roomId | Concept |
+|---|---|---|
+| Assets/Scenes/RoomMechantronics.unity | mechatronics | Mechatronics |
+| Assets/Scenes/RoomIoT.unity | iot | IoT |
+| Assets/Scenes/RoomCPS.unity | cps | CPS |
+| Assets/Scenes/RoomBigData.unity | big_data | Big Data & Analytics |
 
 ## Component Responsibilities
 
@@ -73,24 +95,6 @@ The four scenes are RoomMechantronics, RoomIoT, RoomCPS, and RoomBigData.
 | `Assets\Resources\Training\TeachingScreens\level4\cps\cps_module_visual_sheet.png` | Retained 4×3 sheet of realistic object assets for device-design references and supporting assets on older pages. Final CPS screens no longer use cropped/rearranged small module icons as their main teaching diagram. |
 | `Assets\Resources\Training\TeachingScreens\level4\cps\scenes\*_scene.png` | Twenty independent high-resolution dark infographics covering CPS closed loop, sampling/aliasing, FSM, Von Neumann, numbers, interrupts, reliability, requirements, simulation, and HIL. Each uses its full texture at a minimum of 1400×700 rather than atlas crops. |
 
-## Learning Flow
-
-After entering the concept-learning area from the main hall, players may choose Mechatronics, IoT, CPS, or Big Data. Detailed room steps update only Dashboard Next Step; Task, Task Goal, and Why This Matters remain under the shared Concept Understanding task.
-
-Free choice is available only when no first-time concept-room report awaits review. Completing any concept room that has not been signed off leaves its latest `concept_room_results.json` result with `marryReviewed = false`. Before any concept room starts, RoomSessionCoordinator blocks teaching and plays `Room_*_DailyReportPending`, explaining that today's task is complete and the player must return to Marry in GameScene2 for review/sign-off. Successful sign-off triggers the end-of-day transition; concept training continues on the next working day. If Marry reviews without signing off, the schedule gate is removed: the player may retry that concept or select another unsigned concept room. An unsigned concept does not count toward Day 2-5 sign-off progress. Repeating an already signed-off room is a revision: saving does not register a blink for GameScene2 `ResultTrigger` or direct Next Step to Marry; it restores the current main progression. The result may still have `marryReviewed = false`, but `signedOffEver = true` means it is not mandatory pending. It does not trigger the schedule gate, consume a working day, block other concept rooms, or trigger an end-of-day transition. Revision preserves the signed-off official/best score for Dashboard official totals and prerequisites. The transcript body and mastery details use the latest complete learning attempt, with the historical best listed separately; snapshots from two attempts are not mixed.
-
-All four concept rooms use a topic-by-topic flow. A natural opening between the company mentor and intern comes first. The first visit to that concept room then plays its scoring explanation once, followed by the sequence in `training.json` `learningObjectives`: “current-topic Yarn teaching and animation -> current-topic test minigame -> transition Continue.” Retry, Revision, and other repeat runs skip the scoring explanation. Each room tracks this separately: viewing Mechatronics does not mark IoT, CPS, or Big Data complete. Teaching scripts are not stored in JSON; the room-specific `Room_*_Topic_*` nodes in `Assets/Yarn/RoomMechantronics/StartEndNode.yarn` remain responsible. Mentor and intern dialogue at the end of each topic introduces its test. Questions and teaching segments within an objective follow one another directly. In full learning, an objective with teaching segments or tests shows one Continue panel after the objective finishes and its checkpoint is recorded. The panel uses the objective’s `transitionText` or a default prompt. An objective with teaching alone and no segments or tests advances directly after teaching. Assessment `S` is the final integrated challenge after all ordinary topics. JSON stores assessment questions, types, correct answers, feedback, and non-teaching transition prompts only.
-
-### First-Time Scoring Explanation
-
-The four `Room_*_Open` / `Room_*_ScoringExplanation` dialogue pairs in `StartEndNode.yarn` connect the opening with the scoring explanation. The opening's final line introduces the learning direction. The scoring node first lets the player respond to the content or voice a concrete concern: understanding component cooperation, losing track of a data path, uncertainty about recognizing a different CPS, or needing to understand several data topics gradually. The mentor explains that they will examine examples together and progressively ask the player to make judgments and receive feedback. After the player's response, the mentor connects these answers to the Lab result, runs `TeachFullScreenStep concept_room_scoring`, and introduces scoring. Do not abruptly announce exercises/tests in the first transition line or have the player immediately ask about points. At the end, hide the scoring page before a player response leads into the first teaching topic. These transition exchanges remain inside the first-time scoring node, so Retry, Revision, and review flows that skip it do not contain dangling announcements of an explanation that never follows. Verify the full sequence “opening → response to content → learning method and feedback → scoring rules → first topic,” as well as a natural “opening → first topic” when scoring is skipped. These dialogue adjustments do not change rules, node identifiers, or one-time trigger conditions.
-
-The explanation uses the shared Level 2-5 `concept_room_scoring` full-screen Prefab, narrated by the current room's mentor Yarn node. It dynamically displays the current Level, concept name, and ordinary Submodule count. The page must include these rules: ordinary Submodules total 7 points; the final integrated challenge is 3 points; the room total is 10. Hotspot, Sequence, and Assembly award full points on the 1st or 2nd correct attempt, half on the 3rd, and 0 after three failures. Multiple Choice awards full points on the 1st correct attempt, half on the 2nd, and 0 on the 3rd even when correct. A total `>= 5/10` passes the room. An ordinary Submodule scoring at least 50% of its own maximum is `Mastered`; only a score strictly below 50% is `Needs Review`. `Needs Review` provides item-level learning feedback and does not determine whether the room passes. The final challenge contributes to the room total but is displayed separately and excluded from ordinary Submodule mastery statistics.
-
-`ConceptRoomSessionRuntime.ShouldPlayScoringExplanation()` centrally checks the trigger: the session must be `Initial`, historical room `completionCount == 0`, an explanation node must be configured, and the session must not have completed it. Once the node finishes, `MarkScoringExplanationCompleted()` immediately saves the marker. Leaving and re-entering after the full explanation therefore does not replay it. Leaving partway through does not write the marker; the next visit starts the explanation again so the rules are not missed.
-
-After first completing an unsigned concept room, the player returns to Marry in GameScene2 for feedback. The feedback module checks the latest persisted result against the badge threshold. Level 2-5 pass judgment and feedback use the same 10-point bands: `score < 5` produces failing feedback, `5 <= score < 8.5` Good passing feedback, and `score >= 8.5` Excellent passing feedback. Exactly 5 points therefore cannot receive “needs review” feedback while simultaneously receiving sign-off. At the threshold, Marry signs off the concept and calculates the remaining concepts from persisted results. Below the threshold, Marry does not sign off; the player may retry the room or attempt another unsigned concept. The failure branch changes only Next Step, not the Task Panel to Review, Retry, or a specific room task. Signed-off revisions do not enter this mandatory feedback flow. Only after all four concepts have sign-off does Marry advance the Task Panel to Project Introduction, then hide the entire GameScene2 Marry object and show GameSceneProject Marry after the sign-off dialogue finishes.
-
 ## Current Implementation Structure
 
 1. RoomSessionCoordinator obtains the current room data from TrainingDataLoader by roomId.
@@ -102,6 +106,13 @@ After first completing an unsigned concept room, the player returns to Marry in 
 7. Complete results are saved and GameManager synchronized only after every test is Passed or FailedLocked and closing finishes. A first unsigned result becomes pending review; revision saves the latest attempt and restores the current main progression. Badges and dates still advance through Marry's sign-off flow.
 8. The player returns to Marry in GameScene2. The latest room result determines successful or unsuccessful sign-off. Success calculates the remaining concepts or enters the project stage; failure explains that the player may retry or first complete other unsigned concept rooms.
 
+### Teaching order, checkpoints and report state
+
+- **Topic to exercise.** `learningObjectives` supplies topic order. The `Room_*_Topic_*` Yarn nodes supply mentor dialogue, and `tests[]` supplies the topic's exercises. After a topic with teaching segments or exercises, the coordinator saves a checkpoint before showing **Continue**, using `transitionText` or its fallback. A teaching-only topic with no segments or tests advances directly. The assessment numbered `S` runs last.
+- **Scoring explanation and resume.** Each opening node, `Room_*_Open`, leads into that lab's `Room_*_ScoringExplanation`. `ConceptRoomSessionRuntime.ShouldPlayScoringExplanation()` checks the session type, previous completions and the session's played flag. The flag saves when the node finishes. An interrupted explanation starts over; resuming after completion, retrying and replaying skip it.
+- **First report.** `RoomSessionCoordinator` checks `concept_room_results.json`. When a lab has no sign-off and `marryReviewed = false`, `Room_*_DailyReportPending` directs the player to Marry before another lab can start. First sign-off awards the badge and advances the day. All four concept badges lead to Project Introduction. The feedback bands are below pass (under 5), Good (5 to below 8.5) and Excellent (at least 8.5).
+- **Replay after sign-off.** `signedOffEver = true` preserves the earned badge. An unreviewed replay skips the first-report gate, the hall's Marry `ResultTrigger` blink and the end-of-day transition. The dashboard's official total and prerequisites use the signed best record. The transcript shows the latest full run and lists the historical best separately. [Result fields and transcripts](results-and-transcripts.md)
+
 ## Remote Question Packs
 
 From the first run onward, every new complete assessment in the four rooms prioritizes the next backend-reviewed, published, uncompleted question pack. There is no requirement to finish three local sets first. If no new pack exists, the game is offline, or download/validation fails, completed-run count modulo three selects the local fallback. An in-progress run stores its complete pack in the active save and retains it on resume. Targeted review prioritizes the same pack as the latest complete learning attempt: local review uses that completed run's `assessmentVariantIndex`; remote review uses the pack snapshot in its completed result. It does not download or consume the next remote pack. AI is triggered manually in the management website; the game downloads published content only.
@@ -109,15 +120,6 @@ From the first run onward, every new complete assessment in the four rooms prior
 Implementation involves `RemoteQuizClient.cs`, `TrainingAtomicFile.cs`, `TrainingDataLoader`, `RoomSessionCoordinator`, `ConceptRoomSessionRuntime/Persistence`, `ConceptRoomResultsPersistence`, and `RoomTtsPreloadPlan`. Curriculum-version settings are in `Assets/Resources/Training/RemoteQuizSettings.json`; scene, Prefab, teaching bindings, and scoring structure are unchanged.
 
 See [question-bank management and AI generation](../../backend/question-library.md) for the management entry point, publishing, fallback/resume rules, curriculum updates, and verification.
-
-## Scene and Data Mapping
-
-| Scene | roomId | Concept |
-|---|---|---|
-| Assets/Scenes/RoomMechantronics.unity | mechatronics | Mechatronics |
-| Assets/Scenes/RoomIoT.unity | iot | IoT |
-| Assets/Scenes/RoomCPS.unity | cps | CPS |
-| Assets/Scenes/RoomBigData.unity | big_data | Big Data & Analytics |
 
 ## Scene Binding Checks
 
@@ -139,10 +141,6 @@ On entry, RoomSessionCoordinator calls SetRoomDashboardInstruction(GetFirstRoomI
 
 After successful saving, an unsigned passing result calls GameManager.SetLearningTaskCompleted(roomId) and shows Awaiting Review in LearningDetailsPanel. Badge, date, and prerequisite release still wait for Marry reading the report and writing `signedOffEver`. An unsigned failing result only changes Next to request Marry review. Marry's failure branch neither signs off nor counts the concept among completed concepts; Task Panel remains Concept Understanding and Next offers retry or another unsigned concept. After failed review, other concept rooms are available again. Signed-off revisions do not request `ResultTrigger` blink or direct Next to Marry; saving refreshes current main progression. Latest attempt does not block the schedule or other available rooms.
 
-## Verification Points
-
-Verify roomId matches training.json; every configured minigame can pass or lock; all rooms follow topic-by-topic Excel-number order; unsegmented objectives with no tests continue directly after teaching; `S` runs after ordinary topics; scores reach GameManager; and GameScene2 ResultTrigger remains reusable after first saving, showing latest feedback, success/failure, remaining concepts, and next guidance. Separately clear each Level 2-5 room's result/session for testing and confirm its own scoring explanation appears once after opening. It must not replay after a completed explanation and re-entry, Retry following failed review, or signed-off Revision; partial explanation exit must replay it. Check current Level/concept, ordinary Submodule count, 7+3=10, both attempt-scoring patterns, `>= 5/10` room pass, `>= 50%` mastery, and independence of Needs Review from room passing. Completing an unsigned room without Marry review must make every concept room play `Room_*_DailyReportPending` and stop teaching. Failed review must release other unsigned rooms. Replaying a signed-off room must allow other concepts without another Marry visit, ResultTrigger blink, or Marry-directed Next Step.
-
 ## Play through the four rooms
 
 Start in a test slot from MainMenu, earn Badge 1, then enter the four concept rooms. In each room, follow the mentor’s dialogue and teaching screens, complete the assessments and Continue transitions, read the pending report, then see Marry for sign-off and proceed to the next day. The four rooms have 43 `learningObjectives` entries and 79 assessments in total, including each room’s final challenge. CPS accounts for 14 entries and 22 assessments, and Big Data for 12 entries and 22 assessments.
@@ -150,3 +148,7 @@ Start in a test slot from MainMenu, earn Badge 1, then enter the four concept ro
 Consecutive questions within a submodule should follow directly. Across separate attempts, try a first-attempt success, a third-attempt success and exhausting all attempts without a correct answer, then check that mentor feedback and the next item each start once. Re-enter the room and check that its frozen question pack, score and checkpoint still belong to the original attempt.
 
 When checking online functionality, inspect which question pack the session actually selects and which voice plays. If cloud speech is unavailable, the game may switch to local Kokoro. Check the selected backend when distinguishing local fallback from cloud synthesis. Reopen dialogue history in a normal test slot after leaving the room to check persistence.
+
+## Verification Points
+
+Verify roomId matches training.json; every configured minigame can pass or lock; all rooms follow topic-by-topic Excel-number order; unsegmented objectives with no tests continue directly after teaching; `S` runs after ordinary topics; scores reach GameManager; and GameScene2 ResultTrigger remains reusable after first saving, showing latest feedback, success/failure, remaining concepts, and next guidance. Separately clear each Level 2-5 room's result/session for testing and confirm its own scoring explanation appears once after opening. It must not replay after a completed explanation and re-entry, Retry following failed review, or signed-off Revision; partial explanation exit must replay it. Check current Level/concept, ordinary Submodule count, 7+3=10, both attempt-scoring patterns, `>= 5/10` room pass, `>= 50%` mastery, and independence of Needs Review from room passing. Completing an unsigned room without Marry review must make every concept room play `Room_*_DailyReportPending` and stop teaching. Failed review must release other unsigned rooms. Replaying a signed-off room must allow other concepts without another Marry visit, ResultTrigger blink, or Marry-directed Next Step.

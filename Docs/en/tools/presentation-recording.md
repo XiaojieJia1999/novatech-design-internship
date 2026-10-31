@@ -2,6 +2,8 @@
 
 [中文](../../zh/tools/presentation-recording.md) · **English**
 
+To record an internship demonstration, prepare a dedicated save slot, play the actions you want to show in Play Mode and let any dialogue you want to include finish. You can then select shots and assemble chapters from the recorded Game View. The game continues to autosave during capture.
+
 ## Functionality and Tool Boundaries
 
 The project uses Unity Recorder to capture the actual Game View in Editor Play Mode, then Unity native media APIs to compose presentations. The current Recorder dependency is 5.1.7; `Packages/manifest.json` and the lockfile are authoritative.
@@ -19,6 +21,14 @@ Tools are under `Tools/PresentationRecording/`, invoked through public static en
 | Validation | `ValidateCapture.cs`, `ProbeCaptureFrames.cs`, `Composition/validate_*` | Check source/final visuals, audio, speech, and frame timing. |
 
 See [Composition Tools](../../../Tools/PresentationRecording/Composition/README.md) for parameters and [Learning Capture Actions](../../../Tools/PresentationRecording/Learning/USAGE.md) for learning demonstrations.
+
+## Isolated Saves and Demonstration Authenticity
+
+Before starting, record original save hashes, active slot, character/audio preferences, and a restoration snapshot for this run. After entering Play Mode, load the registered recording slot before continuing or exiting, avoiding history autosaves that refresh original-slot metadata. Finish by stopping actions, leaving Play Mode, restoring this run's snapshot, and verifying original files while preserving unsaved scenes.
+
+Fixed slot IDs, dated directories, and exact-hash restoration entries in existing tools belong to their recording batches. Before reuse, inspect actual files, registered slots, and prerequisites. Old snapshots must not overwrite later player progress. Historical outputs may have been archived/removed; documented generation paths do not guarantee current final videos exist.
+
+Different stages may come from real-progress clones with a consistent displayed character. Disclose time jumps rather than claiming one player's uninterrupted internship. Prefilled questions and single-question practice still use production scorers but are not natural-learning evidence. Official scores, badges, sign-offs, and dates must come from their actual flows; Admin writes must not impersonate completion.
 
 ## Recording and Restoration
 
@@ -39,14 +49,6 @@ Starting from Edit Mode automatically enters Play Mode; after encoding, Status e
 Parameters remain editable in the native Recorder Window, but do not assume reopening Unity retains the same configuration. Rerecord with new filenames. Avoid compilation, imports, and Editor shutdown during encoding. Recorder may take over audio and silence speakers; inspect the exported track to determine whether audio was captured.
 
 `PrepareAudioTrial.Execute()` uses normal New Game in MainMenu Play Mode, creating another slot on every call. `ConfirmDefaultAvatar` and `AdvanceDialogue` invoke existing UI/dialogue entries. This is not a read-only trial.
-
-## Isolated Saves and Demonstration Authenticity
-
-Before starting, record original save hashes, active slot, character/audio preferences, and a restoration snapshot for this run. After entering Play Mode, load the registered recording slot before continuing or exiting, avoiding history autosaves that refresh original-slot metadata. Finish by stopping actions, leaving Play Mode, restoring this run's snapshot, and verifying original files while preserving unsaved scenes.
-
-Fixed slot IDs, dated directories, and exact-hash restoration entries in existing tools belong to their recording batches. Before reuse, inspect actual files, registered slots, and prerequisites. Old snapshots must not overwrite later player progress. Historical outputs may have been archived/removed; documented generation paths do not guarantee current final videos exist.
-
-Different stages may come from real-progress clones with a consistent displayed character. Disclose time jumps rather than claiming one player's uninterrupted internship. Prefilled questions and single-question practice still use production scorers but are not natural-learning evidence. Official scores, badges, sign-offs, and dates must come from their actual flows; Admin writes must not impersonate completion.
 
 ## Complete-Utterance Capture
 

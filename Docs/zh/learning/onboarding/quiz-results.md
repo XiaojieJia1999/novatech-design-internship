@@ -2,21 +2,21 @@
 
 **中文** · [English](../../../en/learning/onboarding/quiz-results.md)
 
+完成 Nick 的问答后，回入职区找 Marry。她会说明本轮得分和需复习的概念。第一次签字要求严格高于 6.25/10；恰好 6.25 仍需重试。以后再做问答可以更新最近成绩，同时保留已经获得的徽章和历史最佳成绩。
+
+## Marry 的复习内容
+
+`$onboardingReviewFocus` 只列出 `latestAttemptConcepts` 中 Needs Review 或 Skipped 的概念，不列 Mastered；没有弱项时说明已记录的概念无需复习。缺少本轮明细时使用明确的缺少明细提示，不根据汇总分推测弱项，也不回退到历史最佳 `concepts`。
+
+两个 `LoadConceptStats` 实现都更新该变量，无报告和准备重试时清空，防止沿用上次提示。`line:tts_onboarding_review_focus` 使用动态变量预加载语音。
+
+Super Admin 生成的结果沿用同一审核规则。`SuperAdminBadgeGrantService.BuildOnboardingFeedback` 生成适合 Marry 直接朗读的分数与评价，不把开发者操作说明写成对白；仅有汇总分时仍不能推断概念弱项。
+
 ## 数据归属
 
 本文描述 Level 1 入职问答的 `concept_stats.json`。它保存四个概念在入职检查中的答题统计，供 Room1 的 Marry 反馈和 Badge 1 判断使用；Level 2–5 的详细学习成绩另存于 `concept_room_results.json`，两者不能混用。
 
 所有记录属于当前 active slot，路径为 `Application.persistentDataPath/Saves/{slotId}/`。题目推进见 [自适应入职问答](README.md)，多槽恢复见 [存档与读档系统](../../systems/save-and-load.md)。
-
-## 写入与读取职责
-
-| 脚本 | 数据流职责 |
-|---|---|
-| `Assets/Scripts/Training/Onboarding/Runtime/YarnJsonLoader.cs` | 四个概念完成后创建 `ConceptStatsSnapshot`；先保存本轮明细，再处理历史签字与正式最佳成绩。 |
-| `Assets/Scripts/Training/Onboarding/Results/ConceptStatsPersistentLoader.cs` | 读取快照、提供审核分数与文本、同步 GameManager，并由 `MarkReviewedByMarry` 保存审核状态。 |
-| `Assets/Scripts/Training/Onboarding/Results/ConceptStatsResultTrigger.cs` | 玩家进入 Room1 `ResultTrigger` 时准备 Yarn 变量并启动 `Room1_Result`；触发时的预读取不标记已审核，Yarn `LoadConceptStats` 才提交审核。 |
-| `Assets/Scripts/Training/Onboarding/UI/ScoreUpdates.cs` | 读取当前问答的 Yarn `$score`，仅更新本场景 `ScoreLabel`。 |
-| `Assets/Scripts/Training/Shared/MarryReviewFocus.cs` | 从最近完整尝试的概念明细生成 Marry 的具体复习提示。 |
 
 ## 快照中必须区分的状态
 
@@ -33,13 +33,15 @@
 
 已有签字的 revision 可以保存 `marryReviewed = false`，但 `signedOffEver = true` 表明它不是强制待审核主线。系统保留正式最佳成绩，记录本轮 latest attempt，不点亮旧 Marry、不推进日期，也不阻塞后续学习。详细 JSON 缺失时，已有 runtime / 主存档签字仍可识别 revision；可恢复的正式分数用于保护 official/best 值。
 
-## Marry 的复习内容
+## 写入与读取职责
 
-`$onboardingReviewFocus` 只列出 `latestAttemptConcepts` 中 Needs Review 或 Skipped 的概念，不列 Mastered；没有弱项时说明已记录的概念无需复习。缺少本轮明细时使用明确的缺少明细提示，不根据汇总分推测弱项，也不回退到历史最佳 `concepts`。
-
-两个 `LoadConceptStats` 实现都更新该变量，无报告和准备重试时清空，防止沿用上次提示。`line:tts_onboarding_review_focus` 使用动态变量预加载语音。
-
-Super Admin 生成的结果沿用同一审核规则。`SuperAdminBadgeGrantService.BuildOnboardingFeedback` 生成适合 Marry 直接朗读的分数与评价，不把开发者操作说明写成对白；仅有汇总分时仍不能推断概念弱项。
+| 脚本 | 数据流职责 |
+|---|---|
+| `Assets/Scripts/Training/Onboarding/Runtime/YarnJsonLoader.cs` | 四个概念完成后创建 `ConceptStatsSnapshot`；先保存本轮明细，再处理历史签字与正式最佳成绩。 |
+| `Assets/Scripts/Training/Onboarding/Results/ConceptStatsPersistentLoader.cs` | 读取快照、提供审核分数与文本、同步 GameManager，并由 `MarkReviewedByMarry` 保存审核状态。 |
+| `Assets/Scripts/Training/Onboarding/Results/ConceptStatsResultTrigger.cs` | 玩家进入 Room1 `ResultTrigger` 时准备 Yarn 变量并启动 `Room1_Result`；触发时的预读取不标记已审核，Yarn `LoadConceptStats` 才提交审核。 |
+| `Assets/Scripts/Training/Onboarding/UI/ScoreUpdates.cs` | 读取当前问答的 Yarn `$score`，仅更新本场景 `ScoreLabel`。 |
+| `Assets/Scripts/Training/Shared/MarryReviewFocus.cs` | 从最近完整尝试的概念明细生成 Marry 的具体复习提示。 |
 
 ## 与 Level 2–5 掌握数据的边界
 
