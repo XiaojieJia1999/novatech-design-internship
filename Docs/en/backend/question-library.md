@@ -10,7 +10,7 @@ The backend creates, AI-generates, edits/reviews, publishes, withdraws, and dele
 
 The [operating guide](../../../Tools/TTSBackendPython/QUESTION_LIBRARY.md) covers web operations/field editing. This document covers data flow, contracts, generation sources, compatibility, and implementation validation. See [Concept Training Rooms](../learning/concept-labs/room-runtime.md) for learning/scoring/review and [Backend README](../../../Tools/TTSBackendPython/README.md) for deployment.
 
-The entry is [Question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions). Keep administrator credentials in trusted configuration only, never in the project or chat; account initialization is described below.
+The hosted editor is available to its administrators. On a server of your own, initialize your own account and use your domain's `/admin/questions` page. [Hosted question editor](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) · [Fresh-server setup](self-hosting.md)
 
 ## User Operations and States
 

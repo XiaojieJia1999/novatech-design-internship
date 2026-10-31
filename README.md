@@ -7,6 +7,7 @@ A Unity learning game about Industry 4.0 and engineering design. As a new intern
 | 中文 | English |
 | --- | --- |
 | [中文项目文档](Docs/zh/README.md) | [English documentation](Docs/en/README.md) |
+| [可选：在自己的服务器部署后端](Docs/zh/backend/self-hosting.md) | [Optional: deploy the backend on your own server](Docs/en/backend/self-hosting.md) |
 
 ## Play the internship
 
@@ -27,13 +28,15 @@ Each save slot keeps its own progress and dialogue history. The Dashboard shows 
 3. In Unity Hub, choose **Add** and select the folder containing `Assets`, `Packages`, and `ProjectSettings`. Let Unity finish importing assets, resolving packages, and compiling scripts. A fresh checkout needs access to the configured package sources, including the Coplay Git dependency. The project includes its customized Yarn Spinner 3.1.3 package under `Packages/dev.yarnspinner.unity`.
 4. Open `Assets/Scenes/MainMenu.unity`, enter **Play Mode**, and choose **New Game**. Choose an avatar and display name, then follow the opening dialogue into the office. Use a new test slot when trying the game with existing saves on the same computer.
 
-## Hosted backend
+## Choose how to run the game
 
-The game is configured to use the NovaTech service already running on Azure. Yarn dialogue requests WAV audio from `POST /tts`. The four concept labs download compatible published question sets. Player progress, scores, and save slots stay on the player’s computer. On Windows, Offline mode uses the bundled question sets and Kokoro speech.
+| Your goal | What you need |
+| --- | --- |
+| Play using the existing service | Follow the Unity setup above and select **New Game**. The shipped client already requests character WAVs and published concept-lab questions from Azure. **Enter Editor** opens its question editor for authorized administrators. [Hosted service](Docs/en/backend/README.md) |
+| Play offline on Windows | Finish the first project import and download the LFS model. Enable **Offline mode** in the game's audio settings, or disconnect before starting Play Mode to test from the first scene. Local question sets and Kokoro speech are included. [Offline settings](Docs/en/systems/audio/settings.md) |
+| Operate your own question library or speech service | Follow the optional Ubuntu guide, publish a template set, then point your game clone at your HTTPS domain and rebuild it. [中文自建说明](Docs/zh/backend/self-hosting.md) · [English self-hosting guide](Docs/en/backend/self-hosting.md) |
 
-Players can start from **New Game** in Unity. Content editors can choose **Enter Editor** in the main menu to open the hosted question library and sign in. Developers who maintain or self-host the service can follow the backend runbook.
-
-[Service guide in English](Docs/en/backend/README.md) · [中文服务指南](Docs/zh/backend/README.md) · [Live health check](https://seriousgame.polandcentral.cloudapp.azure.com/health) · [Question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions)
+Game progress, scores and save slots stay on the player's computer in all three cases.
 
 ## Find the implementation
 

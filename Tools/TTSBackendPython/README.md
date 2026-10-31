@@ -2,7 +2,9 @@
 
 This folder contains the source for the server deployed to Azure. The project's development workspace uses Unity Version Control. A GitHub clone can run the same service locally. Changes reach the server through an explicit deployment.
 
-For the live URLs and services used by the game, start with the [hosted backend guide](../../Docs/en/backend/README.md). This README covers local development and deployment. Use [QUESTION_LIBRARY.md](QUESTION_LIBRARY.md) for the English question-editor guide, the [backend architecture document](../../Docs/en/backend/speech-service.md) for TTS internals and configuration, and the [quiz implementation document](../../Docs/en/backend/question-library.md) for curriculum contracts and game persistence.
+To reproduce the backend on your own Ubuntu server, start with the optional self-hosting guide. It covers a fresh install, HTTPS, the first published set, and connecting a game build. [English](../../Docs/en/backend/self-hosting.md) · [中文](../../Docs/zh/backend/self-hosting.md)
+
+This README covers local development and updates to the existing Azure installation. The Windows `Backend.ps1` tasks expect that installation, and their public check targets its domain even when a different SSH alias is supplied. [Hosted backend guide](../../Docs/en/backend/README.md) · [Question editor guide](QUESTION_LIBRARY.md) · [Speech implementation](../../Docs/en/backend/speech-service.md) · [Quiz implementation](../../Docs/en/backend/question-library.md)
 
 ## Application structure
 
@@ -40,7 +42,7 @@ With the virtual environment active, the equivalent command is `python app.py`. 
 
 Before releasing changes, run the relevant mocked checks, review the source, and record the intended revision. In the configured workspace, choose **Terminal → Run Task → Deploy Backend** and enter a changeset or release label. **Deploy-Backend.cmd** uses `Local working copy`. Deploy sends the allowlisted files on disk, so the label should identify the reviewed source. After **Deployment complete**, use **Check Backend** or **Backend Status**. **Restart Backend** restarts the code already installed on the server.
 
-## Connection and runtime layout
+## Existing Azure installation
 
 Deployment uses Windows OpenSSH with the personal `novatech-backend` alias, key authentication and a trusted host key. Configure the alias on a new computer; private keys stay outside this project.
 
@@ -92,13 +94,13 @@ A changed live library requires a fresh read and review, not overwriting someone
 
 ## Verification
 
-From this directory in the backend environment:
+Run these commands from a disposable copy of this directory with dependencies installed and no production environment or data. Importing the application creates cache and library state and marks interrupted jobs failed.
 
 ```powershell
 python -m unittest test_app test_quiz test_generation_diagnostics -v
-python -m unittest deploy.test_deploy -v
+python deploy/test_deploy.py -v
 ```
 
-Run the exporter tests when changing source extraction. Use isolated directories: importing the application initializes cache/library state and marks interrupted jobs failed. Do not import a diagnostic application against live data casually.
+Run the exporter tests when changing source extraction.
 
 Mocked checks establish route, validation, persistence and deployment behavior. They do not establish upstream model access, content quality, cost or audible delivery. `/health` does not call AI. Real generation and publication should be used only for intended content under a defined scope; a cached HIT and a new synthesis test prove different paths.

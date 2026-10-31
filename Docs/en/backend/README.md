@@ -4,6 +4,8 @@
 
 The game requests character speech and published question packs from the same Azure backend. Administrators use a web interface to edit, review, and publish questions. The service source lives in `Tools/TTSBackendPython/`, where `app.py` creates the FastAPI application and registers the speech and question-library routes. [Application entry point](../../../Tools/TTSBackendPython/app.py)
 
+**Deploying a new server?** The [optional self-hosting guide](self-hosting.md) starts with a clean Ubuntu VM and ends with a Unity client downloading a question set you published. The addresses and maintenance commands on this page refer to the existing Azure service.
+
 ## Online entry points
 
 The service base URL is `https://seriousgame.polandcentral.cloudapp.azure.com`. The root path `/` returns `404`. Use `/health` to check the service or `/admin/questions` to manage questions.

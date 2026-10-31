@@ -4,6 +4,8 @@
 
 游戏通过同一台 Azure 后端获取角色语音和已发布题包。管理员通过网页编题、审核和发布。服务的本地源码位于 `Tools/TTSBackendPython/`，由 `app.py` 创建 FastAPI 应用并注册语音和题库路由。[应用入口](../../../Tools/TTSBackendPython/app.py)
 
+**要部署自己的服务器？** [可选自建指南](self-hosting.md)从一台新 Ubuntu 服务器开始，一直验证到 Unity 下载自己发布的题组。本页的地址和维护命令对应项目现有的 Azure 服务。
+
 ## 线上入口
 
 服务基址是 `https://seriousgame.polandcentral.cloudapp.azure.com`。根路径 `/` 返回 `404`；查看服务状态请访问 `/health`，管理题库请访问 `/admin/questions`。

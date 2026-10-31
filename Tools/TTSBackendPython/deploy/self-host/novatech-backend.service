@@ -1,0 +1,30 @@
+[Unit]
+Description=NovaTech speech and question library backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=novatech
+Group=novatech
+WorkingDirectory=/opt/novatech-backend/current
+EnvironmentFile=/etc/novatech-backend.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=QUIZ_DATA_DIR=/var/lib/novatech-backend/quiz_data
+StateDirectory=novatech-backend/cache novatech-backend/quiz_data
+StateDirectoryMode=0750
+ExecStartPre=/usr/bin/test -s /opt/novatech-backend/current/.prepared
+# app.py uses cache/ beside its source. Each release must link it to persistent storage.
+ExecStartPre=/usr/bin/test /opt/novatech-backend/current/cache -ef /var/lib/novatech-backend/cache
+ExecStart=/opt/novatech-backend/current/.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8787 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

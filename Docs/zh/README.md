@@ -4,6 +4,14 @@
 
 玩家以工程实习生的身份完成入职测验，再学习四个工业 4.0 概念，最后把这些知识应用到五个产品设计阶段。首次阅读可先看[两周实习与学习流程](overview/internship-flow.md)。接手程序时，从[程序架构与模块职责](overview/architecture.md)了解场景、脚本、Yarn 对话和教学数据如何协作。
 
+## 从新克隆运行游戏
+
+1. 安装 Git、Git LFS 和 Unity Editor **6000.3.6f1**。在 Windows x64 上先运行 `git lfs install`，从 GitHub 克隆项目，在克隆目录运行 `git lfs pull`。核对 `Assets/StreamingAssets/TTS/Kokoro/model.int8.onnx` 的大小为 **114,203,756 字节**。
+2. 在 Unity Hub 添加包含 `Assets`、`Packages` 和 `ProjectSettings` 的目录，等首次联网导入资源、解析依赖并完成编译。
+3. 打开 `Assets/Scenes/MainMenu.unity`，进入 Play Mode，选择 **New Game**。默认客户端已连接现有服务。要验收完全离线游玩，可在导入完成后断网再启动，或在游戏声音设置中勾选 **Offline mode**，用新存档槽进入概念房间检查内置题组与本地语音。[离线设置](systems/audio/settings.md)
+
+游戏无需自建后端。需要自己的管理员账号、题库或云语音时，按[新服务器部署指南](backend/self-hosting.md)操作。
+
 ## 学习活动与游戏系统
 
 | 想了解什么 | 从这里开始 |

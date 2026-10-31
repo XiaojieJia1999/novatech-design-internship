@@ -4,6 +4,14 @@
 
 Players begin as engineering interns, take an onboarding quiz, study four Industry 4.0 concepts, and apply them across five product design stages. Start with [the two-week internship](overview/internship-flow.md) to follow the player's path. If you're maintaining the project, [architecture and module responsibilities](overview/architecture.md) explains how Unity scenes, scripts, Yarn dialogue, and teaching data work together.
 
+## Run the game from a fresh clone
+
+1. Install Git, Git LFS and Unity Editor **6000.3.6f1**. On Windows x64, run `git lfs install` before cloning from GitHub, then `git lfs pull` in the clone. Verify that `Assets/StreamingAssets/TTS/Kokoro/model.int8.onnx` is **114,203,756 bytes**.
+2. Add the folder containing `Assets`, `Packages` and `ProjectSettings` to Unity Hub. Allow the first import to access package sources and finish compiling.
+3. Open `Assets/Scenes/MainMenu.unity`, enter Play Mode and choose **New Game**. The client is configured for the existing service. To test offline play, disconnect after the import and before Play Mode, or enable **Offline mode** in the game's audio settings. Enter a concept lab with a fresh save slot to check the bundled questions and local speech. [Offline settings](systems/audio/settings.md)
+
+Playing requires no server of your own. If you need your own administrator account, question library or cloud speech service, follow the [fresh-server deployment guide](backend/self-hosting.md).
+
 ## Learning activities and game systems
 
 | What are you looking for? | Start here |

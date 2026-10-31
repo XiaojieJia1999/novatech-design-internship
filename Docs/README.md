@@ -12,6 +12,7 @@ Both editions use the same paths. Use the language link at the top of any curren
 | [查找存档、成绩、界面、对话或音频说明](zh/systems/README.md) | [Find help with saves, scores, UI, dialogue, or audio](en/systems/README.md) |
 | [为概念实验室编辑、审核或发布题套](zh/backend/question-library.md) | [Edit, review, or publish concept-lab question sets](en/backend/question-library.md) |
 | [维护线上语音和题库服务](zh/backend/README.md) | [Maintain the online speech and question services](en/backend/README.md) |
+| [可选：从新服务器开始部署并验证自己的后端](zh/backend/self-hosting.md) | [Optional: reproduce and verify the backend on a fresh server](en/backend/self-hosting.md) |
 
 玩家使用游戏配置的线上服务即可，无需自行部署后端。题库管理员可从主菜单的 **Enter Editor** 或[在线题库管理页](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions)进入。
 

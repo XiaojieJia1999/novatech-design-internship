@@ -69,7 +69,7 @@ Changing server profiles does not invalidate an existing Unity session's memory 
 
 Production uses one Uvicorn worker. Locks for concurrent requests for the same line, per-IP request counts, and daily generated-character counts all live in that process. When changing voices, check the model, profile, and dependency versions together. Restart the game before listening to a changed profile so Unity clears audio already loaded in that session. [Service configuration](../../../Tools/TTSBackendPython/deploy/novatech-tts.service) · [Environment settings](../../../Tools/TTSBackendPython/.env.example)
 
-The [maintenance guide](../../../Tools/TTSBackendPython/README.md) covers local installation, source deployment, snapshots, and rollback. To point Unity at another service, check the dialogue scenes, room preloader, question client, and admin-page URL. [Unity endpoint configuration](README.md)
+For a new server, follow the Ubuntu guide through HTTPS setup and changing Unity's endpoints. The maintenance guide covers local development and updates to the original Azure installation. [Optional self-hosting](self-hosting.md) · [Maintenance guide](../../../Tools/TTSBackendPython/README.md)
 
 ## Diagnostics and Verification
 
@@ -79,7 +79,7 @@ Run in the backend directory:
 
 ```powershell
 python -m unittest test_app test_quiz test_generation_diagnostics -v
-python -m unittest deploy.test_deploy -v
+python deploy/test_deploy.py -v
 ```
 
 These use mocked AI and cover voice application, normalization, error rejection, same-key caching, limits, quotas, question isolation, deployment protection, and rollback. For exports, also run `test_export_quiz_curriculum` and `test_export_teaching_screens`. Importing app creates cache/question data and processes legacy jobs, so checks must use isolated directories, not production data.

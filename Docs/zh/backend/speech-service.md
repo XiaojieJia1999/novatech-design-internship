@@ -69,7 +69,7 @@ Yarn `You` 在客户端解析为所选 Avatar，未选时默认 Alex；展示名
 
 生产服务使用一个 Uvicorn worker，同一条台词的并发锁、IP 请求计数和每日生成字符计数都在进程内。修改声线配置时，应一起核对模型、profile 和依赖版本。客户端会保留本次运行已加载的音频，试听新 profile 前需完整重启游戏。[服务配置](../../../Tools/TTSBackendPython/deploy/novatech-tts.service) · [环境变量示例](../../../Tools/TTSBackendPython/.env.example)
 
-本地安装、源码部署、快照和回滚步骤统一见[维护手册](../../../Tools/TTSBackendPython/README.md)。如果要让 Unity 指向其他服务，分别检查场景对白、房间预加载、远程题库和管理页的地址。[Unity 地址配置](README.md)
+从新服务器开始部署时，按 Ubuntu 指南配置 HTTPS，再修改 Unity 的服务地址。本地开发和原 Azure 服务的更新步骤见维护手册。[可选自建指南](self-hosting.md) · [维护手册](../../../Tools/TTSBackendPython/README.md)
 
 ## 诊断与验证
 
@@ -79,7 +79,7 @@ Yarn `You` 在客户端解析为所选 Avatar，未选时默认 Alex；展示名
 
 ```powershell
 python -m unittest test_app test_quiz test_generation_diagnostics -v
-python -m unittest deploy.test_deploy -v
+python deploy/test_deploy.py -v
 ```
 
 这些测试用模拟 AI，覆盖配音生效、文本规范化、错误拒绝、同键缓存、限流、额度、题库隔离、部署保护和回滚。涉及导出时另运行 `test_export_quiz_curriculum` 和 `test_export_teaching_screens`。导入 app 会创建缓存/题库并处理遗留任务，检查应使用隔离目录，不能拿生产运行数据做临时测试。

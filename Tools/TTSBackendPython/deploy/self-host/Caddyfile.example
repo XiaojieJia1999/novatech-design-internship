@@ -1,0 +1,13 @@
+# Replace backend.example.com with the public DNS name for this server.
+backend.example.com {
+	encode zstd gzip
+
+	@backend path /health /tts /admin/* /quiz/*
+	handle @backend {
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}

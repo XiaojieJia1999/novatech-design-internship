@@ -10,7 +10,7 @@
 
 [英文操作指南](../../../Tools/TTSBackendPython/QUESTION_LIBRARY.md)负责网页操作与字段编辑；本文负责数据流、契约、生成来源、兼容性和实现验证。学习流程、计分和复习见[概念训练房间](../learning/concept-labs/room-runtime.md)，服务部署见[后端 README](../../../Tools/TTSBackendPython/README.md)。
 
-管理入口为 [Question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions)。管理员凭据只在可信配置中保存，不能提交项目或发到聊天；账号初始化工具见下文。
+现有线上编辑器由该站点的管理员使用。自建服务器请初始化自己的管理员账号，再访问自己域名的 `/admin/questions` 页面。[现有线上编辑器](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) · [新服务器部署指南](self-hosting.md)
 
 ## 用户操作与状态
 
