@@ -4,7 +4,7 @@
 
 When a player starts an assessment run in Mechatronics, IoT, CPS or Big Data, the game looks for the room's next published question set. If no compatible set is available or the game is offline, it uses one of the three rotating built-in sets. A retry or a resumed session keeps the set chosen for that run. Requesting questions does not trigger AI generation. [Concept-lab learning and assessment](../learning/concept-labs/room-runtime.md)
 
-Administrators open **Enter Editor** from the game's main menu to manage these sets in a browser. The hosted service requires an administrator account for that site. On a self-hosted service, use `/admin/questions` on your own domain. [Hosted question editor](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) · [Web operating guide](../../../Tools/TTSBackendPython/QUESTION_LIBRARY.md) · [Fresh-server setup](self-hosting.md)
+Choose **Enter Editor** from the main menu to open the game's configured question administration page, then sign in with an administrator account for that site. For a self-hosted service, substitute your own domain in the example `https://backend.example.com/admin/questions`. [Web operating guide](../../../Tools/TTSBackendPython/QUESTION_LIBRARY.md) · [Fresh-server setup](self-hosting.md)
 
 ## From a draft to a set that players can download
 

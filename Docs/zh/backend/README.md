@@ -4,7 +4,7 @@
 
 玩家在两处会用到项目预设的 Azure 服务。选择云端语音时，导师和其他角色的对白可以在线朗读。在机电、物联网、CPS 或大数据实验室开始新一轮考核时，游戏会尝试下载下一套已发布、与当前课程兼容的题目。管理员从主菜单的 **Enter Editor** 打开浏览器，编辑、审核并发布这些题套。[云端语音](speech-service.md) · [发布题套](question-library.md)
 
-**要部署自己的服务器？** [可选自建指南](self-hosting.md)从一台新 Ubuntu 服务器开始，一直验证到 Unity 下载自己发布的题组。本页的地址和维护命令对应项目现有的 Azure 服务。
+**要部署自己的服务器？** [可选自建指南](self-hosting.md)从一台新 Ubuntu 服务器开始，一直验证到 Unity 下载自己发布的题组。本页使用 `https://backend.example.com` 作为示例基址，自建时请替换成自己的 HTTPS 域名。生产维护一节介绍项目现有的 Azure 服务。
 
 ## 玩家数据与离线回退
 
@@ -14,21 +14,22 @@ Windows 客户端在手动离线或前台云语音最终失败时可用本地 Ko
 
 ## 线上入口
 
-服务基址是 `https://seriousgame.polandcentral.cloudapp.azure.com`。根路径 `/` 返回 `404`；查看服务状态请访问 `/health`，管理题库请访问 `/admin/questions`。
+健康检查、题库管理和语音请求共用服务基址。根路径 `/` 返回 `404`。下表展示各功能在示例域名下的路径。
 
 | 用途 | 如何访问 | 返回或作用 |
 |---|---|---|
-| 检查服务 | [GET /health](https://seriousgame.polandcentral.cloudapp.azure.com/health) | 成功时返回 `{"ok":true}`。这里只检查 HTTP 服务是否响应。 |
-| 管理题库 | [题库管理页面](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) | 页面可以直接打开。管理数据需要登录，写操作需要有效会话和 CSRF 令牌。可编辑草稿、审核发布或撤下题包。 |
+| 检查服务 | `GET https://backend.example.com/health` | 成功时返回 `{"ok":true}`。这里只检查 HTTP 服务是否响应。 |
+| 管理题库 | 主菜单 **Enter Editor**；自建地址示例为 `https://backend.example.com/admin/questions` | 管理数据需要登录，写操作需要有效会话和 CSRF 令牌。可编辑草稿、审核发布或撤下题包。 |
 | 播放角色语音 | Unity 向 `/tts` 提交 `POST`，包含 `speaker`、`text` 等字段 | 返回 WAV。命中服务器缓存会复用已有音频，未命中时调用上游合成。该路由没有 Unity 客户端令牌校验，上游凭据由服务器持有。 |
 | 下载下一套题 | `GET /quiz/v1/rooms/{room_id}/next`，传入 `after`、`curriculumVersion`、`schemaVersion=3` | `200` 返回游标之后最早的兼容已发布题包，`204` 表示没有可用题包。游戏下载不会生成新题。 |
 
-在项目根目录打开 PowerShell，以下示例读取仓库当前的课程版本，查询机电一体化房间的第一个可用题包。其余房间 ID 为 `iot`、`cps`、`big_data`。`after=0` 从头查询，正常游玩使用本地保存的完成游标。[题库客户端配置](../../../Assets/Resources/Training/RemoteQuizSettings.json)
+在项目根目录打开 PowerShell，将 `$serviceBase` 换成自己的 HTTPS 基址。以下示例读取仓库当前的课程版本，查询机电一体化房间的第一个可用题包。其余房间 ID 为 `iot`、`cps`、`big_data`。`after=0` 从头查询，正常游玩使用本地保存的完成游标。[题库客户端配置](../../../Assets/Resources/Training/RemoteQuizSettings.json)
 
 ```powershell
+$serviceBase = 'https://backend.example.com'
 $settings = Get-Content -Raw -Encoding UTF8 'Assets/Resources/Training/RemoteQuizSettings.json' | ConvertFrom-Json
 $room = $settings.rooms | Where-Object { $_.roomId -eq 'mechatronics' }
-$url = "$($settings.baseUrl)/quiz/v1/rooms/$($room.roomId)/next?after=0&schemaVersion=3&curriculumVersion=$($room.curriculumVersion)"
+$url = "$serviceBase/quiz/v1/rooms/$($room.roomId)/next?after=0&schemaVersion=3&curriculumVersion=$($room.curriculumVersion)"
 Invoke-RestMethod -Uri $url | Select-Object roomId, setId, publishSequence
 ```
 
@@ -46,7 +47,7 @@ Invoke-RestMethod -Uri $url | Select-Object roomId, setId, publishSequence
 
 后端源码位于 `Tools/TTSBackendPython/`，由 `app.py` 创建 FastAPI 应用并注册语音和题库路由。从 GitHub 克隆后，在该目录创建虚拟环境、安装 `requirements.txt`、从 `.env.example` 创建本机配置，再运行 `python app.py`。默认本机地址为 `http://127.0.0.1:8787`。启动本机服务不会改变 Unity 已配置的生产端点，题库客户端要求 HTTPS。[应用入口](../../../Tools/TTSBackendPython/app.py) · [安装和运行步骤](../../../Tools/TTSBackendPython/README.md)
 
-生产主机使用 `https://seriousgame.polandcentral.cloudapp.azure.com`。Caddy 将请求转发到服务器自身的 `127.0.0.1:8787`，systemd 服务 `novatech-tts` 在 `/opt/novatech-tts` 运行一个 Uvicorn worker，凭据和配置从 `/etc/novatech-tts.env` 加载。源码检入版本控制或推送到 GitHub 后，仍需显式 Deploy 才会更新服务器源码。
+在现有部署中，Caddy 将 HTTPS 请求转发到服务器自身的 `127.0.0.1:8787`，systemd 服务 `novatech-tts` 在 `/opt/novatech-tts` 运行一个 Uvicorn worker，凭据和配置从 `/etc/novatech-tts.env` 加载。源码检入版本控制或推送到 GitHub 后，仍需显式 Deploy 才会更新服务器源码。
 
 | `deploy/Backend.ps1 -Action` | 用途 |
 |---|---|

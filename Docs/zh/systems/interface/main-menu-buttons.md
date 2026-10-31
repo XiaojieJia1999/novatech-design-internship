@@ -16,9 +16,7 @@
 
 `Canvas/ButtonEnterEditor` 的 On Click 调用 `Assets/Scripts/SceneControl/OpenWebPageOnClick.cs` 的 `OpenWebPage()`，通过系统浏览器打开题库管理页，游戏继续停留在 MainMenu。
 
-当前组件 `url` 配置为：
-
-`https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions`
+点击 **Enter Editor** 即可访问按钮当前配置的服务。自建时，将组件的 `url` 设置为自己域名下的 `/admin/questions`。示例地址为 `https://backend.example.com/admin/questions`。
 
 该脚本只接受有效的绝对 HTTP/HTTPS 地址；无效地址输出警告。修改入口时直接编辑 Inspector 的 Url 字段，并确保按钮没有同时绑定旧的 `LoadScene()`。网页使用现有管理员登录，Unity 不保存或填写凭据；点击入口本身不会创建题目或触发 AI。网络与服务可用性决定网页能否访问。
 

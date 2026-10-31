@@ -4,7 +4,7 @@
 
 玩家在机电、物联网、CPS 或大数据实验室开始一轮考核时，游戏查询该房间的下一套已发布题目。没有兼容题套或无法联网时，游戏使用内置的三套轮换题。玩家答错重试，或中途退出再继续，仍使用本轮已选的题套。取题本身不会触发 AI 出题。[概念实验室的学习与考核流程](../learning/concept-labs/room-runtime.md)
 
-管理员在主菜单点击 **Enter Editor**，即可在浏览器中打开题库管理页。使用现有服务需该站点的管理员账号。自建服务的管理员从自己的域名访问 `/admin/questions`。[现有线上编辑器](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) · [网页操作指南](../../../Tools/TTSBackendPython/QUESTION_LIBRARY.md) · [新服务器部署指南](self-hosting.md)
+管理员在主菜单点击 **Enter Editor**，即可在浏览器中打开游戏已配置的题库管理页，使用该站点的管理员账号登录。自建服务的管理页地址示例为 `https://backend.example.com/admin/questions`，请将域名换成自己的。[网页操作指南](../../../Tools/TTSBackendPython/QUESTION_LIBRARY.md) · [新服务器部署指南](self-hosting.md)
 
 ## 从草稿到玩家可下载的题套
 

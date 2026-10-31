@@ -2,7 +2,7 @@
 
 This is the English administration and editing guide. The [implementation document](../../Docs/en/backend/question-library.md) owns API, curriculum compatibility, persistence and configuration details; [README.md](README.md) owns deployment.
 
-Open [Question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) with the existing administrator account. Keep credentials outside source control.
+Choose **Enter Editor** on the game's main menu to open its configured question administration page. For a self-hosted installation, replace `backend.example.com` in `https://backend.example.com/admin/questions` with your own domain and sign in with that site's administrator account. Keep credentials outside source control.
 
 ## Review and publish
 

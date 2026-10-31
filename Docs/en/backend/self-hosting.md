@@ -107,15 +107,21 @@ curl -fsS -D - -o "$WAV" -H 'Content-Type: application/json' \
 
 ## 6. Point your own Unity build at the new domain
 
-In a **full game clone** at the same Git revision, update the following settings before rebuilding the Player. Starting a backend on another host does not redirect existing installations.
+In a **full game clone** at the same Git revision, update the settings below and rebuild the Player. Replace the example `https://backend.example.com` with the HTTPS domain you configured in step 4. Starting a backend on another host does not redirect existing installations.
 
 | Feature | What to edit in your clone |
 | --- | --- |
-| Dialogue and preloading | Use `https://YOUR-DOMAIN/tts` for the `ttsEndpoint` on dialogue controllers in the 15 gameplay scenes, all four `endpoint` entries in the [room speech catalog](../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset), and `DefaultTtsEndpoint` in [DialogueTtsController.cs](../../../Assets/Scripts/Audio/DialogueTtsController.cs). |
-| Published questions | Set only `baseUrl` in [RemoteQuizSettings.json](../../../Assets/Resources/Training/RemoteQuizSettings.json) to `https://YOUR-DOMAIN`. Preserve the room IDs and curriculum contracts. The client requires HTTPS. If you regenerate settings, update the URL written by the [curriculum exporter](../../../Tools/TTSBackendPython/export_quiz_curriculum.py). |
-| Web editor | In [MainMenu](../../../Assets/Scenes/MainMenu.unity), set the `OpenWebPageOnClick` URL on `ButtonEnterEditor` to `https://YOUR-DOMAIN/admin/questions` and save the scene. |
+| Dialogue and preloading | Set the `ttsEndpoint` on dialogue controllers in the 15 gameplay scenes, all four `endpoint` entries in the [room speech catalog](../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset), and `DefaultTtsEndpoint` in [DialogueTtsController.cs](../../../Assets/Scripts/Audio/DialogueTtsController.cs) to your speech endpoint, for example `https://backend.example.com/tts`. |
+| Published questions | Set `baseUrl` in [RemoteQuizSettings.json](../../../Assets/Resources/Training/RemoteQuizSettings.json) to your base URL, for example `https://backend.example.com`. Preserve the room IDs and curriculum contracts. If you regenerate settings, update the URL written by the [curriculum exporter](../../../Tools/TTSBackendPython/export_quiz_curriculum.py). |
+| Web editor | In [MainMenu](../../../Assets/Scenes/MainMenu.unity), set the `OpenWebPageOnClick` URL on `ButtonEnterEditor` to your administration page, for example `https://backend.example.com/admin/questions`, and save the scene. |
 
-Use `git grep -n 'seriousgame.polandcentral.cloudapp.azure.com' -- Assets/Scenes Assets/Scripts Assets/Resources` to find stored URLs. Keep Caddy's upstream target at `127.0.0.1:8787` on the server.
+From the game repository root, search by configuration field to locate the relevant files. The `-l` flag lists filenames without displaying addresses or changing files.
+
+```bash
+git grep -l -E 'ttsEndpoint:|endpoint: https://|DefaultTtsEndpoint =|"baseUrl"|url: https://.*/admin/questions' -- Assets/Scenes Assets/Scripts Assets/Resources
+```
+
+If you reuse the existing site's maintenance tools, also check `Backend.ps1` (health-check target), `Caddyfile` (site domain), and `configure_quiz_admin.py` (URL in the administrator instructions) under `Tools/TTSBackendPython/deploy/`. For a new installation, use the `self-host/Caddyfile.example` from step 4. Its upstream target `127.0.0.1:8787` points to the server itself.
 
 From `MainMenu`, check that **Enter Editor** opens your domain. Start **New Game** in a fresh slot and enter the room you published for. Check for a successful `/quiz/v1/rooms/mechatronics/next` request in your service log. In the Unity Console, `RemoteQuiz: Frozen set` followed by the published set ID confirms the game selected it. An existing save can keep a previous pack or cursor. To verify offline play, enable **Offline mode** and begin a fresh round on Windows. Check the built-in questions, local speech and locally saved progress. [Game flow](../overview/internship-flow.md) · [Audio settings](../systems/audio/settings.md)
 

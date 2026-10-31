@@ -49,8 +49,8 @@ Deployment uses Windows OpenSSH with the personal `novatech-backend` alias, key 
 - Application: `/opt/novatech-tts`
 - Service: `novatech-tts`; HTTPS proxy: Caddy
 - Environment: `/etc/novatech-tts.env`
-- [Health endpoint](https://seriousgame.polandcentral.cloudapp.azure.com/health)
-- [Question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions)
+
+For a self-hosted installation, replace `backend.example.com` with the domain you configured. Check health at `https://backend.example.com/health` and manage question sets at `https://backend.example.com/admin/questions`. To open the editor used by an existing game build, choose **Enter Editor** on its main menu.
 
 Caddy forwards HTTPS to `127.0.0.1:8787`. Keep that application port private. Use the domain for certificate verification; dual-stack clients choose IPv4/IPv6 through their network stack.
 

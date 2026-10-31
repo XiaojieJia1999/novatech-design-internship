@@ -4,7 +4,7 @@
 
 Players encounter the project's Azure service in two places. With cloud speech enabled, mentors and other characters can read their dialogue aloud. When a player starts a new assessment run in Mechatronics, IoT, CPS or Big Data, the game requests the next published set compatible with that room's curriculum. Administrators open **Enter Editor** from the main menu to edit, review and publish those sets in a browser. [Cloud speech](speech-service.md) · [Publishing a question set](question-library.md)
 
-**Deploying a new server?** The [optional self-hosting guide](self-hosting.md) starts with a clean Ubuntu VM and ends with a Unity client downloading a question set you published. The addresses and maintenance commands on this page refer to the existing Azure service.
+**Deploying a new server?** The [optional self-hosting guide](self-hosting.md) starts with a clean Ubuntu VM and ends with a Unity client downloading a question set you published. This page uses `https://backend.example.com` as an example base URL. Substitute your own HTTPS domain. The production maintenance section describes the existing Azure service.
 
 ## Player data and offline fallback
 
@@ -14,21 +14,22 @@ The Windows client can continue with local Kokoro when the player selects offlin
 
 ## Online entry points
 
-The service base URL is `https://seriousgame.polandcentral.cloudapp.azure.com`. The root path `/` returns `404`. Use `/health` to check the service or `/admin/questions` to manage questions.
+Health checks, question administration, and speech requests share a base URL. The root path `/` returns `404`. The table shows the routes under the example domain.
 
 | Purpose | How to access it | Result or use |
 |---|---|---|
-| Check service health | [GET /health](https://seriousgame.polandcentral.cloudapp.azure.com/health) | Returns `{"ok":true}` on success. This checks whether the HTTP service responds. |
-| Manage questions | [Question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) | The page opens directly. Administrative data requires login, and writes require a valid session and CSRF token. Administrators can edit drafts, review and publish packs, or withdraw them. |
+| Check service health | `GET https://backend.example.com/health` | Returns `{"ok":true}` on success. This checks whether the HTTP service responds. |
+| Manage questions | Choose **Enter Editor** from the main menu. Example self-hosted URL: `https://backend.example.com/admin/questions`. | Administrative data requires login, and writes require a valid session and CSRF token. Administrators can edit drafts, review and publish packs, or withdraw them. |
 | Play character speech | Unity sends a `POST` to `/tts` with fields including `speaker` and `text` | Returns a WAV. A server cache hit reuses existing audio. A miss invokes upstream synthesis. The route has no Unity client-token check. The server holds the upstream credential. |
 | Download the next question pack | `GET /quiz/v1/rooms/{room_id}/next` with `after`, `curriculumVersion`, and `schemaVersion=3` | `200` returns the earliest compatible published pack after the supplied cursor. `204` means none is available. Downloads do not generate questions. |
 
-From a PowerShell terminal at the project root, this example reads the current curriculum version from the repository and requests the first available mechatronics pack. The other room IDs are `iot`, `cps`, and `big_data`. `after=0` starts at the beginning. During normal play, the client uses its locally saved completion cursor. [Question client configuration](../../../Assets/Resources/Training/RemoteQuizSettings.json)
+In PowerShell at the project root, set `$serviceBase` to your own HTTPS base URL. The example reads the curriculum version from the repository and requests the first available mechatronics pack. The other room IDs are `iot`, `cps`, and `big_data`. `after=0` starts at the beginning. During normal play, the client uses its locally saved completion cursor. [Question client configuration](../../../Assets/Resources/Training/RemoteQuizSettings.json)
 
 ```powershell
+$serviceBase = 'https://backend.example.com'
 $settings = Get-Content -Raw -Encoding UTF8 'Assets/Resources/Training/RemoteQuizSettings.json' | ConvertFrom-Json
 $room = $settings.rooms | Where-Object { $_.roomId -eq 'mechatronics' }
-$url = "$($settings.baseUrl)/quiz/v1/rooms/$($room.roomId)/next?after=0&schemaVersion=3&curriculumVersion=$($room.curriculumVersion)"
+$url = "$serviceBase/quiz/v1/rooms/$($room.roomId)/next?after=0&schemaVersion=3&curriculumVersion=$($room.curriculumVersion)"
 Invoke-RestMethod -Uri $url | Select-Object roomId, setId, publishSequence
 ```
 
@@ -46,7 +47,7 @@ New speech synthesis and administrator-initiated AI question generation invoke p
 
 The source is in `Tools/TTSBackendPython/`, where `app.py` creates the FastAPI application and registers the speech and question-library routes. After cloning from GitHub, create a virtual environment in that directory, install `requirements.txt`, create local configuration from `.env.example`, and run `python app.py`. The default local address is `http://127.0.0.1:8787`. Starting a local service does not change Unity's configured production endpoints. The question client requires HTTPS. [Application entry point](../../../Tools/TTSBackendPython/app.py) · [Setup and startup steps](../../../Tools/TTSBackendPython/README.md)
 
-The production host is `https://seriousgame.polandcentral.cloudapp.azure.com`. Caddy forwards requests to the server's own `127.0.0.1:8787`. The `novatech-tts` systemd service runs one Uvicorn worker in `/opt/novatech-tts`, loading credentials and configuration from `/etc/novatech-tts.env`. After checking source into version control or pushing it to GitHub, updating server code still requires an explicit Deploy.
+In the existing deployment, Caddy forwards HTTPS requests to the server's own `127.0.0.1:8787`. The `novatech-tts` systemd service runs one Uvicorn worker in `/opt/novatech-tts`, loading credentials and configuration from `/etc/novatech-tts.env`. After checking source into version control or pushing it to GitHub, updating server code still requires an explicit Deploy.
 
 | `deploy/Backend.ps1 -Action` | Purpose |
 |---|---|

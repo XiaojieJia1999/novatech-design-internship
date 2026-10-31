@@ -16,9 +16,7 @@ Under the main `Canvas` in MainMenu, select `ButtonContinueGame`, `ButtonEnterGa
 
 `Canvas/ButtonEnterEditor` invokes `OpenWebPage()` on `Assets/Scripts/SceneControl/OpenWebPageOnClick.cs`, opening question administration in the system browser while the game stays in MainMenu.
 
-The component's current `url` is:
-
-`https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions`
+Choose **Enter Editor** to open the service configured for this game. For a self-hosted service, set the component's `url` to `/admin/questions` on your own domain, for example `https://backend.example.com/admin/questions`.
 
 The script accepts only valid absolute HTTP/HTTPS addresses; invalid addresses produce warnings. Change the Inspector Url field and ensure the button does not also retain an old `LoadScene()` binding. The website uses existing administrator login; Unity neither stores nor fills credentials. Clicking the entry itself creates no questions and triggers no AI. Access depends on network/service availability.
 

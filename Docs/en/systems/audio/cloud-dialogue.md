@@ -15,7 +15,7 @@ Yarn supplies the final text. `DialogueTtsController` requests, plays or cancels
 3. The controller resolves the runtime speaker, provider, and cache key. It checks memory first, then joins an identical in-flight request or creates a new one.
 4. Cloud requests use `/tts`. Local requests check bundled recordings and disk cache before queuing synthesis. Once an AudioClip is available, the voice AudioSource plays it.
 
-The production default endpoint is `https://seriousgame.polandcentral.cloudapp.azure.com/tts`; the client uses HTTPS 443. The Inspector can override it with a debugging address. Clients do not connect directly to the server's internal port 8787.
+The client uses HTTPS on port 443 to reach the `/tts` endpoint configured in the scene's `DialogueTtsController.ttsEndpoint`. For a self-hosted service, use your own domain in place of the example in `https://backend.example.com/tts`. The Inspector also accepts a development endpoint. Port 8787 is used internally on the server.
 
 ## Fixed and Dynamic Preloading
 

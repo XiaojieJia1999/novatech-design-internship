@@ -107,15 +107,21 @@ curl -fsS -D - -o "$WAV" -H 'Content-Type: application/json' \
 
 ## 6. 让自己的 Unity 构建连接新域名
 
-在**完整的游戏克隆**中检出相同 Git 提交，修改下列配置后重新构建 Player。已经分发的客户端不会因新服务器上线而自动切换。
+在**完整的游戏克隆**中检出相同 Git 提交。下表用 `https://backend.example.com` 作示例，请将它换成第 4 步配置的 HTTPS 域名，再重新构建 Player。已经分发的客户端不会因新服务器上线而自动切换。
 
 | 功能 | 自己的游戏副本中需要修改的位置 |
 | --- | --- |
-| 对白与语音预加载 | 将 15 个游戏场景中对白组件的 `ttsEndpoint`、[房间语音目录](../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset)中四个条目的 `endpoint`，以及 [DialogueTtsController.cs](../../../Assets/Scripts/Audio/DialogueTtsController.cs) 的 `DefaultTtsEndpoint` 改为 `https://你的域名/tts`。 |
-| 已发布题组 | 只改 [RemoteQuizSettings.json](../../../Assets/Resources/Training/RemoteQuizSettings.json) 的 `baseUrl` 为 `https://你的域名`，保留房间 ID 和课程兼容性字段。客户端要求 HTTPS。如果将来重新生成配置，也要更新[课程导出工具](../../../Tools/TTSBackendPython/export_quiz_curriculum.py)写入的默认地址。 |
-| 网页编辑器 | 在 [MainMenu](../../../Assets/Scenes/MainMenu.unity) 把 `ButtonEnterEditor` 上 `OpenWebPageOnClick` 的 URL 改为 `https://你的域名/admin/questions`，保存场景。 |
+| 对白与语音预加载 | 将 15 个游戏场景中对白组件的 `ttsEndpoint`、[房间语音目录](../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset)中四个条目的 `endpoint`，以及 [DialogueTtsController.cs](../../../Assets/Scripts/Audio/DialogueTtsController.cs) 的 `DefaultTtsEndpoint` 改为自己的语音地址，例如 `https://backend.example.com/tts`。 |
+| 已发布题组 | 将 [RemoteQuizSettings.json](../../../Assets/Resources/Training/RemoteQuizSettings.json) 的 `baseUrl` 改为自己的基址，例如 `https://backend.example.com`。保留房间 ID 和课程兼容性字段。如果将来重新生成配置，也要更新[课程导出工具](../../../Tools/TTSBackendPython/export_quiz_curriculum.py)写入的默认地址。 |
+| 网页编辑器 | 在 [MainMenu](../../../Assets/Scenes/MainMenu.unity) 把 `ButtonEnterEditor` 上 `OpenWebPageOnClick` 的 URL 改为自己的管理页地址，例如 `https://backend.example.com/admin/questions`，保存场景。 |
 
-运行 `git grep -n 'seriousgame.polandcentral.cloudapp.azure.com' -- Assets/Scenes Assets/Scripts Assets/Resources` 可定位已保存的地址。Caddy 的上游地址 `127.0.0.1:8787` 仍指向服务器自身。
+在游戏仓库根目录运行以下命令，可以按配置字段定位文件。`-l` 只打印文件名，不输出地址或修改文件。
+
+```bash
+git grep -l -E 'ttsEndpoint:|endpoint: https://|DefaultTtsEndpoint =|"baseUrl"|url: https://.*/admin/questions' -- Assets/Scenes Assets/Scripts Assets/Resources
+```
+
+如复用原站点的维护工具，另查 `Tools/TTSBackendPython/deploy/` 下的 `Backend.ps1`（健康检查目标）、`Caddyfile`（站点域名）和 `configure_quiz_admin.py`（管理员说明中的网址）。按本指南新建服务时使用第 4 步的 `self-host/Caddyfile.example`；其上游 `127.0.0.1:8787` 仍指向服务器自身。
 
 从 `MainMenu` 确认 **Enter Editor** 打开了自己的域名。用新存档槽开始 **New Game**，进入刚发布题组的房间。自己的服务日志中应出现成功的 `/quiz/v1/rooms/mechatronics/next` 请求，Unity Console 中的 `RemoteQuiz: Frozen set` 后面应跟着刚发布的题组 ID，这说明客户端确实采用了该题组。旧存档可能已经保存了其他题组或完成游标。要验收离线游玩，可在 Windows 的游戏声音设置中启用 **Offline mode**，开始新一轮学习，检查内置题组、本地语音和存档。[游戏流程](../overview/internship-flow.md) · [声音设置](../systems/audio/settings.md)
 

@@ -15,7 +15,7 @@ Yarn 提供最终台词，`DialogueTtsController` 负责在合适的时机请求
 3. Controller 解析运行时角色、提供方和缓存键，先查内存缓存，再加入相同的进行中请求或创建新请求。
 4. 云端请求 `/tts`；本地依次查随包录音、磁盘缓存，再排队合成。取得 AudioClip 后由语音 AudioSource 播放。
 
-正式默认 endpoint 为 `https://seriousgame.polandcentral.cloudapp.azure.com/tts`，客户端使用 HTTPS 443；Inspector 可以覆盖为调试地址。客户端不直连服务器内部 8787 端口。
+客户端通过 HTTPS（443）访问场景中 `DialogueTtsController.ttsEndpoint` 配置的 `/tts`。自建服务的地址格式示例为 `https://backend.example.com/tts`，请将示例域名换成自己的域名。开发时也可以在 Inspector 指定调试地址。端口 8787 供服务器内部转发使用。
 
 ## 固定与动态预加载
 
