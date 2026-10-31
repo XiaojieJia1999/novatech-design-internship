@@ -120,7 +120,9 @@ Export reads compiled Yarn text and the official markup parser to identify roles
 
 The selection script reserves 500,000 bytes for the manifest and still checks actual total bytes at the end. The default working directory `LocalBackups/OfflineBundleExpansion-20261020` stores checkpoints and the baseline. Do not remove current tool dependencies while cleaning backups. `--stop-file` stops after the current request; remove the signal file before resuming.
 
-Unity's **Bake Kokoro Selected Offline Bundle** and **Bake Kokoro Room Openings and Frequent Dialogue** use budget selection; **Stop Kokoro Bake** stops after the current line. The underlying `Bake-Kokoro.ps1` generates from the supplied manifest and may process all candidates when not restricted. `-SelectedOnly` archives unselected WAV/meta only after the entire run succeeds, and cannot be combined with `-MaxLines` or `-ProjectPath`. Do not treat the complete candidate list as approved bundle scope.
+In Unity, use **Tools → Audio → Bake Kokoro Selected Offline Bundle** to generate missing WAVs for the lines selected within the bundle budget. Existing recordings are reused. To export just the room dialogue manifest, choose **Export Kokoro Room Openings and Frequent Dialogue** from the same menu. During a bake, **Stop Kokoro Bake** stops after the current line finishes.
+
+When run directly, `Bake-Kokoro.ps1` follows the supplied manifest. Passing the full candidate list may process every candidate. With `-SelectedOnly`, the script archives unselected WAVs and their `.meta` files only after the entire run succeeds. This option cannot be combined with `-MaxLines` or `-ProjectPath`.
 
 ## Build checks and offline listening
 

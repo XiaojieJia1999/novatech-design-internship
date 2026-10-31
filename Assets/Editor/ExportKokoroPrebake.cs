@@ -22,13 +22,6 @@ public static class ExportKokoroPrebake
         StartBake(ExportRoomKokoroPrebake.Execute(), ExportRoomKokoroPrebake.ManifestPath, true);
     }
 
-    [MenuItem("Tools/Audio/Bake Kokoro Room Openings and Frequent Dialogue")]
-    public static void BakeRooms()
-    {
-        if (bakeProcess != null || EditorApplication.isPlaying) return;
-        StartBake(ExportRoomKokoroPrebake.Execute(), ExportRoomKokoroPrebake.ManifestPath, true);
-    }
-
     private static void StartBake(string summary, string manifestPath, bool selectedOnly = false)
     {
         string details = selectedOnly

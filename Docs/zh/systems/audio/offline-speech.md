@@ -120,7 +120,9 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 
 选择脚本预留 500,000 字节给清单，最终仍检查实际总字节。默认工作目录 `LocalBackups/OfflineBundleExpansion-20261020` 保存断点和基线；不能在清理备份时把当前工具依赖一并删除。`--stop-file` 在当前请求结束后停止，恢复前移除信号文件。
 
-Unity 的 **Bake Kokoro Selected Offline Bundle** 和 **Bake Kokoro Room Openings and Frequent Dialogue** 使用预算选择；**Stop Kokoro Bake** 完成当前句后停止。底层 `Bake-Kokoro.ps1` 对传入清单生成，未限定时可能处理全部候选。`-SelectedOnly` 仅在整份成功后归档非选中 WAV/meta，不能和 `-MaxLines`、`-ProjectPath` 联用。不要将完整候选直接当作批准的打包范围。
+在 Unity 中，使用 **Tools → Audio → Bake Kokoro Selected Offline Bundle** 为预算选中的台词生成缺少的 WAV，已有录音会被复用。只需导出房间台词清单时，使用同一菜单下的 **Export Kokoro Room Openings and Frequent Dialogue**。烘焙期间可用 **Stop Kokoro Bake** 在当前句完成后停止。
+
+直接运行 `Bake-Kokoro.ps1` 时，生成范围由传入的清单决定，传入完整候选清单可能会处理全部候选。使用 `-SelectedOnly` 时，脚本在整份清单成功生成后才归档未选中的 WAV 及其 `.meta` 文件。该选项不能与 `-MaxLines` 或 `-ProjectPath` 联用。
 
 ## 构建检查与离线试听
 
