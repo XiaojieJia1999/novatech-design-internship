@@ -14,7 +14,7 @@ The card editor in `Assets/Scenes/EditScene.unity` edits onboarding question JSO
 | `Assets/Scripts/Tools/QuestionAuthoring/JsonTableManager.cs` | `AddEmptyRow` adds a card; `LoadJson` loads all questions; `SaveJson` collects cards and saves questions/images. |
 | `Assets/Scripts/Platform/FileDialogs/NativeFileDialog.cs` | Native Windows dialogs; `OpenImageFile` selects an image, while `SavePdfFile` / `SaveFile` let reports and other modules choose destinations. Cancellation returns `null`. |
 
-`JsonTableManager` binds `contentParent`, `rowPrefab`, and add/save/load buttons in the Inspector. Buttons use existing Persistent Listeners; `Start()` does not register duplicate callbacks and only creates one empty card. Generated cards join Content and trigger layout recalculation.
+`EditScene` uses an instance of `Assets/Prefab/editor/EditPanelRoot.prefab`. On the root, `JsonTableManager.contentParent` points to `Scroll View/Viewport/Content`, and `rowPrefab` references `TableRowCardUI` on the root of `Assets/Prefab/editor/TableRowCard.prefab`. `addButton`, `saveButton`, and `loadButton` reference `Button_Add`, `Button_Save`, and `Button_Load`. On the EditScene instance, their persistent On Click bindings call `AddEmptyRow`, `SaveJson`, and `LoadJson`, respectively. `Start()` creates the first empty card. New cards are parented to Content and trigger layout recalculation. `TableRowCardUI.Awake()` calls `BuildUI()` to construct the input fields, image preview, and Browse, Clear, and Delete buttons.
 
 ## Data Flow and File Locations
 

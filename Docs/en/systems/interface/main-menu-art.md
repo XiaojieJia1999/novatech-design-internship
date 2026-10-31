@@ -10,13 +10,13 @@ The main menu is `Assets/Scenes/MainMenu.unity`, titled `NovaTech Design Interns
 |---|---|
 | `Canvas/Title` | Two-line English title: `NovaTech Design` / `Internship`. |
 | `Canvas/Curtain` | Full-screen background Image referencing `Assets/Resources/UI/MainMenu/novatech_design_internship_main_menu.png`. |
-| `Canvas/MainMenuAuthorInfo` | Bottom-right developer credits. Current scene text starts `Developed by:` and lists Xiaojie Jia, Dr. Apoorv Bhatt, Hariharan Ravichandran, M.Sc, and Prof. Dr.-Ing. David Inkermann. |
+| `Canvas/Panel/MainMenuAuthorInfo` | Bottom-right developer credits. Current scene text starts `Developed by:` and lists Xiaojie Jia, Dr. Apoorv Bhatt, Hariharan Ravichandran, M.Sc, and Prof. Dr.-Ing. David Inkermann. |
 
 The 16:9 background contains an engineering hall, product-design laboratory, conveyor prototype, instruments, and results displays. It contains no title/button text. The title/menu retain separate left-side layout, and bottom-right credits use scene TextMeshProUGUI.
 
 ## Editing and Tool Boundaries
 
-For routine maintenance, edit existing scene text, layout, fonts, or Sprites directly. `Assets/Editor/UpdateMainMenuBranding.cs` is a branding configuration tool whose `AuthorText` remains the old default `Author: 51710`, unlike current scene credits. Rerunning it overwrites related settings; tool defaults are not authoritative for current scene content.
+Open `Assets/Scenes/MainMenu.unity` for routine edits. Change the Image component’s Source Image on `Canvas/Curtain`. Edit the title and credits in the TextMeshProUGUI components on `Canvas/Title` and `Canvas/Panel/MainMenuAuthorInfo`. Use each object’s RectTransform for position, size, and anchors. Save the scene and check both the Editor preview and the target window size.
 
 See [MainMenu Buttons](main-menu-buttons.md) for visuals/web entry, and [Save and Load](../save-and-load.md) for Continue, New Game, and Load Game behavior.
 

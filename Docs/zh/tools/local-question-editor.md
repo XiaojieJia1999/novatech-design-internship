@@ -14,7 +14,7 @@
 | `Assets/Scripts/Tools/QuestionAuthoring/JsonTableManager.cs` | `AddEmptyRow` 新增卡片；`LoadJson` 载入全部题目；`SaveJson` 收集卡片并保存题库和图片。 |
 | `Assets/Scripts/Platform/FileDialogs/NativeFileDialog.cs` | Windows 原生文件窗口；`OpenImageFile` 选择图片，`SavePdfFile` / `SaveFile` 供报告等模块选择保存路径，取消返回 `null`。 |
 
-`JsonTableManager` 在 Inspector 中绑定 `contentParent`、`rowPrefab` 以及添加、保存、读取按钮。按钮使用已有 Persistent Listener，`Start()` 不重复注册回调，只创建一张空卡片。生成的卡片归入 Content，并重算布局。
+`EditScene` 使用 `Assets/Prefab/editor/EditPanelRoot.prefab` 的实例。根对象上的 `JsonTableManager.contentParent` 指向 `Scroll View/Viewport/Content`，`rowPrefab` 指向 `Assets/Prefab/editor/TableRowCard.prefab` 根上的 `TableRowCardUI`。`addButton`、`saveButton`、`loadButton` 分别绑定 `Button_Add`、`Button_Save`、`Button_Load`。在 EditScene 的场景实例上，三个按钮的 On Click 持久化绑定依次调用 `AddEmptyRow`、`SaveJson`、`LoadJson`。`Start()` 只创建首张空卡片。新增卡片挂到 Content 并重算布局，卡片的输入框、图片预览与浏览、清除、删除按钮由 `TableRowCardUI.Awake()` 调用 `BuildUI()` 创建。
 
 ## 数据流与文件位置
 

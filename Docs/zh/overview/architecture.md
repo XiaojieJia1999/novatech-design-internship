@@ -107,12 +107,14 @@ dotnet build .\Assembly-CSharp-Editor.csproj --no-restore
 
 | 位置 | 用途与边界 |
 |---|---|
-| `Assets/Editor` | 场景安装、增量升级、资源导出和检查。保留 Editor 编译边界；Setup／Upgrade／Fix 名称不意味着可以重复执行，先看所属模块的副作用说明。 |
+| `Assets/Editor` | 维护人员使用的场景制作工具、资源导出、构建检查和验证命令。部分 Setup 会重建场景或调用 Upgrade，使用前先看对应模块说明。 |
 | `Assets/Editor/Tests` | 编辑态和 Play Mode 专项验证；部分工具会临时切场景、切测试槽或调整偏好，需使用其清理／恢复入口。 |
 | `Assets/Tests` | 验证辅助探针；检查条件编译和调用方，不能仅根据文件夹名称判断构建行为。 |
 | `Tools/Validation` | 通过 Coplay 动态执行或离线运行的专项检查，部分依赖特定旧快照，不能全部作为通用回归入口。 |
 | `Tools/TTSBackendPython` | `/tts` 与在线题库服务，按 API、题库存储／生成、内容契约、诊断和部署分工。见 [后端说明](../backend/speech-service.md)。 |
 | `Tools/PresentationRecording` | 真实录屏、演示动作、清单构建、合成与媒体检查，独立于游戏构建。见 [录屏说明](../tools/presentation-recording.md)。 |
+
+首次克隆后直接打开仓库中的场景即可。主菜单的退出按钮和对白场景的题图引用保存在场景里，本地题库编辑器的卡片绑定保存在 Prefab 里。调整这些内容时，在 Inspector 中编辑现有对象即可。[主菜单按钮](../systems/interface/main-menu-buttons.md) · [本地题库编辑器](../tools/local-question-editor.md)
 
 ## 可维护性与局部整理边界
 

@@ -6,9 +6,9 @@
 
 Fixed buttons in `Assets/Scenes/MainMenu.unity` store their Image, Button Color Tint, Outline, and text styling directly. `Canvas/ButtonEnterGame` is the style source; other menu buttons share its blue highlight, pressed, and selected states. Disabled colors are darker and grayer.
 
-`Assets/Scripts/SaveSystem/MainMenuSaveSlotController.cs` enables Continue / Load Game based on available saves and synchronizes text dimming. It also sets state colors for runtime save cards, Prev, and Next, without scanning the whole Canvas to overwrite fixed buttons' scene styles. The scene owns each button's position, size, wording, font size, and On Click bindings.
+`Assets/Scripts/SaveSystem/MainMenuSaveSlotController.cs` binds Continue, New Game, and Load Game at runtime. It enables Continue and Load Game when saves exist, updates their text dimming, and sets state colors for generated save cards, Prev, and Next. The scene stores the fixed buttons’ positions, sizes, labels, and font sizes.
 
-`Assets/Editor/ApplyMainMenuTheme.cs`, `SetupMainMenuSaveSlots.cs`, `AddExitToMainMenu.cs`, and `RestyleMainMenu.cs` are menu editing tools that write scene configuration. Existing manual changes in the current scene take precedence; do not regenerate the menu for routine wording edits.
+Under the primary `Canvas` in MainMenu, select `ButtonContinueGame`, `ButtonEnterGame` (New Game), `ButtonLoadGame`, `ButtonEnterEditor`, or `ButtonExit`. Edit the Image, Button Color Tint, Outline, and child text in the Inspector. Edit the exit confirmation UI on `Canvas/ExitConfirmPanel`. When setting up the save-slot UI, `Tools/MainMenu/Setup Save Slots` in `Assets/Editor/SetupMainMenuSaveSlots.cs` configures the menu buttons, `Canvas/LoadGamePanel`, and save controller references, then saves MainMenu. It reapplies the affected buttons’ positions and styles.
 
 ## Enter Editor Web Entry
 
@@ -20,7 +20,7 @@ The component's current `url` is:
 
 The script accepts only valid absolute HTTP/HTTPS addresses; invalid addresses produce warnings. Change the Inspector Url field and ensure the button does not also retain an old `LoadScene()` binding. The website uses existing administrator login; Unity neither stores nor fills credentials. Clicking the entry itself creates no questions and triggers no AI. Access depends on network/service availability.
 
-`Assets/Editor/CreateMainMenuScene.cs` includes the same web binding but is a complete creation tool, suitable only when rebuilding MainMenu is explicitly intended. See [Question Library and AI Generation](../../backend/question-library.md).
+`Assets/Editor/CreateMainMenuScene.cs` writes an empty scene to `Assets/Scenes/MainMenu.unity`, then creates a basic menu and the Enter Editor web binding. Use it only when a full rebuild of the base menu is intended. See [Question Library and AI Generation](../../backend/question-library.md).
 
 ## Verification
 

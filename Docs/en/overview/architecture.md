@@ -107,12 +107,14 @@ Also check that:
 
 | Location | Purpose and boundaries |
 |---|---|
-| `Assets/Editor` | Scene installation, incremental upgrades, resource export, and inspection. Preserve the Editor compilation boundary. Names containing Setup, Upgrade, or Fix do not imply that a tool is safe to rerun; read the owning module's side-effect notes first. |
+| `Assets/Editor` | Scene authoring, resource exports, build checks, and validation commands for maintainers. Some Setup tools rebuild scenes or call an Upgrade helper. Check the module guide before using them. |
 | `Assets/Editor/Tests` | Edit Mode and Play Mode validation. Some tools temporarily switch scenes or test slots, or change preferences; use their cleanup/restoration entry points. |
 | `Assets/Tests` | Validation probes. Check conditional compilation and callers; a folder name alone does not determine build behavior. |
 | `Tools/Validation` | Specialized checks executed dynamically through Coplay or run offline. Some depend on specific older snapshots and cannot all serve as general regression entry points. |
 | `Tools/TTSBackendPython` | `/tts` and the online question-library service, divided into API, question storage/generation, content contracts, diagnostics, and deployment. See the [backend documentation](../backend/speech-service.md). |
 | `Tools/PresentationRecording` | Actual recording, demonstration actions, manifest construction, composition, and media inspection, independent of the game build. See the [recording documentation](../tools/presentation-recording.md). |
+
+After cloning, open the checked-in scenes directly. The main menu's Exit button and the dialogue scene's question image reference are saved in their scenes. The local question editor's card reference is saved in its prefab. Edit those objects in the Inspector to change them. [Main menu buttons](../systems/interface/main-menu-buttons.md) · [Local question editor](../tools/local-question-editor.md)
 
 ## Maintainability and the Boundaries of Local Cleanup
 
