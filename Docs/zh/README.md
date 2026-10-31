@@ -22,6 +22,7 @@
 | 四个概念实验室如何讲解、出题、评分和续学？ | [概念实验室](learning/concept-labs/README.md) |
 | 行李处理项目如何从项目简报走到故障诊断？ | [产品设计实验室：阶段与共享架构](learning/product-design/README.md) |
 | 如何读档、判断签字与徽章资格，或调整界面、对话和声音？ | [共享系统导航](systems/README.md) |
+| Unity 编辑器里保留了哪些脚本，各自负责什么？ | [编辑器脚本功能清单](tools/unity-editor-scripts.md) |
 
 ## 在线服务与内容维护
 

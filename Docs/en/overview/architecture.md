@@ -107,7 +107,7 @@ Also check that:
 
 | Location | Purpose and boundaries |
 |---|---|
-| `Assets/Editor` | Recurring maintenance tasks such as baking offline speech after dialogue changes, regenerating avatar animation assets, editing voice settings and checking Windows builds. |
+| `Assets/Editor` | Recurring maintenance tasks such as baking offline speech after dialogue changes, regenerating avatar animation assets, editing voice settings and checking Windows builds. See the [editor script inventory](../tools/unity-editor-scripts.md) for individual file responsibilities. |
 | `Assets/Editor/Tests` | Edit Mode and Play Mode validation. Some tools temporarily switch scenes or test slots, or change preferences; use their cleanup/restoration entry points. |
 | `Assets/Tests` | Validation probes. Check conditional compilation and callers; a folder name alone does not determine build behavior. |
 | `Tools/Validation` | Specialized checks executed dynamically through Coplay or run offline. Some depend on specific older snapshots and cannot all serve as general regression entry points. |
@@ -125,7 +125,6 @@ The current feature directories do not need an overall migration. The following 
 | `ConceptTeachingPlayer` | Teaching flow, UI binding/generation, and animation are concentrated here. Follow the existing partial-file pattern to improve readability before considering independent helpers. | Yarn commands, teaching state, the priority of scene-native Panels, and fallback behavior. |
 | `ConceptDevelopmentMinigameController` | Scoring, feedback text, presentation, and JSON state are concentrated here. Clarify responsibilities first, then proceed in small steps. | Scores, serialized fields, compatibility with older state, and call order. |
 | `GameManager` | State aggregation can gradually be distinguished from Dashboard/calendar presentation. | Public entry points, sign-off order, exit guidance, and save-restoration timing. |
-| `Assets/Editor` | A tool entry-point index and feature grouping would make tools easier to locate. | `.meta` files, the Editor compilation scope, menu entry points, and hard-coded paths. |
 | Backend `app.py` | Stateless speech-text transformations could be extracted if independent maintenance becomes necessary. | Existing interfaces, transformation rules, and cache keys; new runtime files must also be added to the deployment allowlist. |
 
 Splitting files improves readability but does not automatically reduce coupling. Even with partial classes, check field-initialization order and preserve the Unity primary script identity. Validation tools may access private methods through reflection, so renaming also requires caller checks.

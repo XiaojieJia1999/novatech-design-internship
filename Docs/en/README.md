@@ -22,6 +22,7 @@ Playing requires no server of your own. To operate an independent question libra
 | How do the four concept labs teach, assess, score, and resume a session? | [Concept labs](learning/concept-labs/README.md) |
 | How does the baggage-handling project progress from a brief to fault diagnosis? | [Product design labs: stages and shared architecture](learning/product-design/README.md) |
 | How do saves, sign-off, badges, UI, dialogue, and audio work? | [Shared game systems](systems/README.md) |
+| Which Unity editor scripts does the project keep, and what does each one do? | [Editor script inventory](tools/unity-editor-scripts.md) |
 
 ## Online services and content maintenance
 

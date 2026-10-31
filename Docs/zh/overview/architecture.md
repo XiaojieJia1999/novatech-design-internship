@@ -107,7 +107,7 @@ dotnet build .\Assembly-CSharp-Editor.csproj --no-restore
 
 | 位置 | 用途与边界 |
 |---|---|
-| `Assets/Editor` | 后续维护会用到的工具，例如在对白改动后重新生成离线语音、生成角色动画资源、编辑语音设置，以及检查 Windows 构建。 |
+| `Assets/Editor` | 后续维护会用到的工具，例如在对白改动后重新生成离线语音、生成角色动画资源、编辑语音设置，以及检查 Windows 构建。逐个文件的职责见[编辑器脚本功能清单](../tools/unity-editor-scripts.md)。 |
 | `Assets/Editor/Tests` | 编辑态和 Play Mode 专项验证；部分工具会临时切场景、切测试槽或调整偏好，需使用其清理／恢复入口。 |
 | `Assets/Tests` | 验证辅助探针；检查条件编译和调用方，不能仅根据文件夹名称判断构建行为。 |
 | `Tools/Validation` | 通过 Coplay 动态执行或离线运行的专项检查，部分依赖特定旧快照，不能全部作为通用回归入口。 |
@@ -125,7 +125,6 @@ dotnet build .\Assembly-CSharp-Editor.csproj --no-restore
 | `ConceptTeachingPlayer` | 教学流程、UI 绑定／生成和动画集中，可沿用已有 partial 分文件帮助阅读，再评估独立辅助逻辑。 | Yarn 命令、教学状态、场景原生 Panel 优先级与 fallback 行为。 |
 | `ConceptDevelopmentMinigameController` | 评分、反馈文本、展示与 JSON 状态集中，优先明确职责再分小步处理。 | 分数、序列化字段、旧状态兼容和调用顺序。 |
 | `GameManager` | 状态聚合与 Dashboard／日历展示可逐步区分。 | 公开入口、签字顺序、退出指引和存档恢复时序。 |
-| `Assets/Editor` | 工具入口索引与按功能分组有助于定位。 | `.meta`、Editor 编译范围、菜单入口及硬编码路径。 |
 | 后端 `app.py` | 有独立维护需要时可提取无状态语音文本转换。 | 原接口、转换规则与缓存键；新增运行文件须同步部署白名单。 |
 
 分文件只能改善阅读，不自动降低耦合。即使使用 partial，也要核对字段初始化顺序并保留 Unity 主脚本身份。私有方法可能被验证工具反射访问，改名同样需要检查调用。
