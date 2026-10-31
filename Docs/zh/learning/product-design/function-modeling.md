@@ -196,14 +196,12 @@ Function Modeling 的 Step 1 `overallFunctionOptions` 是单选，运行时在�
 
 ## 验证工具与范围
 
-| 入口 | 覆盖内容 |
+| 在游戏中操作 | 应看到的结果 |
 |---|---|
-| `FunctionModelingVisualWorkspaceValidation` | 三阶段布局、配图、滚动、缺图、放大、详情、只读 Summary 与主按钮。 |
-| `FunctionModelingSelectionValidation` | 真实指针事件、空白清选、模块/端口/工具不误清、暂停及删除后的选择状态。 |
-| `FunctionModelingOrthogonalRoutingValidation` | 端口、直角路由、障碍、命中、整理与只读状态。 |
-| `FunctionModelingDragValidation` | Begin/Drag/End、缩放换算、拖过邻块、松手分离、边界和网格。 |
-| `FunctionModelingConnectionWorkflowValidation` | 评分、端口占用、无序端口与恢复。 |
-| `Tools/Level8Visuals/validate-assets.cjs` | 17 张资源、导入设置、内容及连接数据。 |
-| `ProductTargetedReviewValidation` / `ProductReviewDialogueValidation` | 单项边界、正式结果隔离、教学 Yarn 与取消清理。 |
+| 依次完成总功能、子功能和连接三个 Step。 | 选项文字和配图在窄视口内仍可读；放大再关闭图片后，原答案和滚动位置正确。 |
+| 点击导线，再分别点模块、端口、工具和空白。 | 导线与两端模块同时高亮，详情显示两端及流类型；点击空白取消选择。 |
+| 缩放后拖动模块越过邻块，再松手。 | 拖动可跨过其他模块，松手后落在合法位置，连接绕过障碍；检查整理、撤销和端口占用。 |
+| 提交含错连和漏连的模型，再连续挑战时调整端口顺序。 | 判分依据有向模块对；Summary 保留连线与反馈，可以查看和缩放，Continue 进入收尾。 |
+| 从各 Step 起点续玩；在复习中退出一个单位并进入下一个。 | 断点、`finishing` 收尾与复习边界正确，切换后没有上一单位的台词或分数写入。 |
 
-`Tools/Validation/ValidateFunctionModeling.cs` 的 `ValidateSelection()` 可通过 Coplay 复跑选择交互检查。预览工具使用临时 PreviewScene；离线资产检查与受控 Yarn 回放不能替代 Play Mode 的真实操作、音效及语音验收。修改后应从三个 Step 分别续玩，并检查 Summary 的 Continue 与 `finishing` 恢复。
+资源维护可用 `node Tools/Level8Visuals/validate-assets.cjs` 核对 17 张资源、导入设置、内容与连线数据。语音、真实指针手势和对话推进需在 Play Mode 操作。

@@ -6,7 +6,7 @@
 
 ## 房间学习状态 HUD 与断点续玩
 
-复习模式的通过来源必须同时通过文字和颜色区分：最近完整学习原本达标的项目显示绿色 `FULL PASS`；原本的弱项通过复习达标后显示紫色 `REVIEW PASS`；当前仍需复习的项目保留橙色 `REVIEW`。当前唯一共享 `ConceptRoomStatusHUD.prefab` 的行组件使用 `Review Passed` 下的三个可编辑字段控制紫色背景、标签和标题，仍采用适合奶油色 HUD 的浅紫背景、深紫标签与文字。九个房间直接继承这三个字段，单场景 override 独立保留。统一换肤时应保留紫色与绿色的来源区分；`SetupTrainingReview.Validate()` 在两种通过标签的色相过于接近时输出提示，不强制覆盖 Inspector 配色。检查时在同一复习目录同时展示原本通过、复习通过和仍需复习的项目，确认运行时刷新后分别为绿、紫、橙。
+复习模式的通过来源必须同时通过文字和颜色区分：最近完整学习原本达标的项目显示绿色 `FULL PASS`；原本的弱项通过复习达标后显示紫色 `REVIEW PASS`；当前仍需复习的项目保留橙色 `REVIEW`。当前唯一共享 `ConceptRoomStatusHUD.prefab` 的行组件使用 `Review Passed` 下的三个可编辑字段控制紫色背景、标签和标题，仍采用适合奶油色 HUD 的浅紫背景、深紫标签与文字。九个房间直接继承这三个字段，单场景 override 独立保留。统一换肤时应保留紫色与绿色的来源区分；检查时在同一复习目录同时展示原本通过、复习通过和仍需复习的项目，确认运行时刷新后分别为绿、紫、橙。
 
 Level 2-10 九个房间都直接使用唯一共享 Prefab `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab`，每个房间各保留一个 HUD 实例。Level 6-10 直接引用同一 Prefab，以场景 override 保留自身配置。`ConceptRoomStatusHudController` 仍按 `mechatronics/iot/cps/big_data` 白名单关闭误放到其它场景的 Canvas；产品设计实例以场景 override 移除此组件，保留自己的 `ProductDesignRoomStatusHudController` 与 Session 绑定。概念关 Canvas 使用 1920×1080 Scale With Screen Size、sorting order 50，并在根节点配置 `GraphicRaycaster`。装饰图形不接收射线，只有卷帘拉手、暂停与重置按钮、当前 submodule 折叠按钮、展开清单的 viewport 和右侧滚动条接收输入。暂停时才激活的 `PauseOverlay` 使用独立 nested Canvas 和 sorting order 32767，保证它盖住对话、历史、引导及教学界面。
 
@@ -20,7 +20,7 @@ HUD 本体采用手动卷帘设计，每次进入房间默认完整显示，不�
 
 暂停使用 `LineAdvancer.AddInputBlocker` / `RemoveInputBlocker`，推进器保持启用以接收暂停中开始的新台词。暂停及恢复过渡会补齐新推进器，禁用或销毁控制器时只移除自身条件；关闭帧条件使用 `Application.exitCancellationToken`，退出 Play 后失效。该机制共用于 HUD 暂停、退出确认 STAY 和重置确认 CANCEL。
 
-`DashboardGuidePlayValidation.BeginPanels()` 与 `Assets/Tests/PauseInputLifecycleProbe.cs` 可验证暂停中新台词、恢复同帧输入拦截、下一帧释放、多个输入条件及销毁清理。`BeginPanels()` 使用隔离 Temp 槽并默认检查玩家存档哈希；`allowConcurrentSaveChanges: true` 仅用于用户明确同时试玩的情形，允许记录外部变化，不回滚玩家进度。自动指针/键盘检查不代替九个训练房间的实际操作验收。
+在暂停面板打开期间触发新台词，检查移动、答题和对话推进均被阻止。关闭面板的同一帧不能误点下一句；下一帧若仍有其他阻塞源，输入应继续锁定，最后一个阻塞源关闭或销毁后才恢复。
 
 正常游戏中按 ESC 使用独立的场景内 `TrainingRoomExitConfirmDialog`。它复用同一套暂停机制并显示在最高层；当前轮尚未完整保存时，首次 ESC 只冻结游戏并显示提示，`STAY` 或第二次 ESC 恢复当前 submodule，`LEAVE` 才提交退出指引并返回 `GameScene2`。房间全部完成、结果保存成功并调用 `MarkRoomCompleted` 后，ESC 会直接返回且不再显示弹窗；已有 Badge 的 revision 在本轮完成前仍会确认。暂停 HUD 已打开时 ESC 仍被拦截，玩家需要先 `RESUME`。确认退出不会删除 session 文件，只会按既有规则回滚当前未完成 submodule；上一个完整 checkpoint 保留。四个场景都保存一个 `Assets/Prefab/UI/TrainingRoomExitConfirmDialog.prefab` 实例，提示与按钮 TMP 可在场景中覆盖编辑，运行时代码不改文字。
 
@@ -45,9 +45,9 @@ HUD 展示的所有成绩数据都属于“当前这一轮房间 session”，�
 
 ### 审核后的针对性复习
 
-共享 UI 只保存在 `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab`，Level 2-10 九个房间均直接使用它。`TrainingReviewFlow` 引用新增的 `ReviewModeOverlay`、`ReviewContextOverlay`、`ReviewResultOverlay` 和原 HUD；列表模板仅增加 `Button`，原对象、布局和场景绑定保留。按钮标签、颜色、尺寸、模式说明和结果区域均可在 Prefab 中编辑；结果反馈区域支持滚动。`SetupTrainingReview.Validate()` 可检查九个房间的绑定。
+共享 UI 只保存在 `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab`，Level 2-10 九个房间均直接使用它。`TrainingReviewFlow` 引用新增的 `ReviewModeOverlay`、`ReviewContextOverlay`、`ReviewResultOverlay` 和原 HUD；列表模板仅增加 `Button`，原对象、布局和场景绑定保留。按钮标签、颜色、尺寸、模式说明和结果区域均可在 Prefab 中编辑；结果反馈区域支持滚动。
 
-共用验证工具 `TrainingReviewIsolationValidation.Execute()` 检查独立 JSON、未完成单元、时间优先级、无效记录与跨 slot 拒绝；`TrainingReviewUiValidation` 提供可清理的临时 HUD 预览，并检查目录顺序、弱项状态、行点击和练习中切换。验证不写玩家存档。
+进入复习目录后，在默认弱项与一个已掌握的项目之间切换，观察行次序、状态颜色和结果面板。中断练习再读档，未完成的单元不应写成已完成，也不应改变另一个槽的记录。
 
 复习目录每项分行显示最近完整学习的该项成绩 `Latest full learning`、此后最近单项复习成绩 `Latest targeted review` 和当前掌握状态 `Current mastery`，不再使用 `Full / Practice` 简写。未复习显示最近完整学习后尚无复习；旧报告无分项时显示 `Unavailable / Not assessed`，不计为已掌握。复习行高度为可在 Inspector 调整的 96，普通学习行保持原高度。复习中可以点击其他项目切换，切回来从该单元头开始；未完成单元不覆盖上次已完成的复习成绩。练习目录/结果页退出恢复入场前的主线指引；练习进行中退出沿用现有确认框。每次新关卡会话都会清除上一场景的复习退出标记，读档或非 ESC 跳转也不会把该标记带入下一关。
 
@@ -67,13 +67,13 @@ HUD 展示的所有成绩数据都属于“当前这一轮房间 session”，�
 
 旧存档兼容：没有 `hasLatestAttempt` 时使用已有完整结果；有 latest attempt 但缺独立时间时，暂用已有 `completedAtUtc` 并标记 `sourceTimeIsFallback`，无法还原过去低分轮次的真实完成时间。这种情况下不采用未绑定基准的旧练习状态，避免比旧最佳晚、但比最新完整考核早的练习掩盖最新弱项；新练习会绑定当前基准，重新完成后照常更新掌握状态。下一次完成完整模式后恢复准确时间比较。有 latest attempt 但缺终测明细时，不拿历史最佳的 final 成绩冒充最新 final，也不按差值推算；能确认已学的综合挑战仍可点击，完整考核成绩显示 unavailable，直到新完整轮次产生真实数据。
 
-`ConceptTargetedReviewValidation.Execute()` 在内存中验证低分完整轮次保留正式最佳但更换弱项和终测结果、相同/更高成绩、独立时间与旧练习失效、深拷贝、JSON 往返和旧存档降级；同时检查 initial/retry/revision 的可续学与终态判定，及报告缺项、课程新增、纯教学项仍按课程顺序映射到可运行内容。不写玩家存档。
+用同一房间先取得高分、再低分重玩，比较历史最高分、最近完整学习的弱项和 Final，以及目录中的复习日期。旧练习不会覆盖新基准。没有成绩单、课程新增项目和纯教学项目仍按当前课程顺序列出能够进入的内容。
 
 `TrainingDataLoader.BeginTargetedPractice` 暂存该房间的任务结果、分数、提交数及远程题套，在独立内存状态中运行单项练习；正常结束和场景退出都会恢复原状态。重新读入存档时不会把旧 slot 的暂存状态写回新 slot。`ConceptRoomSessionRuntime` 的复习标记阻止写入正式 checkpoint，loader 的正式结果保存入口也拒绝练习。UI、入口按钮与行样式由共享场景组件 `TrainingReviewFlow` 和 HUD 提供；原有教学、小游戏和场景布局不重建。
 
 验证重点：首次进入不出现选择；审核通过或审核未通过后均可打开目录；待 Marry 审核时仍阻塞；直接选择一个后置 submodule 或综合挑战时不运行前面的教学；完成/失败只更新该项练习记录；练习中途退出、完成后退出、重新读档后，`concept_room_results.json` 与已有 `concept_room_sessions.json` 保持原值，正式总分、徽章、日期及主线指引不被练习改变。再选择完整考核，应恢复原 checkpoint 的任务结果和冻结题套。
 
-Edit Mode 菜单 `Tools > Training > Validate Concept Targeted Review`（`ConceptTargetedReviewValidation.Execute()`）用隐藏临时对象检查练习隔离、原成绩/题套恢复、正式保存拒绝、不完整测试拒绝、50% 边界和综合题掌握规则，并覆盖旧 `mastered` 值重新判定、成绩单/Dashboard 红色弱项及 Marry 只点名低于一半的项目。它不选择存档 slot、不写结果文件、不改动现有场景；交互与退出流程仍需上述 Play Mode 验证。共享持久化的旧复习成绩重算可通过 `TrainingReviewIsolationValidation.Execute()` 验证，该检查只使用项目 Temp 临时文件。
+用刚好达到分项满分一半的记录比较复习目录、成绩单、Dashboard 和 Marry 的提示。只有低于一半的分项应进入弱项列表，旧记录的 `mastered` 字段也按同一边界解释。
 
 ### Checkpoint 规则
 
@@ -108,7 +108,7 @@ Edit Mode 菜单 `Tools > Training > Validate Concept Targeted Review`（`Concep
 
 Review 重置撤销本次进房完成的所有单项新成绩及当前作答，恢复进入前的复习记录，然后保留 review 模式返回目录等待选择。它不是“重做当前项”。对话历史、音量和头像不回退。初始化尚未完成、门禁阻挡或快照不可用时按钮禁用。具体数据边界和恢复顺序见 [存档与读档系统](../../systems/save-and-load.md)。
 
-用 `Tools/Game-based Learning/Level 2-10/Validate Visit Reset` 检查已保存的绑定。在新开与续学的会话中，分别于不同子模块检查点重置，确认入场时间、分数和提交记录恢复，新增复习结果清除且复习目录仍在。验证取消、Esc、重复重置以及与暂停的互斥。
+在新开与续学的会话中，分别于不同子模块检查点重置，确认入场时间、分数和提交记录恢复，新增复习结果清除且复习目录仍在。验证取消、Esc、重复重置以及与暂停的互斥。
 
 ## 房间进入条件
 

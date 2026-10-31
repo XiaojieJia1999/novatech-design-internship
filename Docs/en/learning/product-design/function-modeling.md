@@ -196,14 +196,12 @@ Step 1 `overallFunctionOptions` uses single selection. At runtime, radio dots pr
 
 ## Validation tools and scope
 
-| Entry point | Coverage |
+| Action in the game | Expected behavior |
 |---|---|
-| `FunctionModelingVisualWorkspaceValidation` | Three-stage layout, illustrations, scrolling, missing images, enlargement, details, read-only Summary, and main button. |
-| `FunctionModelingSelectionValidation` | Real pointer events, blank-space deselection, no false clearing by modules/ports/tools, and selection state after pause/deletion. |
-| `FunctionModelingOrthogonalRoutingValidation` | Ports, orthogonal routing, obstacles, hit tests, arrange, and read-only state. |
-| `FunctionModelingDragValidation` | Begin/Drag/End, zoom conversion, dragging across neighbors, release separation, boundaries, and grid. |
-| `FunctionModelingConnectionWorkflowValidation` | Scoring, port occupancy, unordered ports, and restoration. |
-| `Tools/Level8Visuals/validate-assets.cjs` | 17 assets, import settings, content, and connection data. |
-| `ProductTargetedReviewValidation` / `ProductReviewDialogueValidation` | Individual-unit boundaries, formal-result isolation, teaching Yarn, and cancellation cleanup. |
+| Work through the overall-function, subfunction and connection Steps. | Text and illustrations remain readable in a narrow viewport. Closing an enlarged image returns to the same answer and scroll position. |
+| Select a wire, then click a module, port, tool and empty space. | The wire and both modules highlight, and details identify the endpoints and flow type. Clicking empty space clears the selection. |
+| Zoom, drag a module across a neighbor and release it. | The module can cross others during the drag and lands in a valid position on release. Wires route around obstacles. Check arrange, undo and port occupancy. |
+| Submit a model with a wrong and a missing connection, then change the order of ports used on a replay. | Scoring follows directed module pairs. The Summary retains the wires and feedback for inspection and zoom, and Continue starts closing dialogue. |
+| Resume each Step and leave a review unit midway before starting another. | Check the checkpoint, `finishing` sequence and review boundaries. Dialogue and score writes from the previous unit must not carry into the next. |
 
-`Tools/Validation/ValidateFunctionModeling.cs` exposes `ValidateSelection()` and can rerun selection-interaction checks through Coplay. Preview tools use temporary PreviewScene. Offline asset checks and controlled Yarn playback do not replace real Play Mode interaction, sound, and speech acceptance. After changes, resume separately from all three Steps and check Summary Continue and `finishing` restoration.
+For asset maintenance, `node Tools/Level8Visuals/validate-assets.cjs` checks 17 assets, import settings, content and connection data. Exercise speech, pointer gestures and dialogue advancement in Play Mode.

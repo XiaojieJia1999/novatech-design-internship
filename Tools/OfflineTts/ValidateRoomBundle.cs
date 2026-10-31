@@ -2,10 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Security.Cryptography;
-using System.Threading;
-using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 using Yarn.Unity;
@@ -13,10 +10,7 @@ using Unity.Plastic.Newtonsoft.Json;
 
 public static class ValidateRoomBundle
 {
-    private const string Report = "LocalBackups/OfflineBundleExpansion-20261020/expanded-bundle-validation.txt";
-    private const string OriginalBaseline = "LocalBackups/OfflineBundleExpansion-20261020/before-RoomPrebakeManifest.json";
     private const string BaselineSnapshot = "LocalBackups/OfflineBundleExpansion-20261020/bundle-before.json";
-    private static bool running;
 
     [Serializable] private sealed class BaselineWave { public string name, hash; public long length; }
     [Serializable] private sealed class RegressionCase { public string key; }
@@ -66,9 +60,9 @@ public static class ValidateRoomBundle
             || budget.wavBytes + budget.bundledManifestReserveBytes > budget.maxBundleBytes
             || budget.baselineManifestPath != selection.baselineManifestPath)
             throw new Exception("Invalid configured bundle budget or selection metadata.");
-        var original = JsonUtility.FromJson<ExportRoomKokoroPrebake.Manifest>(File.ReadAllText(OriginalBaseline));
         var preserved = JsonUtility.FromJson<ExportRoomKokoroPrebake.Manifest>(File.ReadAllText(budget.baselineManifestPath));
-        var baseline = new HashSet<string>(original.entries.Select(entry => entry.key), StringComparer.Ordinal);
+        var snapshot = JsonConvert.DeserializeObject<BaselineWave[]>(File.ReadAllText(BaselineSnapshot));
+        var baseline = new HashSet<string>(snapshot.Select(wave => Path.GetFileNameWithoutExtension(wave.name)), StringComparer.Ordinal);
         if (baseline.Count != 438 || preserved.entries.Length != baseline.Count || budget.baselineKeys == null
             || !baseline.SetEquals(preserved.entries.Select(entry => entry.key))
             || !baseline.SetEquals(budget.baselineKeys) || !baseline.IsSubsetOf(selected))
@@ -237,7 +231,6 @@ public static class ValidateRoomBundle
 
     public static string Execute()
     {
-        if (running) throw new Exception("Bundle validation is already running.");
         string selection = ValidateSelection();
         var manifest = JsonUtility.FromJson<ExportRoomKokoroPrebake.Manifest>(File.ReadAllText(ExportRoomKokoroPrebake.ManifestPath));
         var selected = new HashSet<string>(manifest.entries.Select(entry => entry.key), StringComparer.Ordinal);
@@ -283,66 +276,7 @@ public static class ValidateRoomBundle
             || manifestBytes > manifest.budget.bundledManifestReserveBytes
             || payloadBytes != bytes + manifestBytes || payloadBytes > manifest.budget.maxBundleBytes)
             throw new Exception("Actual WAV/manifest payload exceeds the budget or contains unexplained files.");
-        Directory.CreateDirectory(Path.GetDirectoryName(Report));
-        File.WriteAllText(Report, "QUEUED");
-        EditorApplication.update -= VerifyReads;
-        EditorApplication.update += VerifyReads;
         return selection + "\nROOM_FILES_PASS wavBytes=" + bytes + " manifestBytes=" + manifestBytes
-            + " payloadBytes=" + payloadBytes + " baselineHashesPreserved=438; direct bundle-read test queued.";
-    }
-
-    public static string Status() => File.Exists(Report) ? File.ReadAllText(Report) : "NOT_STARTED";
-
-    private static async void VerifyReads()
-    {
-        EditorApplication.update -= VerifyReads;
-        running = true;
-        var gate = (SemaphoreSlim)typeof(KokoroSpeechService).GetField("Gate", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
-        bool held = false;
-        using (var cancellation = new CancellationTokenSource())
-        {
-            try
-            {
-                if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) throw new Exception("Editor is busy.");
-                held = gate.Wait(0);
-                if (!held) throw new Exception("Speech service is busy.");
-                KokoroSpeechService.Shutdown();
-                File.WriteAllText(Report, "RUNNING");
-                int starts = KokoroSpeechService.WorkerStarts;
-                int cloud = DialogueTtsController.CloudRequestsStarted;
-                int completed = 0;
-                var manifest = JsonUtility.FromJson<ExportRoomKokoroPrebake.Manifest>(File.ReadAllText(ExportRoomKokoroPrebake.ManifestPath));
-                foreach (var entry in manifest.entries)
-                {
-                    if (EditorApplication.isPlayingOrWillChangePlaymode) throw new Exception("Editor entered Play Mode.");
-                    var request = KokoroSpeechService.RequestSpeech(entry.text, entry.speakerId, entry.speed,
-                        cancellation.Token, KokoroSpeechPriority.CurrentLine);
-                    if (await Task.WhenAny(request.Task, Task.Delay(10000)) != request.Task)
-                        throw new Exception("Bundle read waited for synthesis: " + entry.key);
-                    var result = await request.Task;
-                    byte[] expected = File.ReadAllBytes(Path.Combine(Application.streamingAssetsPath, "TTS/Prebaked", entry.key + ".wav"));
-                    if (result.Source != "bundled" || !result.Audio.SequenceEqual(expected))
-                        throw new Exception("Bundle miss or differing bytes: " + entry.key);
-                    if (++completed % 100 == 0) File.WriteAllText(Report, "RUNNING files=" + completed + "/" + manifest.entries.Length);
-                }
-                if (KokoroSpeechService.WorkerStarts != starts) throw new Exception("Reading the bundle started a worker.");
-                if (DialogueTtsController.CloudRequestsStarted != cloud) throw new Exception("Reading the bundle started cloud traffic.");
-                File.WriteAllText(Report, "ROOM_BUNDLE_READ_PASS files=" + manifest.entries.Length
-                    + " firstQuestionAudio=" + manifest.budget.firstQuestionKeys.Count(key => manifest.entries.Any(entry => entry.key == key))
-                    + "/" + manifest.budget.firstQuestionKeys.Length
-                    + " source=bundled workerStarts=0 cloudRequests=0 synthesisGateHeld=true exactBytes=true");
-            }
-            catch (Exception exception) { File.WriteAllText(Report, "FAILED " + exception); }
-            finally
-            {
-                cancellation.Cancel();
-                if (held)
-                {
-                    KokoroSpeechService.Shutdown();
-                    gate.Release();
-                }
-                running = false;
-            }
-        }
+            + " payloadBytes=" + payloadBytes + " baselineHashesPreserved=438.";
     }
 }

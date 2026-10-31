@@ -28,10 +28,10 @@ The controller also requires a valid active slot. Each of the four modules is ch
 
 `module_certificate_claims.json` records only the first collection time for each module. A missing file does not affect sign-off eligibility, and older saves may collect certificates later. Collected certificates can be viewed or exported again; saving a PDF is not a collection prerequisite. Records use schema 1, slot-identity revalidation, atomic replacement, and `.bak`. Corrupt or unknown-version records are not overwritten with empty records, and reads do not automatically use the backup.
 
-Reception actions are consumed once after dialogue ends. Switching slots clears the previous selection and waits for the new slot to restore before restarting reception. See [HR and NPC Architecture](hr-certification.md) for the full flow, Inspector configuration, and validation tools, and [Save and Load](../save-and-load.md) for write constraints.
+Reception actions run once after dialogue ends. Switching slots clears the previous selection and waits for the new slot to restore before restarting reception. See [HR and NPC Architecture](hr-certification.md) for the interaction, Inspector bindings, and checks, and [Save and Load](../save-and-load.md) for write constraints.
 
 ## Validation Boundaries
 
 Use isolated test slots to check an unsigned passing result, a low-scoring revision after historical sign-off, main-save sign-off with missing detailed entries, one signed module, all sign-offs, and a missing claims file. Verify that only the corresponding certificates unlock, later collection does not change the story, and collection state is not shared across slots.
 
-Final-certificate tests require Badge 10 eligibility. If only Level 1 and one concept module are complete, it is normal for the other modules and final certificate to remain locked. Automated checks do not replace acceptance testing of the native Save PDF dialog and export on the target device.
+The final certificate requires Badge 10 eligibility. With only Level 1 and one concept module complete, the other modules and the final certificate should stay locked. On the target device, use the native Save PDF dialog to save and cancel, then open the exported certificate to check its content.

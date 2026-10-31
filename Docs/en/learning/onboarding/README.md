@@ -49,10 +49,6 @@ Entering the quiz registers exit state for the current run. Before a complete re
 
 The onboarding quiz has no per-question checkpoint for resumption. A new run starts with independent temporary state. The Dashboard and save continue to show the latest complete result until another full run is saved. See [Scene Control](../../systems/progression/scene-access-and-exit.md) for shared confirmation-dialog configuration.
 
-## Validation Entry Points and Limits
+## Check the onboarding flow
 
-Manual checks should cover the 2.5 / 1.25 / 0 scoring paths, definitions playing only once per concept, exactly 6.25 failing, first pending result through Marry sign-off, retention of failed reports, low-scoring revision, signed-off saves missing detailed results, and ESC cancellation/confirmation.
-
-`Assets/Editor/Tests/Level1PlayValidation.cs` provides `Begin()`, `Status()`, and `Stop()`. Call the compiled validation class in Edit Mode with only MainMenu open. It uses isolated progress in `Temp/Level1PlayReadiness`, follows the real entry route, selects four correct answers, produces a 10/10 pending result, obtains Marry's sign-off, passes through the end-of-day transition, and starts a concept room under forced-offline conditions. Results are written to `Temp/Level1PlayReadiness/last-report.json`. It protects the active slot, avatar/audio preferences, Play Mode settings, and real Saves before and after execution, using recovery copies for unsaved scenes.
-
-The tool mutes audio and advances dialogue automatically, and directly invokes some collision callbacks. It does not replace checks of keyboard movement, physical navigation, ESC dialogs, all incorrect-answer paths, actual network timeouts, or complete concept-room acceptance. The existence of a tool or an old report does not mean the current version has passed.
+From MainMenu, start a fresh slot, enter Room1 and complete Nick's quiz. Four correct first answers should produce a pending score of 10/10. Visit Marry to obtain sign-off, progress to the next day and enter a concept lab. A score of exactly 6.25 should still require review. In a new attempt, press Escape and choose STAY to check that the current question resumes.

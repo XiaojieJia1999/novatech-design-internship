@@ -19,11 +19,10 @@
 - 标牌面板：`Assets/Art/ConceptLearningHall/VFX/ConceptLearningPanel.png`
 - 中央动画帧：`Assets/Art/ConceptLearningHall/VFX/ConceptNetworkDisplay_01.png` 到 `ConceptNetworkDisplay_04.png`
 - 动画资源：`Assets/Art/ConceptLearningHall/Animations/ConceptNetworkDisplayLoop.anim` 和 `ConceptNetworkDisplay.controller`
-- 场景检查与相机预览使用 `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`。
+- 相机和引导预览入口位于 `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`。
 
-编辑器菜单：
+可用的预览菜单
 
-- `Tools/Concept Learning/Validate GameScene2 Concept Learning Center`：检查六个发光目标、四个目标场景、Marry result flow、标牌字号/父子关系、新碰撞和旧对象清理结果。
 - `Tools/Concept Learning/Capture GameScene2 Concept Center Preview`：从主相机输出 1920 x 1080 预览到 `Temp/Coplay/GameScene2_ConceptLearningCenter_camera.png`。
 - `Tools/Concept Learning/Preview All GameScene2 Guidance`：仅在 Play Mode 中同时启动六处引导光，用于视觉检查。
 

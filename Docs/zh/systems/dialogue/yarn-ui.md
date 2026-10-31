@@ -40,7 +40,7 @@ Inspector 设置：
 - `Viewport Padding`：默认 8，使用 Canvas 参考单位，为可见区域边缘保留少量间距。
 - `Shrink Oversized Windows`：默认开启。只有窗口比整个可见区域更高或更宽时，临时等比缩小该窗口；短内容、窗口停用或定位组件禁用后恢复原始缩放。运行时手动设置的新缩放会作为新的基准。此处理不截断台词、不改变打字速度或选项事件，也不改写场景资源。极端长文本仍会导致字号较小，内容编排时应避免把整篇说明放在单条台词里。关闭该选项后，过高窗口只保证顶部可见，底部仍可能超出画幅。
 
-隔离验证入口：通过 Coplay 在 Edit Mode 执行 `Tools/Validation/ValidateDialogueViewport.cs` 的 `Execute()`，结果写入 `Temp/DialogueViewportValidation.txt`。它使用临时 Preview Scene、真实 TMP 文本及 UGUI 布局回调，检查 1920×1200、2560×1600、1920×1080、2560×1080 下的边缘保护、长短内容切换、超大窗口缩放恢复与选项定位，不进入实际存档流程。`Capture()` 可生成临时 16:10 预览图。
+在 Game View 分别设置 1920×1200、2560×1600、1920×1080 和 2560×1080。进入有选项的对话，在边缘角色处切换长短台词，检查选项贴近说话人、正文留在可视区域内，内容缩短后窗口回到原比例。
 
 重新构建后，还应在 16:10 显示器检查角色靠近顶部时的长台词、下一句短台词和选项，确认顶部文字、背景与继续按钮完整可见；随后切回 16:9，正常长度对话应保留原尺寸。
 
@@ -58,9 +58,7 @@ Yarn Spinner 当前固定为项目内嵌包 `Packages/dev.yarnspinner.unity`，�
 
 台词保护仅针对 Unity 对象已被销毁或引用为空，不以 `enabled`、`activeInHierarchy` 或用户请求加速作为退出条件。对象存活时，取消淡入淡出仍到达原先的目标 alpha；Hurry Up 仍显示完整台词，Next 仍按原流程关闭当前台词。这些补丁不更改计分、通关、历史记录或存档读写规则。
 
-验证时应覆盖：正常淡入淡出、加速显示全文、下一句、对话淡入过程中切场、打字过程中切场，以及关卡重载。场景销毁后的旧任务应安全结束，不产生 `MissingReferenceException`；新场景的对话照常开始。自动化验证应仅使用临时对象，不进入真实存档流程。
-
-隔离验证入口：通过 Coplay 在 Edit Mode 执行 `Tools/Validation/ValidateDialogueTeardown.cs` 的 `Execute()`。它在临时 Preview Scene 中以手动完成的 `YarnTaskCompletionSource` 控制真正的 Presenter / Typewriter 异步方法，验证对象销毁后恢复执行，以及存活对象的加速、全文显示、markup 回调和 Next 收尾；另检查空 / 已销毁 Canvas、零时长及已取消淡入淡出的行为。报告输出到 `Temp/DialogueTeardownValidation.txt`。编辑模式不推进实际游戏帧等待，因此这不替代 Play Mode 中跨帧淡入淡出、实际走门切场与 RESET 的完整流程验收，这些游玩验证应使用独立测试槽。
+使用独立存档槽，检查正常淡入淡出、加速显示全文和下一句；分别在淡入及逐字显示期间走门切场或确认 RESET。旧场景销毁后，Console 不应出现 `MissingReferenceException`，新场景的第一句应能正常显示、加速和结束。
 
 后续升级 Yarn 时，应先检查新版是否已包含等效生命周期保护，再迁移或删除这些补丁；不要直接重新添加 Git `#current` 并以为它会覆盖内嵌包。替换整个包前保留项目的 `.meta` / GUID 和现有场景绑定，并重新验证加速、下一句与切场行为。不要在 `Library/PackageCache` 内维护补丁，因为该目录可被 Unity 重建。
 
@@ -76,5 +74,4 @@ Yarn Spinner 当前固定为项目内嵌包 `Packages/dev.yarnspinner.unity`，�
 - 正常答案仍由真实选项 Presenter 返回，首个有效结果只接受一次。正常选择也会取消其他 Presenter 的等待，因此不把 options token 的取消当作“玩家退出整个对话”。有效会话原有 `allowOptionFallthrough` 与 `runSelectedOptionAsLine` 行为保留。
 - 正常选中路径末尾仍保留原有的一帧等待，让 `DialogueHistoryPresenter.RelaySelectionAsync` 先完成接受结果的转发。历史只观察实际接受的答案，取消不伪造选择。题目、评分、历史持久化和 RESET 回滚由各自模块负责。
 
-隔离回归入口为 `Tools/Validation/ValidateOptionsCancellation.cs`，通过 Coplay 在 Edit Mode 执行 `Execute()`。它使用内存编译的 Yarn 程序、真实 VM 和临时 Preview Scene，通过 `Assets/Tests/OptionsCancellationProbe.cs` 手动控制异步返回，检查未选取消、对象销毁、停止后迟到返回、新会话资源隔离、正常答题、首个结果、合法 fallthrough 与选中台词中止。该辅助组件整体受 `UNITY_EDITOR` 条件编译保护，仅由测试挂到临时对象，不进入游戏构建。报告输出到 `Temp/OptionsCancellationValidation.txt`。
-实际按钮输入、非零时长跨帧动画及房间切换仍需 Play Mode 联合验收；这些隔离测试不加载或覆盖玩家真实存档。
+在测试槽进入一道选择题。先于作答前确认退出或 RESET，再次进入后用鼠标或键盘选择答案。检查历史只记录一次实际选择，取消不会留下答案，旧会话的收尾不会隐藏新会话的选项。选中的选项有独立台词时，在台词播放中离开并检查后续会话能正常继续。

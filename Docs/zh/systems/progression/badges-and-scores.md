@@ -87,7 +87,7 @@ Badge 1 写入 onboarding 快照；Badge 2–5 通过概念结果服务、结合
 - 分别检查 6.25 边界、5.0 边界、首次 pending、首次签字和低分 revision，确认分数、徽章、日期与前置条件一致。
 - 读取结果后按固定 roomId 同步四个概念分数；只设置任务完成不应提前推进日期。
 - 验证姓名/头像/Lv、多窗口开关与拖动、固定标签、重复徽章保护以及暂停时通知计时。
-- New Game 检查引导的实际点击、Back、Done、Skip 和 History 层级；Continue 不重复开场引导。`Assets/Editor/Tests/DashboardGuidePlayValidation.cs` 提供对应运行检查。
+- 开始 New Game，用鼠标操作引导的 Back、Done、Skip 与 History，核对历史层级。Continue 同一槽时，开场引导应保持已完成状态。
 - Admin 修改未签字成绩后，在 Marry 审核前不得改变徽章与日期；修改已签字成绩时不能降低正式最佳或召回旧 Marry。
 
 结果持久化与损坏恢复见 [存档与读档系统](../save-and-load.md)，概念详情和 REVIEW PASS 见 [概念反馈模块](../../learning/concept-labs/results-and-transcripts.md)。

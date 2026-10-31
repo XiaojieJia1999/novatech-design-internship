@@ -67,9 +67,9 @@
 - 在 Inspector 中展开 `NavigationColliders/Walls`，直接调整各墙段的位置与 `BoxCollider2D.Size`。墙面属于背景图片，调整背景建筑或角色碰撞尺寸后，应重新检查碰撞对齐和门洞净空。
 - 移动墙段后检查六个门洞的净空，并单独核对交互触发区与墙体 Collider 的位置。
 
-验证工具 `Tools/Validation/ValidateGameSceneProjectWalls.cs` 可通过 Coplay 执行 `Execute`。它在独立 Unity Preview Scene 的 `PhysicsScene2D` 中复制现有碰撞体，用当前玩家胶囊按 `5 units/s`、`0.02 s` 步长模拟，检查全部 17 个导航碰撞的阻挡、6 个门洞的穿越，以及从出生点到 8 个交互目标的连通性。预览场景在 finally 中关闭，不运行场景跳转、对话或存档脚本。
+在 Play Mode 从出生点步行到五扇关卡门、Marry 审核点、出口和成绩终端。沿 17 个导航碰撞体的边缘行走，确认人物不能穿墙或穿桌，六个门洞仍可通过；进入触发区时检查对应交互。
 
-`Capture` 输出碰撞叠图：绿色为墙体，青色为边界/桌面。快照、叠图与报告输出到 `DesignReferences/GameSceneProject/WallCollisions/`；临时物理检查不运行场景跳转、对话或存档脚本。
+先打开 `Assets/Scenes/GameSceneProject.unity`，再调用 `Tools/Validation/CaptureProjectHallCollisions.cs` 的 `Capture()`。它将当前已加载场景的碰撞轮廓叠加在相机画面上，输出 `DesignReferences/GameSceneProject/WallCollisions/CollisionOverlay.png`。绿色标出墙体，青色标出边界和项目桌，可用于对照 Inspector 中的 `BoxCollider2D`。
 
 ## 功能根节点与入口位置
 
@@ -118,13 +118,13 @@ Marry 标牌位于 `ResultTrigger/MarryReviewSign/ReviewPanel/ReviewText`，与�
 
 ## 验证方法
 
-`Tools/Validation/ValidateGameSceneProjectMarrySign.cs` 在 Edit Mode 检查已保存的场景。`Execute()` 打开临时 Preview Scene，检查唯一标牌的父子层级和外部显隐绑定，验证隐藏、显示和共同移动后关闭预览。若要比较已打开的 GameSceneProject 在定向调整前后的标牌与组件状态，修改前调用 `CaptureBefore()`，修改后调用 `ValidateAfter()`。
+在 `GameSceneProject` 的 Inspector 中确认 `MarryReviewSign` 是 `ResultTrigger` 的子对象，控制显隐的组件挂在该层级之外。进入 Play Mode，分别在有待审成绩和审核结束时检查标牌与触发区是否共同出现、消失。
 
 维护后核对：
 
 - 7 个 `ObjectBlinker` 流程目标及入口名称、目标场景、结果流程绑定完整；五个 `SignText`、`ReviewText`、`ExitText` 均在各自 Panel 下。
 - 五个关卡标牌默认字号42，Marry和出口默认40；相机预览中完整可读。手动调整后以当前 Scene 为准。
-- 导航包含四条边界、共享桌和12段墙；门洞不被碰撞封住，也无已移除家具的空占位碰撞。使用墙体 PreviewScene 工具验证阻挡、门洞及出生点到交互目标的连通性。
+- 导航包括四段边界、共享项目桌和 12 段墙体。对照碰撞叠图检查门洞宽度，再走一遍出生点到各交互目标的路线。
 - `ProjectStatusDisplay` 使用 `CreativeStudioProjectStatusLoop.controller`，可打开项目报告且不改 Next Step；报告状态与存档显示规则见 [数据保存与项目报告](results-and-sessions.md#product-design-project-report)。
 - Play Mode 检查七处引导、五个入口、主办公室出口、Marry审核与阶段显隐；编辑态工具和静态相机预览不能替代这些交互。
 

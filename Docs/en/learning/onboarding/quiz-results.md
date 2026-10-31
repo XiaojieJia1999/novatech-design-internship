@@ -55,4 +55,4 @@ Final challenges are shown separately and do not count toward the ordinary-submo
 - A signed-off test slot missing `concept_stats.json` still rebuilds as a revision. Missing details never produce invented weak areas.
 - Separately test concept rooms at 0%, below 50%, exactly 50%, above 50%, full score, and unscored entries, verifying the half-score boundary and separate Final display.
 
-`Tools/Validation/ValidateMarryReviewFocus.cs` checks persistence, replay, Admin behavior, and actual Yarn variables. See [Adaptive Onboarding Questions](README.md) for the full Level 1 flow entry point. Data validation uses isolated test slots and does not modify real player saves.
+In a fresh slot, finish the onboarding quiz, check the latest completed result on the Dashboard and visit Marry for review. After a replay, compare the current feedback with the official best score. See the [onboarding quiz](README.md) for the full flow.

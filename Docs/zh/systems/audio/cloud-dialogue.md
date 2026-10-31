@@ -88,7 +88,7 @@ Controller 缓存键包含提供方、locale、运行时 speaker、voice 和最�
 
 重叠等待分别登记；其中一项结束不会隐藏另一项。完成、失败、超时或跳过释放相应等待，关闭语音、结束对话、禁用组件时清理，销毁 Controller 时清理对应 UI。短等待不会闪烁。
 
-编辑 [DialogueLoadingIndicator.prefab](../../../../Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab) 的 RectTransform、Image、TMP 和根组件即可调整布局、字体、延迟及动画。提示使用项目默认英文 TMP 字体。修改后运行 **Tools/Audio/Validate Dialogue Loading Indicator**，检查提示状态和三种分辨率下的显示。
+在 [DialogueLoadingIndicator.prefab](../../../../Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab) 中调整 RectTransform、Image、TMP 和根组件上的延迟及动画参数。提示使用项目默认英文 TMP 字体。调整后在 Game View 更换分辨率，进入需要等待语音的对话，检查文字和转环的位置。跳过当前台词或关闭语音后，提示应随等待结束而消失。
 
 ## 角色与关键入口
 
@@ -110,4 +110,4 @@ Controller 缓存键包含提供方、locale、运行时 speaker、voice 和最�
 
 故障检查应覆盖短暂失败恢复、纯后台失败、后台转前台、不可重试错误、首句超时、退避中取消，以及同一句本地接续。关闭语音、停止对话和卸载后不能有迟到声音或文字，所有路径均无键盘声。
 
-`PrepareForLinesAsync` 不提供未来变量，也不保证候选一定执行；不能依靠它覆盖所有动态内容。预加载只降低等待，不能保证新姓名、长句、快速跳过或低性能电脑零延迟。模拟网络和 PCM 检查不等于真实服务可用或人工听感验收；完整离线测试入口见[Kokoro 文档](offline-speech.md)。
+`PrepareForLinesAsync` 不提供未来变量，也不保证候选一定执行。新姓名、长句、快速跳过或低性能电脑仍可能导致等待。分别在目标机试听云端对话，并按 [Kokoro 离线语音](offline-speech.md) 的步骤检查离线播放。

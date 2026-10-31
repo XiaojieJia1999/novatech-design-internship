@@ -19,11 +19,10 @@ The background is a 1920×1080 training center in warm corporate colors. Focal p
 - Sign panel: `Assets/Art/ConceptLearningHall/VFX/ConceptLearningPanel.png`
 - Central animation frames: `Assets/Art/ConceptLearningHall/VFX/ConceptNetworkDisplay_01.png` through `ConceptNetworkDisplay_04.png`
 - Animation assets: `Assets/Art/ConceptLearningHall/Animations/ConceptNetworkDisplayLoop.anim` and `ConceptNetworkDisplay.controller`
-- Scene validation and camera preview: `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`.
+- Camera and guidance preview commands are in `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`.
 
-Editor menus:
+Preview menus
 
-- `Tools/Concept Learning/Validate GameScene2 Concept Learning Center`: checks six glow targets, four destination scenes, Marry result flow, sign fonts/parenting, new collisions, and cleanup of old objects.
 - `Tools/Concept Learning/Capture GameScene2 Concept Center Preview`: captures a 1920 x 1080 main-camera preview to `Temp/Coplay/GameScene2_ConceptLearningCenter_camera.png`.
 - `Tools/Concept Learning/Preview All GameScene2 Guidance`: activates all six guidance lights together in Play Mode only, for visual inspection.
 

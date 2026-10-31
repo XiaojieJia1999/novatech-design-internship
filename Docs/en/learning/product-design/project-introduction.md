@@ -21,7 +21,6 @@ Assets/Scenes/ProjectIntroductionRoom.unity. The scene already contains the back
 - Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
 - Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs
 - Assets/Scripts/Core/Game/GameManager.cs
-- Assets/Editor/Tests/ProjectIntroductionVisualWorkspaceValidation.cs
 
 ## Component responsibilities
 
@@ -113,7 +112,7 @@ Resource paths are relative to any `Resources/` directory and omit extensions. W
 
 In `ProjectIntroductionRoom`, inspect the existing workspace's `ProjectIntroductionWorkspaceView`, `ProjectIntroductionCardView` templates, and shared `ProductDesignIllustrationView` enlargement overlay. Check that body text and card labels explicitly use `TextWrappingModes.Normal` and `TextOverflowModes.Overflow`. Inspect the evidence row and the StepBar layout at the actual page width, then open and close a Part 5 image and submit answers to confirm that the hearts and feedback still update.
 
-`Tools/Training/Validate Level 6 Illustrated Workspace` checks all six Parts, image references, thumbnail enlargement, first display after hiding, restoration of five questions, the 10-point total, and the third-attempt 50% rule in a disposable preview scene. It outputs 1080p / 720p screenshots to `LocalBackups/Level67VisualUpgrade_20261006/QA/Level6`. Validation saves neither formal scores nor the preview scene. Actual Yarn speech and player interactions still need a Play Mode walkthrough.
+Enter from the hall with a test slot and follow all six Parts, checking illustrations and mentor speech. At 1080p and 720p, enlarge an image and close it to verify the current page and input focus. Leave and resume the five-question recall quiz and check its checkpoint. The five questions total 10 points, with half credit for a correct answer on the third attempt.
 
 ### Artwork maintenance and project replacement
 

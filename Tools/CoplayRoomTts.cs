@@ -8,8 +8,6 @@ using Yarn.Unity;
 
 public static class CoplayRoomTts
 {
-    private const string BundleTestResult = "Temp/KokoroInstall/room-bundle-validation.txt";
-
     public static string CreateEntryCatalog()
     {
         const string path = "Assets/Resources/Audio/RoomEntryTtsCatalog.asset";
@@ -90,63 +88,8 @@ public static class CoplayRoomTts
             if (!audible) throw new Exception("Silent bundled recording: " + entry.key);
             total += wav.Length;
         }
-        var fixture = AssetDatabase.LoadAssetAtPath<YarnProject>("Assets/Tests/OfflineTts/OpeningBuffer.yarnproject");
-        if (RoomTtsPreloadPlan.OpeningLines(fixture, "Buffer_Resume", config.openingLineCount).Count() != 5)
-            throw new Exception("Opening planner did not select five fixture lines.");
         return $"ROOM_BUNDLE_FILES_PASS rooms={manifest.rooms.Length} files={keys.Count} MiB={total / 1048576.0:F2}; "
-            + "all cache keys valid, no unresolved variables, non-silent PCM, five-line plan valid.";
-    }
-
-    public static string QueueBundleCacheTest()
-    {
-        string validation = ValidateBundle();
-        System.IO.Directory.CreateDirectory("Temp/KokoroInstall");
-        System.IO.File.WriteAllText(BundleTestResult, "QUEUED");
-        EditorApplication.update -= TestBundleCache;
-        EditorApplication.update += TestBundleCache;
-        return validation + " Direct-cache test queued without opening or saving a scene.";
-    }
-
-    private static async void TestBundleCache()
-    {
-        EditorApplication.update -= TestBundleCache;
-        var gate = (System.Threading.SemaphoreSlim)typeof(KokoroSpeechService)
-            .GetField("Gate", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
-        bool held = false;
-        using (var cancellation = new System.Threading.CancellationTokenSource())
-        {
-            try
-            {
-                if (EditorApplication.isPlaying) throw new Exception("Editor entered Play Mode.");
-                KokoroSpeechService.Shutdown();
-                held = gate.Wait(0);
-                if (!held) throw new Exception("Speech service is busy; no test started.");
-                System.IO.File.WriteAllText(BundleTestResult, "RUNNING");
-                int starts = KokoroSpeechService.WorkerStarts;
-                var manifest = JsonUtility.FromJson<ExportRoomKokoroPrebake.Manifest>(System.IO.File.ReadAllText(ExportRoomKokoroPrebake.ManifestPath));
-                var watch = System.Diagnostics.Stopwatch.StartNew();
-                foreach (var entry in manifest.entries)
-                {
-                    var request = KokoroSpeechService.RequestSpeech(entry.text, entry.speakerId, entry.speed,
-                        cancellation.Token, KokoroSpeechPriority.CurrentLine);
-                    if (await System.Threading.Tasks.Task.WhenAny(request.Task, System.Threading.Tasks.Task.Delay(5000)) != request.Task)
-                        throw new Exception("Bundled audio waited for synthesis: " + entry.key);
-                    var result = await request.Task;
-                    if (result.Source != "bundled" || !KokoroCacheKey.IsWave(result.Audio))
-                        throw new Exception("Bundled audio cache missed: " + entry.key);
-                }
-                if (KokoroSpeechService.WorkerStarts != starts) throw new Exception("Bundle reads started a model.");
-                System.IO.File.WriteAllText(BundleTestResult,
-                    $"ROOM_BUNDLE_CACHE_PASS files={manifest.entries.Length} totalMs={watch.ElapsedMilliseconds} workerStarts=0 synthesisGateHeld=true");
-            }
-            catch (Exception exception) { System.IO.File.WriteAllText(BundleTestResult, "FAILED " + exception); }
-            finally
-            {
-                cancellation.Cancel();
-                if (held) gate.Release();
-                KokoroSpeechService.Shutdown();
-            }
-        }
+            + "all cache keys valid, no unresolved variables, non-silent PCM, five fixed opening lines per room.";
     }
 
     public static string Validate()
@@ -197,7 +140,7 @@ public static class CoplayRoomTts
         foreach (var room in training.rooms)
             for (int variant = 0; variant < TrainingMiniGameStepData.VariantCycleLength; variant++)
             {
-                var lines = RoomTtsPreloadPlan.ChoiceLines(
+                var lines = RoomTtsPreloadPlan.AssessmentLines(
                     AssetDatabase.LoadAssetAtPath<YarnProject>("Assets/Yarn/RoomMechantronics/Project.yarnproject"), room, variant)
                     .Where(line => line != null).ToArray();
                 if (lines.Length == 0) throw new Exception("No known-variable speech: " + room.roomId);

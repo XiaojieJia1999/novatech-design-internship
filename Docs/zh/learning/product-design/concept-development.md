@@ -61,7 +61,7 @@ Assets/Scenes/ConceptDevelopmentRoom.unity。场景已包含实验室背景、�
 
 验证时应分别完成三种复习入口，并确认它们在对应单项边界结束；连续两次进入 Concept Selection 时选项都可点击。检查每次练习前后正式分数、正式 session 文件和审核状态不变，并确认练习结果仅保存到针对性复习记录。Implementation Methods 应保留全对 6 分、第三次答对的单题半分及耗尽机会 0 分规则；Concept Generation 不应显示伪造的成绩。
 
-Edit Mode 菜单 `Tools/Training/Validate Level 9-10 Targeted Review` 对应 `Assets/Editor/Tests/ProductLateTargetedReviewValidation.cs`。它用实际场景的 Preview Scene 副本检查稳定 ID、单项结束边界、重复进入的 UI 可操作性、控制器状态恢复、无正式 submission 事件和 GameManager 分数隔离；关闭副本后不会保存场景、正式结果或 PlayerPrefs。
+在测试槽中从目录进入一个 Step，完成后返回目录，再次进入验证按钮仍可用。中途退出后检查正式成绩、签字状态和完整学习断点，再开始另一个单位，确认上一段导师对话已经结束。
 
 ## 运行流程
 
@@ -276,7 +276,7 @@ Box 由 `morphologyTileMinimumWidth`（默认 480）决定是否减少列数，�
 
 工作区先重建当前活动表格中带 `VerticalLayoutGroup` 的内容根，再依据父行实际宽度测量文字和网格；零宽时保持待布局状态。`GetActiveTableRows()` 覆盖方法表、比较表和报告表，宽度缓存包含各表内容宽度，viewport 单独变化也会触发重排。行高依文字需要计算，不使用历史截图中的固定高度。
 
-`ConceptDevelopmentBoxInitializationValidation.Execute()` 验证隐藏初始化后首次显示、重开、宽窄宽切换及滚动；`ConceptDevelopmentStep3LayoutValidation.Execute()` 验证 12 条比较行、3 条报告行、专家报告生成及架构弹层。两者使用真实场景的临时 Preview，按正常 LateUpdate 和一次 Canvas 更新采样，不在测量前额外强制重建子树或 TMP 网格。后者模拟对话完成回调，不播放真实 Yarn，不能代替完整 Play Mode 验收。
+在 Game 视图第一次打开形态学矩阵，收起再打开，调窄视口后滚到末行，再调宽。检查缩略图是否与方法名对齐、滚动能否到达第 12 行。继续播放导师对话，在第 3 步查看 12 行需求对比和 3 行专家报告，并从架构图放大层返回原来的行。
 
 ### 可编辑模式图源文件
 
@@ -319,6 +319,4 @@ Level 9 的方法、图示和指标比较应与 Level 2-5 实际教学内容保�
 
 验证全部 12 题、48 个方法在随机顺序下与选择卡的编号、名称和图片一致；逐张浏览及放大、关闭后，原有选择、心形、分数和会话 JSON 应保持不变。检查图文卡片下没有重复的纯文字正文，功能卡保留题目 context，方法详情保留完整方法说明，并沿用 JSON 术语表展开首次出现的缩写。提交反馈与正确提交后的 idea tree 保留，是否展示 idea tree 由已提交的正确选择决定，与得分系数无关；错误用尽机会不额外公开答案。检查不同宽高比图片不被拉伸，以及缺失一张图片、全部无图时的回退。进入下一子功能、Step 2/3、导师对话或结束针对性练习后，不应残留上题插图或放大层。
 
-**Tools → Training → Validate Level 9 Method Illustrations**（`Assets/Editor/Tests/ConceptDevelopmentMethodVisualValidation.cs`）使用一次性 Preview Scene 检查场景绑定、素材与方法匹配、浏览与答题状态隔离、缺图回退、阶段切换、反馈、会话恢复和评分隔离。同时检查原生表格内容、唯一推进按钮、架构与指标的展示分工、纯图片弹层及背景 Selectable 的恢复。布局验收使用当前场景截图。
-
-**Tools → Training → Validate Level 9 Function Scope**（`Assets/Editor/Tests/ConceptDevelopmentScopeValidation.cs`）在实际场景的临时副本中检查 12 个功能、48 个方法：默认仅显示 Purpose、按钮展开收起、下一功能重置、方法浏览与放大期间 scope 不变、详情中不重复 scope，以及 Step 2/3 隐藏。测试另覆盖缺图、缺查看器、缺 scope 绑定时的完整文字回退，检查答题状态与正式分数不变；首次显示、1920/960/1920 宽度变化后的布局通过一次正常 Canvas 更新采样，不在采样前强制重建子树或 TMP 网格。人工检查时应先读功能标题和 Purpose，再展开其余四段、切换方法并查看 Enlarge & details，确认无重复功能说明且收起不留空白。该验证不写入玩家存档或保存场景。
+在 Step 1 打开子功能范围卡，展开 Purpose 以外的四段，再切换方法或放大图片。范围卡应继续显示同一子功能，方法详情无需重复范围说明；折叠后应收回空间。切题后默认只显示 Purpose，进入 Step 2/3 后范围卡隐藏。

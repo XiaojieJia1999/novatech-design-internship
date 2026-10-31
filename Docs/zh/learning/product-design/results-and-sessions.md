@@ -34,7 +34,6 @@
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationHost.cs` | 控制场景内评分面板、人物区、`Next` 与独立的 `Hide/Show`，并校验当前场景 Host 所属的 `levelId`。 |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringDialoguePresenter.cs` | 监听评分 Yarn 台词，更新当前说话人、正文和头像，并提供产品设计专属的显示/隐藏命令。 |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationPresenter.cs` | 将 Coordinator 显式绑定的场景 Host 接入当前 `DialogueRunner`，同时保留 Runner 原有 presenter。 |
-| `Assets/Editor/SetupProductDesignScoringExplanation.cs` | 验证五关已保存的评分面板、场景绑定和控件行为。 |
 
 ## Level 与 Badge 映射
 
@@ -60,7 +59,7 @@ Level 6–10 首次学习和未完成续学仍按原顺序进行。已有未完�
 
 计分 Step 只有 `score < maxScore * 0.5` 时才需要复习，恰好一半即达标。目录、项目成绩单和 Marry 的弱项说明统一调用 `StepNeedsReview`，旧存档 `outcome` 的描述不能覆盖数值判定；无评分或满分为零的项目不制造弱项。成绩单弱项继续用红色加粗 `REVIEW REQUIRED`，HUD 的原弱项经复习达到至少一半后用紫色 `REVIEW PASS`，与完整学习原本通过的绿色 `FULL PASS` 区分。产品复习结果由 runner 提交共享 `TrainingReviewFlow.SetUnitResult`，遵守同一掌握阈值。
 
-测试构造需保留分数一致性：Level 6 和 7 各只有一个 10 分计分单位，因此单轮完整学习不可能同时满足总分至少 5 分、唯一计分单位又低于 5 分。若需测试“已通关但仍有弱项”，使用已签字的历史最佳与较低的最近完整学习两份独立快照；成绩单主体与复习目录均显示最近一次完整学习，报告另外标出历史最高分和保留的签字身份。Level 8–10 可在同一轮通过的同时保留低于一半的 Step。`ProductTargetedReviewValidation` 覆盖 16 项目录的半分边界、旧文字不覆盖得分、红色报告与摘要统计，验证不修改玩家存档。
+Level 6 和 7 各只有一个 10 分计分单位，因此同一轮不会同时出现总分至少 5 分且唯一计分单位低于 5 分。如果已签字的玩家重玩后得分更低，成绩单主体和复习目录会显示最近完整学习，历史最佳与保留的签字另列。Level 8–10 有多个计分 Step，一轮学习即可达到通过总分且仍有单项低于一半。
 
 `ProductDesignResultsPersistence.ApplyCompletedAttempt` 在合并正式最佳快照前保存本轮 `latestAttemptCompletedAtUtc` 和深拷贝的 `latestAttemptStepResults`。成绩单、复习目录和报告的 `REVIEW PASS` 标记都通过 `ProductDesignResultsPersistence.GetFullAttemptSteps` 选择 Step 明细。`hasLatestAttempt` 为真时只读 `latestAttemptStepResults`。缺项不从历史最佳补齐，也不能据此标记复习通过。只有没有独立最近尝试的旧记录才读 `stepResults`。
 
@@ -86,11 +85,11 @@ Level 6–10 首次学习和未完成续学仍按原顺序进行。已有未完�
 
 这些节点沿用各场景 Inspector 引用和 Yarn 资源；不在 C# 复制项目台词。复习不播放宣告整关完成、要求 Marry 签字或推进主线的正式 `Close` 节点，也不重置首次正式评分说明标记。共享 `ProductDesignReviewDialogueScope` 在对话期间等待 Yarn 与 presenter/TTS 完成；切换或退出单位时停止当前对话，并在下一单位前等待清理。复习协程直接嵌套 `IEnumerator`，由 `TrainingReviewUnitRoutine` 统一取消；不创建独立 `StartCoroutine` 对话任务。受协调器管理的 controller 不在自己的 `Start()` 中提前重置分数。
 
-对话验证菜单 `Tools/Training/Validate Product Review Dialogues (Levels 6-10)` 对应 `Assets/Editor/Tests/ProductReviewDialogueValidation.cs`：通过真实场景的 Preview Scene、实际 coordinator/runner/controller 和可控制的对话等待，覆盖 16 个单位入口、12 条角色陈述、单位内部过渡、隐藏面板时序、编译后 Yarn 节点引用及中途取消。它检查正式分数与 checkpoint 不变，但不代替真实语音和人物对话框的运行验收。`ProductTargetedReviewValidation`、`ProductLateTargetedReviewValidation` 和 `TrainingReviewUnitRoutineValidation` 继续验证既有计分、单位边界和取消行为。
+用测试槽进入复习目录，依教学顺序打开五关的 16 个单位。Level 7 逐条推进 12 条角色陈述；其他单位在教学过渡、小游戏打开和返回目录时检查人物对话框、语音和面板显隐。中途切换单位后，对照复习前后的正式成绩与完整学习断点。
 
-`Tools/Training/Validate Product Review Yarn Lifecycle` 另用真实 `DialogueRunner` 和无网络的受控 presenter 检查连续播放、对话行取消、启动期间取消、异步收尾及启动失败后的恢复；测试通过 Editor update 异步执行，完成后在 Console 输出结果。`ProductReviewDialogueScopeProbe` 仅在 `UNITY_EDITOR` 中编译，不进入玩家构建。共享 Scope 对每个 YarnTask 只消费一次并转换为可重复查询的 Task，避免 Unity 6 pooled Awaitable 重复消费；若取消时 presenter 尚在启动，先等启动返回再停止 Yarn，不依赖 VM 的 active 标记来判断启动是否完成，避免旧启动任务稍后恢复已取消的节点。
+`ProductDesignReviewDialogueScope` 将每个 YarnTask 消费一次，转换为可重复查询的 Task，避免重复消费 Unity 6 的 pooled Awaitable。若玩家在 presenter 启动时取消，Scope 等待启动返回再停止 Yarn，避免旧启动任务恢复已取消的节点。
 
-当前 Yarn 包的 `Stop` / `DialogueTask` 收尾还可能先于已取消台词的异步末尾回调。取消清理完成后，Scope 额外让出一个播放器更新周期再允许新节点启动，避免旧回调读取新对话的取消状态并错误调用 Continue。生命周期验证特意检查“新 presenter 启动尚未放行时不得出现新台词”，升级 Yarn 包后也应保留此回归检查。
+当前 Yarn 包的 `Stop` / `DialogueTask` 收尾还可能先于已取消台词的异步末尾回调。取消清理完成后，Scope 额外让出一个播放器更新周期再允许新节点启动，避免旧回调读取新对话的取消状态并错误调用 Continue。在一段对话刚启动或仍在播报时退出，立刻进入下一单位，确认新 presenter 启动前没有旧台词出现。
 
 ### 写入隔离与验证
 
@@ -101,9 +100,9 @@ Level 6–10 首次学习和未完成续学仍按原顺序进行。已有未完�
 
 验证时至少覆盖首次直接线性进入、未完成断点续学且不显示模式选择、已审核失败可选复习、未审核强制返回 Marry、已签字且无未完成学习时重访选择模式。完成一个弱项后比较两份正式 JSON 和 GameManager 总分/徽章/主线数据应保持一致，仅 `training_review.json` 增加结果。已有未完成完整尝试时重返同一关卡，应直接恢复原检查点；`finishing` 恢复关尾，`completed` / `awaiting_review` 不错误绕过模式选择或审核拦截。切换全部内容，分别点选所有 16 个报告单位，确认教学顺序、只完成所选单位、前置材料提示可见、结果继续下一弱项且不运行正式结束流程；中途切换再切回应从单位起点开始，不累计未完成练习分。
 
-完整轮次刷新回归使用 `Assets/Editor/Tests/ProductTargetedReviewValidation.cs` 的内存快照检查，不写玩家存档：先建立已签字最佳轮次和一次已掌握练习，再提交更低分且弱项不同的完整轮次；正式分数/时间/分项应保持最佳，复习目录应换成本轮弱项，旧练习不能掩盖新弱项。随后覆盖同分、更高分、全部 Level 6–10 的最新分项选择、旧 JSON 缺字段、最新明细缺失和 JSON 往返保存；原有 Level 6–8 单位边界与隔离检查继续执行。
+在另一个测试槽先签字并完成一次弱项复习，再完整重玩同一关，让分数更低且弱项不同。历史最佳分数、时间和分项应保留，目录应改为最近完整学习的弱项，上一轮的复习记录不能掩盖新弱项。还可对照同分、更高分及缺少最新明细的旧存档，保存、退出、继续后再核对一次。
 
-同一验证入口还使用纯内存 session 覆盖首次学习、审核状态、进行中/暂停/关尾恢复、快照缺失、已完成/待审核状态，以及五关全部目录的稳定教学顺序。小游戏中止/切换检查使用临时 Preview Scene；验证需在 Edit Mode 手动运行，不会自动停止 Play Mode，也不写入玩家记录。复习复用完整学习的相同题目数据和答题评判；需要上游产物的单位仍使用表中说明的标准前置材料。
+复习沿用完整学习的题目与判分。需要上游产物的单位使用上表所列的标准前置材料，玩家无需先重做上一关。
 
 ## 首次评分说明（线性正式流程）
 
@@ -127,7 +126,7 @@ Level 6-10 各有一个评分说明 Yarn 节点。正常首次进入时，协调
 
 Level 6-10 的评分说明完全由各关场景自己拥有。五个场景都直接保存 `ProductDesignScoringExplanationCanvas`，其下包含 `ProductDesignScoringExplanationTable`、人物对话区、本关固定评分内容、左下 `Next`，以及位于主面板外的 `ProductDesignScoringExplanationControls` / `Hide/Show`。这些对象不是 Prefab 实例，也不从 Resources 加载；标题、分数组成、文案和 RectTransform 都可在对应 Scene 中单独调整，修改一关不会影响其余四关。运行时不生成或注入外壳和内容，也不使用 `ConceptTeachingPlayer`、`ConceptTeachingFullScreenPanel` 或 `ConceptTeachingDialoguePresenter`。
 
-每个 SessionCoordinator 的 `scoringExplanationHost` 必须显式绑定本场景的 `ProductDesignScoringExplanationHost`。播放前，`ProductDesignScoringExplanationPresenter.Prepare(host, expectedLevelId, dialogueRunner)` 校验 Host、保持页面隐藏，并无重复地注册 `ProductDesignScoringDialoguePresenter`，同时保留 Runner 原有 presenter。评分 Yarn 使用 `ShowProductDesignScoringExplanation` 与 `HideProductDesignScoringExplanation` 控制本场景面板；presenter 将每条 Yarn line 的 speaker 与正文同步到人物区：导师使用 Host 在 Scene 中配置的头像，`You` 使用玩家当前选择的大头像。Canvas sorting order 为 120。`Next` 会立即结束当前逐字显示并进入下一句；Hide 只隐藏主面板和 Next，保留 Show 用于恢复，不推进 Yarn。Coordinator 只有在完整评分 Yarn node 返回后才再次收起 Host 并写入 `scoringExplanationCompleted`，因此单次 Next、Hide 或中途离场都不会提前完成一次性标记。`Validate Scene Scoring Explanations` 检查五个场景的 Host、直接场景对象、绑定、默认显隐和按钮状态；`Validate Scoring Explanation Interactions` 在临时 Preview Scene 中验证 Mentor/You 人物切换、正文同步、Hide/Show 与最终收起，不改写原场景。
+每个 SessionCoordinator 的 `scoringExplanationHost` 必须显式绑定本场景的 `ProductDesignScoringExplanationHost`。播放前，`ProductDesignScoringExplanationPresenter.Prepare(host, expectedLevelId, dialogueRunner)` 校验 Host、保持页面隐藏，并无重复地注册 `ProductDesignScoringDialoguePresenter`，同时保留 Runner 原有 presenter。评分 Yarn 使用 `ShowProductDesignScoringExplanation` 与 `HideProductDesignScoringExplanation` 控制本场景面板；presenter 将每条 Yarn line 的 speaker 与正文同步到人物区：导师使用 Host 在 Scene 中配置的头像，`You` 使用玩家当前选择的大头像。Canvas sorting order 为 120。`Next` 会立即结束当前逐字显示并进入下一句；Hide 只隐藏主面板和 Next，保留 Show 用于恢复，不推进 Yarn。Coordinator 只有在完整评分 Yarn node 返回后才再次收起 Host 并写入 `scoringExplanationCompleted`，因此单次 Next、Hide 或中途离场都不会提前完成一次性标记。在五个房间的 Inspector 中检查 Host 和 Coordinator 绑定、面板初始隐藏、Next 与 Hide/Show 的目标。用测试槽首次进入，检查导师与 You 的头像切换、正文同步、隐藏后恢复和最后一行结束时收起。
 
 ## JSON 结构
 
@@ -182,7 +181,7 @@ Level 6–10 继承共享 `ConceptRoomStatusHUD.prefab` 中暂停旁的 `RESET` 
 
 针对性复习遵守同一入房边界，撤销本次所有新单项结果并恢复原掌握状态。重载后保持 review 模式，返回目录等待选择；不自动进入弱项，也不影响进入前的正式 session。确认框明确说明已完成单项的新成绩也会撤销；取消或 ESC 原地继续。对话历史、音量、头像保留。共用数据实现、限制与验证见 [存档与读档系统](../../systems/save-and-load.md)。
 
-验收应包含五关各自的首次开场、Step checkpoint 续学、完整保存结果后重置，以及 review 目录回退；检查主线 Next Step、正式结果和 HUD 一致，没有返回大厅或额外推进剧情。`SetupTrainingRoomVisitReset.ValidateInstallation` 检查五个产品设计场景直接继承的按钮/弹窗绑定。
+验收应包含五关各自的首次开场、Step checkpoint 续学、完整保存结果后重置，以及 review 目录回退；检查主线 Next Step、正式结果和 HUD 一致，没有返回大厅或额外推进剧情。在各场景的 Inspector 对照共享 Prefab 检查重置按钮、确认弹窗及其点击事件的绑定，再以测试槽确认取消会回到当前 Step。
 
 ## Marry 审核与签字流程
 
@@ -248,7 +247,6 @@ Level 6–10 继承共享 `ConceptRoomStatusHUD.prefab` 中暂停旁的 `RESET` 
 | `Assets/Scripts/Training/ProductDesign/Session/ProductDesignRoomSessionParticipant.cs` | 定义五个小游戏必须提供的稳定 Step、提交事件和 JSON 状态接口。 |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignRoomStatusHudController.cs` | 把 Session Runtime 数据送入共享的 curtain HUD view。 |
 | `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | Level 2-10 唯一共享 HUD 模板；九关直接使用其视觉层级、配色、窗帘折叠和暂停控件。产品设计 controller 与绑定保存在场景实例。 |
-| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | `Tools/Product Design/Validate Level 6-10 Session HUD` 检查各房间已保存的实例、共享 Prefab 引用及绑定。 |
 
 HUD 默认展开，玩家可用场景顶部的窗帘把手收起；收起后仍保留把手。产品设计 HUD 根 Canvas 使用 `overrideSorting = true` 和排序 100，高于房间 gameplay/Yarn Canvas，低于排序 32767 的暂停与退出模态层，因此不会被小游戏全屏面板覆盖。暂停按钮沿用 `ConceptRoomPauseController`：暂停期间 `Time.timeScale = 0`、输入遮罩覆盖场景、音频按配置暂停，本次学习计时不增加。Function Modeling 的右键删除连线也遵守同一输入锁。
 
@@ -278,7 +276,7 @@ Session Runtime 退出、暂停和普通 checkpoint 只写独立的 session 文�
 
 共享 HUD 使用浅奶油色卡片、深棕文字、陶土橙强调、自然绿通过状态和灰棕待完成状态，暂停与复习弹窗沿用同一配色。进度条和状态行取色于 `ConceptRoomStatusHudView` 与 `ConceptRoomSubmoduleHudRow` 的序列化字段，可在 Inspector 调整；复习通过与完整学习通过需保留不同的文字和颜色。
 
-`SetupProductDesignRoomStatusHud.ValidateInstallation` 与 `SetupTrainingReview.Validate` 检查绑定及场景差异。维护后检查九关各一个有效 HUD、直接引用同一 Prefab、runtime/review/pause 引用完整，并在 Play Mode 检查卷帘、暂停和复习操作。
+在九关各自的场景中选中 HUD，确认每关只有一个有效实例，实例直接引用同一 Prefab，并检查 runtime、review、pause 的绑定。在 Play Mode 打开和收起状态栏，暂停再恢复，并进入和退出一次复习。
 
 ## Product Design Project Report
 
@@ -307,7 +305,7 @@ Card 下的 `ProductDesignProjectReportProjectTitle` 由 `ProductDesignProjectRe
 
 验证时至少覆盖：无结果提示；Level 6 后 OFFICIAL: IN PROGRESS；五关全部签字后的 OFFICIAL: APPROVED 与公章；未审核的最近结果显示 pending Marry review；失败审核显示 Revision required；已签字低分 revision 的主体显示最近分数/弱项，同时历史最高分和正式总分不降低；Step 小于 50% 时红色标记及摘要计数正确，达到 50% 即 Mastered；旧唯一记录回退可读；最新明细/时间/反馈缺失不混入旧最佳内容；同一 Step 只出现一次且具体指导仍在；关闭、滚动和 PDF 导出可用。低分 revision 回归需在重玩前记录 official `score`、`feedback`、`stepResults` 和 `completedAtUtc`：重玩后这些正式字段必须保持原值，latest attempt 更新为本轮；项目报告面板与导出 PDF 的 `Recorded` 改为最新完整学习时间。再用更高分重玩，确认正式分数、详情和 `completedAtUtc` 一起更新为新尝试，不能形成跨尝试拼接。
 
-`Assets/Editor/Tests/ProductProjectReportValidation.cs` 用只读内存快照覆盖五关最新/最佳分离、签字与本轮通过状态分离、最新弱项统计、时间/反馈缺失、重复 Step 与重复状态去除、教学顺序、扩展 Step 和具体反馈保留；另覆盖每关只读取一次练习记录、原弱项复习达到恰好 50% 后追加紫标、原已通过项不加标、较低的新练习和新完整学习使旧标失效，并断言原分数/红标/弱项计数不改变。可通过 `Tools/Training/Validate Latest Product Project Report` 运行，不读取或修改玩家存档；纯构建入口 `BuildDetailTextWithReviews` 注入内存练习数据，原有 `ProductTargetedReviewValidation` 继续覆盖 50% 边界。
+用测试槽记录最近完整学习的 Step 分数、红色弱项和报告弱项总数，再复习其中一个弱项。在刚好达到 50% 时重新打开报告，原红标旁应多出紫色 `REVIEW PASS`，原分数和弱项总数保持一致。复习已通过的 Step 不加紫标；新练习低于阈值或完成新一轮完整学习后重新检查旧标。`BuildDetailTextWithReviews` 按教学顺序处理分项与扩展 Step，合并重复记录，保留具体反馈；缺时间或明细的旧存档按缺失信息显示。
 
 五个场景还各保存一个 `Assets/Prefab/UI/TrainingRoomExitConfirmDialog.prefab` 实例。`PromptText`、`LEAVE` 和 `STAY` 都可直接在 Scene 中覆盖编辑；运行时只读取场景绑定，不生成或覆盖文案。弹窗打开时复用 `ConceptRoomPauseController` 冻结时间、音频、Yarn 和底层 UI，取消后恢复当前 Step，确认退出后仍遵循“恢复最近 Step 起点”的 checkpoint 规则。`ConferenceRoom` 只保留 `RequirementGenerationRoot` 上的一份 Escape，旧的 `Engineer` 重复组件已移除。
 
@@ -319,7 +317,7 @@ Card 下的 `ProductDesignProjectReportProjectTitle` 由 `ProductDesignProjectRe
 
 Marry 直接使用 `latestAttemptStepResults`，低分 revision 仍准确点评本次弱项。复习提示不提供旧存档兼容，不比较历史分数，也不回退到正式最佳 `stepResults`。Admin 只生成总分的项目结果或缺少 Step 明细时，使用统一的缺少明细提示。无结果时清空变量，固定对白行 `line:tts_product_review_focus` 同步动态 TTS 预加载。
 
-验证脚本 `Tools/Validation/ValidateMarryReviewFocus.cs` 使用五个实际小游戏控制器生成的报告 Step 定义，检查名称/合并方式、50% 边界、无分数 Step、保存后重玩明细、Admin 缺失明细、签字状态、Yarn 编译和实际 Trigger 写入变量。测试只写项目 Temp，不修改玩家存档或场景布局。
+完整重玩一关后返回项目大厅，与 Marry 交谈，再打开项目报告核对当轮点名的 Step。刚好一半及未计分的 Step 不应列为弱项；已有签字但本轮成绩较低时，签字仍保留，对话使用本轮明细。只有总分的记录应显示缺少分项的提示。
 
 复习提示只消费新格式 latest 明细，不为缺少明细的旧记录推测弱项。该字段边界不改变其他存档恢复入口已有的兼容策略。
 

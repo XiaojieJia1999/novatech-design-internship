@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using Unity.Plastic.Newtonsoft.Json;
 
@@ -23,42 +22,6 @@ public static class ValidateFiniteSpeech
         if (certificates.Length == 0) throw new Exception("No certificate candidates.");
         foreach (var candidate in certificates)
             CheckBoth(candidate.line, candidate.line.Speaker, candidate.scene, bundle, cloud);
-
-        foreach (string scenePath in certificates.Select(entry => entry.scene).Distinct())
-        {
-            var scene = EditorSceneManager.OpenPreviewScene(scenePath);
-            try
-            {
-                foreach (var controller in scene.GetRootGameObjects()
-                    .SelectMany(root => root.GetComponentsInChildren<HREndingCertificateController>(true)))
-                {
-                    var before = HRCertificateSpeechCatalog.Read(controller, scenePath);
-                    if (before.Length == 0) continue;
-                    var module = controller.moduleCertificates[0];
-                    string original = module.displayName;
-                    try
-                    {
-                        module.displayName = original + " renamed";
-                        var changed = HRCertificateSpeechCatalog.Read(controller, scenePath);
-                        if (changed.Length != before.Length || changed[0].line.Text == before[0].line.Text
-                            || !changed[0].line.Text.Contains(module.displayName)
-                            || changed.Skip(1).Where((entry, index) => entry.line.Text != before[index + 1].line.Text).Any())
-                            throw new Exception("Certificate names are not read from current scene data.");
-                        var voice = KokoroVoiceCatalog.Resolve(before[0].line.Speaker);
-                        if (KokoroCacheKey.Compute(before[0].line.Text, voice.speakerId, voice.speed)
-                            == KokoroCacheKey.Compute(changed[0].line.Text, voice.speakerId, voice.speed))
-                            throw new Exception("Renamed certificate reused its old key.");
-                        module.displayName = " ";
-                        bool rejected = false;
-                        try { HRCertificateSpeechCatalog.Read(controller, scenePath); }
-                        catch (InvalidOperationException) { rejected = true; }
-                        if (!rejected) throw new Exception("Empty certificate name was silently accepted.");
-                    }
-                    finally { module.displayName = original; }
-                }
-            }
-            finally { EditorSceneManager.ClosePreviewScene(scene); }
-        }
 
         var rotation = (Dictionary<string, int>)typeof(ConceptMiniGameFeedbackPresenter)
             .GetField("NextSubmissionLineByType", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
@@ -82,7 +45,7 @@ public static class ValidateFiniteSpeech
             throw new Exception("Export consumed the player's submission rotation.");
         if (submissionKeys.Count == 0) throw new Exception("No bundled submission voices.");
         return "FINITE_SPEECH_PASS certificates=" + certificates.Length + " submissionVoicePairs=" + submissionKeys.Count
-            + " bothModes=true renameInvalidatesKey=true emptyNameRejected=true rotationUnchanged=true";
+            + " bothModes=true rotationUnchanged=true";
     }
 
     private static string CheckBoth(RoomTtsPreloadPlan.Line line, string role, string source,

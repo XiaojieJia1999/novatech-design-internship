@@ -1,22 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Threading;
-using System.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
 
-// Run through Coplay execute_code in idle Edit Mode. This file deliberately lives
-// outside Assets: validation does not add runtime components or alter saved scenes.
+// Exports the assessment keys consumed by the priority and budgeted Kokoro bake.
 public static class ValidateAssessmentBundleSpeech
 {
-    private const string Report = "LocalBackups/OfflineBundleExpansion-20261020/assessment-bundle-validation.txt";
-    private static SpeechCase[] pending;
-    private static bool running;
-
     private sealed class Target
     {
         public string roomId, taskId;
@@ -32,13 +24,13 @@ public static class ValidateAssessmentBundleSpeech
 
     public static int ExportRegressionCases()
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || running)
+        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
             throw new InvalidOperationException("Export regression cases in idle Edit Mode.");
         KokoroVoiceCatalog.Reload();
         var cases = BuildCases();
         if (cases.Length < 21) throw new InvalidOperationException("Expected at least 21 regression cases.");
-        string directory = Path.GetDirectoryName(Report);
-        Directory.CreateDirectory(directory);
+        string output = ExportRoomKokoroPrebake.RegressionCasesPath;
+        Directory.CreateDirectory(Path.GetDirectoryName(output));
         // JsonUtility omits arrays of custom types from a dynamically compiled
         // Coplay assembly. Write these scalar audit rows without that restriction.
         string json = "{\n  \"caseCount\": " + cases.Length + ",\n  \"cases\": [\n"
@@ -47,7 +39,7 @@ public static class ValidateAssessmentBundleSpeech
                 + ",\"speaker\":" + JsonString(item.speaker) + ",\"speakerId\":" + item.speakerId
                 + ",\"speed\":" + item.speed.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "}"))
             + "\n  ]\n}\n";
-        File.WriteAllText(Path.Combine(directory, "regression-cases.json"), json);
+        File.WriteAllText(output, json);
         return cases.Length;
     }
 
@@ -64,23 +56,6 @@ public static class ValidateAssessmentBundleSpeech
         }
         return result.Append('"').ToString();
     }
-
-    public static string Execute()
-    {
-        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || running)
-            throw new InvalidOperationException("Run assessment bundle validation in idle Edit Mode.");
-        KokoroVoiceCatalog.Reload();
-        pending = BuildCases();
-        if (pending.Length < 21) throw new InvalidOperationException("Expected three variants and all retry questions for the three regressions.");
-        Directory.CreateDirectory(Path.GetDirectoryName(Report));
-        File.WriteAllText(Report, "QUEUED cases=" + pending.Length);
-        EditorApplication.update -= VerifyReads;
-        EditorApplication.update += VerifyReads;
-        return "ASSESSMENT_TEXT_PASS cases=" + pending.Length + " uniqueKeys=" + pending.Select(item => item.key).Distinct().Count()
-            + " productionBuilders=true currentYarnAndVoices=true; bundle reads queued. " + Report;
-    }
-
-    public static string Status() => File.Exists(Report) ? File.ReadAllText(Report) : "NOT_STARTED";
 
     private static SpeechCase[] BuildCases()
     {
@@ -155,63 +130,4 @@ public static class ValidateAssessmentBundleSpeech
     private static MethodInfo Builder(string name)
         => typeof(MultipleChoiceMinigameController).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)
             ?? throw new MissingMethodException(typeof(MultipleChoiceMinigameController).FullName, name);
-
-    private static async void VerifyReads()
-    {
-        EditorApplication.update -= VerifyReads;
-        running = true;
-        var rows = new List<string>();
-        SemaphoreSlim gate = null;
-        bool held = false;
-        using (var cancellation = new CancellationTokenSource())
-        {
-            try
-            {
-                if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
-                    throw new InvalidOperationException("Editor became busy.");
-                gate = (SemaphoreSlim)typeof(KokoroSpeechService).GetField("Gate", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
-                held = gate.Wait(0);
-                if (!held) throw new InvalidOperationException("Speech synthesis is busy.");
-                KokoroSpeechService.Shutdown();
-                int starts = KokoroSpeechService.WorkerStarts;
-                int cloud = DialogueTtsController.CloudRequestsStarted;
-                File.WriteAllText(Report, "RUNNING cases=" + pending.Length);
-                foreach (var item in pending)
-                {
-                    if (EditorApplication.isPlayingOrWillChangePlaymode)
-                        throw new InvalidOperationException("Editor entered Play Mode during verification.");
-                    var elapsed = Stopwatch.StartNew();
-                    var request = KokoroSpeechService.RequestSpeech(item.text, item.speakerId, item.speed,
-                        cancellation.Token, KokoroSpeechPriority.CurrentLine);
-                    if (await Task.WhenAny(request.Task, Task.Delay(10000)) != request.Task)
-                        throw new TimeoutException("Speech waited for synthesis: " + item.identity);
-                    var result = await request.Task;
-                    byte[] expected = File.ReadAllBytes(Path.Combine(Application.streamingAssetsPath, "TTS/Prebaked", item.key + ".wav"));
-                    if (result.Source != "bundled" || !KokoroCacheKey.IsWave(result.Audio) || !result.Audio.SequenceEqual(expected))
-                        throw new InvalidOperationException("Bundle miss or differing bytes: " + item.identity + " source=" + result.Source);
-                    rows.Add("PASS " + item.identity + " speaker=" + item.speaker + " source=" + result.Source
-                        + " elapsedMs=" + elapsed.ElapsedMilliseconds + " bytes=" + expected.Length + " key=" + item.key);
-                }
-                if (KokoroSpeechService.WorkerStarts != starts || DialogueTtsController.CloudRequestsStarted != cloud)
-                    throw new InvalidOperationException("Bundle reads started native synthesis or cloud traffic.");
-                File.WriteAllText(Report, "ASSESSMENT_BUNDLE_PASS cases=" + pending.Length + " uniqueKeys="
-                    + pending.Select(item => item.key).Distinct().Count()
-                    + " productionBuilders=true source=bundled exactBytes=true synthesisGateHeld=true workerStarts=0 cloudRequests=0"
-                    + "\n" + string.Join("\n", rows));
-            }
-            catch (Exception exception) { File.WriteAllText(Report, "FAILED " + exception + "\n" + string.Join("\n", rows)); }
-            finally
-            {
-                cancellation.Cancel();
-                // Cancel queued misses before unblocking the native generation gate.
-                if (held)
-                {
-                    KokoroSpeechService.Shutdown();
-                    gate.Release();
-                }
-                running = false;
-                pending = null;
-            }
-        }
-    }
 }

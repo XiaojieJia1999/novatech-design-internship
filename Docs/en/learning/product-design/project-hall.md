@@ -67,9 +67,9 @@ Maintenance:
 - Expand `NavigationColliders/Walls` in the Inspector to adjust each segment's position and `BoxCollider2D.Size` directly. Walls are part of the background image; changes to the building image or character collision size require rechecking collider alignment and doorway clearance.
 - After moving a wall, check all six doorway gaps and inspect the interaction triggers independently of the wall colliders.
 
-`Tools/Validation/ValidateGameSceneProjectWalls.cs` can run `Execute` through Coplay. It copies existing colliders into a separate Unity Preview Scene's `PhysicsScene2D`, simulates the current player capsule at `5 units/s` with a `0.02 s` timestep, and checks blocking by all 17 navigation colliders, traversal through 6 doorways, and connectivity from the spawn point to 8 interaction targets. The preview scene closes in finally. Scene-transition, dialogue, and save scripts do not run.
+In Play Mode, walk from the spawn point to the five level entrances, Marry, the exit and the report terminal. Walk along the 17 navigation colliders to check that the player cannot cross walls or the table, and pass through all six doorways to check their triggers.
 
-`Capture` outputs a collision overlay: green walls and cyan boundaries/table. Snapshots, overlays, and reports go to `DesignReferences/GameSceneProject/WallCollisions/`. Temporary physics checks do not run scene-transition, dialogue, or save scripts.
+Open `Assets/Scenes/GameSceneProject.unity` before invoking `Capture()` in `Tools/Validation/CaptureProjectHallCollisions.cs`. It overlays the loaded scene’s colliders on its camera view and writes `DesignReferences/GameSceneProject/WallCollisions/CollisionOverlay.png`. Walls appear green and boundaries and the project table appear cyan. Compare them with the `BoxCollider2D` components in the Inspector.
 
 ## Functional Roots and Entrance Positions
 
@@ -118,13 +118,13 @@ After moving a sign, inspect the camera view and follow its named trigger in Pla
 
 ## Verification
 
-`Tools/Validation/ValidateGameSceneProjectMarrySign.cs` checks the saved scene in Edit Mode. `Execute()` opens a temporary Preview Scene, checks the single nested sign and external visibility binding, and exercises hiding, showing, and movement before closing the preview. For a deliberate edit in an already open GameSceneProject, call `CaptureBefore()` before the change and `ValidateAfter()` afterward to compare the sign and its components.
+In the `GameSceneProject` Inspector, check that `MarryReviewSign` is a child of `ResultTrigger` and that the component controlling visibility sits outside that hierarchy. In Play Mode, check that the sign and trigger appear together for a pending review and disappear together after it.
 
 After maintenance, check:
 
 - All 7 `ObjectBlinker` flow targets retain their entrance names, target scenes, and result-flow bindings. The five `SignText` objects, `ReviewText`, and `ExitText` are under their respective Panels.
 - Default font sizes are 42 for the five level signs and 40 for Marry/the exit, with complete readability in the camera preview. After manual changes, the current Scene is authoritative.
-- Navigation contains four boundaries, the shared table, and 12 walls. Doorways remain unblocked, and no empty placeholder colliders remain for removed furniture. Use the wall PreviewScene tool to verify blocking, doorways, and connectivity from spawn to interaction targets.
+- Navigation includes four boundaries, the shared table and 12 walls. Compare doorway widths against the collision overlay and walk the routes from spawn to the interaction targets.
 - `ProjectStatusDisplay` uses `CreativeStudioProjectStatusLoop.controller` and opens the project report without changing Next Step. See [Persistence and the Project Report](results-and-sessions.md#product-design-project-report) for report-state and save-display rules.
 - In Play Mode, check all seven guidance targets, five entrances, the main-office exit, Marry review, and stage visibility. Edit Mode tools and static camera previews do not replace these interactions.
 

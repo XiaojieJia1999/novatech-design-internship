@@ -184,9 +184,7 @@ Binder 继续以静态场景加载入口转发到当前唯一有效实例。Subs
 6. 面板打开时检查移动、交互、点击标题／背景、Enter、Space、底层选项和房间 ESC；ESC 仅关闭历史，关闭当帧不触发退出或下一句。验证与房间暂停及新手指引共存。新游戏按引导走到最后的 Dialogue History，点击 Done 后应显示 Nick 的提示；正常推进后对话结束，角色移动和 Dashboard 按钮恢复可用。还应覆盖历史打开期间新台词开始、原本禁用的推进器和多个输入条件叠加。
 7. 验证旧存档迁移、连续切槽、新游戏、直接场景自动恢复和重复恢复；记录不得串槽，未保存数据不得因重复恢复消失。
 8. 在隔离目录验证主文件损坏、备份恢复、双文件损坏拒写、错误槽 ID 与空文件，不对真实玩家存档做破坏性测试。
-9. 调整 MainMenu 现有面板的无关位置、颜色或控件样式后再执行增量工具，核查手动调整保留，其他已打开场景未被覆盖。
-
-编辑器菜单 **Tools → Dialogue → Validate History Story Timeline** 运行 `Assets/Editor/Tests/DialogueHistoryTimelineValidation.cs` 的数据、筛选和持久化边界检查。它使用项目 `Temp/Coplay/HistoryTimelineTests/` 下的独立目录，不选择真实槽或修改场景。界面布局、输入与完整剧情流程仍需相应编辑器／Play Mode 检查。
+9. 调整 `MainMenu` 现有历史面板的排版后，在 Game View 打开历史，核对行高、筛选项和滚动锚点。
 
 ### 输入与销毁时序的设计约束
 
@@ -194,15 +192,6 @@ Binder 继续以静态场景加载入口转发到当前唯一有效实例。Subs
 
 `DialogueHistoryPresenter.OnDialogueCompleteAsync` 只提交仍存活的 HistoryManager，不调用可创建 Manager 的解析入口。Yarn 在销毁时也可能回调对话完成，而全局 Manager 此时可能已经销毁；完成回调不能重新创建 `DialogueHistorySystem`。正常台词和选项记录仍使用常规解析入口，存活 Manager 的提交行为保留。
 
-### 专项验证入口
+### 会话结束后的复核
 
-| 入口 | 检查范围与限制 |
-|---|---|
-| `Assets/Editor/Tests/DialogueHistoryInputGateValidation.cs` 的 `Execute()`；菜单 `Tools/Dialogue/Validate History Input Gate` | 临时对象中的真实 Runner 派发、历史开启时的台词／选项、Done 后立即派发、各推进请求、暂停恢复帧、多个条件与绑定清理；保留原场景、管理器与 EventSystem，不写玩家存档。 |
-| `Assets/Editor/Tests/DialogueHistoryUiValidation.cs`；菜单 `Tools/Dialogue/Validate History Timeline UI` | Preview Scene 中的长短记录、200 行窗口、正文锚点、关闭重开、筛选、空结果和层级变化；测试数据不写入真实历史。 |
-| `Assets/Editor/DialogueHistoryOptionRelayValidation.cs` 的 `ExecuteEditorChecks()` | 真实 OptionItem 的正常接受、不可用、取消与重复转发；不覆盖完整原生帧生命周期。 |
-| `Assets/Editor/Tests/DialogueHistoryCompletionValidation.cs` 的 `Execute()`；菜单 `Tools/Dialogue/Validate History Completion Cleanup` | 缺失、已销毁、存活 Manager 的完成清理：不创建系统、不改变所属引用，清空结束会话上下文；不代替运行时磁盘提交检查。 |
-| `Assets/Editor/Tests/DashboardGuidePlayValidation.cs` 的 `Begin()` / `Status()` / `Stop()` | 从真实 GameScene、开场 Yarn 与实际按钮验证指引、Done、下一句、移动及 Dashboard。使用临时槽，跳过主菜单和头像选择，临时关闭语音并在结束时恢复偏好／编辑器状态；不证明普通槽历史磁盘持久化。 |
-| `Assets/Editor/Tests/Level1PlayValidation.cs` | 联合验证实际入职流程以及对话活动时退出 Play Mode；使用其隔离和恢复流程。 |
-
-完整回归还需覆盖跨日剧情、真实鼠标／键盘、OptionsPresenter 跨帧取消以及普通存档槽的历史保存。专项检查通过不能代替这些流程；结果以当前运行报告为准。嵌入式 Yarn 升级时须保留或迁移输入阻断 API 与生命周期保护，见 [对话 UI 与生命周期](yarn-ui.md)。
+在测试槽完成一段对话，回主菜单后 Continue 同一槽，打开 History 核对刚结束的会话。再选择其他槽，确认看不到前一槽的记录。在对话过程中切场或退出 Play Mode，检查 Console 和 Hierarchy，确认旧会话结束时没有重新创建 `DialogueHistorySystem`。升级嵌入式 Yarn 时保留输入阻断 API 与生命周期保护，见[对话 UI 与生命周期](yarn-ui.md)。

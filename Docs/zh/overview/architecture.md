@@ -108,9 +108,7 @@ dotnet build .\Assembly-CSharp-Editor.csproj --no-restore
 | 位置 | 用途与边界 |
 |---|---|
 | `Assets/Editor` | 后续维护会用到的工具，例如在对白改动后重新生成离线语音、生成角色动画资源、编辑语音设置，以及检查 Windows 构建。逐个文件的职责见[编辑器脚本功能清单](../tools/unity-editor-scripts.md)。 |
-| `Assets/Editor/Tests` | 编辑态和 Play Mode 专项验证；部分工具会临时切场景、切测试槽或调整偏好，需使用其清理／恢复入口。 |
-| `Assets/Tests` | 验证辅助探针；检查条件编译和调用方，不能仅根据文件夹名称判断构建行为。 |
-| `Tools/Validation` | 通过 Coplay 动态执行或离线运行的专项检查，部分依赖特定旧快照，不能全部作为通用回归入口。 |
+| `Tools/Validation` | 开发者可在编辑器中预览证书界面或截取场景细节。 |
 | `Tools/TTSBackendPython` | `/tts` 与在线题库服务，按 API、题库存储／生成、内容契约、诊断和部署分工。见 [后端说明](../backend/speech-service.md)。 |
 | `Tools/PresentationRecording` | 真实录屏、演示动作、清单构建、合成与媒体检查，独立于游戏构建。见 [录屏说明](../tools/presentation-recording.md)。 |
 

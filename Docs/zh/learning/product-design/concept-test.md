@@ -20,7 +20,6 @@
 | `Assets/Yarn/ConceptTest/ProductDesignConceptTest.yarn` | 开场、首次评分说明、四个小游戏阶段过渡、前置条件和结束对话。 |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignMiniGameUi.cs` | 产品设计小游戏共享 UI 样式工具，提供 radio/checkbox 标识、Level2 不透明面板颜色、按钮颜色和至少 32 的投影展示字号。 |
 | `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | Level 2-10 唯一共享 HUD；本场景实例保留产品设计 controller 和根 Canvas 独立排序 100，保证不被房间游戏面板覆盖。 |
-| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | 验证五个产品房间 HUD 实例、绑定和根 Canvas 排序。 |
 
 ## 得分说明与首次触发
 
@@ -42,7 +41,7 @@
 
 验证 Matrix 复习时应分别覆盖不修正（0/4）、修正 6 项（2/4）、全部修正（4/4），并检查专家补全后这些分数不再提高。三个入口都应在各自边界返回目录；中止练习和完成练习都不得修改正式 session、总分、徽章或 Marry 状态。
 
-Edit Mode 菜单 `Tools/Training/Validate Level 9-10 Targeted Review` 由 `Assets/Editor/Tests/ProductLateTargetedReviewValidation.cs` 提供，使用真实场景的 Preview Scene 副本验证三个入口、矩阵 0/2/4 分路径、诊断全对/全错、重复复习重置和正式分数隔离；测试不会写存档、PlayerPrefs 或保存场景。
+用测试槽依次进入三个复习单位，完成、退出并重进各单位，确认只回到本单位的起点或目录。比较复习前后的完整学习断点、徽章和成绩，并在切换单位时检查上段 Yarn 和语音均已结束。
 
 ## 12 项 requirement 与内容版本
 
@@ -84,7 +83,7 @@ Phase 2 revision 按含有 weak cell 的 requirement 分页，页面内复用四
 
 ## HUD 显示层级
 
-场景中的 `ProductDesignRoomStatusHUD` 实例直接引用唯一共享的 `ConceptRoomStatusHUD.prefab`；此实例仍与游戏面板使用独立 Canvas。HUD 根 Canvas 以场景 override 保留 `overrideSorting = true`、`sortingOrder = 100`，高于 Concept Test 游戏 Canvas 和 Yarn 对话 Canvas，但低于排序 32767 的 Pause/Exit 模态层。因此 `ConceptTestPanel` 显示或在阶段 Yarn 期间隐藏时，HUD 都不会被游戏面板覆盖，暂停与退出确认仍保持最高层。实例保留 `ProductDesignRoomStatusHudController`、Session 绑定与产品设计标签。可用 `SetupProductDesignRoomStatusHud.ValidateInstallation()` 核对共享 Prefab 和各场景实例绑定。
+场景中的 `ProductDesignRoomStatusHUD` 实例直接引用唯一共享的 `ConceptRoomStatusHUD.prefab`；此实例仍与游戏面板使用独立 Canvas。HUD 根 Canvas 以场景 override 保留 `overrideSorting = true`、`sortingOrder = 100`，高于 Concept Test 游戏 Canvas 和 Yarn 对话 Canvas，但低于排序 32767 的 Pause/Exit 模态层。因此 `ConceptTestPanel` 显示或在阶段 Yarn 期间隐藏时，HUD 都不会被游戏面板覆盖，暂停与退出确认仍保持最高层。实例保留 `ProductDesignRoomStatusHudController`、Session 绑定与产品设计标签。可在 Inspector 对照共享 Prefab 检查场景实例的根 Canvas、排序和 Session 引用，再分别打开游戏与暂停面板确认显示顺序。
 
 ## 小游戏阶段 Yarn 过渡
 
@@ -103,9 +102,7 @@ HUD 在阶段 Yarn 期间使用即将进入的阶段计算进度。最后一道 
 
 ## 验证要点
 
-图文工作台验证入口为 `Tools/Training/Validate Level 10 Illustrated Workspace`（`ConceptTestVisualWorkspaceValidation.Execute()`）。该工具在可丢弃的 Preview Scene 中通过真实选项、栏目和主按钮覆盖全部 48 组规划、12 行矩阵和结果、六步诊断的正确/错误路径、0/2/4 分修订、从后部弱项开始的完整修订队列、专家纠正标记、旧 version 2 存档、证据时序、等高布局和嵌套放大；不保存正式进度或成绩。
-
-Preview Scene 验证应结合实际 Unity 渲染检查规划、矩阵首尾/详情、正确与弱项修订、结果、诊断提交前后、放大和总结。另运行 `ProductLateTargetedReviewValidation` 与 `ProductReviewDialogueValidation` 核对复习边界和 Yarn 取消；受控回放不等同于人工试听全部语音。
+在测试槽进入第 10 关，依次查看规划的 48 组选项、矩阵首末行与详情、修订、结果和六步诊断。保持一次正确和一次错误提交，比较反馈出现前后的证据、等高选项和放大层；从靠后的弱项进入修订，再返回前面的项目，确认修订队列与专家标记没有丢失。用已有 version 2 测试槽续玩时，核对恢复位置及正式成绩。
 
 - 用全新 session 验证 Opening 后出现且只出现一次本场景直接保存的评分 Canvas / Host；Hierarchy 不得出现评分 Prefab、`ConceptTeachingSystem` 或运行时 clone。Next 应能直接推进，Hide/Show 不推进 Yarn，导师与 You 的头像和正文逐行切换，完整 node 结束前不得写一次性完成状态。
 - 静态核对 Level 7-10 的 12 个 canonical requirement ID 和顺序完全一致，`displayId` 为 R1-R12，priority 为 3/6/3，每组四个选项且 correct ID 存在。

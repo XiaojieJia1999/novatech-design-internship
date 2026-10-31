@@ -21,7 +21,6 @@ Assets/Scenes/ProjectIntroductionRoom.unity。场景已包含背景、导师、�
 - Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
 - Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs
 - Assets/Scripts/Core/Game/GameManager.cs
-- Assets/Editor/Tests/ProjectIntroductionVisualWorkspaceValidation.cs
 
 ## 组件职责
 
@@ -113,7 +112,7 @@ Part 6 的 `Concept recall result` 会为每个项目问题同时显示 `Your se
 
 在 `ProjectIntroductionRoom` 中检查现有工作区的 `ProjectIntroductionWorkspaceView`、卡片模板 `ProjectIntroductionCardView` 和共用放大层 `ProductDesignIllustrationView`。正文和卡片文字应显式使用 `TextWrappingModes.Normal` 与 `TextOverflowModes.Overflow`。按实际页面宽度检查证据行和 StepBar，再在 Part 5 放大并关闭图片、提交答案，确认红心和反馈随操作更新。
 
-运行 `Tools/Training/Validate Level 6 Illustrated Workspace` 可在一次性预览场景中检查六个 Part、所有图片引用、缩略图放大、隐藏后首次显示、五题恢复、10 分总分和第三次 50% 规则，并输出 1080p / 720p 截图到 `LocalBackups/Level67VisualUpgrade_20261006/QA/Level6`。验证不保存正式成绩，不保存预览场景；实际 Yarn 语音与玩家操作仍应在 Play Mode 走查。
+用测试槽从大厅进入本关，走完六个 Part，逐页核对图片引用和导师语音。分别在 1080p 和 720p 打开放大图，关闭后检查当前页和输入焦点；在五题回忆测验中退出再续玩，核对恢复位置。五题合计 10 分，尝试同一题第三次答对时应得该题一半分数。
 
 ### 图稿维护与项目替换
 

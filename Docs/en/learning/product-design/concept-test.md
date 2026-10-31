@@ -20,7 +20,6 @@
 | `Assets/Yarn/ConceptTest/ProductDesignConceptTest.yarn` | Opening, first-time scoring explanation, four minigame-stage transitions, prerequisites, and closing. |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignMiniGameUi.cs` | Shared product-design minigame styles: radio/checkbox markers, Level2 opaque panel colors, button colors, and projection font size of at least 32. |
 | `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | The sole shared Level 2-10 HUD. This scene instance retains its product-design controller and independently sorted root Canvas at 100 to remain above room gameplay. |
-| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | Validates the five product-room HUD instances, bindings, and root-Canvas sorting. |
 
 ## Scoring explanation and first-time trigger
 
@@ -42,7 +41,7 @@ Normal full-flow dialogue is unchanged. Practice completion sets only `IsTargete
 
 Matrix review validation must cover no corrections (0/4), 6 corrections (2/4), and all corrections (4/4), confirming expert completion does not raise those scores. Each entry returns to the directory at its own boundary. Aborting or completing practice must not change formal sessions, total score, badges, or Marry state.
 
-Edit Mode menu `Tools/Training/Validate Level 9-10 Targeted Review` comes from `Assets/Editor/Tests/ProductLateTargetedReviewValidation.cs`. It uses Preview Scene copies of real scenes to validate all three entries, matrix 0/2/4-point paths, all-correct/all-wrong diagnosis, repeated-review resets, and formal-score isolation. Tests write neither saves nor PlayerPrefs and do not save scenes.
+Use a test slot to complete, leave and reopen each of the three review units. Check that re-entry starts at the chosen unit and completion returns to the directory. Compare the full-learning checkpoint, badges and score before and after practice, and listen for old dialogue or speech continuing when switching units.
 
 ## 12 requirements and content version
 
@@ -84,7 +83,7 @@ Phase 2 revision pages by requirements containing weak cells, reusing the four c
 
 ## HUD display order
 
-Scene `ProductDesignRoomStatusHUD` directly references the sole shared `ConceptRoomStatusHUD.prefab`, with an independent Canvas from gameplay. Scene overrides retain `overrideSorting = true` and `sortingOrder = 100` on its root Canvas, above Concept Test gameplay and Yarn dialogue but below Pause/Exit modal layers at 32767. Thus gameplay cannot cover HUD whether `ConceptTestPanel` is visible or hidden for stage Yarn, while pause/exit confirmation remain topmost. The instance keeps `ProductDesignRoomStatusHudController`, Session binding, and product-design labels. Check the shared Prefab and the instance overrides with `SetupProductDesignRoomStatusHud.ValidateInstallation()`.
+Scene `ProductDesignRoomStatusHUD` directly references the sole shared `ConceptRoomStatusHUD.prefab`, with an independent Canvas from gameplay. Scene overrides retain `overrideSorting = true` and `sortingOrder = 100` on its root Canvas, above Concept Test gameplay and Yarn dialogue but below Pause/Exit modal layers at 32767. Thus gameplay cannot cover HUD whether `ConceptTestPanel` is visible or hidden for stage Yarn, while pause/exit confirmation remain topmost. The instance keeps `ProductDesignRoomStatusHudController`, Session binding, and product-design labels. Compare the instance with the shared Prefab in the Inspector, then open the gameplay and pause panels to check their draw order.
 
 ## Yarn transitions between minigame stages
 
@@ -103,9 +102,7 @@ Select `ConceptTestSessionCoordinator` in `ConceptTestRoom` to inspect or change
 
 ## Verification points
 
-The workspace validation entry is `Tools/Training/Validate Level 10 Illustrated Workspace` (`ConceptTestVisualWorkspaceValidation.Execute()`). In a disposable Preview Scene, actual options, categories, and main buttons cover all 48 planning groups, 12 matrix/result rows, correct/wrong paths through six diagnoses, 0/2/4-point revisions, complete revision queues beginning at a later weak item, expert-correction markers, old version 2 saves, evidence timing, equal-height layout, and nested enlargement. It saves no formal progress/scores.
-
-Combine Preview validation with actual Unity rendering checks of planning, matrix start/end/details, valid/weak revisions, results, before/after diagnosis submission, enlargement, and summary. Also run `ProductLateTargetedReviewValidation` and `ProductReviewDialogueValidation` for review boundaries and Yarn cancellation. Controlled playback is not equivalent to listening manually to every spoken line.
+In a test slot, inspect the 48 planning groups, the first and last matrix rows and their details, revision, results and six diagnosis steps. Try a correct and a wrong submission, comparing the evidence before and after feedback, option heights and enlargement. Start revision at a later weak item and return to earlier items to check the queue and expert markers. When resuming a version 2 test slot, check the restored position and formal score.
 
 - In a fresh session, verify exactly one scene-saved scoring Canvas / Host appears after Opening. Hierarchy must contain no scoring Prefab, `ConceptTeachingSystem`, or runtime clone. Next advances directly, Hide/Show does not advance Yarn, and mentor/You portraits/text switch line by line. One-time completion state cannot be written before the full node ends.
 - Statically verify identical sets of 12 canonical requirement IDs/order across Level 7-10, `displayId` R1-R12, priority distribution 3/6/3, four options per group, and valid correct-ID references.

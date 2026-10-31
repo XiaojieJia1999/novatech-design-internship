@@ -132,17 +132,17 @@ Each slot saves `playerDisplayName`, `avatarId`, and `avatarPresetName`. Loading
 
 `hasPlayedIntroDialogue` or actual progress in legacy saves may set `ShouldSuppressStartupTutorials`. `firstDialogueTrigger` and `DashboardGuideController` wait for restoration before deciding to skip opening/tutorial content. The flag is recorded immediately when the first opening actually starts, so Continue does not treat it as a new game again.
 
-## Validation Entry Points and Boundaries
+## Check saves and restoration with separate slots
 
-| Entry point | Scope |
+Create two test slots with different identities and progress. Note their rooms and results, then check these paths through the slot selector, Continue, training rooms, and HR.
+
+| Action | What to check |
 |---|---|
-| `Tools/Validation/ValidateSaveUiIsolation.cs` | Compare saved fields, nested suppression, and exception release in Temp / Preview Scene; check real Saves hashes. |
-| `Assets/Editor/Tests/TrainingReviewIsolationValidation.cs` | Review schema, slot identity, baselines, legacy data, and half-score boundary. |
-| `Assets/Editor/Tests/TrainingReviewUnitRoutineValidation.cs` | Pure iterator cancellation/cleanup without scenes. |
-| `Assets/Editor/Tests/TrainingRoomVisitResetValidation.cs`, `TrainingRoomVisitReviewValidation.cs` | Temp-file restoration, cross-room isolation, failure rollback, and review cancellation. |
-| `Assets/Editor/Tests/TrainingRoomVisitResetPlayValidation.cs`, `Begin/Status/Stop` | Actual confirmation/reload in isolated slots; report `Temp/TrainingRoomVisitResetPlay/last-report.json`. |
-| `Assets/Editor/Tests/ModuleCertificateClaimsValidation.cs` | Claim isolation, idempotency, corruption protection, and stale requests. |
+| Use Continue, then explicitly select the other slot | Continue opens the most recently used slot. The scene and progress in Levels 1–10 belong to the active slot. After an invalid slot fails to load, a valid slot can still be selected. |
+| Run targeted practice in a training room, then open the report | Practice belongs to that slot and the original full assessment. A practice score of at least half marks it passed. The full-learning score and original weakness remain in the report. |
+| Repeatedly cancel or confirm RESET in a room, then reload | Cancelling leaves the player in place. Confirming reloads once and restores the entry baseline. Check other rooms' progress, pending/revision state, and records after cancelling practice. |
+| Change scenes during dialogue, or start repeatedly with Domain Reload disabled | Dialogue saves to its owning slot. Scene Yarn starts only after the next restoration completes. |
+| Collect a module certificate in HR, then reload or switch slots | The first collection time persists. After switching, eligibility and claims belong to the new slot. |
+| Cancel and then confirm deletion of a test slot | The slot remains loadable after cancellation. Confirmation removes only the selected slot. |
 
-Use isolated progress for validation. Play Mode tools invoke compiled classes through thin wrappers; do not recompile full source containing static Editor callbacks. Inspect the current report rather than relying on old passing counts.
-
-Manual regression should cover two slots with different identities/progress, latest Continue, deletion cancel/confirm, explicit Level 1–10 restoration, loading again after invalid-slot failure, repeated startup with Domain Reload disabled, dialogue saving during scene unload, pending/revision restoration, and repeated RESET operations. Confirm original saves, preferences, and scene state are restored. Never use actual player progress for corruption or deletion cases.
+Use copies of test saves for nested save suppression, corrupt files, unknown schemas, backups, and failure rollback. Restore any preferences and Editor settings changed during these checks.

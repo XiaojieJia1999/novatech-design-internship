@@ -49,10 +49,6 @@ Room1 的 Marry 显隐由 `MarryProgressionVisibility` 控制：控制节点位�
 
 入职问答没有按题续玩的 checkpoint；新一轮从独立的临时状态开始。Dashboard 和存档仍显示最近完整结果，直到下一轮完整保存。通用弹窗配置见 [场景控制](../../systems/progression/scene-access-and-exit.md)。
 
-## 验证入口与边界
+## 在游戏中检查入职流程
 
-人工检查应覆盖 2.5 / 1.25 / 0 分三条路径、概念定义只播放一次、恰好 6.25 未通过、首次 pending 到 Marry 签字、失败后报告保留、低分 revision、缺详细结果的已签字存档，以及 ESC 取消和确认。
-
-`Assets/Editor/Tests/Level1PlayValidation.cs` 提供 `Begin()`、`Status()`、`Stop()`。在仅打开 MainMenu 的 Edit Mode 调用已编译的验证类；它使用 `Temp/Level1PlayReadiness` 的隔离进度，经过真实入口、四次正确选项、10/10 pending、Marry 签字、日终转场和强制离线概念房间启动，结果写入 `Temp/Level1PlayReadiness/last-report.json`。运行前后保护 active slot、头像/音频偏好、Play Mode 设置和真实 Saves，未保存场景使用恢复副本。
-
-该工具静音并自动推进台词，直接调用部分碰撞回调；不能代替键盘移动、物理导航、ESC 弹窗、全部错误路径、实际网络超时或完整概念房间验收。仅存在工具或旧报告不表示当前版本已通过。
+从 MainMenu 选新存档槽，进入 Room1 完成 Nick 的问答。四题首次回答均正确时应得到 10/10 的待签字成绩；找到 Marry 签字，再换日进入概念实验室。得分恰好为 6.25 时仍需复习。另开一轮问答，按 Esc 并选择 STAY，确认能回到刚才的题目。

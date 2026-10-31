@@ -96,17 +96,16 @@ The module-name sentence uses `line:tts_hr_module_certificate`. `Assets/Editor/H
 
 In `HRDepartment`, inspect the certificate configuration, service-list references, and certificate-card references on `HREndingCertificateController`. To change an NPC's image, edit its SpriteRenderer and retain its character anchor and Yarn speaker binding. After changing a module name, confirm that the service list, card text, and speech export all use the same display name.
 
-## Validation Methods and Coverage Boundaries
+## Check collection and export in HR
 
-| Validation entry point | Main scope |
+Enter `HRDepartment` from a separate save slot and talk to Sofia. Compare the service list and certificate card with the progress in that slot.
+
+| Slot progress or action | Expected result |
 |---|---|
-| `Assets/Editor/Tests/ModuleCertificateClaimsValidation.cs`, `Execute()` | Isolated-file validation: older saves, eligibility, idempotence, multiple slots, backups, corruption, and stale requests. |
-| `Assets/Editor/Tests/HRModuleCertificatePlayValidation.cs`, `Begin/Status/Stop` | Real HR scene and Yarn: reception without eligibility, explicit viewing, collection of all four modules, final certificate, reviewing, and switching. |
-| `Assets/Editor/Tests/HRSingleModuleCertificatePlayValidation.cs`, `Begin/Status/Stop` | Four separate test slots, each with only onboarding and one module signed off; checks locking of other certificates, actual issuance, and save restoration. |
-| The same tool's `BeginWithPdfPause()` / `ContinueAfterPdf()` | Pauses at `pdf-inspection` after restoring the Big Data certificate display for manual inspection, then resumes cleanup. |
-| `Assets/Editor/Tests/HRProductionResultValidation.cs`, `BeginOnlineFromCompleted()` | Checks save sources/hashes for completed concept levels and connects a copy to online HR validation; does not demonstrate full completion of Levels 6–10. |
-| `Tools/Validation/PreviewHRCertificates.cs` | Checks the service-list and certificate layout in a temporary Preview Scene without saving the production scene. |
+| No module sign-off | Reception dialogue can finish and unearned certificates stay locked. |
+| Onboarding complete, one signed module | The player can collect that module's certificate. Other modules and the final certificate stay locked. Repeat with each module to check its name, badge, and card content. |
+| Talk again or reload after collection | The certificate can be viewed and exported again. Its first collection time stays the same. |
+| Eligible for the Badge 10 final certificate | Switching back to the final certificate restores its title and text and hides the module badge. |
+| Switch slots in the same scene | The old card closes and reception offers services for the new slot. A repeated dialogue-completion callback cannot issue a certificate twice. |
 
-Play Mode tools start from MainMenu in Edit Mode, use separate Temp saves, and protect real Saves, preferences, and editor state. Invoke the compiled classes through Coplay rather than dynamically compiling the entire validation class with `InitializeOnLoad` again. Inspect result, error, runtimeError, and realSavesUnchanged in the current report; old test counts are not acceptance evidence for the current version.
-
-Also check repeated dialogue-completion events and slot switching within the same scene, ensuring that old actions are consumed only once, old UI hides promptly, and no cross-slot collection occurs. Native Save PDF location selection, cancellation, overwrite confirmation, and target-device permissions require manual acceptance testing. A successful screenshot or PDF writer does not establish that the full system-dialog flow passed. Tests that automatically advance dialogue also do not prove that every spoken line played in full.
+On the target device, use **Save PDF** and check location selection, cancellation, overwrite confirmation, and directory permissions. Open the exported PDF and check the recipient, certificate text, and edges. The captured card should hide its action buttons. Listen through reception and issuance to check the spoken lines.

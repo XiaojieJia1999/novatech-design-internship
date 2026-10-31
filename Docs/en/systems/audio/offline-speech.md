@@ -62,7 +62,7 @@ Local caches are isolated by Company/Product `persistentDataPath`. The Editor an
 
 In configured halls, once Avatar/name are determined and voice and preloading are enabled, `RoomEntryTtsPreloader` prepares eight name-bearing welcome lines across the four concept rooms. It does not generate entire rooms or advance Yarn.
 
-[RoomEntryTtsCatalog.asset](../../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset) stores halls, target scenes, YarnProject, endpoint, language, default voice, and timeout. Name IDs all come from `RoomTtsPreload.json`. Keep the catalog in sync when target-room configuration changes. A different complete key follows the normal request path instead of reusing mismatched audio. `Tools/CoplayRoomTts.CreateEntryCatalog` creates it only if missing; `ValidateEntryCatalog` checks references, and Windows build checks block missing resources.
+[RoomEntryTtsCatalog.asset](../../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset) stores the halls, destination scenes, Yarn projects, endpoint, language, default voice, and timeout. Name-line IDs come from `RoomTtsPreload.json`. When a room changes, check its scene and Yarn project in the Inspector. The Windows prebuild checks project references for rooms with name lines. A different full cache key uses the normal request path.
 
 A cross-scene preload-only Controller owns requests, does not bind to a Runner or play sound, and is excluded from the settings panel. The target room can continue waiting for an existing request. Completed audio is copied through PCM into an independent room AudioClip; `Instantiate(AudioClip)` alone must not be used to copy runtime recordings.
 
@@ -122,19 +122,13 @@ The selection script reserves 500,000 bytes for the manifest and still checks ac
 
 Unity's **Bake Kokoro Selected Offline Bundle** and **Bake Kokoro Room Openings and Frequent Dialogue** use budget selection; **Stop Kokoro Bake** stops after the current line. The underlying `Bake-Kokoro.ps1` generates from the supplied manifest and may process all candidates when not restricted. `-SelectedOnly` archives unselected WAV/meta only after the entire run succeeds, and cannot be combined with `-MaxLines` or `-ProjectPath`. Do not treat the complete candidate list as approved bundle scope.
 
-## Validation entry points and boundaries
+## Build checks and offline listening
 
-- `Tools/OfflineTts/Test-Kokoro.ps1`: worker, UTF-8, voices, WAV, cache keys, and exit.
-- `Tools/OfflineTts/ValidateRoomBundle.cs`: selection, file set, format, and nonsilent PCM. It locks synthesis entry points to verify every entry comes directly from bundled audio with zero worker/cloud requests.
-- `ValidateFiniteSpeech.cs`: certificate names, submission phrases, both cache sources, and keys after renaming.
-- `ValidateAssessmentBundleSpeech.cs`: regression cases from production builders and actual Yarn.
-- `Tools/CoplayRoomTts.cs`: read-only scene/node scope and hall catalog.
-- `SetupOfflineTts.BuildSmokeTest()` builds a separate Windows player with an isolated product identifier, the local model, and a localhost cloud mock to check caches, queues, cancellation, first lines, and offline network guards. Resolve unsaved scenes before a full build. Resource-reference changes require a full build.
-- `OfflineTtsBuildCheck` checks the model, worker, fallback UI, and room catalog's Yarn references before a Windows x64 build. `SetupOfflineTts` registers Editor hooks to stop the local speech worker on assembly reload and on leaving Play Mode.
+- `Tools/OfflineTts/Test-Kokoro.ps1` checks the local worker, UTF-8 text, voices, WAV output, cache keys, and process exit.
+- Use the bundle-selection workflow above to check mandatory lines, the budget, and the manifest. Listen to selected WAVs, especially certificate names, submission phrases, and the first questions in all four rooms. With `logRequests` on, play those lines in game and compare the bundled keys with the audio you hear. Change the player name to check the new cache key.
+- `OfflineTtsBuildCheck` checks the worker, model, fallback UI, and room catalog's Yarn references before a Windows x64 build. Rebuild the full player when resource references change. `SetupOfflineTts` stops the local worker before an Editor assembly reload and on leaving Play Mode.
 
-Real-flow entry points are `Level1PlayValidation.BeginOfflineVoice()`, `FullConceptLabsPlayValidation.BeginOfflineVoice()`, and `HRSingleModuleCertificatePlayValidation.BeginOfflineVoice()`. Open only MainMenu, remain in Edit Mode, and execute sequentially. Manage each with its `Status()` and `Stop()`. Tests use Temp saves and restore preferences and Editor state. Reports must check flow PASS, `voice.complete`, zero cloud requests, unchanged real-save hashes, and cleanup together.
-
-These automations check playback sources, PCM, and sample progression; they do not replace listening line by line, manual dragging, or headphone-output acceptance. Older flows using absolute Temp paths as slot IDs are rejected by dialogue-history persistence validation. A passing main save in those flows cannot establish that independent history files also passed. Uncached long first lines or queue timeouts can still fall back to text; historical flow success does not mean every line speaks promptly.
+Start from the main menu with a separate save slot, select Kokoro, and enable voice. Listen during onboarding, concept lab questions, and HR certificate issuance. Check the first line, continuous playback, skipping, and leaving a room with both cached and newly synthesized speech. Offline mode should produce no cloud requests, and disabling voice should leave no late audio. An uncached long first line can fall back to text if its queue wait times out. To check history persistence, return to the main menu, Continue the same slot, and open History.
 
 On the target computer, also check offline first launch, Avatar/name, settings switches, complete branches, exit without a remaining worker, sound devices/headphones, and actual waits. Simulated disconnection does not validate Windows physical-disconnection reporting delay; cloud request counts are not a whole-machine network capture.
 

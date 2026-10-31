@@ -115,7 +115,7 @@ curl -fsS -D - -o "$WAV" -H 'Content-Type: application/json' \
 | 已发布题组 | 只改 [RemoteQuizSettings.json](../../../Assets/Resources/Training/RemoteQuizSettings.json) 的 `baseUrl` 为 `https://你的域名`，保留房间 ID 和课程兼容性字段。客户端要求 HTTPS。如果将来重新生成配置，也要更新[课程导出工具](../../../Tools/TTSBackendPython/export_quiz_curriculum.py)写入的默认地址。 |
 | 网页编辑器 | 在 [MainMenu](../../../Assets/Scenes/MainMenu.unity) 把 `ButtonEnterEditor` 上 `OpenWebPageOnClick` 的 URL 改为 `https://你的域名/admin/questions`，保存场景。 |
 
-运行 `git grep -n 'seriousgame.polandcentral.cloudapp.azure.com' -- Assets/Scenes Assets/Scripts Assets/Editor Assets/Resources Assets/Tests` 可定位已保存的地址。若要运行在线 Play Mode 测试，四个已生成的测试场景也有各自的地址。Caddy 中的 `127.0.0.1:8787` 仍然指向服务器自身。
+运行 `git grep -n 'seriousgame.polandcentral.cloudapp.azure.com' -- Assets/Scenes Assets/Scripts Assets/Resources` 可定位已保存的地址。Caddy 的上游地址 `127.0.0.1:8787` 仍指向服务器自身。
 
 从 `MainMenu` 确认 **Enter Editor** 打开了自己的域名。用新存档槽开始 **New Game**，进入刚发布题组的房间。自己的服务日志中应出现成功的 `/quiz/v1/rooms/mechatronics/next` 请求，Unity Console 中的 `RemoteQuiz: Frozen set` 后面应跟着刚发布的题组 ID，这说明客户端确实采用了该题组。旧存档可能已经保存了其他题组或完成游标。要验收离线游玩，可在 Windows 的游戏声音设置中启用 **Offline mode**，开始新一轮学习，检查内置题组、本地语音和存档。[游戏流程](../overview/internship-flow.md) · [声音设置](../systems/audio/settings.md)
 

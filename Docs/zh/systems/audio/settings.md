@@ -64,7 +64,7 @@
 
 在 [TtsModeControls.prefab](../../../../Assets/Resources/UI/Audio/TtsModeControls.prefab) 调整模式控件，在 [TtsAvailabilityNotice.prefab](../../../../Assets/Resources/UI/Audio/TtsAvailabilityNotice.prefab) 调整通知。编辑 `GameScene` 已保存的设置窗口时，核对 `GameAudioSettingsPanel` 的控件引用、背景音乐与人声音量滑块以及原有布局。
 
-`AttemptsHeartDisplay` 的两个 `PlayLostAttemptSound` 入口及底层 `PlayClip` 仅在 Play Mode 创建音效对象。编辑模式可以预览心形，不应产生 `LostAttemptSound` 残留。`ConceptDevelopmentMethodVisualValidation` 检查直接调用和完整答错预览前后的活动场景根对象集合。
+`AttemptsHeartDisplay` 的两个 `PlayLostAttemptSound` 入口及底层 `PlayClip` 仅在 Play Mode 创建音效对象。在游戏内答错一次，确认失去机会时播放音效。编辑模式预览心形后，Hierarchy 中不应残留 `LostAttemptSound` 对象。
 
 ## 验证方法
 
@@ -76,4 +76,4 @@
 4. 覆盖 `/health` 成功、503、无效响应、超时、断网、关闭面板与重复点击。取消后保持本地，恢复联网不能自动切云端。
 5. 对话期间多次开关窗口、展开引擎下拉后关闭，确认 Enter 推进、移动和 Dashboard 继续工作，无残留遮罩。
 
-现有自动化入口为 `Assets/Editor/Tests/AudioSettingsPanelPlayValidation.cs` 和 `DashboardGuidePlayValidation.cs`。模拟健康接口检查不能代替真实语音试听；设置测试通过也不代表 PDF 导出、物理断网延迟或全部剧情已验证。对话打字音在所有状态下保持关闭，见[兼容组件说明](legacy-typing-sound.md)。
+在目标设备试听台词，确认音量滑块控制当前语音。对话打字音在所有设置下均保持关闭，见[兼容组件说明](legacy-typing-sound.md)。

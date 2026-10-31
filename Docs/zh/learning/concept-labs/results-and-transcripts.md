@@ -64,7 +64,7 @@ Dashboard 与成绩单使用同一套 Submodule mastery 状态：没有普通 as
 
 Level 2–5 成绩单与概念 Dashboard 详情不显示红色/紫色含义说明文字。具体项目的红色 `Needs review` 与紫色 `REVIEW PASS` 状态标记保留，PDF 沿用相同显示；产品设计报告的颜色说明不受此调整影响。
 
-`instruction` 是完成该轮完整学习时保存的题目说明快照，不是成绩单内写死的复习文案。`TrainingDataLoader.SaveCompletedRoomResult` 将当轮 `assessmentVariantIndex` 传入普通分项及 Final 的结果构建，逐题通过 `ResolveAssessmentStep` 取得当轮本地变体或活动远程题包，再把具体 `step.Instruction` 合并到各分项的 `instruction`。`SaveLatestResult` 在保留历史最佳之前深拷贝到 `latestAttemptObjectiveMastery` / `latestAttemptFinalAssessments`；成绩单只读取这份保存内容，之后题库或远程题包改变不会重算旧成绩单说明。本地变体结果构建漏传版本、默认取版本 0 的问题已修正。旧存档已经写入的说明保持原样，不用当前题库猜测或回填；下一轮完整学习会保存正确的当轮说明。`Tools/Validation/ValidateConceptTranscriptFeedback.cs` 覆盖本地变体、远程题包、保存重读及低分重玩下最新/最佳说明隔离。
+`instruction` 是完成该轮完整学习时保存的题目说明快照，不是成绩单内写死的复习文案。`TrainingDataLoader.SaveCompletedRoomResult` 将当轮 `assessmentVariantIndex` 传入普通分项及 Final 的结果构建，逐题通过 `ResolveAssessmentStep` 取得当轮本地变体或活动远程题包，再把具体 `step.Instruction` 合并到各分项的 `instruction`。`SaveLatestResult` 在保留历史最佳之前深拷贝到 `latestAttemptObjectiveMastery` / `latestAttemptFinalAssessments`；成绩单只读取这份保存内容，之后题库或远程题包改变不会重算旧成绩单说明。本地变体结果构建漏传版本、默认取版本 0 的问题已修正。旧存档已经写入的说明保持原样，不用当前题库猜测或回填；下一轮完整学习会保存正确的当轮说明。
 
 ### 成绩单审核反馈与培训用语
 
@@ -74,9 +74,9 @@ Level 2–5 成绩单与概念 Dashboard 详情不显示红色/紫色含义说�
 
 `ConceptRoomResultsPersistence` 在读写时兼容旧 Admin 固定反馈，分别按 official 分数与 latest attempt 分数修正两份评价；旧存档重新打印即可生效，无需重新通关。正常书面评价予以保留，仅替换已知旧模板中的 `room` 场景用语。正式分数、掌握明细、完成时间、签字标志不因文案修正发生变化。成绩单默认标题使用 `Concept Training`，失败评价使用 `in practice`，旧综合题说明使用 `training module` / `concept synthesis assessment`；打印提示和导出的 PDF 使用相同文案。内部 roomId、场景对象名称和存档字段继续保持兼容。
 
-回归脚本：`Tools/Validation/ValidateConceptTranscriptFeedback.cs`，可在 MainMenu 编辑态、没有活动 GameManager 时通过 Coplay `execute_script` 调用 `Execute`。脚本通过真实 `RecordSubmission` / `SaveCompletedRoomResult` 模拟四个概念的正常全对和失败提交，通过 Admin 成绩创建方法模拟指定分数，然后执行保存、Marry 审核、重新读取和实际成绩单填充。覆盖 4.9/5/8.5/10 分边界、已签字低分重玩、高分更新、旧 Admin/正常记录和自定义反馈保留；另覆盖最新低分与历史高分同时展示、最新独立反馈/时间/综合题、恰好 50% 不标红、缺 latest 字段不回填、Dashboard 分项一致以及显示前后源对象不变。`ConceptTargetedReviewValidation` 也检查成绩单按最新基线切换明细和渲染隔离。测试结果只写入项目 `Temp/ConceptTranscriptChecks`，临时覆盖的内存存档路径在 finally 中恢复，不修改玩家的存档选择或正式存档。该检查是编辑态数据流程回归，不等同于完整手动游玩或实际 PDF 文件导出验收。
+可在测试槽分别完成一次及格和一次不及格学习，再找 Marry 审核并重新打开成绩单。比较最近成绩、历史最高分、本轮反馈、时间和 Final；用低分重玩已签字的房间时，历史签字与本轮得分应分开显示。旧存档缺少最近明细时，应显示不可用。打印 PDF 时另核对实际输出。
 
-复习标记与说明的验证入口为 `Assets/Editor/Tests/ConceptTargetedReviewValidation.cs` 和 `Tools/Validation/ValidateConceptTranscriptFeedback.cs`。应核对原弱项达到恰好 50% 后成绩单及 Dashboard 同时附加紫色标记，原分数、红色标记和弱项数量不变；后续复习失败或更换完整学习基准后标记消失；普通已通过项和缺记录项不伪造复习通过。还需核对普通弱项与 Final 的学习目标独立可见，`Review focus` 保留同条 instruction 的全部文字，包括通用提示、多句和重复说明；空 instruction 不生成复习说明或触发目标/主题回填。两处概念详情不再出现颜色说明文字，显示前后完整学习与复习源对象保持一致。修改当前 JSON 不会替换旧存档的 instruction 快照；需完成新一轮完整学习，成绩单才会显示新一轮题目的说明。
+应核对原弱项达到恰好 50% 后成绩单及 Dashboard 同时附加紫色标记，原分数、红色标记和弱项数量不变；后续复习失败或更换完整学习基准后标记消失；普通已通过项和缺记录项不伪造复习通过。还需核对普通弱项与 Final 的学习目标独立可见，`Review focus` 保留同条 instruction 的全部文字，包括通用提示、多句和重复说明；空 instruction 不生成复习说明或触发目标/主题回填。两处概念详情不再出现颜色说明文字，显示前后完整学习与复习源对象保持一致。修改当前 JSON 不会替换旧存档的 instruction 快照；需完成新一轮完整学习，成绩单才会显示新一轮题目的说明。
 
 反馈的 85% 边界使用浮点近似相等判断，使恰好 8.5/10 显示 Excellent，避免直接计算比例产生误差；此规则不改变分数、徽章阈值或 Submodule mastery。
 
@@ -88,7 +88,7 @@ Level 2–5 成绩单与概念 Dashboard 详情不显示红色/紫色含义说�
 
 `latestAttemptObjectiveMastery` 在 official/best 合并之前深拷贝本轮明细；正常通关和 Admin 共用该保存入口。Marry、成绩单及复习基线都使用最近完整学习明细，因此低分 revision 的弱项一致。成绩单不合入之后的单项复习分数，复习 HUD 会另行显示复习后的掌握状态。存在 latest 快照但缺明细时，不回退到 `objectiveMastery`；成绩单明确显示 `Unavailable`，Marry 使用统一缺明细提示。`ConceptRoomResultTrigger` 在无结果时清空变量，并为新对白行 `line:tts_concept_review_focus` 预加载语音。已有签字、徽章、日期和 Next Step 保持原规则。
 
-回归入口 `Tools/Validation/ValidateMarryReviewFocus.cs` 覆盖四个概念的正常全对/失败提交、签字后低分重玩、Admin 5/10 及实际 Yarn 变量；该脚本使用项目 Temp 中的独立存档。50% 边界轮次将每个分项设置为自身 `maxScore * 0.5f`，不假定 Admin 固定总分 5 一定精确等于课程满分的一半（分值累计可能略大于 10）；Admin 提示则按真实保存的分项分数校验。
+核对半分边界时，使用每个分项自己的 `maxScore * 0.5f`。各项满分累计可能略高于 10，Admin 总分 5 不能代替逐项检查。应按存档实际分项得分核对 Marry 点名的弱项。
 
 ## 验证要点
 
@@ -106,7 +106,7 @@ Next Step 与重玩回归还需验证：未签字房间中途退出显示完成�
 
 `GameScene2` 的标牌现为 `ResultTrigger/MarryReviewSign/SignPanel/SignText`，不再放在 `NovaTechConceptLearningCenterArt/CorporateSignage` 下。因此阶段切换隐藏 Marry 时，标牌也随完整 `ResultTrigger` 隐藏；重新显示时一起恢复。移动 `ResultTrigger` 可同时移动角色、引导图形和标牌。外部 `MarryProgressionVisibility` 不可移入该隐藏子树。对话、碰撞触发、成绩保存和重玩规则不变。
 
-编辑态下，`Tools/Validation/ValidateGameScene2MarrySign.cs` 在 GameScene2 的预览副本中检查标牌层级、显隐引用和随父节点移动的表现。手动调整场景时，可用 `CaptureBefore` 和 `ValidateAfter` 比较调整前后的世界变换与渲染设置。签字交互需在 Play Mode 验证。
+在 `GameScene2` 的 Hierarchy 中确认只有一个 `MarryReviewSign`，并且它是 `ResultTrigger` 的直接子节点。检查外部 `MarryProgressionVisibility` 的 `visibilityRoot` 指向同一触发器。试玩签字流程时，标牌应随 Marry 一起显隐和移动。
 
 GameScene2 已绑定概念房间 Yarn Project，并确保 ResultTrigger 存在 ConceptRoomResultTrigger。ConceptRoomResultTrigger 的 triggerOnce 为 false，因此在 concept training 阶段中 Marry 可重复对话。场景另有一个位于 ResultTrigger 外部的常驻 `MarryProgressionVisibility` 节点，`visibleStage` 为 ConceptTraining，`visibilityRoot` 指向完整 ResultTrigger；它必须留在根节点外，才能在切换 active slot 或 New Game 后重新启用此前隐藏的 Marry。Badge 1 未签字时它整体隐藏 GameScene2 ResultTrigger；Badge 1 已签字而 Badge 2-5 尚未全部签字时显示；第四个概念首次 pending result 审核完成且 Badge 2-5 全部签字后，再整体隐藏 Sprite、Collider、结果脚本和子对象。隐藏时会丢弃指向该旧根节点的待消费 blink；但 active slot 有 mandatory pending review 时不会用通用 `RefreshInternshipGuidance` 覆盖持久化结果已经写入的精确审核 Next Step。
 

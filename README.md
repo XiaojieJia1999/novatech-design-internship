@@ -43,13 +43,13 @@ Playing requires no server setup. If you want to manage an independent question 
 | `Assets/Yarn`, `Assets/Resources` | Dialogue and commands, question data, teaching content, and settings. |
 | `Tools/TTSBackendPython` | FastAPI source for dialogue speech, question administration, and the published question API. |
 | `Assets/StreamingAssets/TTS`, `Tools/OfflineTts` | Bundled speech resources, the Windows worker, its source, and build tools. |
-| `Assets/Editor`, `Tools/Validation` | Offline voice baking, asset authoring, build checks, and tests for the saved game content. |
+| `Assets/Editor`, `Tools/Validation` | Offline voice baking, asset authoring, scene previews and Windows build checks. |
 
 For a walkthrough of how a room loads, runs an activity, saves a result, and hands it to the reviewer, start with the [script architecture](Docs/en/overview/architecture.md), [concept-learning guide](Docs/en/learning/concept-labs/README.md), and [product-design architecture](Docs/en/learning/product-design/README.md).
 
 ## Check and build
 
-For a quick check after importing, run **Tools → Training → Validate Latest Product Project Report** in Unity Edit Mode. It exercises the five product stages with in-memory results. For an end-to-end startup check, use **New Game** from MainMenu, reach the office, and exit Play Mode. Start Play Mode from MainMenu again and try **Continue** with the test slot.
+To check startup after importing, open `MainMenu`, enter Play Mode, choose **New Game** and reach the office using a fresh slot. Exit Play Mode, start again from `MainMenu` and choose **Continue** to verify that the slot resumes.
 
 For a Player build, use **File → Build Profiles**, select **Windows x64**, and use the project’s enabled scene list with `MainMenu` first. The build checks require the local speech model, voices, lexicon, and worker ZIP. To retain reserved NPC-name checks in the Player, include `Tools/TTSBackendPython/voice_profiles.json` at the same relative path beside the executable. [Windows launch behavior](Docs/en/systems/interface/windows-display.md) · [Offline speech and packaging](Docs/en/systems/audio/offline-speech.md)
 

@@ -132,17 +132,17 @@ Review RESET 同样回退整次进房，取消活动单元并释放练习作用�
 
 `hasPlayedIntroDialogue` 或旧存档的实际进度可设置 `ShouldSuppressStartupTutorials`。`firstDialogueTrigger` 和 `DashboardGuideController` 等待恢复后判断是否跳过开场/引导；首次开场真正开始时立即记录标记，Continue 不重复当作新游戏。
 
-## 验证入口与边界
+## 用独立槽核对读写与恢复
 
-| 入口 | 范围 |
+建立两个身份、进度不同的测试槽，记下各自的房间和成绩。使用槽选择、Continue、训练房间与 HR 核对以下路径。
+
+| 操作 | 核对重点 |
 |---|---|
-| `Tools/Validation/ValidateSaveUiIsolation.cs` | Temp / Preview Scene 中比较保存字段、嵌套抑制与异常释放，检查真实 Saves 哈希。 |
-| `Assets/Editor/Tests/TrainingReviewIsolationValidation.cs` | 复习 schema、槽身份、基准、旧数据和半分边界。 |
-| `Assets/Editor/Tests/TrainingReviewUnitRoutineValidation.cs` | 纯迭代器取消与清理，不运行场景。 |
-| `Assets/Editor/Tests/TrainingRoomVisitResetValidation.cs`、`TrainingRoomVisitReviewValidation.cs` | Temp 文件恢复、跨房间隔离、失败回滚、复习取消。 |
-| `Assets/Editor/Tests/TrainingRoomVisitResetPlayValidation.cs`，`Begin/Status/Stop` | 隔离槽的实际确认重载；报告为 `Temp/TrainingRoomVisitResetPlay/last-report.json`。 |
-| `Assets/Editor/Tests/ModuleCertificateClaimsValidation.cs` | 领取隔离、幂等、损坏保护与过期请求。 |
+| 从主菜单选择 Continue，再显式选择另一个槽 | Continue 打开最近使用的槽。Level 1–10 的场景、进度与当前槽一致。无效槽加载失败后仍可选择有效槽。 |
+| 在训练房间开展定向练习，再查看报告 | 练习记录属于当前槽和原完整测评。得分达到满分一半时练习标为通过，报告保留完整测评原分与弱项。 |
+| 在房间反复取消或确认 RESET，再读档 | 取消留在原处，确认只重载一次并恢复本次入场基准。核对其他房间进度、pending/revision 状态及练习取消后的记录。 |
+| 在对话中切场，或在关闭 Domain Reload 的情况下重复启动 | 对话保存到原槽，下次恢复完成后才启动该场景的 Yarn。 |
+| 到 HR 领取模块证书，再读档或切槽 | 首次领取时间保留，切换槽后资格与领取记录按新槽显示。 |
+| 删除测试槽时先取消，再确认 | 取消后仍能载入原槽，确认后仅所选槽消失。 |
 
-验证应使用隔离进度。Play Mode 工具通过薄包装调用已编译类，不重复编译带静态编辑器回调的完整源文件；检查本次报告，而非依赖旧通过计数。
-
-人工回归至少覆盖两个身份/进度不同的槽、最新 Continue、删除取消与确认、Level 1–10 显式恢复、无效槽失败后的再次加载、关闭 Domain Reload 的重复启动、场景卸载期间对话保存、pending/revision 恢复和 RESET 连续操作。检查原存档、偏好和场景状态恢复完成；不得用真实玩家进度构造损坏或删除用例。
+嵌套保存抑制、损坏文件、未知 schema、备份及失败回滚只在测试存档副本上检查。完成后恢复为验证而改变的偏好和编辑器设置。

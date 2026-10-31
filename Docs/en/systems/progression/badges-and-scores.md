@@ -87,7 +87,7 @@ This tool writes the current slot, so verification must use dedicated test progr
 - Check the 6.25 and 5.0 boundaries, first pending results, first sign-off, and lower-scoring revisions. Scores, badges, date, and prerequisites must agree.
 - Synchronize the four concept scores by fixed roomId after reading results; marking task completion alone must not advance dates.
 - Verify name/avatar/Lv, independent panel opening/dragging, fixed labels, duplicate-badge protection, and notification timing during pause.
-- In New Game, check actual tutorial clicks, Back, Done, Skip, and History layering. Continue must not repeat the opening tutorial. `Assets/Editor/Tests/DashboardGuidePlayValidation.cs` provides relevant runtime checks.
+- Start a New Game and use Back, Done, Skip, and History in the tutorial. Check History's layering. Continue the same slot and verify that the completed opening tutorial stays closed.
 - Admin changes to unsigned results must not change badges/dates before Marry review. Signed-result changes must not lower official bests or recall old Marry.
 
 See [Save and Load](../save-and-load.md) for persistence/corruption recovery, and [Concept Results and Feedback](../../learning/concept-labs/results-and-transcripts.md) for concept details and REVIEW PASS.

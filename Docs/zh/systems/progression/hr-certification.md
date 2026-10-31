@@ -96,17 +96,16 @@ flowchart TD
 
 在 `HRDepartment` 场景中检查 `HREndingCertificateController` 的证书配置、服务列表与证书卡引用。要更换岗位图像，编辑对应 NPC 的 SpriteRenderer，保留人物锚点和 Yarn 角色绑定。更改模块名称后，核对服务列表、证书卡正文与语音导出是否使用同一显示名。
 
-## 验证方法与覆盖边界
+## 在 HR 检查领取与导出
 
-| 验证入口 | 主要范围 |
+从独立存档槽进入 `HRDepartment`，与 Sofia 对话。按当前进度核对服务列表和卡片：
+
+| 槽内进度或操作 | 玩家应看到的结果 |
 |---|---|
-| `Assets/Editor/Tests/ModuleCertificateClaimsValidation.cs`，`Execute()` | 隔离文件验证：旧存档、资格、幂等、多槽、备份、损坏及过期请求。 |
-| `Assets/Editor/Tests/HRModuleCertificatePlayValidation.cs`，`Begin/Status/Stop` | 真实 HR 场景与 Yarn：无资格接待、明确查看、四模块领取、最终证书、重看及切换。 |
-| `Assets/Editor/Tests/HRSingleModuleCertificatePlayValidation.cs`，`Begin/Status/Stop` | 四个独立测试槽，各只有 onboarding 和一个模块签字，检查其他证书锁定、实际发证及保存恢复。 |
-| 同上 `BeginWithPdfPause()` / `ContinueAfterPdf()` | 在 Big Data 证书恢复显示后停到 `pdf-inspection`，供人工检查，再继续清理。 |
-| `Assets/Editor/Tests/HRProductionResultValidation.cs`，`BeginOnlineFromCompleted()` | 校验已完成概念关卡的存档来源/哈希，把副本接入在线 HR 验证；不代表 Level 6–10 完整通关。 |
-| `Tools/Validation/PreviewHRCertificates.cs` | 临时 Preview Scene 中检查服务列表及证书布局，不保存正式场景。 |
+| 尚未取得模块签字 | 接待对白可结束，未解锁证书保持锁定。 |
+| 已完成入职，只有一个模块签字 | 可领取该模块证书，其他模块和最终证书保持锁定。分别用四种模块进度核对名称、徽章及卡片内容。 |
+| 已领取后再次交谈或重新读档 | 可再次查看或导出，首次领取时间不变。 |
+| 已取得 Badge 10 的最终证书资格 | 从模块证书切回最终证书时，标题和正文恢复，模块徽章隐藏。 |
+| 在同一场景切槽 | 旧卡片及时关闭。新槽按自己的进度显示选项，重复对话完成回调不会再次发证。 |
 
-Play Mode 工具从 MainMenu Edit Mode 启动，使用独立 Temp 存档并保护真实 Saves、偏好和编辑状态；通过 Coplay 调用已编译的类，不把带 `InitializeOnLoad` 的整个验证类再次动态编译。查看本次报告的 result、error、runtimeError、realSavesUnchanged，不能把旧测试计数当作当前版本验收。
-
-额外检查重复对话完成事件和同场景切槽，确认旧动作只消费一次、旧 UI 及时隐藏、无跨槽领取。原生 Save PDF 的保存位置选择、取消、覆盖确认和目标设备权限需要人工验收；截图或 PDF 写入器成功不代表完整系统对话框流程通过。自动推进对白的测试也不能证明所有语音已完整听播。
+在目标设备使用 **Save PDF**，核对保存位置、取消、覆盖确认及目录权限。打开导出的 PDF，核对姓名、证书内容和边界，卡片截图应隐藏操作按钮。若还需核对语音，在接待与发证时听完相应台词。

@@ -88,7 +88,7 @@ When a current line, first line, or room opening waits longer than the default 0
 
 Overlapping waits register separately; completing one does not hide another. Completion, failure, timeout, and skipping release the corresponding wait. Disabling voice, ending dialogue, or disabling the component clears waits, and destroying a controller clears its UI. Brief waits do not flash the indicator.
 
-Edit the RectTransform, Image, TMP, and root component on [DialogueLoadingIndicator.prefab](../../../../Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab) to adjust layout, font, delay, and animation. The indicator uses the project's default English TMP font. After editing, run **Tools/Audio/Validate Dialogue Loading Indicator** to check its states and preview it at three resolutions.
+Adjust the RectTransform, Image, TMP, delay, and animation on [DialogueLoadingIndicator.prefab](../../../../Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab). The indicator uses the project's default English TMP font. Switch Game View resolutions and start a line that waits for speech to check the label and spinner position. Skip the line or disable voice and check that the indicator disappears when the wait ends.
 
 ## Speakers and Key Entry Points
 
@@ -110,4 +110,4 @@ Use isolated data to verify fixed/variable first lines, every candidate answer, 
 
 Fault checks should cover transient recovery, background-only failure, background promotion to foreground, non-retryable errors, first-line timeout, cancellation during backoff, and local continuation of the same line. Disabling speech, stopping dialogue, and unloading must leave no late audio or text; all paths remain free of keyboard sounds.
 
-`PrepareForLinesAsync` does not provide future variables or guarantee a candidate will execute, so it cannot cover all dynamic content. Preloading reduces waiting but cannot guarantee zero latency for new names, long lines, rapid skipping, or slower computers. Simulated-network and PCM checks do not establish real service availability or replace listening checks. See [Kokoro Offline Speech](offline-speech.md) for full offline test entry points.
+`PrepareForLinesAsync` cannot supply future variables or guarantee that a candidate will execute. New names, long lines, rapid skipping, or slower hardware can still introduce a wait. Listen to cloud dialogue on the target device and follow [Kokoro Offline Speech](offline-speech.md) to check local playback separately.

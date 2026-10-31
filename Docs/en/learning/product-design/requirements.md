@@ -19,7 +19,6 @@ Assets/Scenes/ConferenceRoom.unity. The scene already binds the meeting-room bac
 - Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationOptionCard.cs
 - Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
 - Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
-- Assets/Editor/Tests/RequirementGenerationWorkspaceValidation.cs
 
 ## Component responsibilities
 
@@ -104,7 +103,7 @@ This level adds no `metric` or `verificationMethod` column. Those historical dat
 
 `RequirementGenerationOptionCard` implements Unity `ILayoutElement`. After the parent layout determines actual column width, it measures natural text heights for all six active options in both columns, including card padding and minimum height, then uses the largest as this page's shared card height so all three rows align across columns. Every layout pass recalculates from current text and actual width. Cards can shrink after a question change, shorter text, or a wider window; hidden templates and disabled options from the previous question do not participate. Defaults are 32 for body text and bold 38 for titles; equal heights are not achieved by shrinking text. One `ScrollRect` contains the complete body, the bottom button remains fixed, and submission scrolls to feedback. Body padding, column gap, image height, option font size, and card padding are scene-adjustable without runtime-code changes. In `ConferenceRoom`, inspect the existing workspace's attempt container, selected radio state and Enlarge button in both columns after editing these values.
 
-The validation entry point is `Tools/Training/Validate Level 7 Illustrated Workspace`. In a disposable preview scene it visits all 12 questions, checking every JSON image reference, three-choice layout, enlargement without changing answer state, missing-image collapse, incorrect attempts, third-attempt half credit, answered-checkpoint restoration, and the 12-question total. It generates first-question, feedback, and 720p long-statement previews for inspection without writing formal saves. Review dialogue still uses existing `ProductReviewDialogueValidation` / `ProductTargetedReviewValidation` flows. Editor image checks do not replace a complete actual Yarn interaction walkthrough in Play Mode.
+In a test slot, work through the 12 stakeholder statements and match each illustration and its three choices to the JSON. Enlarge and close an image with a choice selected, check the attempt count, and scroll a long statement in a short window. On one statement answer incorrectly twice, then correctly for half credit. Leave after a completed statement and resume at the next stable checkpoint. Compare the 12-statement total and listen to the stakeholder dialogue during review.
 
 ## Attempts, scoring, and option order for each statement
 

@@ -19,7 +19,6 @@ Assets/Scenes/ConferenceRoom.unity。场景已绑定会议室背景、六位 sta
 - Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationOptionCard.cs
 - Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
 - Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
-- Assets/Editor/Tests/RequirementGenerationWorkspaceValidation.cs
 
 ## 组件职责
 
@@ -104,7 +103,7 @@ ConferenceRoom 中的固定 UI 已经作为场景对象存在。运行时代码�
 
 `RequirementGenerationOptionCard` 实现 Unity `ILayoutElement`，在父布局实际确定列宽后，分别测量当前题两列全部六个活动选项的自然文本高度（含卡片留白和最小高度），取其中最大值作为本页统一卡片高度，使左右三行的上下边缘对齐。每次布局都从当前文字和实际宽度重新计算；换题、文字变短或窗口变宽后可以缩回，隐藏模板和已停用的上一题选项不参与。默认文字 32、标题 38 加粗，不通过缩小字号实现等高。完整正文用一处 `ScrollRect` 阅读，底部按钮固定，提交后滚动到反馈。场景中可调正文留白、两列间距、图位高度、选项字号与卡片留白；无需修改运行时代码。修改后在 `ConferenceRoom` 检查现有工作区的机会图标容器、两列 radio 的选中对比度和放大按钮位置。
 
-验证入口为 `Tools/Training/Validate Level 7 Illustrated Workspace`。它在 disposable preview scene 中遍历 12 题，检查每个 JSON 图片引用、三选一排版、图片放大不改答题状态、缺图收起、错误尝试、第三次半分、已作答 checkpoint 恢复和 12 题总分；生成首题、反馈和 720p 长陈述预览供检查，不写正式存档。复习对话仍使用 `ProductReviewDialogueValidation` / `ProductTargetedReviewValidation` 的既有流程验证，编辑器图像检查不等于实际 Play Mode 的完整 Yarn 操作走查。
+在测试槽依次处理 12 条角色陈述，对照 JSON 核对图片与三选一答案。放大再关闭图片，当前选择和尝试次数应保留；短窗口下检查较长的陈述与反馈是否可滚动。选一道题故意错两次再答对，核对该题半分，并在已答陈述后退出续玩，确认恢复到下一条稳定断点。完成后核对 12 题总分，再进入复习试听角色对话。
 
 ## 每条 statement 的机会、计分与选项顺序
 

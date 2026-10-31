@@ -79,14 +79,11 @@
 
 在 `GameScene` 的 Hierarchy 中选择现有对象，通过 Inspector 调整墙角、分区地面和标牌。标牌文字位于 `SignPanel/SignText`；调整入口指引的大小和方向时编辑 `MainOfficeGuidanceVisual` 子对象。移动装饰后应分别检查墙地接缝、通道与碰撞体，核对玩家仍能走到原入口。
 
-`PolishGameSceneMainOffice` 提供两个检查入口：
-
-- `Tools/GameScene/Validate Warm Main Office Art`：检查四个目标场景、入口图标绑定、打印机动画引用、缺失脚本和装饰碰撞体。
-- `Tools/GameScene/Capture Warm Main Office Preview`：输出 1920 × 1080 主相机预览。Screen Space Overlay UI 需在 Game View 中另行检查。
+在 `GameScene` 为活动场景时，`Tools/GameScene/Capture Warm Main Office Preview` 将主相机的 1920 × 1080 画面输出为 `GameScene_MainOffice_FinalCamera.png`。日历、侧栏等 Screen Space Overlay UI 在 Game View 中检查。
 
 ## 验证
 
-- 通过验证菜单检查四个入口目标、图标绑定、打印机动画、Missing Script 和新增装饰 Collider。
+- 在 Inspector 核对四个入口的目标、图标和打印机动画引用，并检查装饰物是否多了 Collider 或出现 Missing Script。
 - 主相机检查木地板围合、墙角接头、门洞、房间标牌和蓝衣坐席人物；主相机预览不包含 Screen Space Overlay UI，运行时另查日历和侧栏。
 - 在独立测试槽检查入口脉冲、停止复原、角色碰撞、侧栏展开／收起，以及四个入口实际跳转。
 - 场景调整前后比较入口根对象、碰撞体、Yarn/blink 名称、业务组件和非目标布局。保留未保存的用户调整，不为清理 dirty 状态重建场景。

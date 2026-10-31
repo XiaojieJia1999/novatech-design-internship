@@ -64,7 +64,7 @@ The health check uses the endpoint of the current scene's non-preload Controller
 
 Edit mode controls on [TtsModeControls.prefab](../../../../Assets/Resources/UI/Audio/TtsModeControls.prefab) and notices on [TtsAvailabilityNotice.prefab](../../../../Assets/Resources/UI/Audio/TtsAvailabilityNotice.prefab). When editing the saved settings window in `GameScene`, check `GameAudioSettingsPanel` control references, the music and voice sliders, and the existing window layout.
 
-The two `PlayLostAttemptSound` entry points in `AttemptsHeartDisplay` and the underlying `PlayClip` create sound objects only in Play Mode. Edit Mode may preview hearts and should not leave `LostAttemptSound` objects behind. `ConceptDevelopmentMethodVisualValidation` compares the active scene's root-object set before and after both direct calls and a complete wrong-answer preview.
+The two `PlayLostAttemptSound` entry points in `AttemptsHeartDisplay` and the underlying `PlayClip` create sound objects only in Play Mode. Answer incorrectly in game and listen when an attempt is lost. Previewing the hearts in Edit Mode should leave no `LostAttemptSound` object in the Hierarchy.
 
 ## Verification
 
@@ -76,4 +76,4 @@ Use isolated preferences and a test save, then restore the original state:
 4. Cover `/health` success, 503, invalid responses, timeouts, disconnection, panel closure, and repeated clicks. Cancellation must keep the provider local; restored connectivity must not switch to cloud automatically.
 5. Open and close the window repeatedly during dialogue, including closing with the engine dropdown expanded. Confirm that Enter advancement, movement, and Dashboard still work, with no leftover overlay.
 
-Existing automation entry points are `Assets/Editor/Tests/AudioSettingsPanelPlayValidation.cs` and `DashboardGuidePlayValidation.cs`. Mock health-endpoint checks do not replace listening to actual speech. Passing settings tests also does not establish PDF export, physical-disconnection delay, or coverage of the entire story. Dialogue typing sound remains disabled in every state; see the [compatibility component](legacy-typing-sound.md).
+Listen to a line on the target device and check that the volume slider changes the active voice. Dialogue typing sound stays disabled for all settings. See the [compatibility component](legacy-typing-sound.md).

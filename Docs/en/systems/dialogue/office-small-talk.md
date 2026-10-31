@@ -76,6 +76,6 @@ Use an independent temporary save and test input to verify:
 - Real TTS playback, player Avatar voice replies, existing history, and Next advancement.
 - Real movement input during small talk, including walking away during speech preparation and playback.
 - Cooldown, natural completion, no replay while stationary, main-story movement locking, muted text, pause, and disabled/removed profiles.
-- Validation does not change persistent audio preferences or user saves; temporary test scripts/runtime settings are not retained in scenes.
+- Restore the original audio preferences after listening if you changed them.
 
 See [Main Office Layout](../interface/main-office.md) for scene layout and entrance protection, and [Dialogue TTS](../audio/cloud-dialogue.md) for speech preparation/cancellation.

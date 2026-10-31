@@ -23,7 +23,7 @@ Hotspot 左侧项目卡支持 `description` 悬浮提示：鼠标持续停留 0.
 
 外观与行为通过 `Assets/Resources/UI/ConceptLearning/HotspotDescriptionTooltip.prefab` 编辑。根组件 `HotspotDescriptionTooltip.descriptionText` 绑定 TMP 正文；默认 `hoverDelay = 0.35`、`preferredWidth = 460`、`padding = (16, 12)`、`cursorOffset = (20, -18)`、`edgeMargin = 12`。根 Image 背景 alpha 为 `0.72`，Hotspot 匹配与 Assembly 组装共用这一半透明背景；TMP 文字与 CanvasGroup alpha 保持 `1`，只让背景透出下层内容。TMP 默认字号 22，自动字号范围为 14–22；正常说明按原字号显示，极长说明或画布过小时提示整体缩小，以保留全文并保持在边界内。可在 Inspector 调整这些值及背景、文字样式，无需重建房间层级。
 
-验证入口为 Unity 菜单 `Tools/Training/Validate Hotspot Description Tooltip`。试玩时检查悬停延迟、切换卡片、空白说明、移开/点击/拖拽关闭、滚动列表裁剪和屏幕边缘位置，并确认提示出现时仍可拖入右侧答案框。此功能需要重新构建 Unity 客户端；不修改题目 JSON、计分、尝试次数或题后导师 `explanation`，无需重新部署后端。
+试玩时检查提示的悬停延迟、切换卡片、空白说明、移开或点击时的关闭、滚动列表裁剪和屏幕边缘位置。提示出现时仍应能将卡片拖入右侧答案框。悬停说明由 Unity 客户端显示，沿用现有题目 JSON、计分、尝试次数及导师 `explanation`。
 
 Assembly 左侧候选模块由 `AssemblyPaletteTooltip` 显示当前 `assemblyTask.modules[].description`，停留 0.35 秒后出现，点击、移开、滚出可见区域、暂停、失焦、面板禁用或销毁时关闭。空说明不显示；原题、变体和远程题沿用传入的实际说明。点击添加模块不再把说明写进 feedback，feedback 保留连线操作、删除、空间不足和提交结果提示。
 
@@ -31,7 +31,7 @@ Assembly 连线使用 `AssemblyOrthogonalRouter` 与 `AssemblyWireGraphic`，从
 
 `AssemblyMinigameController` 的 Inspector `Wiring` 分组提供 `wireClearance = 10`、`wireBendPenalty = 32`、`wireThickness = 4`、`wireClickWidth = 12` 和 `workspaceWireMargin = 20`。实际避障距离至少覆盖线宽及点击范围；模块初次放置会寻找空闲网格位置，并预留边缘、模块间通道。拖动时不允许模块重叠、越过预留边距或封死已有连接；无可用连线路径时会提示移动模块，不退回穿模直线。若缩放/布局变动使已有线路无路可走，恢复空间前不能提交，且该次提示不扣尝试次数。此路由只避开模块，不保证不同连线完全不交叉或不共用部分路径。场景应保留足够空间容纳本题必需模块；候选区含干扰项，空间不足时先移除不需要的模块。
 
-验证菜单：`Tools/Training/Validate Assembly Orthogonal Router` 检查直线路径、绕障碍、边界、窄通道、不可达及独立最短路径对照；`Validate Assembly Palette Tooltip` 检查悬浮生命周期和共享透明度；`Validate Assembly Wiring` 使用隔离预览场景检查实际题目、折线命中、拖动、删除和渲染。另保留 `Validate Hotspot Description Tooltip` 作为匹配提示回归检查。实现涉及 Assembly 目录中的 controller、router、wire graphic、palette tooltip，以及共享悬浮 Prefab；不改题目 JSON、计分规则或导师解释，需要重新构建客户端。
+在 Assembly 题中连接相邻及隔着障碍的模块，查看线段是否避开节点和边界。走廊过窄或没有可用路线时，尝试撤销连接并换端点。再用指针选择、拖动、删除连线，检查调色板悬停提示在移开或拖动时关闭。连线逻辑由 Assembly 控制器、路由器和线条图形负责，调色板使用共享提示 Prefab。
 
 Sequence 顶部 `instructionText` 会在题目 instruction 后追加需要排序的项目数量、拖拽、上下按钮和 Submit 的操作提示。项目数量来自当前 `SequenceTaskData.cards.Count`，例如显示 `There are 5 items to order.`。Sequence 固定说明、反馈和 Submit 文字，以及运行时生成的序号、卡片标题和上下按钮文字均使用放大后的字号，并已在后续 UI 调整中继续加大。Assembly 顶部 `instructionText` 会在题目 instruction 后追加从 palette 添加模块、只使用目标系统所需模块、output-to-input 连线、拖拽整理、点击连线删除和 Clear Connections 的操作提示。Assembly 的固定说明、反馈、Clear/Submit 按钮，以及动态 palette 模块、workspace 模块标题、端口标签、删除按钮和连线删除标记也已继续加大；为容纳更大的标题和端口文字，Assembly 画布中生成的模块尺寸由 220x132 调整为 260x180，四个概念房间场景中的 AssemblyMinigameController 也同步了该尺寸。
 
@@ -45,7 +45,7 @@ HotspotUI、SequenceUI 和 AssemblyUI 的样式现在尽量落在场景中配置
 
 滚动卡的布局与验证：匹配题保留右侧大卡片，排序和组装沿用底部原区域并使用横向 `Feedback` 标签，为正文保留更多高度。`ScrollableMiniGameFeedback.minScrollbarHandleHeight` 默认 24 个画布单位，防止长文滑块过小；尺寸和段落/字体变化会重新测量，单纯重排不改变当前滚动位置。
 
-`Tools/QuizVerification/ValidateFeedbackScrollRegions.cs.Execute()` 在四房临时 PreviewScene 中检查滚轮、正文拖动、滑块到底、长短切换、最小滑块高度、新反馈回顶和样式，并输出界面截图到 `Temp/FeedbackScroll/`。它不启动游戏会话或写玩家数据；仍需在 Play Mode 检查反馈滚动与答题拖拽不冲突。
+在四个概念房间分别打开三类小游戏，先显示一条短反馈，再显示需要滚动的长反馈。滚轮、正文拖动和滑块都应能到达最后一行；下一条反馈应回到顶部。拖动答案卡时检查反馈区域没有接管卡片输入。
 
 ## 计分与完成
 
@@ -61,7 +61,7 @@ HotspotUI、SequenceUI 和 AssemblyUI 的样式现在尽量落在场景中配置
 
 导师开头按导师、任务 ID 和当前题解释的稳定散列选取，因此不同题目有不同措辞，同一题重做保持一致；不消耗 Unity 随机数，也不记录额外存档状态。解释正文完整保留，包括句首术语和大小写。150 单位仍约束 JSON 的 `explanation` 字段，不包含运行时添加的短开头和导师姓名；布局核验分别检查玩家短句及导师合并后的完整正文。`StartEndNode.yarn` 的该共用节点先切换发言人为 `You`，以 `You: {$conceptMiniGameSubmissionLine}` 和独立的 `line:tts_minigame_submission` 显示玩家话语，再按房间切换导师并读取原 `$conceptMiniGameFeedbackLine` / `line:tts_minigame_feedback`；其余教学节点与手动文案调整保留。
 
-复验使用 `Tools/QuizVerification/RunFeedbackValidation.cs.Execute()` 和 `RunConceptFeedbackPlayMode.cs` 的 `Execute` / `Status` / `Stop` / `CleanupGenerated`。后者使用真实小游戏处理方法和 Submit 按钮，检查玩家 → 导师 → 后续教学的顺序；省略前置教学和无关题目，不能称为整关通关。运行结束调用 `Stop` 完成恢复，清理生成的临时场景。
+在同一子模块连续完成两题。按 Submit 后应先听到玩家反馈，再听到导师讲解，然后进入下一题或后续教学；最后一题只推进一次。
 
 `ConceptMiniGameFeedbackPresenter` 只组织显示文本`ConceptMiniGameFeedbackPresenter` 只组织显示文本，不调用 `RecordSubmission`，不改变分值、次数、答案、任务顺序、通过条件或 Marry 审核。它检查本次启动后是否出现新的终局提交，已完成任务或无效启动不会重复播放。各房间依次使用 Mike、Emily、Jim、Chris，沿用已有 Yarn 发言人、头像、历史与 TTS。`RoomTtsPreloadPlan.AssessmentLines` 为当前本地变体或云端题预加载导师通过和未通过两种完整合并文本，以及当前题型的三句玩家候选台词；同一玩家短句按文本与声线去重，玩家声线沿用所选角色。结果确定时使用实际 Yarn 变量补充预加载，确保预加载与显示逐字一致。下一教学段中原本无条件称玩家已答对的衔接语改为中性回顾，教学正文和节点标识保留。对白节点或客户端显示逻辑变更需重新构建客户端；题库内容变更则遵循题库发布流程。
 
@@ -71,7 +71,7 @@ HotspotUI、SequenceUI 和 AssemblyUI 的样式现在尽量落在场景中配置
 
 题库契约使用 `schemaVersion=3`，游戏、后台和导出的课程版本需一致，不兼容旧题套或旧远程题快照。`RemoteQuizClient` 请求版本 3，并验证三类题的讲解非空、长度及纯文本要求。旧远端题快照按当前校验及恢复规则处理，不通过文案更新批量转换玩家存档。后台与云端已有题套的补充规则及部署验证见 [题库管理与 AI 生成](../../backend/question-library.md)。
 
-验证入口为 `Tools/Training/Validate Concept Mini-game Feedback`（`ConceptMiniGameFeedbackValidation.Execute()`），检查三类题第 1/2/3 次通过、三次失败、同一讲解、计分不变、变体与 JSON 保存、四位导师及编译后 Yarn/TTS 文本。另执行针对性复习取消/隔离测试和 `Tools/QuizVerification/prepare_checks.py` 的真实 Unity 序列化检查。试玩时核对三类题的成功和用尽分支，反馈期间暂停、退出、切换复习项目，以及结束后只推进一次。`Tools/QuizVerification/add_minigame_explanations.py` 现为只读校验工具，按当前契约检查本地 78 条讲解；旧的 `--write` 覆盖入口已停用。作者文本以题库 JSON 为准，防止旧迁移脚本重新写回超长解释。
+试玩三种题型，分别在第 1、2、3 次答对或用尽三次机会，核对得分、终局讲解、暂停与退出，以及复习中途换项后的状态。题目说明以 JSON 为准。`Tools/QuizVerification/add_minigame_explanations.py` 可只读核对 78 条本地讲解；`Tools/QuizVerification/prepare_checks.py` 的隔离项目检查真实 Unity 序列化。
 
 ### 房间分值与正式结果
 
@@ -97,7 +97,7 @@ CPS 的 13 个普通 submodule 等权合计 7 分，共 21 道基础题；同一
 
 修改 JSON 后同步本地 `Tools/TTSBackendPython/quiz_curriculum.json` 和 `Assets/Resources/Training/RemoteQuizSettings.json` 的课程版本/题库哈希，保留远程地址、启用状态和超时配置。本地导出不等于部署远程服务；服务端仍需使用对应课程清单和兼容题包，旧版本题包继续由现有校验拒绝并回退本地题库。
 
-验证包括 instruction 以外字段的结构对比、两套变体与生成源一致性、CPS/Big Data 的 `--check`、课程导出测试，以及 `Tools/Validation/ValidateConceptTranscriptFeedback.cs` 的存档/成绩单原样显示检查。旧存档中的通用说明应重新可见；新完成结果应保存实际使用版本的具体说明。
+更新题目说明时，应核对其余字段、两套变体与生成源的一致性，以及 CPS / Big Data 的 `--check` 和课程导出结果。用保有通用 instruction 的旧存档重开成绩单；再完成一次完整学习，确认新成绩单显示当轮题目所用版本的具体 instruction。
 
 GameScene 的 `ConceptMasteryPanel` 由 `ConceptMasteryDashboardPanel` 读取完整结果，展示最近完整学习的分项及独立历史最佳。标题、摘要、正文和关闭按钮至少 30 号，右侧竖向滚动条常驻；切换概念后滚动回顶。四个概念按钮分别绑定 `ShowMechatronicsPanel`、`ShowIoTPanel`、`ShowCpsPanel`、`ShowBigDataPanel`。综合题独立展示，不进入普通 Submodule 分母。latest 明细缺失时不可拿旧最佳或差值补齐；只有没有独立 latest 快照的旧唯一记录允许旧综合题差值推导。完整字段与显示规则见 [结果反馈模块](results-and-transcripts.md)。
 

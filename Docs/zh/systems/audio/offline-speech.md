@@ -62,7 +62,7 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 
 `RoomEntryTtsPreloader` 在配置大厅、Avatar/姓名确定且语音与预加载开启后，提前准备四个概念房间的八句姓名欢迎语；不生成整房间内容，不推进 Yarn。
 
-[RoomEntryTtsCatalog.asset](../../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset) 保存大厅、目标场景、YarnProject、endpoint、语言、默认音色及超时。姓名 ID 统一来自 `RoomTtsPreload.json`。目标房间配置变化时应同步 catalog；完整键不同会走正常请求，不混用音频。`Tools/CoplayRoomTts.CreateEntryCatalog` 只在缺失时创建，`ValidateEntryCatalog` 检查引用，Windows 构建检查阻止缺失资源。
+[RoomEntryTtsCatalog.asset](../../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset) 保存大厅、目标场景、YarnProject、endpoint、语言、默认音色及超时。姓名台词的 ID 来自 `RoomTtsPreload.json`。目标房间变动时，在 Inspector 核对对应的 scene 和 YarnProject。Windows 构建前会检查使用姓名台词的房间是否绑定项目；完整缓存键不同会走正常请求。
 
 请求由跨场景纯预加载 Controller 持有，不绑定 Runner、不发声，设置面板排除它。进入目标房间后可继续等待原请求，完成音频通过 PCM 复制为房间独立 AudioClip；不能仅用 `Instantiate(AudioClip)` 复制运行时录音。
 
@@ -122,19 +122,13 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 
 Unity 的 **Bake Kokoro Selected Offline Bundle** 和 **Bake Kokoro Room Openings and Frequent Dialogue** 使用预算选择；**Stop Kokoro Bake** 完成当前句后停止。底层 `Bake-Kokoro.ps1` 对传入清单生成，未限定时可能处理全部候选。`-SelectedOnly` 仅在整份成功后归档非选中 WAV/meta，不能和 `-MaxLines`、`-ProjectPath` 联用。不要将完整候选直接当作批准的打包范围。
 
-## 验证入口与边界
+## 构建检查与离线试听
 
-- `Tools/OfflineTts/Test-Kokoro.ps1`：worker、UTF-8、音色、WAV、缓存键及退出。
-- `Tools/OfflineTts/ValidateRoomBundle.cs`：选择、文件集合、格式、非静音 PCM，并锁住合成入口验证全部条目直接来自 bundled，worker/cloud 请求数为零。
-- `ValidateFiniteSpeech.cs`：证书名、提交短句、两种缓存来源与改名后的键。
-- `ValidateAssessmentBundleSpeech.cs`：生产构造器与实际 Yarn 的回归案例。
-- `Tools/CoplayRoomTts.cs`：只读场景/节点范围及大厅 catalog。
-- `SetupOfflineTts.BuildSmokeTest()`：独立 Windows 包，使用隔离产品标识、本地模型和 localhost 云端模拟，验证缓存、队列、取消、首句及离线网络守卫。完整构建前须处理未保存场景；资源引用改变后需执行完整构建。
-- `OfflineTtsBuildCheck` 在 Windows x64 构建前检查模型、worker、语音回退 UI 和房间 catalog 的 Yarn 引用。`SetupOfflineTts` 注册编辑器钩子，在程序集重载或退出 Play Mode 时关闭本地语音 worker。
+- `Tools/OfflineTts/Test-Kokoro.ps1` 可单独检查本地 worker、UTF-8 文本、音色、WAV、缓存键及进程退出。
+- 用上面的选包流程检查必选台词、预算和 manifest。抽听已选 WAV，尤其是证书名、提交短句和四个房间的首题。打开 `logRequests` 后，再从游戏中播放这些台词，核对命中 bundled 的键和实际音频。更换姓名后用新键检查缓存。
+- `OfflineTtsBuildCheck` 在 Windows x64 构建前检查 worker、模型、离线提示 UI 和房间 catalog 的 Yarn 引用。资源引用有变化时重新构建完整播放器。`SetupOfflineTts` 在编辑器程序集重载前和退出 Play Mode 时关闭本地 worker。
 
-真实流程入口为 `Level1PlayValidation.BeginOfflineVoice()`、`FullConceptLabsPlayValidation.BeginOfflineVoice()`、`HRSingleModuleCertificatePlayValidation.BeginOfflineVoice()`。只打开 MainMenu、保持 Edit Mode，顺序执行；用对应 `Status()` 和 `Stop()` 管理。测试使用 Temp 存档并恢复偏好与编辑器状态，报告需同时检查流程 PASS、`voice.complete`、云端请求为零、真实存档哈希一致及清理结果。
-
-这些自动化检查播放源、PCM 和采样推进，不等于逐句试听、人工拖拽或耳机输出验收。使用绝对 Temp 路径作为槽 ID 的旧流程会被对话历史持久化校验拒绝，不能据其主存档通过宣称独立历史文件也通过。语音首句仍可能因未缓存长句或排队超时降为文字；历史流程通过不表示所有台词均及时发声。
+用独立存档槽从主菜单进入游戏，选择 Kokoro 并打开人声，依次试听入职对话、概念实验室题目和 HR 发证。在有缓存和首次合成两种情况下检查首句、连续播放、跳过和离开房间。离线模式下不应出现云端请求，关闭语音后不应有迟到的声音。未缓存的长首句可能在队列超时后降为文字。若要核对历史写盘，回到主菜单后从同一槽 Continue 并打开 History。
 
 目标电脑还需检查断网首次启动、Avatar/姓名、设置切换、完整分支、退出无残留 worker、声卡耳机及实际等待。模拟断网不验证 Windows 物理断网报告延迟；云端请求计数不等于整机网络抓包。
 

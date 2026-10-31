@@ -79,14 +79,11 @@ Each entrance's `ObjectBlinker.visualTarget` references its visual child's Sprit
 
 In the `GameScene` Hierarchy, select the existing objects and use the Inspector to adjust wall joints, zone floors, and signs. Sign text lives under `SignPanel/SignText`. Edit the `MainOfficeGuidanceVisual` child when changing an entrance marker's size or direction. After moving artwork, inspect wall/floor joints, walkable passages, and colliders separately, and confirm that the player can still reach the original entrances.
 
-`PolishGameSceneMainOffice` provides two checks:
-
-- `Tools/GameScene/Validate Warm Main Office Art` checks four destination scenes, entrance icon bindings, printer animation references, missing scripts, and decorative colliders.
-- `Tools/GameScene/Capture Warm Main Office Preview` outputs a 1920 × 1080 main-camera preview. Check Screen Space Overlay UI separately in Game View.
+With `GameScene` active, `Tools/GameScene/Capture Warm Main Office Preview` writes the main camera's 1920 × 1080 image to `GameScene_MainOffice_FinalCamera.png`. Inspect the calendar, sidebar, and other Screen Space Overlay UI in Game View.
 
 ## Verification
 
-- Use validation to inspect four entrance targets, icon bindings, printer animation, Missing Script errors, and added decorative Colliders.
+- Check the four entrance destinations, icons, and printer animation references in the Inspector. Look for missing scripts and unintended colliders on decorative objects.
 - Through the main camera, check floor enclosure, wall corners, door gaps, signs, and the blue-shirt seated figure. Main-camera previews exclude Screen Space Overlay UI, so inspect calendar/sidebar at runtime separately.
 - In an independent test slot, check entrance pulses, stop/reset, player collision, sidebar expansion/collapse, and actual transitions through all four entrances.
 - Compare entrance roots, colliders, Yarn/blink names, gameplay components, and unrelated layouts before/after changes. Preserve unsaved user adjustments; do not rebuild scenes merely to clear dirty state.

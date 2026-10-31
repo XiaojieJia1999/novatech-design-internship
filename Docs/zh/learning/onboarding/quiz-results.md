@@ -55,4 +55,4 @@ Final challenge 独立展示，不计入普通子模块数量。成绩单和 Das
 - 缺少 `concept_stats.json` 的已签字测试槽仍按 revision 重建；不存在明细时不虚构弱项。
 - 概念房间另查 0%、低于 50%、恰好 50%、高于 50%、满分及无评分条目，确认半分边界与 Final 单列。
 
-`Tools/Validation/ValidateMarryReviewFocus.cs` 检查保存、重玩、Admin 和实际 Yarn 变量；Level 1 完整流程入口见 [自适应入职问答](README.md)。数据验证使用隔离测试槽，不修改真实玩家存档。
+在新存档槽中完成入职问答，查看 Dashboard 上最近一次完整成绩，再找 Marry 评审。重新答题后对比本轮反馈与正式最高分。完整入职流程见[自适应入职测验](README.md)。

@@ -184,9 +184,7 @@ The following defines verification scope and methods; it does not claim every it
 6. While open, test movement, interaction, title/background clicks, Enter, Space, underlying options, and room ESC. ESC only closes history and must not exit or advance in the same frame. Check coexistence with room pause and tutorial guidance. In a new game, reach the final Dialogue History tutorial step and click Done: Nick's prompt appears; normal advancement ends dialogue and restores movement and Dashboard buttons. Also cover a new line starting while history is open, originally disabled advancers, and multiple blocking conditions.
 7. Verify legacy migration, repeated slot switching, New Game, direct-scene automatic restoration, and repeated restoration. Records must not cross slots, and repeated restoration must not discard unsaved data.
 8. In an isolated directory, test main-file corruption, backup recovery, refusal to write when both are corrupt, wrong slot IDs, and empty files. Do not perform destructive tests on real player saves.
-9. Adjust unrelated positions, colors, or control styles on MainMenu's existing panel, then rerun the incremental tool. Verify those edits remain and other open scenes are not overwritten.
-
-**Tools → Dialogue → Validate History Story Timeline** runs data, filter, and persistence-boundary checks in `Assets/Editor/Tests/DialogueHistoryTimelineValidation.cs`. It uses an independent directory under project `Temp/Coplay/HistoryTimelineTests/`, without selecting real slots or changing scenes. UI layout, input, and complete story flows still need appropriate Editor/Play Mode checks.
+9. After editing the existing History panel in `MainMenu`, open it in Game View and check row heights, filters, and scroll anchors.
 
 ### Input and Destruction Timing Constraints
 
@@ -194,15 +192,6 @@ History blocks input without disabling `LineAdvancer`. After the tutorial's Done
 
 `DialogueHistoryPresenter.OnDialogueCompleteAsync` commits only a living HistoryManager and does not call a resolver that may create one. Yarn can invoke completion during destruction, after the global Manager has already been destroyed; the callback must not recreate `DialogueHistorySystem`. Normal line and option recording still uses the regular resolver, and commits to a living Manager are preserved.
 
-### Focused Validation Entry Points
+### After a conversation ends
 
-| Entry point | Scope and limitations |
-|---|---|
-| `Execute()` in `Assets/Editor/Tests/DialogueHistoryInputGateValidation.cs`; menu `Tools/Dialogue/Validate History Input Gate` | Real Runner dispatch on temporary objects, lines/options while history is open, immediate dispatch after Done, advance requests, pause-resume frames, multiple conditions, and binding cleanup. Preserves the original scene, managers, and EventSystem; does not write player saves. |
-| `Assets/Editor/Tests/DialogueHistoryUiValidation.cs`; menu `Tools/Dialogue/Validate History Timeline UI` | Long/short records, a 200-row window, text anchors, close/reopen, filters, empty results, and hierarchy changes in a Preview Scene. Test data is not written to real history. |
-| `ExecuteEditorChecks()` in `Assets/Editor/DialogueHistoryOptionRelayValidation.cs` | Real OptionItem acceptance, unavailable options, cancellation, and duplicate forwarding; does not cover the complete native-frame lifecycle. |
-| `Execute()` in `Assets/Editor/Tests/DialogueHistoryCompletionValidation.cs`; menu `Tools/Dialogue/Validate History Completion Cleanup` | Completion cleanup with missing, destroyed, and living Managers: no system creation or ownership-reference changes; ended session context is cleared. Does not replace runtime disk-commit checks. |
-| `Begin()` / `Status()` / `Stop()` in `Assets/Editor/Tests/DashboardGuidePlayValidation.cs` | Tutorial, Done, Next, movement, and Dashboard using real GameScene, opening Yarn, and actual buttons. Uses a temporary slot, skips MainMenu/avatar selection, temporarily disables voice, and restores preferences/Editor state afterward. Does not establish ordinary-slot history disk persistence. |
-| `Assets/Editor/Tests/Level1PlayValidation.cs` | Combined validation of actual onboarding and leaving Play Mode during active dialogue, using its isolation and restoration flow. |
-
-Full regression must also cover story-day transitions, real mouse/keyboard input, OptionsPresenter cancellation across frames, and history saving in ordinary slots. Focused checks do not replace these flows; rely on the current run reports. When upgrading embedded Yarn, preserve or migrate input-blocking APIs and lifecycle protection; see [Dialogue UI and Lifecycle](yarn-ui.md).
+Complete a conversation in a test slot. Return to the main menu, Continue the same slot, and open History to check the completed session. Switch slots and confirm that the earlier slot's records stay private to it. During another conversation, change scenes or leave Play Mode and inspect the Console and Hierarchy for a `DialogueHistorySystem` recreated as the old session ends. Preserve the input-blocking APIs and lifecycle protection when upgrading the embedded Yarn package. See [Dialogue UI and Lifecycle](yarn-ui.md).

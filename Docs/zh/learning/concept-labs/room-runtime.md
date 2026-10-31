@@ -44,8 +44,7 @@ RoomMechantronics、RoomIoT、RoomCPS、RoomBigData 四个场景。
 | Assets/Scripts/Training/ConceptLearning/Teaching/UI/ConceptRoomScoringExplanationPage.cs | 在共享评分说明 Prefab 启用时读取当前房间配置，动态显示 Level、概念名、普通 Submodule 数量及其均分、最终综合题分值、总分、通过线和掌握线。 |
 | Assets/Scripts/Dialogue/Runtime/EnterToAdvanceDialogue.cs | 提供 Yarn 对话推进入口：回车与空白点击保留“逐字显示未完成时先补全当前句”的通用行为；概念房间大屏 `NextButton` 使用直接推进入口，即使当前句仍在逐字显示也会立即取消本句并进入下一句。HUD 暂停及恢复当帧统一拒绝推进。 |
 | `ConceptTeachingPlayer.sceneFullScreenPanel` | 绑定各概念房间的大屏面板。可在场景中检查人物图、Hide/Show 控件和 Next 按钮。 |
-| `Assets/Editor/Tests/TeachingScreenValidation.Cps.cs` | 检查已保存的 CPS 页面、教学顺序、文字和贴图引用，覆盖插图页及可编辑的说明区。 |
-| `Assets/Editor/Tests/TeachingScreenValidation.Iot.cs` | 检查 23 张 IoT 页面的稳定 Yarn ID、玩家和导师台词绑定、未定义区域、缺失引用，以及手工调整的高亮矩形。 |
+
 | Assets/Scripts/Training/ConceptLearning/Results/ConceptRoomResultsPersistence.cs | 保存和读取概念房间结果快照。 |
 | Assets/Scripts/UI/Dashboard/ConceptMasteryDashboardPanel.cs | 在 Dashboard 的概念掌握面板中读取概念房间结果，并展示每个 Submodule 的 Mastered / Needs Review 状态。 |
 | Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs | 检查前置徽章或本地已签字结果，决定概念房间是否能启动。 |
@@ -144,22 +143,10 @@ RoomSessionCoordinator 进入房间时调用 SetRoomDashboardInstruction(GetFirs
 
 验证 roomId 与 training.json 一致；当前房间配置的所有小游戏可完成或锁定；四个房间都会按 Excel 编号对应的 topic-by-topic 顺序运行；未分段且没有题目的 objective 在教学后直接继续；`S` 综合题会在该房间普通 topic 完成后运行；分数写入 GameManager；首次结果保存后 GameScene2 的 ResultTrigger 可重复触发，并能显示最新反馈、成功/失败分支、剩余概念列表和下一步提示。还需要分别清空 Level 2-5 对应房间结果和 session 后进入四房，确认每个房间都在开场后显示一次自己的评分说明；完整看完后退出再进入、失败 review 后 Retry、已签字后的 Revision 都不得再次显示；说明途中退出则应在重进时重新显示。页面需要核对当前 Level/概念、普通 Submodule 数量、7+3=10 分值、两类尝试计分、`>= 5/10` 房间通过线、`>= 50%` 掌握线，以及 `Needs Review` 不影响房间是否通过。还需验证完成一个尚未 sign-off 的概念房间但尚未找 Marry 时，进入任意概念房间都会播放 `Room_*_DailyReportPending` 并停止教学；Marry review 后如果没有 sign off，进入其他尚未 sign-off 的概念房间应恢复可用；重玩已经 sign-off 的概念房间后，不找 Marry 也应能继续进入其它概念房间，并且不产生 GameScene2 `ResultTrigger` blink 或找 Marry 的 Next Step。
 
-## 验证入口与运行范围
+## 四个房间的试玩顺序
 
-| 入口 | 用途与边界 |
-|---|---|
-| `ConceptTargetedReviewValidation.Execute()` | 内存快照与临时对象：最近完整学习、最佳成绩、50% 边界、题源恢复、未知明细、练习隔离及取消。 |
-| `TrainingReviewIsolationValidation.Execute()` / `TrainingReviewUiValidation` | 独立复习 JSON、跨 slot 拒绝、时间基准、目录与行交互。 |
-| `ConceptMiniGameFeedbackValidation.Execute()` | 终局提交、反馈文本、计分不变、编译 Yarn 与 TTS 文本一致。 |
-| `Tools/QuizVerification/RunConceptFeedbackPlayMode.cs` | 三种面板题的首次/第三次通过、三次失败、反馈与 checkpoint 交接；使用缩短教学的隔离副本。 |
-| `FullConceptLabsPlayValidation.Begin()` | 四个原生房间完整教学、79 个测试、43 个 objective、closing、pending、Marry 签字及日终到达。 |
+用测试槽从主菜单进入，取得 Badge 1，再依次体验四个概念房间。每个房间跟随真实导师台词和教学画面，完成测验及 Continue 过渡，查看待审核报告，然后到 Marry 处签字并继续下一天。四个房间的 `learningObjectives` 共 43 项、79 道测验，含每个房间的综合题。CPS 为 14 项、22 题，Big Data 为 12 项、22 题。
 
-完整流程探针位于 `Assets/Editor/Tests/FullConceptLabsPlayValidation.cs`，在 MainMenu / Edit Mode 且其他探针停止时通过 Coplay 调用 `Begin()`，使用 `Status()` 读进度、`Stop()` 安全取消。四房依次使用只含 Badge 1 的独立临时槽；原生 Coordinator 保持启用，通过真实 Yarn 选项及生产提交处理方法答题，使用实际 Continue 与 Marry 触发回调。每房 watchdog 为 12 分钟，其他阶段为 2 分钟；等待日终控制器、到达对话和 presenter 完成后才切换场景或槽。
+同一子模块内连续题目应直接衔接。在不同回合分别尝试一次答对、第三次答对和三次都答错，核对导师反馈和下一项只触发一次。重新进入后确认已冻结的题包、分数和检查点仍属于原来那轮。
 
-工具记录玩家存档前后哈希，保存并恢复头像/音频偏好、Play Mode 设置与未保存 MainMenu 状态，等待运行时卸载后再清理。报告在 `Temp/FullConceptLabsPlayReadiness`，包含 `last-report.json` 及各模块的 session、task results、pending、reviewed、日终主存档快照。使用工具不代表验证已通过，应读取本次报告。
-
-默认完整流程采用本地题、全对路径、自动推进台词和静音 TTS；它不覆盖人工移动/拖拽、全部失败分支、在线服务、整轮冷恢复、HR 导出或真实语音质量。临时绝对路径槽不符合对话历史 slotId 规则，因此这类运行不能证明正式槽的历史落盘。
-
-单独的 `BeginCpsOnlineVoiceAllowFallback()` / `BeginBigDataOnlineVoiceAllowFallback()` 启动新隔离槽和真实网络健康检查，分别覆盖 CPS 的 22 题/14 个 objective、Big Data 的 22 题/12 个 objective，检查实际远程题套及完整审核/日终流程。仅允许生产路径自动从云端回退 Kokoro，不强制健康或恢复 Cloud；报告保留请求、播放、回退原因及次数，回退完成不等于全程云端发声。每次结果写入独立 `single-{module}-{guid}` 目录，不覆盖四房报告或其它模块证据。这些入口会使用在线服务，应按实际测试范围和服务调用授权运行。
-
-历史 Alex 专用探针 `RunAlexCloudQuizUiProbe` / `RunAlexUiFixInteractionProbe` 会使用真实选中槽并可能产生 checkpoint 或测试成绩，不属于无副作用验证入口；日常回归优先使用上述隔离探针。
+核对在线功能时，查看会话实际选择的题包与播放的语音。云端语音不可用时可能自动切换到本地 Kokoro；离线回退成功与云端合成成功是两种不同结果。另用正常测试槽重开对话历史，确认离开房间后记录仍可查看。

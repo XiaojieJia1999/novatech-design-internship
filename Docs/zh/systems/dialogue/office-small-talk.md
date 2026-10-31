@@ -76,7 +76,7 @@ Evan: One step at a time. The coffee helps. #line:office_smalltalk_evan_3
 - 真实 TTS 音频播放、玩家 Avatar 音色回应、现有历史记录与 Next 推进。
 - 寒暄时真实移动输入生效；走开在语音准备和播放期间都能结束对话。
 - 冷却、自然结束、原地不重播、主线移动锁定、静音文字、暂停、禁用/移除配置。
-- 运行验证不修改持久音频偏好或用户存档，临时测试脚本与运行时参数不保留在场景。
+- 如调整过音频偏好，试听结束后恢复原设置。
 
 
 场景布局与入口保护见 [主大厅美术布局](../interface/main-office.md)，语音准备和取消见 [对话 TTS](../audio/cloud-dialogue.md)。
