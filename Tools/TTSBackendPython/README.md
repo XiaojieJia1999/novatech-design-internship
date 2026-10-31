@@ -1,8 +1,8 @@
 # NovaTech Backend
 
-This folder is the backend source of truth in the project's Unity Version Control workspace. Azure runs the deployed application. Daily work happens locally; saving or checking in a file does not deploy it.
+This folder contains the source for the server deployed to Azure. The project's development workspace uses Unity Version Control. A GitHub clone can run the same service locally. Changes reach the server through an explicit deployment.
 
-This README owns the development and deployment workflow. Use [QUESTION_LIBRARY.md](QUESTION_LIBRARY.md) for the English question-editor guide, the [backend architecture document](../../Docs/en/91-tools/python-backend.md) for TTS internals and configuration, and the [quiz implementation document](../../Docs/en/91-tools/question-library-and-ai-generation.md) for curriculum contracts and game persistence.
+For the live URLs and services used by the game, start with the [hosted backend guide](../../Docs/en/backend/README.md). This README covers local development and deployment. Use [QUESTION_LIBRARY.md](QUESTION_LIBRARY.md) for the English question-editor guide, the [backend architecture document](../../Docs/en/backend/speech-service.md) for TTS internals and configuration, and the [quiz implementation document](../../Docs/en/backend/question-library.md) for curriculum contracts and game persistence.
 
 ## Application structure
 
@@ -20,14 +20,25 @@ Runtime data lives in `cache/` and `quiz_data/`, separately from source. The app
 
 ## Local workflow
 
-1. Open **Open-Backend.cmd** or **NovaTech-Backend.code-workspace** in VS Code. **Open-Azure-Backend.cmd** is a compatibility shortcut to the local workspace.
-2. Select the intended Python environment and configure a local `.env` from the documented variables. Keep credentials outside version control. Existing Conda paths are specific to the development computer.
-3. Use the existing backend debug/task entry to start the loopback service. Check `http://127.0.0.1:8787/health`; stop the corresponding task/debug session when finished.
-4. Run relevant mocked checks, review changes and check them in using Unity Version Control. Add new source files explicitly.
-5. Choose **Terminal → Run Task → Deploy Backend**, entering a changeset/release label. **Deploy-Backend.cmd** records `Local working copy`. Deployment sends files currently on disk, not an exported changeset.
-6. Wait for **Deployment complete**, then use **Check Backend** or **Backend Status**.
+For a GitHub clone, open PowerShell in `Tools/TTSBackendPython/`. Using Python 3.11, create the environment and install the dependencies:
 
-**Restart Backend** restarts the deployed service without uploading local edits. Deployment and restart are separate operations.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+```
+
+Edit the local `.env` for the capabilities you need. `/health` can be checked without an OpenAI key. TTS and AI question generation require `OPENAI_API_KEY`. For local administration, configure `QUIZ_ADMIN_PASSWORD_HASH` using `quiz_api.password_hash` and set a private `QUIZ_SESSION_SECRET`. On plain HTTP loopback, use `QUIZ_COOKIE_SECURE=0` for local login. Keep production cookies secure over HTTPS and keep credentials outside version control.
+
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
+
+With the virtual environment active, the equivalent command is `python app.py`. Check `http://127.0.0.1:8787/health` in a browser and stop the local service with Ctrl+C. `app.py` defaults to loopback port 8787 and reads `TTS_PORT` for a local override. It creates local cache and question-library directories on startup. A local run does not switch a Unity client away from its configured production endpoints.
+
+**Open-Backend.cmd** opens the local backend VS Code workspace. **Open-Azure-Backend.cmd** is a compatibility shortcut to that same workspace. Its four tasks operate on the deployed service: **Check Backend**, **Backend Status**, **Restart Backend**, and **Deploy Backend**. The full Unity development workspace also has a local Conda `py11` launch profile and startup task in its root `.vscode/` folder. Those machine-specific settings are excluded from Git. The commands above work without them.
+
+Before releasing changes, run the relevant mocked checks, review the source, and record the intended revision. In the configured workspace, choose **Terminal → Run Task → Deploy Backend** and enter a changeset or release label. **Deploy-Backend.cmd** uses `Local working copy`. Deploy sends the allowlisted files on disk, so the label should identify the reviewed source. After **Deployment complete**, use **Check Backend** or **Backend Status**. **Restart Backend** restarts the code already installed on the server.
 
 ## Connection and runtime layout
 
@@ -61,9 +72,9 @@ Tests validate configuration shape, nonempty/noncolliding normalized keys, strin
 
 Changing existing server profiles requires testing and deployment, not a Unity rebuild. Restart running games afterward: their in-memory clips do not know that server instructions changed. Kokoro uses its own configuration.
 
-The backend cache key includes actual model, voice, speaker, original text and instructions. New configurations choose new entries; existing WAVs are not deleted. The server validates complete PCM and normalized transcript identity before caching and performs no automatic synthesis retry. Client retries and offline fallback are documented in [Dialogue TTS](../../Docs/en/10-dialogue/dialogue-tts.md).
+The backend cache key includes actual model, voice, speaker, original text and instructions. New configurations choose new entries; existing WAVs are not deleted. The server validates complete PCM and normalized transcript identity before caching and performs no automatic synthesis retry. Client retries and offline fallback are documented in [Dialogue TTS](../../Docs/en/systems/audio/cloud-dialogue.md).
 
-Fixed cloud dialogue can be prepared separately with [CloudTts maintenance](../../Docs/en/13-audio-and-tts/cloud-speech-cache.md). It reuses the normal route and limits. Generation, resuming a missing-audio batch and temporary quota changes need an explicit scope; historical batch approval is not standing permission. Ordinary deployment preserves the maintenance directories, and workers pause on changed inputs or service restarts.
+Fixed cloud dialogue can be prepared separately with [CloudTts maintenance](../../Docs/en/backend/speech-cache.md). It reuses the normal route and limits. Generation, resuming a missing-audio batch and temporary quota changes need an explicit scope; historical batch approval is not standing permission. Ordinary deployment preserves the maintenance directories, and workers pause on changed inputs or service restarts.
 
 ## Question-library migrations
 
@@ -73,7 +84,7 @@ Normal deployment preserves running question data. Explicit, reviewed library ch
 deploy/Backend.ps1 -Action Deploy -LibraryMigration <prepared-json>
 ```
 
-Explanation migrations are prepared with `Tools/QuizVerification/prepare_explanation_migration.py`; `--shorten-existing` explicitly revises supported explanations. The `rebind_curriculum` mode proves that assessment and teaching bindings are compatible and only changes pack curriculum versions. Allowed fields and preparation details are in the [quiz implementation document](../../Docs/en/91-tools/question-library-and-ai-generation.md).
+Explanation migrations are prepared with `Tools/QuizVerification/prepare_explanation_migration.py`; `--shorten-existing` explicitly revises supported explanations. The `rebind_curriculum` mode proves that assessment and teaching bindings are compatible and only changes pack curriculum versions. Allowed fields and preparation details are in the [quiz implementation document](../../Docs/en/backend/question-library.md).
 
 Migration checks original library/catalog hashes, validates every pack, rejects concurrent edits and running generation, and preserves unrelated questions, answers, publication state, revisions, jobs and counters. Source and library activate together and roll back together on failure. The temporary `.quiz-explanation-upgrade` marker blocks admin writes until activation commits; reads and TTS remain available. Original data is kept in the protected release snapshot.
 

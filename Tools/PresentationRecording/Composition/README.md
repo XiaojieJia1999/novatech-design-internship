@@ -2,7 +2,7 @@
 
 [ComposePresentation.cs](../ComposePresentation.cs) is external editor source, executed through Coplay. Keep it outside `Assets`. It assembles captured gameplay with a separate feature header, optional music and optional pitch-preserving acceleration. It does not edit game scenes, dialogue, save data or source media.
 
-The [recording module guide](../../../Docs/en/91-tools/unity-presentation-recording.md) owns the overall workflow and capture scope. This file describes composition inputs, parameters and acceptance checks. Dated directories in helper scripts are working-path conventions, not evidence that a video currently exists or has passed validation.
+The [recording module guide](../../../Docs/en/tools/presentation-recording.md) owns the overall workflow and capture scope. This file describes composition inputs, parameters and acceptance checks. Dated directories in helper scripts are working-path conventions, not evidence that a video currently exists or has passed validation.
 
 ## Inputs and layout
 

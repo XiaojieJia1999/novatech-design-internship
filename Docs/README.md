@@ -1,8 +1,18 @@
-# 项目文档 / Project documentation
+# NovaTech Design Internship 项目文档 / Project documentation
+
+两种语言的目录和文件名相同，可以在任一现行页面的页首切换语言。
+Both editions use the same paths. Use the language link at the top of any current guide to switch editions.
 
 | 中文 | English |
 | --- | --- |
-| [中文文档首页](zh/README.md) | [English documentation home](en/README.md) |
-| [故事与学习流程](zh/00_项目总览/故事框架.md) | [Story and learning flow](en/00-project-overview/story-and-learning-flow.md) |
-| [脚本架构](zh/00_项目总览/脚本目录结构说明.md) | [Script architecture](en/00-project-overview/script-architecture.md) |
-| [存档与读档](zh/12_通用配置与数据/存档与读档系统实现说明.md) | [Save and load](en/12-configuration-and-data/save-and-load.md) |
+| [从中文文档首页开始](zh/README.md) | [Start at the English documentation home](en/README.md) |
+| [了解玩家的两周实习流程](zh/overview/internship-flow.md) | [Follow the player's two-week internship](en/overview/internship-flow.md) |
+| [理解 Unity 程序架构与模块职责](zh/overview/architecture.md) | [Understand the Unity architecture and module responsibilities](en/overview/architecture.md) |
+| [查看入职测验](zh/learning/onboarding/README.md)、[概念实验室](zh/learning/concept-labs/README.md)或[产品设计阶段](zh/learning/product-design/README.md) | Explore the [onboarding quiz](en/learning/onboarding/README.md), [concept labs](en/learning/concept-labs/README.md), or [product design stages](en/learning/product-design/README.md) |
+| [查找存档、成绩、界面、对话或音频说明](zh/systems/README.md) | [Find help with saves, scores, UI, dialogue, or audio](en/systems/README.md) |
+| [为概念实验室编辑、审核或发布题套](zh/backend/question-library.md) | [Edit, review, or publish concept-lab question sets](en/backend/question-library.md) |
+| [维护线上语音和题库服务](zh/backend/README.md) | [Maintain the online speech and question services](en/backend/README.md) |
+
+玩家使用游戏配置的线上服务即可，无需自行部署后端。题库管理员可从主菜单的 **Enter Editor** 或[在线题库管理页](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions)进入。
+
+Players use the service configured in the game without deploying a backend. Question administrators can open **Enter Editor** from the main menu or go directly to [online question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions).
