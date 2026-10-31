@@ -7,7 +7,7 @@ The four concept labs are Mechatronics, IoT, CPS, and Big Data & Analytics. Afte
 | Reading goal | Document |
 |---|---|
 | Understand room entry, component responsibilities, and scene checks | [Room runtime and verification](room-runtime.md) |
-| Edit teaching content, fullscreen pages, and Yarn bindings | [Teaching content](teaching-content.md) |
+| Edit teaching content, fullscreen pages, and Yarn bindings | [Teaching content](teaching-content.md) · [Illustrated Mechatronics highlight example](teaching-content.md#highlight-the-temperature-output-cell) |
 | Understand the four minigames, scoring, and question instructions | [Minigames and scoring](assessments.md) |
 | Follow HUD progress, checkpoints, targeted review, and RESET | [Progress and recovery](progress-and-recovery.md) |
 | Understand Marry review, latest complete learning versus historical best, transcripts, and PDF | [Results feedback module](results-and-transcripts.md) |

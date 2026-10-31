@@ -2,7 +2,7 @@
 
 **中文** · [English](../../../en/learning/concept-labs/teaching-content.md)
 
-[概念实验室首页](README.md) · [房间运行与验证](room-runtime.md)
+[概念实验室首页](README.md) · [房间运行与验证](room-runtime.md) · [Mike 的台词高亮图解](#高亮温度输出单元格)
 
 ## 教学内容数据
 
@@ -125,7 +125,7 @@ IoT 的 23 个 `TeachFullScreenStep` Prefab 现已复用同一套 TextID 驱动�
 
 IoT 高亮区域保存在各 Prefab 根节点的 `DialogueHighlightRegions` 下。在 Prefab Mode 使用 Rect Tool 调整区域的 RectTransform，再到根节点 Inspector 修改 TextID 绑定。overview 页的 `region_4`（whole process）和 `region_5`（insight）由手工定位。`line:af2a4fb5fbbe` 绑定 `region_4`，`line:f983a3be98fa` 同时绑定 `region_5` 和 `operations_value`。移动矩形后，播放绑定的台词，确认发光线条覆盖对应图形。
 
-在 Prefab Mode 打开对应的教学页，核对根节点 `TeachingFullScreenPage.stepId` 与 Yarn 的 `<<TeachFullScreenStep …>>` 参数一致。选择根节点的 `DialogueHighlightAuthoring`；若新增台词缺少 ID，在 `Dialogue Highlight Bindings` 点击 `Add Stable IDs To These Yarn Lines`，将缺少的 `#line:` 写回 Yarn 源文件并重新导入。用 `Add Highlight Region` 创建区域，或用 `Select` 选中已有区域，再用 Rect Tool 调整位置与大小。展开导师台词，勾选它要点亮的一个或多个区域，保存 Prefab。在对应房间播放该节点，检查导师发言时点亮所选区域、`You` 发言时高亮清除。
+新台词缺少稳定 ID 时，根对象的 Inspector 会显示 **Add Stable IDs To These Yarn Lines**。点击后会把缺失的 `#line:` 标签写回 Yarn 文件并重新导入。已经有 ID 的台词可以直接绑定。
 
 IoT 对白高亮覆盖 23 张 Prefab、123 条画面内台词、12 条玩家台词、100 个区域和 88 条已绑定的 Emily 台词。`RoomIoT` 的高亮线条使用颜色 `(1, 0.78, 0.10, 0.92)`、脉冲速度 `4.2`、缩放幅度 `0.012` 和轮廓距离 `3`，与另外三个概念房间一致。这些参数在场景的 `ConceptTeachingPlayer` 上调整。
 
@@ -138,6 +138,32 @@ IoT 对白高亮覆盖 23 张 Prefab、123 条画面内台词、12 条玩家台�
 当前 authoring 维护注意：`sensor_choice/region_11` 与 `signals_interface_key_ideas/signals_driver_label` 两个区域对象未被任何台词引用，不会在运行时出现，需在确认无后续用途后再清理。部分手工区域仍使用 `Region 1/2/3`、`region_8/9` 等通用名称，`actuator_linear_header` 的实际范围也已变为 Energy Source 列；这些名称不影响运行时绑定，但后续维护应以 Inspector 中的实际 RectTransform 与当前绑定为准，并优先改成语义化名称。
 
 上述 7 张高清深色教学 PNG 禁用 mipmap 和有损纹理压缩，使用 4096 最大尺寸、NPOT 不缩放及 Bilinear 过滤，避免运行态浅色细字在深色背景上出现块状压缩和发虚。在 Project 窗口选择 PNG，即可在 Inspector 核对这些纹理导入参数。
+
+#### 高亮温度输出单元格
+
+机电实验室的传感器教学页有一张信号表。Mike 说 **“heat may become voltage or resistance,”** 时，仓库中的 Prefab 会点亮整条 **Temperature** 行。下面把同一句台词的高亮改为右侧 **Controller receives** 一列的单元格。图中的 A、B 标出这两种范围，后面的 Inspector 截图在临时副本中演示改法。
+
+![机电实验室的实际传感器表格。A 蓝色虚线框住 Temperature 整行，B 黄色实线只框住右侧输出信号单元格。](../../../media/concept-labs/sensor-signal-target.png)
+
+**1. 打开教学 Prefab。** 在 Unity 的 **Project** 窗口搜索 `sensor_signal t:Prefab`，双击下列文件进入 Prefab Mode。在 **Hierarchy** 中选根对象 `sensor_signal`。Inspector 应显示 `DialogueHighlightAuthoring` 组件，其中 **Dialogue Highlight Bindings → Teaching Step** 的值为 `sensor_signal`。[打开项目中的 sensor_signal.prefab](../../../../Assets/Resources/Training/TeachingScreens/level2/mechatronics/sensors/sensor_signal.prefab)
+
+```text
+Assets/Resources/Training/TeachingScreens/level2/mechatronics/sensors/sensor_signal.prefab
+```
+
+**2. 找到 Mike 的这一句。** 在根对象的 **Yarn Dialogue** 中展开第三句 `Mike: heat may become voltage or resistance,`。核对 **Yarn Line ID** 为 `line:a203142250f3`。此时勾选的是 **Sensor signal row 1**，对应图中的 A。这句已有稳定 ID，可以直接往下做。[查看 Yarn 中的教学步骤和台词](../../../../Assets/Yarn/RoomMechantronics/StartEndNode.yarn#L87-L92)
+
+![当前 Prefab 的 Inspector：Mike 的台词已展开，Yarn Line ID 为 line:a203142250f3，Sensor signal row 1 已勾选。](../../../media/concept-labs/sensor-signal-existing-binding.png)
+
+**3. 新建并定位区域。** 在同一 Inspector 的 **Editable Highlight Regions** 下点 **Add Highlight Region**。Unity 会选中新建的子对象。将其 **Region Id** 设为 `temperature_output_signal`，**Display Name** 设为 `Temperature output signal`。在 **Scene** 视图用 **Rect Tool** 移动、缩放橙色框，使它覆盖 B 中的 `Voltage, resistance, or conditioned digital value`。定位时可参考文字对象 `EditableTable/Row_0_Cell_3/Text`。拖动新建的高亮框，文字留在原位。
+
+![新区域的 Unity Inspector，显示 Region Id 和之后会出现在台词复选框旁的 Display Name。](../../../media/concept-labs/sensor-signal-region-fields.png)
+
+**4. 把台词改绑到新区域。** 回到 Hierarchy 选根对象 `sensor_signal`，再次展开同一句 Mike 的台词。勾选 **Temperature output signal**，取消 **Sensor signal row 1**。如果希望两个区域同时亮，就把两项都勾上。这里改复选框即可，区域旁的 **Delete** 会删除区域本身及其他台词对它的引用。
+
+![临时副本中的目标设置：同一句 Mike 台词下，Temperature output signal 已勾选，原来的 Sensor signal row 1 已取消。](../../../media/concept-labs/sensor-signal-cell-binding.png)
+
+**5. 保存并检查。** 保存 Prefab，在 Play Mode 用测试存档进入机电实验室的传感器教学。听到 Mike 说这句时，应只有 **Controller receives** 下的温度输出格出现黄色轮廓。推进到下一句时，这个框应清除，并按下一句的绑定显示高亮。高亮跟随 Yarn 的台词 ID，关闭人声也可以检查效果。
 
 ### 传感器页与小游戏绑定
 

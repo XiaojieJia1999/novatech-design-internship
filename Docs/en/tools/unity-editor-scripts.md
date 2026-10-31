@@ -18,7 +18,7 @@ After editing spoken dialogue, use **Tools → Audio → Bake Kokoro Selected Of
 
 ## Dialogue highlights on teaching prefabs
 
-Open the teaching prefab in Prefab Mode. In its `DialogueHighlightAuthoring` Inspector, use **Add Highlight Region**, position the region, select it under the corresponding mentor line and save the prefab. For new lines without IDs, use **Add Stable IDs To These Yarn Lines** first. [Teaching content and highlight bindings](../learning/concept-labs/teaching-content.md)
+Open the teaching prefab in Prefab Mode. In its `DialogueHighlightAuthoring` Inspector, use **Add Highlight Region**, position the region, select it under the corresponding mentor line and save the prefab. For new lines without IDs, use **Add Stable IDs To These Yarn Lines** first. [Follow the example with the actual Mechatronics prefab](../learning/concept-labs/teaching-content.md#highlight-the-temperature-output-cell)
 
 | File | Function |
 | --- | --- |

@@ -18,7 +18,7 @@
 
 ## 教学 Prefab 的台词高亮
 
-在 Prefab Mode 打开教学页，在 `DialogueHighlightAuthoring` 的 Inspector 中点 **Add Highlight Region**，调整区域位置，再在对应导师台词下勾选这个区域并保存 Prefab。新台词如果缺少 ID，先点 **Add Stable IDs To These Yarn Lines**。[教学内容与高亮绑定](../learning/concept-labs/teaching-content.md)
+在 Prefab Mode 打开教学页，在 `DialogueHighlightAuthoring` 的 Inspector 中点 **Add Highlight Region**，调整区域位置，再在对应导师台词下勾选这个区域并保存 Prefab。新台词如果缺少 ID，先点 **Add Stable IDs To These Yarn Lines**。[跟着机电实验室的真实 Prefab 操作](../learning/concept-labs/teaching-content.md#高亮温度输出单元格)
 
 | 文件 | 功能 |
 | --- | --- |

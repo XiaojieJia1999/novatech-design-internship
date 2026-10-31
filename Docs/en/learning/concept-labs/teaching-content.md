@@ -2,7 +2,7 @@
 
 [中文](../../../zh/learning/concept-labs/teaching-content.md) · **English**
 
-[Concept lab guide](README.md) · [Room runtime and verification](room-runtime.md)
+[Concept lab guide](README.md) · [Room runtime and verification](room-runtime.md) · [Illustrated guide to highlighting Mike’s line](#highlight-the-temperature-output-cell)
 
 ## Teaching Content Data
 
@@ -125,7 +125,7 @@ The 23 IoT `TeachFullScreenStep` Prefabs reuse this TextID runtime. Their 123 co
 
 IoT regions are saved under `DialogueHighlightRegions` on each Prefab. Edit their RectTransforms with the Rect Tool and their TextID bindings in the root Inspector. On the overview page, `region_4` (whole process) and `region_5` (insight) are hand-positioned. `line:af2a4fb5fbbe` binds `region_4`; `line:f983a3be98fa` binds both `region_5` and `operations_value`. After moving either rectangle, play its bound line and check that the filament covers the intended diagram element.
 
-Open the teaching page in Prefab Mode and match its root `TeachingFullScreenPage.stepId` to the argument in Yarn’s `<<TeachFullScreenStep …>>`. Select the root `DialogueHighlightAuthoring` component. If new dialogue lines lack an ID, click `Add Stable IDs To These Yarn Lines` under `Dialogue Highlight Bindings` to write the missing `#line:` tags to the Yarn source and reimport it. Click `Add Highlight Region` to create a region or `Select` to use an existing one, then position and resize it with the Rect Tool. Expand a mentor line, tick the regions it should highlight and save the Prefab. Play the node in the corresponding room and check that its mentor lines light the selected regions and a `You` line clears them.
+If a new line lacks a stable ID, the root Inspector shows **Add Stable IDs To These Yarn Lines**. Clicking it writes the missing `#line:` tags to the Yarn source and reimports it. Lines with IDs can be bound directly.
 
 IoT dialogue highlighting spans 23 Prefabs, 123 contextual lines, 12 player lines, 100 regions, and 88 bound Emily lines. In `RoomIoT`, the highlight filament uses color `(1, 0.78, 0.10, 0.92)`, pulse speed `4.2`, scale amount `0.012`, and outline distance `3`, matching the other three concept rooms. Adjust these values on the scene’s `ConceptTeachingPlayer`.
 
@@ -138,6 +138,32 @@ Key mappings: `signals_interface_key_ideas` uses fine-grained clean signal and a
 Authoring cautions: `sensor_choice/region_11` and `signals_interface_key_ideas/signals_driver_label` have no line references and never appear at runtime; remove them only after confirming no future purpose. Some manual regions still use generic `Region 1/2/3` or `region_8/9` names, and `actuator_linear_header` now covers the Energy Source column. Names do not affect bindings; use actual Inspector RectTransforms/current bindings and prefer semantic names when maintaining them.
 
 The seven dark PNGs disable mipmaps and lossy compression, use maximum size 4096, no NPOT scaling, and Bilinear filtering to avoid blocky/blurred light text on dark backgrounds. Select the PNG in the Project window to check these texture import settings in the Inspector.
+
+#### Highlight the temperature output cell
+
+The Mechatronics lab uses a signal table to teach sensors. When Mike says **“heat may become voltage or resistance,”** the checked-in prefab highlights the entire **Temperature** row. This example changes that line to highlight only the cell in the **Controller receives** column. A and B mark the two areas in the illustration. The Inspector screenshots demonstrate the edit on a temporary copy.
+
+![The actual Mechatronics sensor table. Dashed blue A spans the whole Temperature row. Solid yellow B marks just the output cell on the right.](../../../media/concept-labs/sensor-signal-target.png)
+
+**1. Open the teaching prefab.** In Unity’s **Project** window, search for `sensor_signal t:Prefab` and double-click the file below to open Prefab Mode. Select the root object `sensor_signal` in the **Hierarchy**. In its `DialogueHighlightAuthoring` Inspector, **Dialogue Highlight Bindings → Teaching Step** should read `sensor_signal`. [Open the project’s sensor_signal.prefab](../../../../Assets/Resources/Training/TeachingScreens/level2/mechatronics/sensors/sensor_signal.prefab)
+
+```text
+Assets/Resources/Training/TeachingScreens/level2/mechatronics/sensors/sensor_signal.prefab
+```
+
+**2. Find Mike’s line.** Under **Yarn Dialogue** on the root object, expand the third line, `Mike: heat may become voltage or resistance,`. Check that **Yarn Line ID** reads `line:a203142250f3`. **Sensor signal row 1** is already checked, which corresponds to A. This line already has a stable ID. [Teaching step and line in Yarn](../../../../Assets/Yarn/RoomMechantronics/StartEndNode.yarn#L87-L92)
+
+![The Inspector for the checked-in prefab. Mike’s line is expanded, its Yarn Line ID is line:a203142250f3, and Sensor signal row 1 is checked.](../../../media/concept-labs/sensor-signal-existing-binding.png)
+
+**3. Create and position the region.** Under **Editable Highlight Regions**, click **Add Highlight Region**. Unity selects the new child object. Set **Region Id** to `temperature_output_signal` and **Display Name** to `Temperature output signal`. In the **Scene** view, use the **Rect Tool** to move and resize the orange rectangle over `Voltage, resistance, or conditioned digital value` in cell B. The text object is `EditableTable/Row_0_Cell_3/Text`. Move the new rectangle and leave the text in place.
+
+![The new region’s Unity Inspector. Region Id identifies the region, and Display Name is the label that will appear beside its checkbox.](../../../media/concept-labs/sensor-signal-region-fields.png)
+
+**4. Change the line’s binding.** Select the `sensor_signal` root again and reopen Mike’s line. Check **Temperature output signal** and uncheck **Sensor signal row 1**. To highlight both regions, keep both checked. Use the checkboxes here. The **Delete** button removes the region itself and its references from other lines.
+
+![The requested configuration on a temporary copy. Temperature output signal is checked for Mike’s line and Sensor signal row 1 is unchecked.](../../../media/concept-labs/sensor-signal-cell-binding.png)
+
+**5. Save and check in the game.** Save the prefab, enter Play Mode with a test slot and play the sensors lesson in Mechatronics. When Mike reaches that line, only the temperature output cell under **Controller receives** should have a yellow outline. Advance once and the previous outline should clear as the next line’s bindings take effect. Highlights follow the Yarn line ID, so you can also check them with speech muted.
 
 ### Sensor Pages and Minigame Bindings
 

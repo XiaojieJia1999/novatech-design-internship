@@ -7,7 +7,7 @@
 | 阅读目标 | 文档 |
 |---|---|
 | 理解进房顺序、组件分工与场景验证 | [房间运行与验证](room-runtime.md) |
-| 编辑教学内容、大屏与 Yarn 绑定 | [教学内容](teaching-content.md) |
+| 编辑教学内容、大屏与 Yarn 绑定 | [教学内容](teaching-content.md) · [图解机电实验室的台词高亮](teaching-content.md#高亮温度输出单元格) |
 | 理解四类小游戏、计分与题目说明 | [小游戏与计分](assessments.md) |
 | 查看 HUD、断点、针对性复习和 RESET | [学习进度与恢复](progress-and-recovery.md) |
 | 理解 Marry 审核、最近完整学习与历史最佳、成绩单和 PDF | [结果反馈模块](results-and-transcripts.md) |
