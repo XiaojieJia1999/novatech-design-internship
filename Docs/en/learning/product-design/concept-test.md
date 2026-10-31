@@ -11,7 +11,6 @@
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.Visuals.cs` | Map existing assessment state to illustrated panels without creating another UI scoring or answer source. |
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestWorkspaceView.cs` | Native UI bindings, four-category switching, equal-height 2×2 options, matrix-cell details, test-evidence cards, and image enlargement. |
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestIllustrationCaptionLayout.cs` | Display complete wrapping image titles using TMP-required height and reserve matching image space. |
-| `Assets/Editor/UpgradeConceptTestVisualWorkspace.cs` | Incrementally install editable panels; repeated execution after binding preserves Inspector/layout adjustments. |
 | `Assets/Resources/ProductDesign/ConceptTestVisuals/` | Situation images for 12 requirements and progressive diagnosis images, with paths referenced by JSON. |
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestData.cs` | Define `concept_test.json` structures, including `contentVersion`, canonical `requirementId`, player-visible `displayId`, and `priority`. |
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestSessionCoordinator.cs` | Pause panels between minigame stages, play bridging Yarn dialogue, and resume the next activity afterward. |
@@ -21,7 +20,7 @@
 | `Assets/Yarn/ConceptTest/ProductDesignConceptTest.yarn` | Opening, first-time scoring explanation, four minigame-stage transitions, prerequisites, and closing. |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignMiniGameUi.cs` | Shared product-design minigame styles: radio/checkbox markers, Level2 opaque panel colors, button colors, and projection font size of at least 32. |
 | `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | The sole shared Level 2-10 HUD. This scene instance retains its product-design controller and independently sorted root Canvas at 100 to remain above room gameplay. |
-| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | Incrementally install/validate shared HUD, including independent root-Canvas sorting, without rebuilding room layout. |
+| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | Validates the five product-room HUD instances, bindings, and root-Canvas sorting. |
 
 ## Scoring explanation and first-time trigger
 
@@ -61,7 +60,7 @@ The workspace uses native scene RectTransform, TMP, Image, Button, ScrollRect, a
 - **Failure diagnosis**: each step has a situation/evidence image and four options. Before submission, the left shows prompt and `beforeSubmitVisual*`; afterward it switches to `afterSubmitVisual*`, and an independently scrollable Evidence / Decision review area appears beneath locked options on the right. Default height is 310, adjustable with Inspector `feedbackHeight`, keeping evidence out of the narrow image column. Later questions use only previously revealed evidence; restoration also respects `waitingForDiagnosisNext`. Summary uses the final conclusion and repair image.
 - **Enlargement and navigation**: enlarged images show only image/title, leaving explanations in the main panel. There is one primary page action, and body scrolling does not move the bottom actions. Yarn closes detail/enlargement overlays and suspends workspace interaction.
 
-Image-frame `ImageTitle` wraps automatically instead of single-line ellipsis. `ConceptTestIllustrationCaptionLayout` expands the bottom title area from current width, font size, and required text height while adjusting the image's bottom edge. It preserves outer frame size, horizontal offset, Enlarge position, and aspect ratio. Minimum title height, spacing, and room below the image are Inspector-adjustable. `UpgradeConceptTestVisualWorkspace.RepairIllustrationCaptions(controller)` repairs only the four existing image-frame types incrementally, without rebuilding the scene or overwriting other manual layout.
+Image-frame `ImageTitle` wraps automatically instead of single-line ellipsis. `ConceptTestIllustrationCaptionLayout` expands the bottom title area from current width, font size, and required text height while adjusting the image's bottom edge. It preserves outer frame size, horizontal offset, Enlarge position, and aspect ratio. Minimum title height, spacing, and room below the image are Inspector-adjustable. Inspect titles on all four image-frame types at the runtime viewport widths.
 
 `contentVersion` remains 2. Existing IDs, answers, deterministic within-group shuffling, matrix 4-point rule, and diagnosis 6-point rule remain unchanged. Optional save fields `activePlanningKey`, `revisionPageOrder`, and `expertCorrectedCells` store active category, revision visit order, and expert-correction markers. Older version 2 saves missing these fields still restore.
 
@@ -85,7 +84,7 @@ Phase 2 revision pages by requirements containing weak cells, reusing the four c
 
 ## HUD display order
 
-Scene `ProductDesignRoomStatusHUD` directly references the sole shared `ConceptRoomStatusHUD.prefab`, with an independent Canvas from gameplay. Scene overrides retain `overrideSorting = true` and `sortingOrder = 100` on its root Canvas, above Concept Test gameplay and Yarn dialogue but below Pause/Exit modal layers at 32767. Thus gameplay cannot cover HUD whether `ConceptTestPanel` is visible or hidden for stage Yarn, while pause/exit confirmation remain topmost. The instance keeps `ProductDesignRoomStatusHudController`, Session binding, and product-design labels; existing colors, layout, and scene overrides are not rebuilt. Installation maintains these scene differences and validates all five product-design rooms.
+Scene `ProductDesignRoomStatusHUD` directly references the sole shared `ConceptRoomStatusHUD.prefab`, with an independent Canvas from gameplay. Scene overrides retain `overrideSorting = true` and `sortingOrder = 100` on its root Canvas, above Concept Test gameplay and Yarn dialogue but below Pause/Exit modal layers at 32767. Thus gameplay cannot cover HUD whether `ConceptTestPanel` is visible or hidden for stage Yarn, while pause/exit confirmation remain topmost. The instance keeps `ProductDesignRoomStatusHudController`, Session binding, and product-design labels. Check the shared Prefab and the instance overrides with `SetupProductDesignRoomStatusHud.ValidateInstallation()`.
 
 ## Yarn transitions between minigame stages
 
@@ -100,11 +99,11 @@ All four node names are Inspector fields on `ConceptTestSessionCoordinator`, rep
 
 During stage Yarn, HUD computes progress from the upcoming stage. After the final diagnosis submission enters `DiagnosisToSummary`, all three HUD Steps remain Completed and progress stays 100% through Final Summary, Finish, and closing dialogue. This transition must not be mistaken for `FailureIntro`, regress from 100% to 70%, or show Step 3 as current again.
 
-To restore default node bindings in an existing scene, use `Tools/Product Design/Bind Concept Test Dialogue Transitions`. It changes only `ConceptTestSessionCoordinator`'s four node fields and saves the current scene, without rebuilding hierarchy or overwriting UI layout.
+Select `ConceptTestSessionCoordinator` in `ConceptTestRoom` to inspect or change the four transition-node fields listed above. Verify that every node exists in the bound Yarn project and that each transition plays at the intended stage.
 
 ## Verification points
 
-The workspace validation entry is `Tools/Training/Validate Level 10 Illustrated Workspace` (`ConceptTestVisualWorkspaceValidation.Execute()`). In a disposable Preview Scene, actual options, categories, and main buttons cover all 48 planning groups, 12 matrix/result rows, correct/wrong paths through six diagnoses, 0/2/4-point revisions, complete revision queues beginning at a later weak item, expert-correction markers, old version 2 saves, evidence timing, equal-height layout, and nested enlargement. It saves no formal progress/scores. `Upgrade Open Level 10 Illustrated Workspace` installs only a missing workspace. `Repair Open Level 10 Illustrated Layout` incrementally adds diagnosis evidence and changes only old default 348-high image frames to 440, preserving other manual heights.
+The workspace validation entry is `Tools/Training/Validate Level 10 Illustrated Workspace` (`ConceptTestVisualWorkspaceValidation.Execute()`). In a disposable Preview Scene, actual options, categories, and main buttons cover all 48 planning groups, 12 matrix/result rows, correct/wrong paths through six diagnoses, 0/2/4-point revisions, complete revision queues beginning at a later weak item, expert-correction markers, old version 2 saves, evidence timing, equal-height layout, and nested enlargement. It saves no formal progress/scores.
 
 Combine Preview validation with actual Unity rendering checks of planning, matrix start/end/details, valid/weak revisions, results, before/after diagnosis submission, enlargement, and summary. Also run `ProductLateTargetedReviewValidation` and `ProductReviewDialogueValidation` for review boundaries and Yarn cancellation. Controlled playback is not equivalent to listening manually to every spoken line.
 

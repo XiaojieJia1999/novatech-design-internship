@@ -21,7 +21,7 @@ First-launch voice settings all read [GameAudioSettingsDefaults.asset](../../../
 
 Each key independently follows the rule: an existing PlayerPrefs value takes priority; the shared default is read only when that key is absent. Changing the resource does not overwrite saved player choices or clear the cloud-failure fallback record. The settings panel, scene Controller, startup warmup, hall preloader, and failure notice read the same source. This also applies when entering a room directly.
 
-Adjust the resource through **Shared First-launch Voice Defaults** in the Inspector of an object with `GameAudioSettingsPanel`, or use **Tools → Audio → Edit Shared Voice Defaults**. A Toggle's `Is On` and a Slider's `Value` represent interface state only; they do not replace the shared defaults. The creation tool creates the resource only when it is missing and does not overwrite existing resources or scenes. `DialogueTtsController.enableTts` and `volume` initialize from preferences or the shared resource at startup.
+Adjust the resource through **Shared First-launch Voice Defaults** in the Inspector of an object with `GameAudioSettingsPanel`. **Tools → Audio → Edit Shared Voice Defaults** selects the same asset and creates it only if missing. A Toggle's `Is On` and a Slider's `Value` represent control state. First-launch voice preferences come from the shared asset. `DialogueTtsController.enableTts` and `volume` initialize from saved preferences or shared defaults.
 
 ## Controls and runtime coordination
 
@@ -62,7 +62,7 @@ The health check uses the endpoint of the current scene's non-preload Controller
 
 ## Editor and sound-effect boundaries
 
-Editable mode controls are in [TtsModeControls.prefab](../../../../Assets/Resources/UI/Audio/TtsModeControls.prefab), and the notice is in [TtsAvailabilityNotice.prefab](../../../../Assets/Resources/UI/Audio/TtsAvailabilityNotice.prefab). Preserve the original window, volume controls, and manual layout when editing; avoid rebuilding the entire UI with a setup tool.
+Edit mode controls on [TtsModeControls.prefab](../../../../Assets/Resources/UI/Audio/TtsModeControls.prefab) and notices on [TtsAvailabilityNotice.prefab](../../../../Assets/Resources/UI/Audio/TtsAvailabilityNotice.prefab). When editing the saved settings window in `GameScene`, check `GameAudioSettingsPanel` control references, the music and voice sliders, and the existing window layout.
 
 The two `PlayLostAttemptSound` entry points in `AttemptsHeartDisplay` and the underlying `PlayClip` create sound objects only in Play Mode. Edit Mode may preview hearts and should not leave `LostAttemptSound` objects behind. `ConceptDevelopmentMethodVisualValidation` compares the active scene's root-object set before and after both direct calls and a complete wrong-answer preview.
 

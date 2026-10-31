@@ -40,7 +40,7 @@ All added decorations have no Collider2D and no runtime scene-layout script. Vis
 
 `Arrangement/SittingHuman/sittingFigures-Photoroom_0` uses the separate transparent image `Assets/parts/sittingFigures-Photoroom_0-HandFixed.png`. The other seven seats retain the `Assets/parts/sittingFigures-Photoroom.png` atlas. The separate image preserves both hands connected to the sleeves.
 
-The image is 1180 × 1333, imported as Sprite / Multiple with one valid slice, Full Rect, Bilinear, Uncompressed, no mipmaps, and preserved alpha. PPU is 233.20158. A centered slice trims a little transparent margin, giving a Sprite size of 5.06 × 5.71 Unity units. Replacing this visual must preserve object name, Transform, sorting, collider, and small-talk references; the hall installer is unnecessary.
+The image is 1180 × 1333, imported as Sprite / Multiple (one valid slice), Full Rect, Bilinear, and Uncompressed, with no mipmaps and preserved alpha. PPU is 233.20158. A centered slice trims a small transparent margin, giving a Sprite size of 5.06 × 5.71 Unity units. When replacing the image, check the object name, Transform, sorting, collider, and small-talk references.
 
 ## Wall and Floor Boundaries
 
@@ -62,7 +62,7 @@ Player-visible hall signs follow location names in existing Yarn dialogue and Da
 | Upper-right HR entrance | `HR DEPARTMENT` | `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn`: go to HR Department for final certification. |
 | Upper-left printer area | `LIBRARY` | `Assets/Yarn/ConceptTranscriptPrinter.yarn` and concept-result dialogue: the library printer in the main office. |
 
-Sign text is stored in `SignText.text` under `CorporateSignage`; `PolishGameSceneMainOffice.cs` supplies first-install defaults. Internal SignPanel names, entrance object names, target scenes, Yarn nodes, and commands are not renamed, so dialogue/save/navigation bindings need no migration. Meeting Room, Staff Kitchen, and Reception signs stay unchanged. Do not replace these five navigation-place names with course or activity names.
+Sign text is stored in `SignText.text` under `CorporateSignage`. Edit the player-facing text there and preserve the SignPanel and entrance object names, target scenes, Yarn nodes, and commands used by dialogue, saves, and navigation. Meeting Room, Staff Kitchen, and Reception retain their existing signs. Use location names for the five navigation signs.
 
 Entrance roots, positions, scales, colliders, SceneControl, gate values, and names used by Yarn/blink lookup are preserved:
 
@@ -77,16 +77,12 @@ Each entrance's `ObjectBlinker.visualTarget` references its visual child's Sprit
 
 ## Editing and Tools
 
-`Assets/Editor/PolishGameSceneMainOffice.cs` provides menus under `Tools > GameScene`:
+In the `GameScene` Hierarchy, select the existing objects and use the Inspector to adjust wall joints, zone floors, and signs. Sign text lives under `SignPanel/SignText`. Edit the `MainOfficeGuidanceVisual` child when changing an entrance marker's size or direction. After moving artwork, inspect wall/floor joints, walkable passages, and colliders separately, and confirm that the player can still reach the original entrances.
 
-- `Install Warm Main Office Art (Once)`: one-time installation in the open GameScene, Edit Mode only. It refuses if the art root already exists, protecting subsequent manual edits. It saves a copy of the current Editor state before installation and rolls back the Unity Undo group if functional state changes.
-- `Validate Warm Main Office Art`: check four target scenes, icon bindings, printer animation references, missing scripts, and decorative colliders.
-- `Capture Warm Main Office Preview`: produce a 1920 × 1080 main-camera preview, excluding Screen Space Overlay UI.
-- `Align Existing Office Walls and Floors`: supplied by `Assets/Editor/AlignGameSceneMainOfficeSurfaces.cs`; align floors and wall corners from current decorative walls only when explicitly invoked. It automatically backs up the current scene first and does not change colliders, characters, furniture, or UI. It can run separately after initial installation.
+`PolishGameSceneMainOffice` provides two checks:
 
-For routine changes, edit these Hierarchy objects and Inspector settings directly. Expand SignPanel/SignText to edit signs. Change guidance size/direction on `MainOfficeGuidanceVisual` only, not entrance roots. Do not delete the art root and rerun installation just to reposition content.
-
-Alignment readjusts decorative wall joints and zone floors. After manually tuning these surfaces, run it again only when boundary realignment is needed. It does not synchronize colliders automatically; changes to passages require separate navigation checks. Historical previews are under `DesignReferences/GameScene/`; the actual scene is authoritative for current appearance.
+- `Tools/GameScene/Validate Warm Main Office Art` checks four destination scenes, entrance icon bindings, printer animation references, missing scripts, and decorative colliders.
+- `Tools/GameScene/Capture Warm Main Office Preview` outputs a 1920 × 1080 main-camera preview. Check Screen Space Overlay UI separately in Game View.
 
 ## Verification
 

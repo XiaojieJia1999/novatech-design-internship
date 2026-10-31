@@ -26,7 +26,7 @@ RoomMechantronics、RoomIoT、RoomCPS、RoomBigData 四个场景。
 | Assets/Scripts/Training/Shared/HUD/ConceptRoomStatusHudView.cs | 渲染紧凑顶部指标、当前 submodule 折叠卡、固定高度滚动清单、常驻垂直 Scrollbar、阻塞横幅和顶边 `CurtainHandle`；处理手动卷帘的 scaled-time 上滑/展开动画、收起时的射线关闭与 submodule 强制折叠，并缓存复用清单行，避免实时刷新时反复创建对象。 |
 | Assets/Scripts/Training/Shared/Runtime/ConceptRoomPauseController.cs | 管理 HUD 的内存暂停/恢复、最高层输入遮罩、Yarn `LineAdvancer` 独立输入条件、EventSystem 选中项清理、恢复帧输入抑制、time scale 与音频还原，以及 Animator、粒子、Timeline、VideoPlayer 和 ScrollRect 的冻结/恢复；不禁用推进器，不调用任何 session 保存接口。 |
 | Assets/Scripts/Training/Shared/HUD/ConceptRoomSubmoduleHudRow.cs | 将单个普通 learning objective 渲染为 DONE / NOW / NEXT 行，状态文字、背景和配色均可在共享 Prefab Inspector 中调整。 |
-| Assets\Editor\SetupConceptRoomStatusHud.cs | 创建/安装共享 HUD；`Repair HUD Scene Preview (Preserve Layout)` 只恢复根 Scale、Scene Visibility 并聚焦 SafeArea；`Add Pause Controls (Preserve HUD Layout)` 只增量补齐缺失或安装中断的暂停节点、组件和引用。`Upgrade Status HUD to Curtain Accordion` 会重建视觉子树并重新生成暂停控件，因此仍不适合保留已有手动视觉微调的场景。 |
+| `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | 共享 HUD，含幕布、进度条和暂停控件。各房间的绑定保存在场景实例中。 |
 | Assets/Scripts/Training/ConceptLearning/Data/TrainingDataLoader.cs | 加载 training.json，管理房间数据、小游戏提交状态、分数和结果保存。 |
 | Assets/Scripts/Training/ConceptLearning/Data/TrainingData.cs | 定义概念房间、learningObjectives、Hotspot、Sequence、Assembly、Multiple Choice 和 MiniGameResult 数据结构。 |
 | Assets/Scripts/Training/ConceptLearning/MiniGames/Common/TrainingDisplayRandomizer.cs | 为选择题、匹配题和排序题生成运行时显示顺序，保证题库数据、正确答案 id 和成绩归属不变，只打乱玩家看到的排列。 |
@@ -43,9 +43,9 @@ RoomMechantronics、RoomIoT、RoomCPS、RoomBigData 四个场景。
 | Assets/Scripts/Training/ConceptLearning/Teaching/UI/TeachingFullScreenPage.cs | 标记可编辑的大屏教学页 Prefab，记录对应 `TeachFullScreenStep` id，并可选择隐藏内置 subtitle 或接收运行时说话人/台词/头像。 |
 | Assets/Scripts/Training/ConceptLearning/Teaching/UI/ConceptRoomScoringExplanationPage.cs | 在共享评分说明 Prefab 启用时读取当前房间配置，动态显示 Level、概念名、普通 Submodule 数量及其均分、最终综合题分值、总分、通过线和掌握线。 |
 | Assets/Scripts/Dialogue/Runtime/EnterToAdvanceDialogue.cs | 提供 Yarn 对话推进入口：回车与空白点击保留“逐字显示未完成时先补全当前句”的通用行为；概念房间大屏 `NextButton` 使用直接推进入口，即使当前句仍在逐字显示也会立即取消本句并进入下一句。HUD 暂停及恢复当帧统一拒绝推进。 |
-| Assets\Editor\SetupConceptTeachingFullScreenPanel.cs | Unity Editor 菜单工具，负责在四个概念房间中创建/绑定场景大屏面板、控制按钮和 `ConceptTeachingPlayer.sceneFullScreenPanel`；工具会强制套用 RoomMechantronics 当前大屏外框、左侧人物图、Hide/Show 控件和 `NextButton` 的布局。 |
-| Assets\Editor\SetupEditableTeachingScreens.Cps.cs | Level 4 CPS 可编辑大屏 Prefab 的数据驱动生成器；维护 48 个页面定义、14 个 submodule 输出目录、卡片/对比表/闭环/波形/FSM/Hybrid/总线/Timer/IRQ/TMR/Requirements/HIL 等通用布局，以及 Prefab 根设置、字号、表格和教学顺序验证。20 个重点页面使用独立高分辨率深色教学信息图，并验证完整纹理绑定、最低 1400×700 分辨率及底部可编辑说明模块。 |
-| `Assets/Editor/SetupEditableTeachingScreens.IotHighlights.cs`、`IotHighlightSpecs.cs`、`IotHighlightPreservation.cs`、`IotHighlightValidation.cs`、`IotHighlightScene.cs` | Level 3 IoT 台词高亮 authoring 工具：维护 23 张大屏的稳定 Yarn TextID、语义区域与 Emily 台词映射，增量安装时保留现有布局；IoT Prefab 重建保存流程会快照并恢复手调区域和绑定。规格既支持由页面对象推导区域，也支持用 `IotRM` 保存纯手调区域的对象名、锚点、位置和尺寸；校验器检查稳定 ID、玩家零绑定、区域有效性、失效引用、规格外区域、额外绑定及手调矩形漂移，场景工具统一 RoomIoT 灯丝样式。 |
+| `ConceptTeachingPlayer.sceneFullScreenPanel` | 绑定各概念房间的大屏面板。可在场景中检查人物图、Hide/Show 控件和 Next 按钮。 |
+| `Assets/Editor/Tests/TeachingScreenValidation.Cps.cs` | 检查已保存的 CPS 页面、教学顺序、文字和贴图引用，覆盖插图页及可编辑的说明区。 |
+| `Assets/Editor/Tests/TeachingScreenValidation.Iot.cs` | 检查 23 张 IoT 页面的稳定 Yarn ID、玩家和导师台词绑定、未定义区域、缺失引用，以及手工调整的高亮矩形。 |
 | Assets/Scripts/Training/ConceptLearning/Results/ConceptRoomResultsPersistence.cs | 保存和读取概念房间结果快照。 |
 | Assets/Scripts/UI/Dashboard/ConceptMasteryDashboardPanel.cs | 在 Dashboard 的概念掌握面板中读取概念房间结果，并展示每个 Submodule 的 Mastered / Needs Review 状态。 |
 | Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs | 检查前置徽章或本地已签字结果，决定概念房间是否能启动。 |

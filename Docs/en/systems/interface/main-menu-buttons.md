@@ -8,7 +8,7 @@ Fixed buttons in `Assets/Scenes/MainMenu.unity` store their Image, Button Color 
 
 `Assets/Scripts/SaveSystem/MainMenuSaveSlotController.cs` binds Continue, New Game, and Load Game at runtime. It enables Continue and Load Game when saves exist, updates their text dimming, and sets state colors for generated save cards, Prev, and Next. The scene stores the fixed buttons’ positions, sizes, labels, and font sizes.
 
-Under the primary `Canvas` in MainMenu, select `ButtonContinueGame`, `ButtonEnterGame` (New Game), `ButtonLoadGame`, `ButtonEnterEditor`, or `ButtonExit`. Edit the Image, Button Color Tint, Outline, and child text in the Inspector. Edit the exit confirmation UI on `Canvas/ExitConfirmPanel`. When setting up the save-slot UI, `Tools/MainMenu/Setup Save Slots` in `Assets/Editor/SetupMainMenuSaveSlots.cs` configures the menu buttons, `Canvas/LoadGamePanel`, and save controller references, then saves MainMenu. It reapplies the affected buttons’ positions and styles.
+Under the main `Canvas` in MainMenu, select `ButtonContinueGame`, `ButtonEnterGame` (New Game), `ButtonLoadGame`, `ButtonEnterEditor`, or `ButtonExit`. Edit the Image, Button Color Tint, Outline, and child text in the Inspector. Edit exit confirmation on `Canvas/ExitConfirmPanel` and the save list and deletion confirmation under `Canvas/LoadGamePanel`. After changing layout or references, check the Continue, Load, and cancel actions.
 
 ## Enter Editor Web Entry
 
@@ -20,7 +20,7 @@ The component's current `url` is:
 
 The script accepts only valid absolute HTTP/HTTPS addresses; invalid addresses produce warnings. Change the Inspector Url field and ensure the button does not also retain an old `LoadScene()` binding. The website uses existing administrator login; Unity neither stores nor fills credentials. Clicking the entry itself creates no questions and triggers no AI. Access depends on network/service availability.
 
-`Assets/Editor/CreateMainMenuScene.cs` writes an empty scene to `Assets/Scenes/MainMenu.unity`, then creates a basic menu and the Enter Editor web binding. Use it only when a full rebuild of the base menu is intended. See [Question Library and AI Generation](../../backend/question-library.md).
+In the button Inspector, check the On Click target and its `OpenWebPage()` method. For editing, review, and publication in the web interface, see [Question Library and AI Generation](../../backend/question-library.md).
 
 ## Verification
 

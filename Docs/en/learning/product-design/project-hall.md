@@ -46,7 +46,7 @@ The visual root remains `NovaTechProjectPracticeArt`, containing native, editabl
 - `CorporateSignage`: Day 06–10 and Main Office exit signs. Each uses a `Panel/Text` parent-child structure, such as `SignPanel/SignText` and `ExitPanel/ExitText`. Marry's project-review sign belongs to her functional root, outside the environmental-art tree.
 - `AnimatedDisplays/ProjectStatusDisplay`: a four-frame project-process screen in a warm wooden frame, also serving as the optional Product Design Project Report terminal. On collision, players may choose to open the current Working Draft or Final Approved report; this interaction does not change Next Step.
 
-The project report itself is editable Scene UI under `Dialogue System/Canvas/ProductDesignProjectReportPanel`. It uses a dark NovaTech header, light-gray report paper, teal status accents, and a red final technical approval seal. It is hidden at runtime until the player chooses to open the report. The Card, text regions, scroll area, seal, and buttons can be adjusted directly in the Scene. The incremental installation menu is `Tools/Product Design/Setup Project Report Terminal`; rerunning it does not overwrite existing layout or visual parameters.
+The project report itself is editable Scene UI under `Dialogue System/Canvas/ProductDesignProjectReportPanel`. It uses a dark NovaTech header, light-gray report paper, teal status accents, and a red final technical approval seal. It is hidden at runtime until the player chooses to open the report. The Card, text regions, scroll area, seal, and buttons can be adjusted directly in the Scene.
 - `GuidanceSystem`: low-intensity environmental status bars at entrances and the exit.
 - `NavigationColliders`: the four scene boundaries and `SharedProjectTable`, plus 12 static `BoxCollider2D` wall segments under `Walls`, aligned with the background walls.
 
@@ -65,27 +65,19 @@ The upper three doorways, two side doors, and bottom Main Office exit remain ope
 Maintenance:
 
 - Expand `NavigationColliders/Walls` in the Inspector to adjust each segment's position and `BoxCollider2D.Size` directly. Walls are part of the background image; changes to the building image or character collision size require rechecking collider alignment and doorway clearance.
-- The incremental menu `Tools > Product Design > Add Missing GameSceneProject Wall Colliders` only adds missing segments and does not reset manual changes to existing objects with matching names. It first saves a scene copy to `Temp/SceneBackups/GameSceneProject_before_wall_colliders_*.unity`, then saves only the current GameSceneProject.
-- The full art installer calls the same wall-creation method, so an explicitly requested future art rebuild will not omit these colliders. Use the incremental menu for routine fixes to avoid overwriting other manual changes through a full rebuild.
+- After moving a wall, check all six doorway gaps and inspect the interaction triggers independently of the wall colliders.
 
 `Tools/Validation/ValidateGameSceneProjectWalls.cs` can run `Execute` through Coplay. It copies existing colliders into a separate Unity Preview Scene's `PhysicsScene2D`, simulates the current player capsule at `5 units/s` with a `0.02 s` timestep, and checks blocking by all 17 navigation colliders, traversal through 6 doorways, and connectivity from the spawn point to 8 interaction targets. The preview scene closes in finally. Scene-transition, dialogue, and save scripts do not run.
 
 `Capture` outputs a collision overlay: green walls and cyan boundaries/table. Snapshots, overlays, and reports go to `DesignReferences/GameSceneProject/WallCollisions/`. Temporary physics checks do not run scene-transition, dialogue, or save scripts.
 
-## Functional Roots and Compatibility with Older Objects
+## Functional Roots and Entrance Positions
 
 Marry's sign is at `ResultTrigger/MarryReviewSign/ReviewPanel/ReviewText`, moving and changing visibility together with the character and `NovaTechGuidanceVisual`. The persistent `MarryProgressionVisibility` must remain outside this hidden root, with `visibleStage` set to ProductDesign and `visibilityRoot` pointing to the complete `ResultTrigger`. Environmental hierarchy changes must not break these bindings.
 
-The installer recognizes and removes the following older environmental objects, on which the current hierarchy no longer depends:
+The five entrance roots retain their existing `SceneControl`, Collider and `ObjectBlinker` components. Their `NovaTechGuidanceVisual` children carry the visible glow. Keep the navigation colliders separate from trigger objects when adjusting the artwork.
 
-- The old root floor `Floor_0`, and root objects `Square`, `Square (1)`, `Square (2)`, and `Square (3)`.
-- Older `Square` / `Square (...)` graphics and `Text (TMP)` objects under the five level rooms.
-- The old `Text (TMP)` under `ResultTrigger`.
-- Unused older `SpriteRenderer` components on the five entrance triggers and `ExitTrigger`; their `NovaTechGuidanceVisual` children still display the glow.
-
-Cleanup protects the five `Enter...Trigger` objects with an entrance-name allowlist and refuses to delete an old root that unexpectedly contains `ObjectBlinker`. Unrecognized room children are retained with a warning rather than automatically cleared, protecting later manual additions. Older resource files themselves are not deleted; cleanup is limited to confirmed unused objects and components in the current scene.
-
-The installer's default entrance and character positions are below. Manual positions in an existing Scene take priority; do not rerun the full installer just to match this table:
+The saved scene has the following world positions. Some entrances are children of room roots, so their local Inspector coordinates differ. After a manual adjustment, read the current Transform and check the approach direction in Play Mode.
 
 | Target | Position | Guidance direction |
 |---|---:|---|
@@ -94,7 +86,7 @@ The installer's default entrance and character positions are below. Manual posit
 | Day 08 Function Modeling | `(5.05, 2.82)` | Up |
 | Day 09 Concept Development | `(4.86, -2.13)` | Right |
 | Day 10 Test & Review | `(-4.86, -2.13)` | Left |
-| Marry Project Review | `(1.65, -0.15)` | Up from below |
+| Marry Project Review | `(1.44, -0.96)` | Up from below |
 | Main Office Exit | `(0.00, -4.02)` | Down |
 | Engineer initial position | `(-0.85, -2.72)` | — |
 
@@ -114,21 +106,19 @@ Level signs no longer place Panel and Text as siblings. `SignText` is a child of
 - To change only the plate's visible area, edit SpriteRenderer Size on the Panel. Use Transform Scale if the text should scale proportionally too.
 - The five level signs use TextMeshPro `Font Size` `42`; Marry and Main Office signs use `40`, with correspondingly enlarged plates and text regions. Text children use local scales suited to world-space text: `0.038` for levels, `0.035` for Marry, and `0.037` for the exit. This retains standard 40+ font sizes in the Inspector while providing controlled, legible world-space dimensions.
 
-Existing scenes may run `Tools > Product Design > Upgrade Corporate Signage Editing`, which upgrades only the hierarchy and sizes of the seven signs without rebuilding the background, guidance, or other objects. Marry's upgrade now searches for the sign from `ResultTrigger`. If it still has the older environmental parent, the one existing sign is moved into `ResultTrigger` while preserving its world transform, preventing lookup errors with the new hierarchy. This upgrade changes all seven signs' hierarchy and size, so inspect current manual settings before running it.
+After moving a sign, inspect the camera view and follow its named trigger in Play Mode. For Marry, verify that `MarryReviewSign` still moves and hides with `ResultTrigger`, and that its visibility controller remains outside that root.
 
-## Installation and Maintenance
+## Camera and Guidance Previews
 
-Installer: `Assets/Editor/SetupGameSceneProjectNovaTechArt.cs`
+`Assets/Editor/SetupGameSceneProjectNovaTechArt.cs` provides previews of the saved scene.
 
-1. Open `Assets/Scenes/GameSceneProject.unity` outside Play Mode.
-2. Run `Tools > Product Design > Install Creative Studio Project Practice Art`.
-3. The tool first validates every protected object and required component. If prerequisites fail, it stops without writing the scene.
-4. The tool fully rebuilds `NovaTechProjectPracticeArt`, removes confirmed historical objects according to “Functional Roots and Compatibility with Older Objects,” then saves the scene. Rerunning overwrites manual adjustments under that visual root. Before environmental cleanup, Marry's sign is moved out of the tree and reused by `EnsureMarryReviewSign`, retaining the existing subtree's text and styling without creating separate or duplicate signs. If no sign exists on first installation, it is created at the default world size before being parented to the character with world transforms preserved, supporting non-unit `ResultTrigger` scale. A full rebuild still returns the character to the tool's default position, and the sign moves with her. It therefore is not an incremental repair that preserves scene positions.
-5. In Play Mode, run `Tools > Product Design > Preview Creative Studio Entrance Blink` to preview the first entrance's actual glow.
+1. Open `Assets/Scenes/GameSceneProject.unity`. In Edit Mode, `OpenPreview()` selects the floor background and frames it in the Scene view.
+2. `CaptureGameCameraPreview()` renders the Main Camera to a PNG under `Temp/Coplay` and restores its previous render target.
+3. In Play Mode, choose `Tools > Product Design > Preview Creative Studio Entrance Blink` to preview the first entrance; the command stops other active blinks for that preview.
 
 ## Verification
 
-`Tools/Validation/ValidateGameSceneProjectMarrySign.cs.Execute` checks the sign hierarchy, external visibility bindings, hide/restore, joint movement, and absence of duplicate signs on repeated installation in Edit Mode with GameSceneProject open. Temporary active-state and movement changes are restored in finally, but the editor may mark the scene unsaved. `SaveCurrentScene` is a separate explicit save step. Use `CaptureBefore` / `ValidateAfter` when comparing state around a targeted adjustment; do not substitute a full art reinstall for inspection.
+`Tools/Validation/ValidateGameSceneProjectMarrySign.cs` checks the saved scene in Edit Mode. `Execute()` opens a temporary Preview Scene, checks the single nested sign and external visibility binding, and exercises hiding, showing, and movement before closing the preview. For a deliberate edit in an already open GameSceneProject, call `CaptureBefore()` before the change and `ValidateAfter()` afterward to compare the sign and its components.
 
 After maintenance, check:
 

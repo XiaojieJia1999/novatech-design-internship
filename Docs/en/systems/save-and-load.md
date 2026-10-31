@@ -50,7 +50,7 @@ Load Game pages through `LoadGamePanel/Dialog/LoadGameRuntimeList`, with at most
 
 Confirmed deletion removes the entire slot directory, including results, sessions, and history. Path checks reject deletion outside the Saves root. Deleting the active slot selects the newest remaining slot; if none remain, selection clears and entries disable. Deleting a non-active slot does not change current selection.
 
-`Assets/Editor/SetupMainMenuSaveSlots.cs` configures the menu; `Tools/MainMenu/Setup Save Slot Deletion` incrementally adds deletion UI. Prefer editing wording, templates, and layout in the scene. If the list is empty, inspect actual SavesRootPath, metadata, and parent `LoadGamePanel/Dialog` before considering menu reconstruction.
+Edit the slot list, card template, and deletion confirmation under `Canvas/LoadGamePanel` in `MainMenu`. Check the corresponding references on `MainMenuSaveSlotController`. If the list is empty, inspect `SavesRootPath`, slot metadata, and the active state of the parent `LoadGamePanel/Dialog`.
 
 ## Explicit Loading and Startup Barrier
 

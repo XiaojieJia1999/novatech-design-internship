@@ -23,7 +23,6 @@ Assets/Scenes/FunctionModelingRoom.unity。场景包含 Function Modeling UI、�
 - Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingOrthogonalRouter.cs
 - Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingOrthogonalLineGraphic.cs
 - Assets/Scripts/Training/ProductDesign/Stages/FunctionModeling/FunctionModelingDiagramViewport.cs
-- Assets/Editor/UpgradeFunctionModelingVisualWorkspace.cs
 
 ## 图文工作区与图片维护
 
@@ -41,7 +40,7 @@ Step 3 使用独立图形视口，顶部提供整理、撤销整理、适配与�
 
 离线工具在 `Tools/Level8Visuals/`，需要 Node.js 与 `sharp`。`render-visuals.cjs` 从清单生成 SVG、PNG 和联系表；重新生成会覆盖导出的 SVG，长期保留的调整应同步到清单或绘图函数。`bind-data.cjs` 只绑定配图字段，不重置默认布局。`validate-assets.cjs` 检查资源覆盖、尺寸及相对于备份的题目数据保留情况。更换项目后需要同步更新验证基准。原 12 条 requirements、答案标记、评分数据、24 条端口连接及其 flow 类型不因配图改变。
 
-原生场景升级入口为 `UpgradeFunctionModelingVisualWorkspace.UpgradeOpenScene()`，已迁移实例使用同工具的 `RepairOpenScene()` 定向修复，只处理已打开的 Function Modeling 面板和 controller / renderer 绑定；不重新创建整个房间。运行时无需执行编辑器升级工具。Scene 中可调整选项字号、图片宽度、留白、分组与按钮布局；Renderer Inspector 提供逻辑画布尺寸、走线间距及避让参数。
+在 `FunctionModelingRoom` 中一起检查已有的 Function Modeling 面板、控制器和 Renderer 引用。选项字号、图片宽度、留白、分组与按钮布局在场景中调整；逻辑画布尺寸、走线间距及避让参数在 Renderer 的 Inspector 中调整。
 
 ## 自动直角连线与布局
 
@@ -88,7 +87,7 @@ Step 3 使用独立图形视口，顶部提供整理、撤销整理、适配与�
 
 `FunctionModelingMinigameController.PendingTransition` 只允许 `OverallToSubfunctions` 和 `SubfunctionsToConnections` 两种中间切换。Step 1/2 完成时先结算得分并保存反馈，然后进入等待状态、隐藏提交按钮，不再直接调用下一步显示函数。`FunctionModelingSessionCoordinator.RunFunctionModelingWithStageDialogues` 观察该状态，隐藏 FunctionModelingPanel、播放 Scene Inspector 中绑定的阶段 Yarn 节点、调用 `ContinuePendingTransition()` 准备下一步，再重新显示面板。若节点名称为空或 DialogueRunner 不可用，流程会直接继续，避免房间卡住。
 
-阶段节点名称同时保存在 FunctionModelingRoom Scene 和 `SetupFunctionModelingDialogue`：`overallToSubfunctionsNode = ProductDesign_FunctionModeling_AfterOverallFunction`，`subfunctionsToConnectionsNode = ProductDesign_FunctionModeling_AfterSubfunctions`。对话只说明已经完成的建模动作和下一步方法，不读取或复述 `function_modeling.json` 中的项目名称、具体需求、功能答案或流连接答案。`Assets/Yarn/FunctionModeling/ProductDesignFunctionModeling.yarn` 已同步无序端口规则：`ProductDesign_FunctionModeling_Open` 先提示最终工作区为待补齐的半成品；`ProductDesign_FunctionModeling_AfterSubfunctions` 说明锁定线不可修改，同一功能的多个 IN 或 OUT 外观相同且没有顺序，玩家应关注正确的有向功能模块对。
+`FunctionModelingRoom` 场景中协调器的两个阶段节点为：`overallToSubfunctionsNode = ProductDesign_FunctionModeling_AfterOverallFunction`，`subfunctionsToConnectionsNode = ProductDesign_FunctionModeling_AfterSubfunctions`。对话只说明已经完成的建模动作和下一步方法，不读取或复述 `function_modeling.json` 中的项目名称、具体需求、功能答案或流连接答案。`Assets/Yarn/FunctionModeling/ProductDesignFunctionModeling.yarn` 已同步无序端口规则：`ProductDesign_FunctionModeling_Open` 先提示最终工作区为待补齐的半成品；`ProductDesign_FunctionModeling_AfterSubfunctions` 说明锁定线不可修改，同一功能的多个 IN 或 OUT 外观相同且没有顺序，玩家应关注正确的有向功能模块对。
 
 ## 功能模块端口尺寸
 
@@ -120,17 +119,17 @@ Step 3 中所有 `prefilled = true` 的 locked 连接统一使用蓝色 `(0.12, 
 
 Step 3 正确提交或第三次失败时，`ShowSummary()` 切换到只读 `Summary`：保留当前连接图、locked 蓝线和玩家线提交后的红绿结果，也保留 Footer 的完整反馈。Controller 的 phase 与 Renderer 的 `SetReadOnly(true)` 共同禁止端口编辑、删除、模块拖动和整理；缩放、平移及选线阅读仍可使用。若提交时只选中了一个 OUT 尚未形成连线，进入 Summary 前会清除该临时选择并重新按纯缺失关系生成只读提示，避免结果页要求玩家继续执行已经不可用的连线操作；恢复 Summary 时也不会恢复临时 OUT。Summary 标题改为 `Function Modeling result`，并提示玩家先检查结果；`ShowSummary()` 不再立即把 `IsFinished` 设为 true。
 
-Summary 复用 `connectionSubmitButton` 引用的同一个按钮。图文升级已把原 `ConnectionSubmitFloating` 移到新工作区 Footer，并保留该按钮的事件绑定；每个阶段只显示一个主操作按钮。`RefreshButtons()` 在 Connections 阶段将它显示为 Submit，在尚未完成的 Summary 阶段将同一按钮改为 Continue。Controller 通过 `IsAwaitingSummaryConfirmation` 明确暴露“已进入 Summary 但尚未确认”的状态；Coordinator 检测到该状态后立即调用 `sessionRuntime.MarkFinishing()`，使结果页的 `roomStateJson` 以 Finishing 状态保存，但继续保持小游戏面板可见并等待玩家操作。玩家点击 Continue 后，`OnSubmit()` 调用 `CompleteSummary()`，此时才写入 `IsFinished = true` 并通知会话状态变化；Coordinator 随后结束等待、隐藏小游戏面板并播放 closing Yarn。
+Summary 复用 `connectionSubmitButton` 引用的同一个按钮。按钮绑定在工作区 Footer，每个阶段只显示一个主操作按钮。`RefreshButtons()` 在 Connections 阶段将它显示为 Submit，在尚未完成的 Summary 阶段将同一按钮改为 Continue。Controller 通过 `IsAwaitingSummaryConfirmation` 明确暴露“已进入 Summary 但尚未确认”的状态；Coordinator 检测到该状态后立即调用 `sessionRuntime.MarkFinishing()`，使结果页的 `roomStateJson` 以 Finishing 状态保存，但继续保持小游戏面板可见并等待玩家操作。玩家点击 Continue 后，`OnSubmit()` 调用 `CompleteSummary()`，此时才写入 `IsFinished = true` 并通知会话状态变化；Coordinator 随后结束等待、隐藏小游戏面板并播放 closing Yarn。
 
 恢复新版本存档时，Finishing 状态会恢复已保存的 Summary，而不会回退到 Step 3 checkpoint；如果 phase 为 Summary 且 `isFinished = false`，页面继续停留在只读结果视图并显示 Continue，等待玩家确认。旧存档中已经保存 `isFinished = true` 的 Summary 仍直接视为完成，不要求再次确认。存档兼容逻辑继续复用当前 controller 与主按钮，新工作区不改变 Finishing / Summary 的会话含义。
 
 ## 小游戏机会次数
 
-Function Modeling 的三个阶段统一最多提交 3 次：总体功能选择、子功能选择和功能连线各自独立计数。未选择任何选项时提交不会消耗机会；功能连线每次验证会消耗一次机会。第 3 次仍未通过时，选择阶段会自动进入下一阶段并使用正确答案继续，连线阶段会按当前正确连接数计算部分分并进入只读 Summary；玩家确认结果并点击 Continue 后才结束小游戏，避免结果页一闪而过。`FunctionModelingRoom` 场景 Inspector 与 `SetupFunctionModelingRoom` 重建工具均固定写入 3 次，确保重建场景后规则不变。
+Function Modeling 的三个阶段统一最多提交 3 次：总体功能选择、子功能选择和功能连线各自独立计数。未选择任何选项时提交不会消耗机会；功能连线每次验证会消耗一次机会。第 3 次仍未通过时，选择阶段会自动进入下一阶段并使用正确答案继续，连线阶段会按当前正确连接数计算部分分并进入只读 Summary；玩家确认结果并点击 Continue 后才结束小游戏，避免结果页一闪而过。维护时在场景 Inspector 检查小游戏控制器的三次机会配置。
 
 三个阶段共用 Scene 中 `IllustratedFunctionWorkspace/Header/AttemptsText` 的心形机会显示。该对象使用与 Concept Development 相同的 `AttemptsHeartDisplay`、`Assets/Resources/Training/UI/attempt_heart.png` 和 `Assets/Resources/Training/Audio/heart_break_glass.ogg`，心形大小为 34、间距为 8、错误音量为 0.55。进入每个阶段时重置为 3 颗红心；只有已经选择内容或已经提交连线且结果错误时，才把一颗心变为灰色并播放碎裂音效。空选择提交不扣心、不播放音效；Step 3 正确提交进入只读 Summary，也不会额外扣心。Summary 隐藏心形显示，待玩家点击 Continue 后才完成关卡。
 
-`overallMistakes`、`subfunctionMistakes`、`connectionMistakes` 分别记录三个小游戏实际错误次数，与用于计分的提交次数分开保存。会话状态序列化同时保存这三个字段，恢复房间时根据当前阶段还原已经损失的心形，但不会重播错误音效。`SetupFunctionModelingRoom` 会在完整重建时创建并绑定同样的 Scene 对象、Sprite 和 AudioClip；日常更新不需要重建场景。
+`overallMistakes`、`subfunctionMistakes`、`connectionMistakes` 分别记录三个小游戏实际错误次数，与用于计分的提交次数分开保存。会话状态序列化同时保存这三个字段，恢复房间时根据当前阶段还原已经损失的心形，但不会重播错误音效。调整显示时检查现有心形 Sprite 和反馈 AudioClip 的场景引用。
 
 ## 计分与通过条件
 
@@ -148,7 +147,7 @@ Step 2 会按 Physical、Control、Data 顺序分组显示 16 个候选项，其
 
 ## 游戏面板 Scene 布局
 
-`FunctionModelingPanel` 的根尺寸、主题、Canvas 及 HUD 仍由原 Scene 保存；游戏 Canvas 与状态 HUD 的排序保持原绑定。图文升级在面板内创建 `IllustratedFunctionWorkspace`，将已存在的标题、步骤、机会、需求正文、图形画布、反馈和主按钮引用移入新结构，停用旧的左右分栏与 `ConnectionControlsPanel`。升级范围是该面板及相关 controller / renderer 引用，不重新生成房间、Yarn 系统或其他关卡。已迁移场景中，`SetSelectionWorkspace()`、`SetConnectionWorkspace()` 和 `ConfigureAutomaticConnectionControls()` 不再施加旧锚点与旧浮动反馈布局。
+`FunctionModelingPanel` 在场景中保存根尺寸、主题、Canvas 和 HUD 引用。其下的 `IllustratedFunctionWorkspace` 管理标题、步骤、机会、需求抽屉、图形画布、反馈和主按钮。已有工作区绑定时，`SetSelectionWorkspace()`、`SetConnectionWorkspace()` 和 `ConfigureAutomaticConnectionControls()` 保留场景锚点和反馈区位置。独立的 `ConnectionControlsPanel` 与旧左右分栏在此场景中不启用。
 
 新结构由 Header、说明区、Body、Footer 组成：Header 保留标题、步骤、机会心形与 Requirements；Body 按步骤切换总体功能、候选图文卡和连接视口；Footer 显示完整反馈及唯一主操作。面板使用不透明深色表面，图形视口使用浅色背景，保留黑色玩家线、蓝色 locked 线、红绿结果色的对比。Step 1 采用左图右选项，Step 2 的三个类别各用两列原生等高卡片，Step 3 的图形视口由 `RectMask2D` 裁切。Requirements 抽屉由右侧打开，正文可滚动，不再常驻占用左侧宽度。
 
@@ -156,7 +155,7 @@ Step 2 会按 Physical、Control、Data 顺序分组显示 16 个候选项，其
 
 模块默认位置由 `function_modeling.json.diagramBlocks[].defaultPosition` 保存为系统边界可用区域内的归一化坐标，`(-1,-1)` 为左下、`(1,1)` 为右上。当前 Physical 四个模块位于上排，Control 三个位于中排，Data 五个位于下排。Renderer 先生成按数据顺序分列的中性备用网格，再应用已有 `defaultPosition` 并按模块尺寸限制在边界内；不读取隐藏答案拓扑决定布局。运行时模块最小显示尺寸为 236 × 126，更多端口按端口数量增高，JSON `width` / `height` 可要求更大尺寸。逻辑画布默认 2400 × 1050，可在 Renderer Inspector 调整；Fit 计算完整视图比例，缩放用于阅读细节。拖动只修改当前实例的位置并重新走线，不写回项目 JSON 或正式答案。
 
-所有正文滚动区都保存为 Scene 原生 `ScrollRect`，包括总体功能选项、子功能列表、需求抽屉、完整反馈和选线详情。Controller 启动时将当前 `scrollbarTrackColor` / `scrollbarHandleColor` 应用于面板内滚动条。图文迁移工具使用现有引用与小范围修复入口，不需要重新运行完整房间 Setup；完整 Setup 仅用于明确要求重建的情形。
+所有正文滚动区都保存为 Scene 原生 `ScrollRect`，包括总体功能选项、子功能列表、需求抽屉、完整反馈和选线详情。Controller 启动时将当前 `scrollbarTrackColor` / `scrollbarHandleColor` 应用于面板内滚动条。
 
 ## Level 7 最终 requirement 同步与 subfunction 审计
 
@@ -207,4 +206,4 @@ Function Modeling 的 Step 1 `overallFunctionOptions` 是单选，运行时在�
 | `Tools/Level8Visuals/validate-assets.cjs` | 17 张资源、导入设置、内容及连接数据。 |
 | `ProductTargetedReviewValidation` / `ProductReviewDialogueValidation` | 单项边界、正式结果隔离、教学 Yarn 与取消清理。 |
 
-`Tools/Validation/Level8EditorMigration.cs.ValidateSelection()` 可通过 Coplay 复跑选择交互检查。预览工具使用临时 PreviewScene；离线资产检查与受控 Yarn 回放不能替代 Play Mode 的真实操作、音效及语音验收。修改后应从三个 Step 分别续玩，并检查 Summary 的 Continue 与 `finishing` 恢复。
+`Tools/Validation/ValidateFunctionModeling.cs` 的 `ValidateSelection()` 可通过 Coplay 复跑选择交互检查。预览工具使用临时 PreviewScene；离线资产检查与受控 Yarn 回放不能替代 Play Mode 的真实操作、音效及语音验收。修改后应从三个 Step 分别续玩，并检查 Summary 的 Continue 与 `finishing` 恢复。

@@ -34,7 +34,7 @@
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationHost.cs` | 控制场景内评分面板、人物区、`Next` 与独立的 `Hide/Show`，并校验当前场景 Host 所属的 `levelId`。 |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringDialoguePresenter.cs` | 监听评分 Yarn 台词，更新当前说话人、正文和头像，并提供产品设计专属的显示/隐藏命令。 |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignScoringExplanationPresenter.cs` | 将 Coordinator 显式绑定的场景 Host 接入当前 `DialogueRunner`，同时保留 Runner 原有 presenter。 |
-| `Assets/Editor/SetupProductDesignScoringExplanation.cs` | 只为缺少评分节点的 Level 6-10 场景建立初始直接节点并执行结构、绑定及交互验证；已存在的场景评分层级不会被重建或覆盖。 |
+| `Assets/Editor/SetupProductDesignScoringExplanation.cs` | 验证五关已保存的评分面板、场景绑定和控件行为。 |
 
 ## Level 与 Badge 映射
 
@@ -127,7 +127,7 @@ Level 6-10 各有一个评分说明 Yarn 节点。正常首次进入时，协调
 
 Level 6-10 的评分说明完全由各关场景自己拥有。五个场景都直接保存 `ProductDesignScoringExplanationCanvas`，其下包含 `ProductDesignScoringExplanationTable`、人物对话区、本关固定评分内容、左下 `Next`，以及位于主面板外的 `ProductDesignScoringExplanationControls` / `Hide/Show`。这些对象不是 Prefab 实例，也不从 Resources 加载；标题、分数组成、文案和 RectTransform 都可在对应 Scene 中单独调整，修改一关不会影响其余四关。运行时不生成或注入外壳和内容，也不使用 `ConceptTeachingPlayer`、`ConceptTeachingFullScreenPanel` 或 `ConceptTeachingDialoguePresenter`。
 
-每个 SessionCoordinator 的 `scoringExplanationHost` 必须显式绑定本场景的 `ProductDesignScoringExplanationHost`。播放前，`ProductDesignScoringExplanationPresenter.Prepare(host, expectedLevelId, dialogueRunner)` 校验 Host、保持页面隐藏，并无重复地注册 `ProductDesignScoringDialoguePresenter`，同时保留 Runner 原有 presenter。评分 Yarn 使用 `ShowProductDesignScoringExplanation` 与 `HideProductDesignScoringExplanation` 控制本场景面板；presenter 将每条 Yarn line 的 speaker 与正文同步到人物区：导师使用 Host 在 Scene 中配置的头像，`You` 使用玩家当前选择的大头像。Canvas sorting order 为 120。`Next` 会立即结束当前逐字显示并进入下一句；Hide 只隐藏主面板和 Next，保留 Show 用于恢复，不推进 Yarn。Coordinator 只有在完整评分 Yarn node 返回后才再次收起 Host 并写入 `scoringExplanationCompleted`，因此单次 Next、Hide 或中途离场都不会提前完成一次性标记。`Tools/Training/Product Design/Install Scene Scoring Explanations` 只补缺失节点；`Validate Scene Scoring Explanations` 检查五个场景的 Host、直接场景对象、绑定、默认显隐和按钮状态；`Validate Scoring Explanation Interactions` 在临时 Preview Scene 中验证 Mentor/You 人物切换、正文同步、Hide/Show 与最终收起，不改写原场景。
+每个 SessionCoordinator 的 `scoringExplanationHost` 必须显式绑定本场景的 `ProductDesignScoringExplanationHost`。播放前，`ProductDesignScoringExplanationPresenter.Prepare(host, expectedLevelId, dialogueRunner)` 校验 Host、保持页面隐藏，并无重复地注册 `ProductDesignScoringDialoguePresenter`，同时保留 Runner 原有 presenter。评分 Yarn 使用 `ShowProductDesignScoringExplanation` 与 `HideProductDesignScoringExplanation` 控制本场景面板；presenter 将每条 Yarn line 的 speaker 与正文同步到人物区：导师使用 Host 在 Scene 中配置的头像，`You` 使用玩家当前选择的大头像。Canvas sorting order 为 120。`Next` 会立即结束当前逐字显示并进入下一句；Hide 只隐藏主面板和 Next，保留 Show 用于恢复，不推进 Yarn。Coordinator 只有在完整评分 Yarn node 返回后才再次收起 Host 并写入 `scoringExplanationCompleted`，因此单次 Next、Hide 或中途离场都不会提前完成一次性标记。`Validate Scene Scoring Explanations` 检查五个场景的 Host、直接场景对象、绑定、默认显隐和按钮状态；`Validate Scoring Explanation Interactions` 在临时 Preview Scene 中验证 Mentor/You 人物切换、正文同步、Hide/Show 与最终收起，不改写原场景。
 
 ## JSON 结构
 
@@ -182,7 +182,7 @@ Level 6–10 继承共享 `ConceptRoomStatusHUD.prefab` 中暂停旁的 `RESET` 
 
 针对性复习遵守同一入房边界，撤销本次所有新单项结果并恢复原掌握状态。重载后保持 review 模式，返回目录等待选择；不自动进入弱项，也不影响进入前的正式 session。确认框明确说明已完成单项的新成绩也会撤销；取消或 ESC 原地继续。对话历史、音量、头像保留。共用数据实现、限制与验证见 [存档与读档系统](../../systems/save-and-load.md)。
 
-验收应包含五关各自的首次开场、Step checkpoint 续学、完整保存结果后重置，以及 review 目录回退；检查主线 Next Step、正式结果和 HUD 一致，没有返回大厅或额外推进剧情。`SetupTrainingRoomVisitReset.ValidateInstallation` 检查五个产品设计场景直接继承的按钮/弹窗绑定，安装工具不修改既有场景 override。
+验收应包含五关各自的首次开场、Step checkpoint 续学、完整保存结果后重置，以及 review 目录回退；检查主线 Next Step、正式结果和 HUD 一致，没有返回大厅或额外推进剧情。`SetupTrainingRoomVisitReset.ValidateInstallation` 检查五个产品设计场景直接继承的按钮/弹窗绑定。
 
 ## Marry 审核与签字流程
 
@@ -248,7 +248,7 @@ Level 6–10 继承共享 `ConceptRoomStatusHUD.prefab` 中暂停旁的 `RESET` 
 | `Assets/Scripts/Training/ProductDesign/Session/ProductDesignRoomSessionParticipant.cs` | 定义五个小游戏必须提供的稳定 Step、提交事件和 JSON 状态接口。 |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignRoomStatusHudController.cs` | 把 Session Runtime 数据送入共享的 curtain HUD view。 |
 | `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | Level 2-10 唯一共享 HUD 模板；九关直接使用其视觉层级、配色、窗帘折叠和暂停控件。产品设计 controller 与绑定保存在场景实例。 |
-| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | 只做增量安装和验证，不重建 HUD 层级；菜单为 `Tools/Product Design/Install Level 6-10 Session HUD`。 |
+| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | `Tools/Product Design/Validate Level 6-10 Session HUD` 检查各房间已保存的实例、共享 Prefab 引用及绑定。 |
 
 HUD 默认展开，玩家可用场景顶部的窗帘把手收起；收起后仍保留把手。产品设计 HUD 根 Canvas 使用 `overrideSorting = true` 和排序 100，高于房间 gameplay/Yarn Canvas，低于排序 32767 的暂停与退出模态层，因此不会被小游戏全屏面板覆盖。暂停按钮沿用 `ConceptRoomPauseController`：暂停期间 `Time.timeScale = 0`、输入遮罩覆盖场景、音频按配置暂停，本次学习计时不增加。Function Modeling 的右键删除连线也遵守同一输入锁。
 
@@ -278,7 +278,7 @@ Session Runtime 退出、暂停和普通 checkpoint 只写独立的 session 文�
 
 共享 HUD 使用浅奶油色卡片、深棕文字、陶土橙强调、自然绿通过状态和灰棕待完成状态，暂停与复习弹窗沿用同一配色。进度条和状态行取色于 `ConceptRoomStatusHudView` 与 `ConceptRoomSubmoduleHudRow` 的序列化字段，可在 Inspector 调整；复习通过与完整学习通过需保留不同的文字和颜色。
 
-`SetupProductDesignRoomStatusHud` 只补缺少的实例、产品设计 controller、排序和默认标签；`SetupTrainingReview` 维护共享复习控件。`SetupProductDesignRoomStatusHud.ValidateInstallation` 与 `SetupTrainingReview.Validate` 检查绑定及场景差异。维护后检查九关各一个有效 HUD、直接引用同一 Prefab、runtime/review/pause 引用完整，并在 Play Mode 检查卷帘、暂停和复习操作。
+`SetupProductDesignRoomStatusHud.ValidateInstallation` 与 `SetupTrainingReview.Validate` 检查绑定及场景差异。维护后检查九关各一个有效 HUD、直接引用同一 Prefab、runtime/review/pause 引用完整，并在 Play Mode 检查卷帘、暂停和复习操作。
 
 ## Product Design Project Report
 
@@ -291,7 +291,7 @@ Session Runtime 退出、暂停和普通 checkpoint 只写独立的 session 文�
 | `Assets/Scripts/Training/ProductDesign/Results/ProductDesignProjectReportController.cs` | 读取当前 slot 的 `product_design_results.json`，按 Level 6-10 顺序生成报告，并负责关闭和展开滚动区 PDF 导出。 |
 | `Assets/Scripts/Training/ProductDesign/Results/ProductDesignProjectReportTrigger.cs` | 处理 ProjectStatusDisplay 碰撞、写入 Yarn 变量，并在玩家选择打开后于对话结束时显示报告；不注册自定义 Yarn Command。 |
 | `Assets/Yarn/ProductDesignResult/ProductDesignProjectReport.yarn` | 项目报告终端选择对话。 |
-| `Assets/Editor/SetupProductDesignProjectReport.cs` | 增量安装终端 trigger 和可编辑报告面板；不会重建 GameSceneProject。 |
+| `Assets/Scenes/GameSceneProject.unity` | 保存终端触发器和可编辑报告面板。修改报告控件时在本场景检查两处引用。 |
 
 报告章节标题只显示产品设计阶段名称：`Project Introduction`、`Requirement Generation`、`Function Modeling`、`Concept Development`、`Concept Test`，不显示 `Level 6`、`Level 7` 等游戏关卡编号。页首 `Latest total` 合计各关最近完整学习分数；摘要中的 `Official total (best)` 单独列出历史最佳正式合计。每关依次显示 `Latest full learning`、`Historical best`、最近完整学习的 `Recorded` 时间、有效反馈和一份 Step 列表。最近得分、分项、反馈与时间都来自同一 `latestAttempt*` 快照；得分较低也会替换成绩单主体及红色弱项，而正式 JSON 中的最佳分数、最佳完整快照、签字和 GameManager 正式总分保持原规则。成绩单展示只读，不修改或迁移玩家存档。
 

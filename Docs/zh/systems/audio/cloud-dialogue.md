@@ -88,7 +88,7 @@ Controller 缓存键包含提供方、locale、运行时 speaker、voice 和最�
 
 重叠等待分别登记；其中一项结束不会隐藏另一项。完成、失败、超时或跳过释放相应等待，关闭语音、结束对话、禁用组件时清理，销毁 Controller 时清理对应 UI。短等待不会闪烁。
 
-编辑 [DialogueLoadingIndicator.prefab](../../../../Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab) 的 RectTransform、Image、TMP 和根组件可调整布局、字体、延迟及动画。提示使用项目默认英文 TMP 字体。**Tools/Audio/Create Dialogue Loading Indicator** 只创建缺失资源；**Validate Dialogue Loading Indicator** 检查状态与三种分辨率预览，不覆盖手动调整。
+编辑 [DialogueLoadingIndicator.prefab](../../../../Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab) 的 RectTransform、Image、TMP 和根组件即可调整布局、字体、延迟及动画。提示使用项目默认英文 TMP 字体。修改后运行 **Tools/Audio/Validate Dialogue Loading Indicator**，检查提示状态和三种分辨率下的显示。
 
 ## 角色与关键入口
 

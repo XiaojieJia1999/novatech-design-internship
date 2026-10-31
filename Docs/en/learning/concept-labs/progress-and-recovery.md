@@ -26,7 +26,7 @@ During normal play, ESC uses the scene's `TrainingRoomExitConfirmDialog`, sharin
 
 In all four rooms, verify: initially expanded HUD; `HIDE HUD ^` slides without fading and leaves a clickable top handle; content stops intercepting input as collapse starts and the list closes; `SHOW HUD v` restores full interaction; Yarn/choice/screen appearance never changes curtain state; expanded lists always have a draggable scrollbar. During Yarn text, choices, minigames, and IoT animation, `II` must stop time, visuals, audio, and input. After several seconds, `RESUME` must exclude pause duration from time, resume animation in place, and not advance Yarn. Pause/resume must not write/change `concept_room_sessions.json`. None of these checks requires modifying/saving scene layout.
 
-Prefab colors, fonts, layout, row states, curtain distance, pause button/card remain Inspector-editable. Root `RectTransform.localScale` must be nonzero. At `(0,0,0)`, a runtime Screen Space Overlay Canvas may still display after CanvasScaler recalculation, but Prefab/Scene views collapse to an uneditable point. `Repair HUD Scene Preview (Preserve Layout)` only restores `(1,1,1)`, Scene Visibility, and selects/focuses `SafeArea`, without child layout/style changes. Create/Install in `Assets/Editor/SetupConceptRoomStatusHud.cs` creates the shared Prefab and supplies missing instances/coordinator references without rebuilding existing scene content. `Add Pause Controls (Preserve HUD Layout)` adds only missing `PauseButton`, `PauseOverlay`, pause-card children, `ConceptRoomPauseController`, and references; existing RectTransforms/colors/fonts/curtain values stay intact, and the four scenes are not saved. It can safely complete interrupted partial installs. `Upgrade Status HUD to Curtain Accordion` replaces the entire visual subtree and recreates pause controls, only for explicitly rebuilding old HUDs; do not run it when preserving manual tweaks. Repair Progress Fill fixes only 0% bar geometry.
+Edit the colors, fonts, rows, curtain, pause button and pause card on the shared HUD prefab. Keep its root RectTransform scale at `(1,1,1)` so it remains visible in Prefab and Scene views. Inspect `PauseButton`, `PauseOverlay` and their `ConceptRoomPauseController` bindings on the prefab.
 
 Every HUD score belongs to the current room session, never historical official/best data:
 
@@ -45,7 +45,7 @@ Each `RoomSessionCoordinator.Start()` first registers early exit context, then w
 
 ### Targeted Review After Review/Sign-Off
 
-Shared UI exists only in `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab`, directly used by nine Level 2-10 rooms. `TrainingReviewFlow` references added `ReviewModeOverlay`, `ReviewContextOverlay`, `ReviewResultOverlay`, and existing HUD. List templates add only `Button`, preserving objects/layout/bindings. Labels, colors, sizes, mode descriptions, and result regions are Prefab-editable; results scroll. `SetupTrainingReview.Execute()` (Tools > Game-based Learning > Review > Install Editable Review Controls) incrementally installs and validates nine scenes without rebuilding the HUD.
+Shared UI exists only in `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab`, directly used by nine Level 2-10 rooms. `TrainingReviewFlow` references added `ReviewModeOverlay`, `ReviewContextOverlay`, `ReviewResultOverlay`, and existing HUD. List templates add only `Button`, preserving objects/layout/bindings. Labels, colors, sizes, mode descriptions, and result regions are Prefab-editable; results scroll. See `SetupTrainingReview.Validate()` for the nine-room binding check.
 
 `TrainingReviewIsolationValidation.Execute()` checks separate JSON, incomplete units, timestamp priority, invalid records, and cross-slot rejection. `TrainingReviewUiValidation` offers cleanable temporary HUD previews and checks order, weakness states, row clicks, and switching during practice. Neither writes player saves.
 
@@ -108,7 +108,7 @@ After startup restoration, `RoomSessionCoordinator` calls `TrainingRoomVisitRese
 
 Review reset removes all newly completed item results and current work from this visit, restoring pre-entry review records, then stays in review mode at the directory awaiting selection. It is not “redo current item.” Dialogue history, volume, and avatar are not reset. The button is disabled during initialization, gating, or unavailable snapshots. See [save and load](../../systems/save-and-load.md) for exact data boundaries and restoration order.
 
-Install through `Tools/Game-based Learning/Level 2-10/Add Visit Reset (Preserve HUD Layout)` / `SetupTrainingRoomVisitReset.Execute`. This incrementally changes the shared HUD without rebuilding room scenes. Test resets after different submodule checkpoints in initial/resumed learning, restoring entry time/score/submissions. Complete review items then reset: new results must disappear and the directory remain. Check cancellation, ESC, repeated resets, and mutual exclusion with existing pause.
+Use `Tools/Game-based Learning/Level 2-10/Validate Visit Reset` to check the saved bindings. In Play Mode, reset after different checkpoints in a new and a resumed session. Verify that entry time, score and submissions are restored, new review results are discarded and the review directory remains. Check Cancel, Escape, repeated resets and interaction with pause.
 
 ## Room Entry Requirements
 

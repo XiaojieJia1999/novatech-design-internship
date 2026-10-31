@@ -11,7 +11,6 @@
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestMinigameController.Visuals.cs` | 将原有评估状态映射到图文面板；不在 UI 中另建计分或答案来源。 |
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestWorkspaceView.cs` | 原生 UI 绑定、四栏目切换、等高 2×2 选项、矩阵单元格详情、测试证据卡和图片放大。 |
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestIllustrationCaptionLayout.cs` | 按 TMP 所需高度显示完整图片标题，标题可换行，图片同步预留空间。 |
-| `Assets/Editor/UpgradeConceptTestVisualWorkspace.cs` | 增量安装可编辑面板；已绑定后再次执行不覆盖 Inspector 和布局调整。 |
 | `Assets/Resources/ProductDesign/ConceptTestVisuals/` | 12 项需求情境及渐进诊断图片，路径由 JSON 引用。 |
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestData.cs` | 定义 `concept_test.json` 对应的数据结构，包括 `contentVersion`、canonical `requirementId`、玩家可见 `displayId` 和 `priority`。 |
 | `Assets/Scripts/Training/ProductDesign/Stages/ConceptTest/ConceptTestSessionCoordinator.cs` | 在小游戏阶段之间暂停面板、播放承上启下的 Yarn 对话，并在对话结束后恢复下一步。 |
@@ -21,7 +20,7 @@
 | `Assets/Yarn/ConceptTest/ProductDesignConceptTest.yarn` | 开场、首次评分说明、四个小游戏阶段过渡、前置条件和结束对话。 |
 | `Assets/Scripts/Training/ProductDesign/UI/ProductDesignMiniGameUi.cs` | 产品设计小游戏共享 UI 样式工具，提供 radio/checkbox 标识、Level2 不透明面板颜色、按钮颜色和至少 32 的投影展示字号。 |
 | `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab` | Level 2-10 唯一共享 HUD；本场景实例保留产品设计 controller 和根 Canvas 独立排序 100，保证不被房间游戏面板覆盖。 |
-| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | 增量安装并验证共享 HUD，包括根 Canvas 的独立排序配置；不会重建房间场景布局。 |
+| `Assets/Editor/SetupProductDesignRoomStatusHud.cs` | 验证五个产品房间 HUD 实例、绑定和根 Canvas 排序。 |
 
 ## 得分说明与首次触发
 
@@ -61,7 +60,7 @@ Edit Mode 菜单 `Tools/Training/Validate Level 9-10 Targeted Review` 由 `Asset
 - **故障诊断**：每步使用情境/证据图与四个选项。提交前左侧显示 prompt 与 `beforeSubmitVisual*`；提交后左侧切换 `afterSubmitVisual*`，右侧锁定选项下方显示独立可滚动的 Evidence / Decision review 区域。该区域默认高 310，可通过 Inspector 的 `feedbackHeight` 调整，避免证据挤在窄图列中。后续题只使用此前已揭示证据，恢复存档时也遵循 `waitingForDiagnosisNext`。总结页使用最终结论与修复图。
 - **放大与导航**：图片放大只显示图与标题，解释留在主面板。页面保留唯一主操作按钮，正文滚动不影响底部操作区。Yarn 期间关闭详情/放大层并暂停工作区交互。
 
-图片框的 `ImageTitle` 使用自动换行，不再单行省略。`ConceptTestIllustrationCaptionLayout` 按当前宽度、字号及标题所需高度扩展底部标题区域，并同步调整图片下边界；保留图片框外尺寸、横向偏移、Enlarge 位置和图像比例。最小标题高度、间距和图片下方留位均可在 Inspector 调整。`UpgradeConceptTestVisualWorkspace.RepairIllustrationCaptions(controller)` 仅增量修复已有四类图片框，不重建场景或覆盖其他手调布局。
+图片框的 `ImageTitle` 使用自动换行，不再单行省略。`ConceptTestIllustrationCaptionLayout` 按当前宽度、字号及标题所需高度扩展底部标题区域，并同步调整图片下边界；保留图片框外尺寸、横向偏移、Enlarge 位置和图像比例。最小标题高度、间距和图片下方留位均可在 Inspector 调整。按实际视口宽度检查四类图片框中的标题。
 
 `contentVersion` 保持 2。现有 ID、答案、四组内部的确定性洗牌、矩阵 4 分和诊断 6 分的规则保持原样。可选存档字段 `activePlanningKey`、`revisionPageOrder` 和 `expertCorrectedCells` 分别保存栏目、修订访问顺序和专家纠正标记；缺少这些可选字段的旧 version 2 存档仍可恢复。
 
@@ -85,7 +84,7 @@ Phase 2 revision 按含有 weak cell 的 requirement 分页，页面内复用四
 
 ## HUD 显示层级
 
-场景中的 `ProductDesignRoomStatusHUD` 实例直接引用唯一共享的 `ConceptRoomStatusHUD.prefab`；此实例仍与游戏面板使用独立 Canvas。HUD 根 Canvas 以场景 override 保留 `overrideSorting = true`、`sortingOrder = 100`，高于 Concept Test 游戏 Canvas 和 Yarn 对话 Canvas，但低于排序 32767 的 Pause/Exit 模态层。因此 `ConceptTestPanel` 显示或在阶段 Yarn 期间隐藏时，HUD 都不会被游戏面板覆盖，暂停与退出确认仍保持最高层。实例保留 `ProductDesignRoomStatusHudController`、Session 绑定与产品设计标签；现有配色、布局和场景 override 没有被重建。安装工具维护这些场景差异，并会验证五个产品设计房间。
+场景中的 `ProductDesignRoomStatusHUD` 实例直接引用唯一共享的 `ConceptRoomStatusHUD.prefab`；此实例仍与游戏面板使用独立 Canvas。HUD 根 Canvas 以场景 override 保留 `overrideSorting = true`、`sortingOrder = 100`，高于 Concept Test 游戏 Canvas 和 Yarn 对话 Canvas，但低于排序 32767 的 Pause/Exit 模态层。因此 `ConceptTestPanel` 显示或在阶段 Yarn 期间隐藏时，HUD 都不会被游戏面板覆盖，暂停与退出确认仍保持最高层。实例保留 `ProductDesignRoomStatusHudController`、Session 绑定与产品设计标签。可用 `SetupProductDesignRoomStatusHud.ValidateInstallation()` 核对共享 Prefab 和各场景实例绑定。
 
 ## 小游戏阶段 Yarn 过渡
 
@@ -100,11 +99,11 @@ Phase 2 revision 按含有 weak cell 的 requirement 分页，页面内复用四
 
 HUD 在阶段 Yarn 期间使用即将进入的阶段计算进度。最后一道 diagnosis 已提交并进入 `DiagnosisToSummary` 时，三项 HUD Step 保持 Completed、进度保持 100%，直到 Final Summary、Finish 和 closing dialogue 完成；不会把该过渡误算成 `FailureIntro` 而从 100% 回退到 70% 或重新显示 Step 3 为当前步骤。
 
-已有场景需要重新写入默认节点绑定时，使用 Unity 菜单 `Tools/Product Design/Bind Concept Test Dialogue Transitions`。该工具只更新 `ConceptTestSessionCoordinator` 的四个节点字段并保存当前场景，不重建场景层级或覆盖 UI 布局。
+在 `ConceptTestRoom` 的 Inspector 中选中 `ConceptTestSessionCoordinator`，即可检查或调整上列四个过渡节点字段。逐项核实节点存在于绑定的 Yarn 项目，并在对应阶段实际播放。
 
 ## 验证要点
 
-图文工作台验证入口为 `Tools/Training/Validate Level 10 Illustrated Workspace`（`ConceptTestVisualWorkspaceValidation.Execute()`）。该工具在可丢弃的 Preview Scene 中通过真实选项、栏目和主按钮覆盖全部 48 组规划、12 行矩阵和结果、六步诊断的正确/错误路径、0/2/4 分修订、从后部弱项开始的完整修订队列、专家纠正标记、旧 version 2 存档、证据时序、等高布局和嵌套放大；不保存正式进度或成绩。迁移工具 `Upgrade Open Level 10 Illustrated Workspace` 只安装缺失工作台；`Repair Open Level 10 Illustrated Layout` 增量补齐诊断证据区，并仅将旧默认 348 高图片框调整为 440，其余手调高度保持原样。
+图文工作台验证入口为 `Tools/Training/Validate Level 10 Illustrated Workspace`（`ConceptTestVisualWorkspaceValidation.Execute()`）。该工具在可丢弃的 Preview Scene 中通过真实选项、栏目和主按钮覆盖全部 48 组规划、12 行矩阵和结果、六步诊断的正确/错误路径、0/2/4 分修订、从后部弱项开始的完整修订队列、专家纠正标记、旧 version 2 存档、证据时序、等高布局和嵌套放大；不保存正式进度或成绩。
 
 Preview Scene 验证应结合实际 Unity 渲染检查规划、矩阵首尾/详情、正确与弱项修订、结果、诊断提交前后、放大和总结。另运行 `ProductLateTargetedReviewValidation` 与 `ProductReviewDialogueValidation` 核对复习边界和 Yarn 取消；受控回放不等同于人工试听全部语音。
 

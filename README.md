@@ -43,7 +43,7 @@ Playing requires no server setup. If you want to manage an independent question 
 | `Assets/Yarn`, `Assets/Resources` | Dialogue and commands, question data, teaching content, and settings. |
 | `Tools/TTSBackendPython` | FastAPI source for dialogue speech, question administration, and the published question API. |
 | `Assets/StreamingAssets/TTS`, `Tools/OfflineTts` | Bundled speech resources, the Windows worker, its source, and build tools. |
-| `Assets/Editor`, `Tools/Validation` | Editor setup tools and focused checks. Each module guide describes which checks read existing content and which tools write it. |
+| `Assets/Editor`, `Tools/Validation` | Offline voice baking, asset authoring, build checks, and tests for the saved game content. |
 
 For a walkthrough of how a room loads, runs an activity, saves a result, and hands it to the reviewer, start with the [script architecture](Docs/en/overview/architecture.md), [concept-learning guide](Docs/en/learning/concept-labs/README.md), and [product-design architecture](Docs/en/learning/product-design/README.md).
 

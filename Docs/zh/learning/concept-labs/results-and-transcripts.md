@@ -48,7 +48,7 @@ GameScene 图书馆 printer 使用 `ConceptTranscript_Printer` Yarn 节点。节
 
 存在 `hasLatestAttempt` 时，分项及综合题分别读取 `latestAttemptObjectiveMastery`、`latestAttemptFinalAssessments`，完成时间和反馈也只取对应 latest 字段。缺失明细、时间或反馈明确显示 `Unavailable`，不得用旧最佳分项、旧时间、旧反馈或总分差值补全本轮综合题。最新满分缺失或无效时，分数及通过状态也显示 `Unavailable`，不显示 `0/0` 或误判未通过。仅当旧记录没有独立 latest 快照时，整份唯一保存结果可作为最近完整学习使用，此时保留旧综合题差值推导。`ConceptMasteryDashboardPanel` 的详情入口同样展示 latest 分数/分项及独立历史最佳，Dashboard 正式总分卡仍保留原规则。
 
-`GameScene` 的成绩单与 Dashboard 详情摘要区为最新结果、历史最佳及签字说明预留空间；摘要、分隔线和滚动区域的 RectTransform 可直接在场景中调整。对应默认布局由 `SetupConceptTranscriptPrinter` 与 `SetupConceptMasteryDashboardPanel` 维护，日常调参无需重建布局。
+`GameScene` 的成绩单与 Dashboard 详情摘要区为最新结果、历史最佳及签字说明预留空间；摘要、分隔线和滚动区域的 RectTransform 可直接在场景中调整。
 
 成绩单面板提供 Save PDF 按钮，点击后弹出 Windows 原生保存对话框，由玩家选择保存位置；导出时会临时隐藏 Close/Save PDF 按钮，克隆 `TranscriptCard`，按 submodule 详情内容高度展开 `ConceptTranscriptScrollView`，再离屏渲染成长页 PDF，PDF 与面板使用相同的最近完整学习快照和历史最佳标注。所有展示函数只读取快照，不修改正式分数、徽章或存档。
 
@@ -106,7 +106,7 @@ Next Step 与重玩回归还需验证：未签字房间中途退出显示完成�
 
 `GameScene2` 的标牌现为 `ResultTrigger/MarryReviewSign/SignPanel/SignText`，不再放在 `NovaTechConceptLearningCenterArt/CorporateSignage` 下。因此阶段切换隐藏 Marry 时，标牌也随完整 `ResultTrigger` 隐藏；重新显示时一起恢复。移动 `ResultTrigger` 可同时移动角色、引导图形和标牌。外部 `MarryProgressionVisibility` 不可移入该隐藏子树。对话、碰撞触发、成绩保存和重玩规则不变。
 
-美术设置工具 `SetupGameScene2NovaTechConceptArt` 复用现有子标牌，避免重跑时创建独立或重复标牌；验证菜单增加标牌唯一性、父节点及字号检查。完整美术重建仍会把 Marry 移回工具默认位置，标牌随之移动。编辑态回归脚本 `Tools/Validation/ValidateGameScene2MarrySign.cs` 的 `Execute` 检查层级、外部显隐绑定、隐藏/恢复、共同移动，以及连续两次调用标牌安装方法不复制对象；`CaptureBefore` / `ValidateAfter` 可额外比较调整父节点前后的全部世界变换与渲染设置。脚本只在打开 GameScene2 的编辑态运行，临时的移动和 active 状态在 finally 中恢复，不访问玩家存档。该检查不替代 Play Mode 签字流程回归。
+编辑态下，`Tools/Validation/ValidateGameScene2MarrySign.cs` 在 GameScene2 的预览副本中检查标牌层级、显隐引用和随父节点移动的表现。手动调整场景时，可用 `CaptureBefore` 和 `ValidateAfter` 比较调整前后的世界变换与渲染设置。签字交互需在 Play Mode 验证。
 
 GameScene2 已绑定概念房间 Yarn Project，并确保 ResultTrigger 存在 ConceptRoomResultTrigger。ConceptRoomResultTrigger 的 triggerOnce 为 false，因此在 concept training 阶段中 Marry 可重复对话。场景另有一个位于 ResultTrigger 外部的常驻 `MarryProgressionVisibility` 节点，`visibleStage` 为 ConceptTraining，`visibilityRoot` 指向完整 ResultTrigger；它必须留在根节点外，才能在切换 active slot 或 New Game 后重新启用此前隐藏的 Marry。Badge 1 未签字时它整体隐藏 GameScene2 ResultTrigger；Badge 1 已签字而 Badge 2-5 尚未全部签字时显示；第四个概念首次 pending result 审核完成且 Badge 2-5 全部签字后，再整体隐藏 Sprite、Collider、结果脚本和子对象。隐藏时会丢弃指向该旧根节点的待消费 blink；但 active slot 有 mandatory pending review 时不会用通用 `RefreshInternshipGuidance` 覆盖持久化结果已经写入的精确审核 Next Step。
 

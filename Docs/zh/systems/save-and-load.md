@@ -50,7 +50,7 @@ Load Game 使用 `LoadGamePanel/Dialog/LoadGameRuntimeList` 分页显示，每�
 
 确认删除移除该槽整个目录，包含全部结果、会话和历史。路径检查拒绝 Saves 根目录之外的删除；删除 active slot 后选择剩余最新槽，没有槽时清空选择并禁用入口。删除非 active slot 不改变当前选择。
 
-`Assets/Editor/SetupMainMenuSaveSlots.cs` 可配置菜单；`Tools/MainMenu/Setup Save Slot Deletion` 用于增量添加删除 UI。文案、按钮模板和布局优先在场景中编辑。列表为空时先检查实际 SavesRootPath、元数据和 `LoadGamePanel/Dialog` 父节点，而不是重建主菜单。
+在 `MainMenu` 的 `Canvas/LoadGamePanel` 下编辑存档列表、卡片模板和删除确认面板，在 `MainMenuSaveSlotController` 上核对相应引用。列表为空时，依次检查 `SavesRootPath`、槽元数据以及 `LoadGamePanel/Dialog` 父节点的活动状态。
 
 ## 显式读档与启动屏障
 

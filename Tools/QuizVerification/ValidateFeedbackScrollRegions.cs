@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using TMPro;
-using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,14 +15,17 @@ public static class ValidateFeedbackScrollRegions
     const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
     static int checks;
     static readonly List<string> Results = new List<string>();
-    public static string Preview() => Run(true);
-    public static string Execute() => Run(false);
-    static string Run(bool upgradePreview)
+    static readonly string[] ScenePaths = {
+        "Assets/Scenes/RoomMechantronics.unity", "Assets/Scenes/RoomIoT.unity",
+        "Assets/Scenes/RoomCPS.unity", "Assets/Scenes/RoomBigData.unity"
+    };
+
+    public static string Execute()
     {
         if (Application.isPlaying) throw new InvalidOperationException("Run in Edit Mode.");
         checks = 0; Results.Clear();
         Directory.CreateDirectory("Temp/FeedbackScroll");
-        foreach (string path in UpgradeConceptFeedbackScrollRegions.ScenePaths)
+        foreach (string path in ScenePaths)
         {
             var scene = EditorSceneManager.OpenPreviewScene(path);
             RenderTexture target = null;
@@ -34,7 +36,12 @@ public static class ValidateFeedbackScrollRegions
                 target = new RenderTexture(1416, 797, 24);
                 camera.targetTexture = target;
                 camera.overrideSceneCullingMask = EditorSceneManager.GetSceneCullingMask(scene);
-                var texts = UpgradeConceptFeedbackScrollRegions.FeedbackTexts(scene).ToArray();
+                var texts = new TMP_Text[] {
+                    roots.SelectMany(r => r.GetComponentsInChildren<HotspotMinigameController>(true)).Single().feedbackText,
+                    roots.SelectMany(r => r.GetComponentsInChildren<SequenceMinigameController>(true)).Single().feedbackText,
+                    roots.SelectMany(r => r.GetComponentsInChildren<AssemblyMinigameController>(true)).Single().feedbackText
+                };
+                Require(texts.All(t => t != null) && texts.Distinct().Count() == 3, path + " needs three distinct feedback text bindings");
                 var panels = texts.Select(t => t.GetComponentInParent<ProductDesignMiniGamePanelTheme>(true).gameObject).ToArray();
                 var mainCanvas = panels[0].GetComponentInParent<Canvas>(true).rootCanvas;
                 foreach (var canvas in roots.SelectMany(r => r.GetComponentsInChildren<Canvas>(true)).Where(c => c.isRootCanvas))
@@ -63,10 +70,12 @@ public static class ValidateFeedbackScrollRegions
                     var panel = panelTheme.gameObject;
                     for (Transform p = panel.transform; p != null; p = p.parent) p.gameObject.SetActive(true);
                     Canvas.ForceUpdateCanvases();
-                    if (upgradePreview) UpgradeConceptFeedbackScrollRegions.Configure(text);
                     var card = text.GetComponentInParent<ScrollableMiniGameFeedback>(true);
                     Require(card != null, "Missing scroll component: " + path + "/" + panel.name);
                     var scroll = card.scrollRect;
+                    Require(card.feedbackText == text && scroll != null && scroll.content == text.rectTransform
+                        && scroll.viewport == text.transform.parent && scroll.verticalScrollbar != null && card.visibilityGroup != null,
+                        path + "/" + panel.name + " authored feedback card bindings");
                     Populate(scene, text);
                     string label = Path.GetFileNameWithoutExtension(path) + "-" + panel.name;
                     float font = text.fontSize;
@@ -127,7 +136,6 @@ public static class ValidateFeedbackScrollRegions
                         && scroll.verticalScrollbar.size > 0.99f, label + " inactive short message reflows when opened: y=" + scroll.content.anchoredPosition.y + "; alpha=" + card.visibilityGroup.alpha + "; handle=" + scroll.verticalScrollbar.size);
                     ProductDesignMiniGameUi.ApplyFeedbackRegionStyle(text);
                     Require(text.transform.parent == scroll.viewport && card.GetComponentsInChildren<ScrollRect>(true).Length == 1, label + " style keeps native hierarchy");
-                    Require(!UpgradeConceptFeedbackScrollRegions.Configure(text), label + " setup idempotent");
                     ProductDesignMiniGameUi.SetFeedbackMessage(text, message); Rebuild(card);
                     Results.Add(label + " card=" + ((RectTransform)card.transform).rect + " viewport=" + scroll.viewport.rect
                         + " contentHeight=" + scroll.content.rect.height + " font=" + text.fontSize + " lines=" + text.textInfo.lineCount);
@@ -152,7 +160,7 @@ public static class ValidateFeedbackScrollRegions
             }
         }
         string report = checks + " checks passed on 12 native feedback cards. No scenes or player data saved.\n" + string.Join("\n", Results);
-        File.WriteAllText("Temp/FeedbackScroll/" + (upgradePreview ? "preview-validation.txt" : "validation.txt"), report);
+        File.WriteAllText("Temp/FeedbackScroll/validation.txt", report);
         return report;
     }
     static void Rebuild(ScrollableMiniGameFeedback card)

@@ -89,7 +89,7 @@ DialogueHistorySystem
          └─ EmptyState
 ```
 
-`DialogueHistoryPanelView` 保存筛选框、输入框、按钮、状态文本和遮挡背景的 Inspector 引用。面板位置、尺寸、颜色、标题、层级及控件样式仍可在 Unity Editor 调整。原主面板尺寸 1240 × 760、纵向滚动条和鼠标滚轮操作继续适用；如用户已经修改面板，升级工具保留现有尺寸和样式。
+`DialogueHistoryPanelView` 保存筛选框、输入框、按钮、状态文本和遮挡背景的 Inspector 引用。面板的位置、尺寸、颜色、标题、层级及控件样式均可在 Unity Editor 调整。主面板的参考尺寸为 1240 × 760，纵向滚动条和鼠标滚轮用于浏览记录。
 
 共享资源为：
 
@@ -100,13 +100,11 @@ DialogueHistorySystem
 
 Canvas sorting order 保持 `25000`，低于 DashboardGuideOverlay 的 `30000`，让新手指引的 Done 按钮仍能操作。`historyLinePrefab` 必须是含 TMP 文本的独立 Prefab，不能指向面板、Content 或面板内已有行。
 
-### 增量升级工具
+### 维护面板和共享行模板
 
-使用 Unity 菜单 **Tools → Dialogue → Upgrade History Story Timeline**，实现位于 `Assets/Editor/UpgradeDialogueHistoryTimeline.cs`。
+在 `MainMenu` 中检查历史 Manager 指向的 `HistoryPanel`，在 `DialogueHistoryPanelView` 上核对 `TimelineFilters`、`HistoryStatus`、`ModalBackdrop`、`ScrollView` 和空态控件。筛选栏高度变化时，在 Inspector 中调整 `ScrollView` 的顶部留白，确认第一行仍可读。
 
-工具要求 MainMenu 已有绑定好的 Manager 和历史面板，按现有节点增补筛选、状态、空态与遮挡背景；不整体重新生成面板。仅首次增加筛选栏时，为其调整 ScrollView 顶部空间；再次执行时复用已存在控件，保留后续布局微调。工具更新 MainMenu 的行引用，并保存共享 Resources Prefab；不重建其他场景，原活动场景会恢复。存在的其他面板子节点和与功能无关的手动设置应保持原状。
-
-`SetupDialogueHistoryScenePanel.cs` 是早期基础安装工具，用于原本没有历史结构的初次配置。已有面板升级应使用增量工具，避免用旧安装流程覆盖当前布局。
+共享面板和 `HistoryLine.prefab` 位于 `Assets/Resources/UI/DialogueHistory/`。修改行字体或自动换行时，核对场景 Manager 与备用面板使用的行引用，然后分别从 MainMenu 和直接进入房间的路径打开历史面板，检查长台词、空结果和滚动位置。
 
 ## 记录与输入隔离
 
@@ -171,7 +169,6 @@ Persistence 先写同目录临时文件并刷新，再使用原子替换更新�
 | `DialogueHistoryPersistence.cs` | v1／v2 读取、结构化写入、备份恢复及损坏保护。内部 path API 供隔离编辑器验证使用。 |
 | `GameManager.cs` | 提供只读 `StoryDay`，沿用现有剧情推进和日历锁定。 |
 | `GameSaveService.cs` | 新游戏、显式读档和自动恢复时绑定正确历史槽。 |
-| `UpgradeDialogueHistoryTimeline.cs` | 对 MainMenu 做增量 UI 升级，保存可编辑共享 Prefab。 |
 
 Binder 继续以静态场景加载入口转发到当前唯一有效实例。SubsystemRegistration 清理静态状态，重复场景 Manager／Binder 会退出，OnDisable／OnDestroy 解除事件并停止重绑，兼容关闭 Domain Reload 的 Play Mode 设置。
 

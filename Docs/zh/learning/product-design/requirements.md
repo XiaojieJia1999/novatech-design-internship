@@ -19,8 +19,6 @@ Assets/Scenes/ConferenceRoom.unity。场景已绑定会议室背景、六位 sta
 - Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationOptionCard.cs
 - Assets/Scripts/Training/ProductDesign/UI/ProductDesignIllustrationView.cs
 - Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
-- Assets/Editor/SetupProductDesignSession.cs
-- Assets/Editor/UpgradeRequirementGenerationWorkspace.cs
 - Assets/Editor/Tests/RequirementGenerationWorkspaceValidation.cs
 
 ## 组件职责
@@ -31,7 +29,7 @@ Assets/Scenes/ConferenceRoom.unity。场景已绑定会议室背景、六位 sta
 | Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationMinigameController.cs | 控制 stakeholder statement 到 need 和 requirement 的选择、反馈、计分和流程推进。 |
 | Assets/Scripts/Training/ProductDesign/Stages/RequirementGeneration/RequirementGenerationData.cs | 定义 Requirement Generation JSON 对应的数据结构。 |
 | Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | 复用概念房间的红心/灰心机会显示和答错音效。 |
-| Assets\Editor\SetupProductDesignSession.cs | 创建并绑定场景中的 AttemptsText、AttemptsHeartDisplay，并保存三次机会、总分 10 分和选项洗牌配置。 |
+| `Assets/Scenes/ConferenceRoom.unity` | 保存 `AttemptsText`、`AttemptsHeartDisplay` 及小游戏控制器的计分、机会次数和选项随机配置。 |
 
 ## 运行流程
 
@@ -98,13 +96,13 @@ ConferenceRoom 中的固定 UI 已经作为场景对象存在。运行时代码�
 
 图片维护源文件放在 `DesignReferences/Level67Visuals/manifest.json`：其中 `level = 7` 的 12 条记录按 `statementId` 维护图的类型、标签和资源路径。对应可编辑 SVG 为 `DesignReferences/Level67Visuals/svg/<statementId>.svg`，运行时使用的 12 张 PNG 统一为 1280 × 720，并以 Sprite 导入。当前 `.meta` 保留 `Multiple` 模式下单个覆盖整图的切片，已验证可用 `Resources.Load<Sprite>` 加载。复用原路径和尺寸替换 PNG 时保留 `.meta`；若改变尺寸，需要同步调整完整切片范围。新建替换资源建议使用 `Sprite (2D and UI)` / `Single`，避免把一张示意图切成多块。`level7-contact-sheet.png` 可快速检查整组图的表达和版式。
 
-离线生成工具为 `Tools/Level67Visuals/render-visuals.cjs`，需要 Node.js 与 `sharp`：运行 `node Tools/Level67Visuals/render-visuals.cjs` 会从 manifest 重新生成 Level 6/7 的 SVG、PNG 与 contact sheet。标签应优先在 manifest 编辑；SVG 也可用于手工矢量调整，但重新运行生成器会覆盖导出的 SVG，因此要长期保留的布局改动应同步到生成器。`node Tools/Level67Visuals/validate-assets.cjs` 核对路径、PNG 尺寸、SVG 覆盖率，以及视觉迁移相对于 `LocalBackups/Level67VisualUpgrade_20261006` 中基准的题目与评分数据完整性，并写入 `DesignReferences/Level67Visuals/asset-validation.json`。更换项目内容后应更新对应验证基准，而不是绕过题目内容差异检查。
+离线生成工具为 `Tools/Level67Visuals/render-visuals.cjs`，需要 Node.js 与 `sharp`：运行 `node Tools/Level67Visuals/render-visuals.cjs` 会从 manifest 重新生成 Level 6/7 的 SVG、PNG 与 contact sheet。标签应优先在 manifest 编辑；SVG 也可用于手工矢量调整，但重新运行生成器会覆盖导出的 SVG，因此要长期保留的布局改动应同步到生成器。按当前 12 条陈述核对导出的 PNG 尺寸、SVG 覆盖和 JSON 图片路径，再运行 Level 7 Illustrated Workspace 验证检查已保存的界面。
 
 `Enlarge` 放在陈述标题行的独立按钮位，不覆盖图片中的标签或说明；打开后是单独的图片覆盖层，只有图名、图片和 Close，不重复正文、选项或反馈。`ProductDesignIllustrationView` 负责加载与放大；`RequirementGenerationWorkspaceView` 仅切换视图与滚动位置，不持有评分状态。答题、随机顺序、第三次减半计分、session 中按 ID 保存的选择，以及全部 12 条正式/复习 Yarn 对话继续由现有控制器与协调器管理。重试反馈不会提前揭示未选中的正确答案；用尽三次机会后的揭示行为不变。
 
 本关不新增 `metric` 或 `verificationMethod` 栏。这两个历史数据字段仍保留，但 Level 7 面板只处理陈述、客户需要与工程需求；工程需求本身已有的可测量条件保留。Level 10 的测试设计仍使用自己的内容数据。
 
-`RequirementGenerationOptionCard` 实现 Unity `ILayoutElement`，在父布局实际确定列宽后，分别测量当前题两列全部六个活动选项的自然文本高度（含卡片留白和最小高度），取其中最大值作为本页统一卡片高度，使左右三行的上下边缘对齐。每次布局都从当前文字和实际宽度重新计算；换题、文字变短或窗口变宽后可以缩回，隐藏模板和已停用的上一题选项不参与。默认文字 32、标题 38 加粗，不通过缩小字号实现等高。完整正文用一处 `ScrollRect` 阅读，底部按钮固定，提交后滚动到反馈。场景中可调正文留白、两列间距、图位高度、选项字号与卡片留白；无需修改运行时代码。`UpgradeRequirementGenerationWorkspace.UpgradeOpenScene()` 只迁移已打开 ConferenceRoom 的面板，不打开或保存场景；再次执行时保留已迁移的 Inspector 调整。已安装工作区的局部视觉修复使用 `RepairExistingOpenScene()`，只调整机会图标容器、radio 对比度与放大按钮位，不重建面板或房间。`SetupProductDesignSession` 对已迁移面板保留嵌套引用，新建绑定后会安装同一工作区，避免恢复旧平铺布局。
+`RequirementGenerationOptionCard` 实现 Unity `ILayoutElement`，在父布局实际确定列宽后，分别测量当前题两列全部六个活动选项的自然文本高度（含卡片留白和最小高度），取其中最大值作为本页统一卡片高度，使左右三行的上下边缘对齐。每次布局都从当前文字和实际宽度重新计算；换题、文字变短或窗口变宽后可以缩回，隐藏模板和已停用的上一题选项不参与。默认文字 32、标题 38 加粗，不通过缩小字号实现等高。完整正文用一处 `ScrollRect` 阅读，底部按钮固定，提交后滚动到反馈。场景中可调正文留白、两列间距、图位高度、选项字号与卡片留白；无需修改运行时代码。修改后在 `ConferenceRoom` 检查现有工作区的机会图标容器、两列 radio 的选中对比度和放大按钮位置。
 
 验证入口为 `Tools/Training/Validate Level 7 Illustrated Workspace`。它在 disposable preview scene 中遍历 12 题，检查每个 JSON 图片引用、三选一排版、图片放大不改答题状态、缺图收起、错误尝试、第三次半分、已作答 checkpoint 恢复和 12 题总分；生成首题、反馈和 720p 长陈述预览供检查，不写正式存档。复习对话仍使用 `ProductReviewDialogueValidation` / `ProductTargetedReviewValidation` 的既有流程验证，编辑器图像检查不等于实际 Play Mode 的完整 Yarn 操作走查。
 
@@ -116,7 +114,7 @@ ConferenceRoom 中的固定 UI 已经作为场景对象存在。运行时代码�
 
 `ConferenceRoom/Canvas/RequirementGenerationPanel/RequirementWorkspace/Header/AttemptsText` 是场景中可编辑的机会 UI 锚点，并绑定 `AttemptsHeartDisplay`。面板右上角显示 3 颗心：剩余机会为红心，答错消耗的机会变为灰心；答对本身不额外消耗心，因此第三次答对后保留最后一颗红心。心形使用 `Assets/Resources/Training/UI/attempt_heart.png`，答错时播放 `Assets/Resources/Training/Audio/heart_break_glass.ogg`。`heartSize`、`heartSpacing`、红/灰颜色、Sprite、音效与音量均可在 Inspector 调整。
 
-需要重建或重新绑定这部分场景配置时，运行 Unity 菜单 `Tools/Product Design/Setup Requirement Generation Attempts UI`。该工具会保存 `maxTotalScore = 10`、`thirdAttemptScoreMultiplier = 0.5`、`maxAttemptsPerStatement = 3` 和 `shuffleOptions = true`。验证时逐条检查：进入新 statement 显示 3 颗红心；第一次、第二次答错后分别显示 2、1 颗红心；第三次答错后全部变灰并揭示答案；先错两次、第三次答对时该题加约 0.42 分；进入下一条后恢复 3 颗红心且两组选项顺序重新随机；12 题均以完整分数答对时结果为 10/10。
+在 `ConferenceRoom` 的 Inspector 检查小游戏控制器的 `maxTotalScore = 10`、`thirdAttemptScoreMultiplier = 0.5`、`maxAttemptsPerStatement = 3` 和 `shuffleOptions = true`。进入新 statement 显示 3 颗红心；第一次、第二次答错后分别显示 2、1 颗红心；第三次答错后全部变灰并揭示答案；先错两次、第三次答对时该题加约 0.42 分；进入下一条后恢复 3 颗红心且两组选项顺序重新随机；12 题均以完整分数答对时结果为 10/10。
 
 ## 选择 UI 与 Level2 样式同步
 

@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -28,45 +27,20 @@ public static class ValidateGameSceneProjectMarrySign
             .Select(scene => $"{scene.path}: dirty={scene.isDirty}"));
     }
 
-    public static string OpenTargetForEdit()
-    {
-        Require(!EditorApplication.isPlayingOrWillChangePlaymode, "Exit Play Mode first.");
-        SessionState.SetInt(SnapshotKey + ".originalScene", SceneManager.GetActiveScene().handle);
-        Scene scene = SceneManager.GetSceneByPath(ScenePath);
-        bool newlyOpened = !scene.IsValid() || !scene.isLoaded;
-        if (newlyOpened)
-            scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
-        SessionState.SetBool(SnapshotKey + ".newlyOpened", newlyOpened);
-        Require(SceneManager.SetActiveScene(scene), "Could not activate the target scene.");
-        return InspectOpenScenes();
-    }
-
-    public static string RestoreOriginalScene()
-    {
-        Scene scene = RequireScene();
-        Require(!scene.isDirty, "Save the target scene before restoring the original scene.");
-        int originalHandle = SessionState.GetInt(SnapshotKey + ".originalScene", scene.handle);
-        Scene original = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt)
-            .FirstOrDefault(loaded => loaded.handle == originalHandle);
-        Require(original.IsValid() && original.isLoaded, "The original scene is no longer loaded.");
-        Require(SceneManager.SetActiveScene(original), "Could not restore the original active scene.");
-        if (SessionState.GetBool(SnapshotKey + ".newlyOpened", false))
-            Require(EditorSceneManager.CloseScene(scene, true), "Could not close the newly opened target scene.");
-        return InspectOpenScenes();
-    }
-
-    public static string SaveAndRestoreOriginalScene()
-    {
-        // Keep save/close in one editor call so background editor callbacks
-        // cannot re-mark the temporarily loaded scene dirty between the steps.
-        SaveCurrentScene();
-        return RestoreOriginalScene();
-    }
-
     public static string Execute()
     {
-        CaptureBefore();
-        return ValidateAfter();
+        Require(!EditorApplication.isPlayingOrWillChangePlaymode, "Exit Play Mode before checking the sign.");
+        Scene scene = EditorSceneManager.OpenPreviewScene(ScenePath);
+        try
+        {
+            ValidateHierarchy(scene);
+            ExerciseVisibilityAndMovement(scene);
+            return "PASS: unique nested sign, external visibility binding, hide/show and joint movement in the saved scene.";
+        }
+        finally
+        {
+            EditorSceneManager.ClosePreviewScene(scene);
+        }
     }
 
     public static string CaptureBefore()
@@ -84,7 +58,7 @@ public static class ValidateGameSceneProjectMarrySign
             componentSettings = components.Select(c => EditorJsonUtility.ToJson(c)).ToArray()
         };
         SessionState.SetString(SnapshotKey, JsonUtility.ToJson(snapshot));
-        return $"Before: dirty={scene.isDirty}; parent={sign.parent.name}; " +
+        return $"Before: dirty={scene.isDirty}; parent={sign.parent?.name}; " +
                $"transforms={transforms.Length}; components={components.Length}; " +
                $"worldPosition={sign.position}; worldScale={sign.lossyScale}";
     }
@@ -92,26 +66,9 @@ public static class ValidateGameSceneProjectMarrySign
     public static string ValidateAfter()
     {
         Scene scene = RequireScene();
-        Transform result = FindUnique(scene, "ResultTrigger");
+        ValidateHierarchy(scene);
         Transform sign = FindUnique(scene, "MarryReviewSign");
-        Require(sign.parent == result, "The sign must be a direct child of ResultTrigger.");
-        Require(sign.gameObject.activeSelf, "The sign must be locally active to follow Marry.");
-        Transform visibility = FindUnique(scene, "MarryProgressionVisibility");
-        Require(!visibility.IsChildOf(result), "The visibility controller must remain outside ResultTrigger.");
-        var controller = visibility.GetComponent<MarryProgressionVisibility>();
-        Require(controller != null, "The visibility controller is missing.");
-        var serialized = new SerializedObject(controller);
-        Require(serialized.FindProperty("visibilityRoot").objectReferenceValue == result.gameObject,
-            "The visibility binding changed.");
-        Require(serialized.FindProperty("visibleStage").enumValueIndex == 2, "Expected the ProductDesign visibility stage.");
-
-        // Only exercise the small sign installer; never rebuild the scene art.
-        MethodInfo installer = typeof(SetupGameSceneProjectNovaTechArt).GetMethod("EnsureMarryReviewSign",
-            BindingFlags.NonPublic | BindingFlags.Static);
-        Require(installer != null, "The sign installer is missing.");
-        for (int pass = 0; pass < 2; pass++)
-            installer.Invoke(null, new object[] { scene, result, null });
-        Require(FindUnique(scene, "MarryReviewSign") == sign, "Repeated installation replaced or duplicated the sign.");
+        Transform result = FindUnique(scene, "ResultTrigger");
 
         Snapshot snapshot = JsonUtility.FromJson<Snapshot>(SessionState.GetString(SnapshotKey, ""));
         Require(snapshot != null, "Call CaptureBefore first.");
@@ -133,6 +90,30 @@ public static class ValidateGameSceneProjectMarrySign
                 $"Settings changed for {components[index].name}/{components[index].GetType().Name}.");
         }
 
+        return "PASS: sign hierarchy, world transforms and tracked component settings match the captured scene.";
+    }
+
+    private static void ValidateHierarchy(Scene scene)
+    {
+        Transform result = FindUnique(scene, "ResultTrigger");
+        Transform sign = FindUnique(scene, "MarryReviewSign");
+        Require(sign.parent == result, "The sign must be a direct child of ResultTrigger.");
+        Require(sign.gameObject.activeSelf, "The sign must be locally active to follow Marry.");
+        Transform visibility = FindUnique(scene, "MarryProgressionVisibility");
+        Require(!visibility.IsChildOf(result), "The visibility controller must remain outside ResultTrigger.");
+        var controller = visibility.GetComponent<MarryProgressionVisibility>();
+        Require(controller != null, "The visibility controller is missing.");
+        var serialized = new SerializedObject(controller);
+        Require(serialized.FindProperty("visibilityRoot").objectReferenceValue == result.gameObject,
+            "The visibility binding changed.");
+        Require(serialized.FindProperty("visibleStage").enumValueIndex == 2, "Expected the ProductDesign visibility stage.");
+    }
+
+    private static void ExerciseVisibilityAndMovement(Scene scene)
+    {
+        Transform result = FindUnique(scene, "ResultTrigger");
+        Transform sign = FindUnique(scene, "MarryReviewSign");
+        Transform[] transforms = sign.GetComponentsInChildren<Transform>(true);
         bool originalActive = result.gameObject.activeSelf;
         Vector3 originalPosition = result.position;
         Vector3[] originalSignPositions = transforms.Select(t => t.position).ToArray();
@@ -153,18 +134,6 @@ public static class ValidateGameSceneProjectMarrySign
             result.position = originalPosition;
             result.gameObject.SetActive(originalActive);
         }
-        return "PASS: unique nested sign; original world appearance, text, renderer, collider and result settings preserved; " +
-               "hide/show and joint movement passed; external ProductDesign visibility binding preserved; " +
-               "repeated sign installation reused the same object.";
-    }
-
-    // Explicit save step after a merge/test, not part of Execute.
-    public static string SaveCurrentScene()
-    {
-        Scene scene = RequireScene();
-        Require(FindUnique(scene, "MarryReviewSign").parent == FindUnique(scene, "ResultTrigger"), "The sign is not merged.");
-        Require(EditorSceneManager.SaveScene(scene), "Could not save the original scene.");
-        return $"Saved {scene.path}; dirty={scene.isDirty}";
     }
 
     private static Component[] TrackedComponents(Transform result, Transform sign)

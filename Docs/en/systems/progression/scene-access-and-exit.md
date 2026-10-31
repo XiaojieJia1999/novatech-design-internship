@@ -53,8 +53,10 @@ Each of the ten levels has one `Assets/Prefab/UI/TrainingRoomExitConfirmDialog.p
 
 The popup uses Screen Space Overlay, 1920×1080 Scale With Screen Size, and sorting order 32767. HRDepartment is outside these ten-level settings and retains its own ESC behavior.
 
-## Editor Tools and Verification
+## Scene bindings and verification
 
-`Tools/Game-based Learning/Level 1-10/Install Exit Confirmations`, implemented by `Assets/Editor/SetupTrainingRoomExitConfirmations.cs`, incrementally adds missing instances, binds Escape, and removes duplicate Escape on ConferenceRoom/Engineer without rebuilding rooms. It stops if scenes have unsaved changes. `Validate Exit Confirmations` checks instance counts, references, and return destinations in all ten levels. `RunPlayModeSmoke()` checks freezing, restoration, and one-time callbacks in the current representative level without actually exiting.
+In the Inspector, confirm each of the ten rooms has one `TrainingRoomExitConfirmDialog`, that `Escape` references that room's dialog, and that `sceneName` matches the return destination in the table. Check the Confirm and Cancel bindings on that instance. In a representative room, try STAY and LEAVE to verify that play resumes after pausing and that leaving returns exactly once.
+
+`Tools/Game-based Learning/Level 1-10/Validate Exit Confirmations` checks the shared Prefab and all ten rooms for instances, references, and return destinations. `SetupTrainingRoomExitConfirmations.RunPlayModeSmoke()` checks freezing, restoration, and one-time callbacks in the current training room during Play Mode. It does not exit the room or write player progress.
 
 Runtime acceptance must still verify that incomplete ESC only opens the popup, STAY resumes in place, LEAVE returns once, completed attempts return directly, incomplete revisions still confirm, and History / RESET / Pause obey input priority. Confirmed exit retains stable checkpoints; each module's restoration rules determine the current unsaved step. See [Save and Load](../save-and-load.md). Also inspect Build Settings scene names, Player tag, button On Click, and denied-entry guidance.

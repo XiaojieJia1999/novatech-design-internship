@@ -113,7 +113,7 @@ curl -fsS -D - -o "$WAV" -H 'Content-Type: application/json' \
 | --- | --- |
 | 对白与语音预加载 | 将 15 个游戏场景中对白组件的 `ttsEndpoint`、[房间语音目录](../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset)中四个条目的 `endpoint`，以及 [DialogueTtsController.cs](../../../Assets/Scripts/Audio/DialogueTtsController.cs) 的 `DefaultTtsEndpoint` 改为 `https://你的域名/tts`。 |
 | 已发布题组 | 只改 [RemoteQuizSettings.json](../../../Assets/Resources/Training/RemoteQuizSettings.json) 的 `baseUrl` 为 `https://你的域名`，保留房间 ID 和课程兼容性字段。客户端要求 HTTPS。如果将来重新生成配置，也要更新[课程导出工具](../../../Tools/TTSBackendPython/export_quiz_curriculum.py)写入的默认地址。 |
-| 网页编辑器 | 在 [MainMenu](../../../Assets/Scenes/MainMenu.unity) 把 `ButtonEnterEditor` 上 `OpenWebPageOnClick` 的 URL 改为 `https://你的域名/admin/questions`。如果将来重新生成主菜单，也要更新 [CreateMainMenuScene.cs](../../../Assets/Editor/CreateMainMenuScene.cs) 中的默认地址。 |
+| 网页编辑器 | 在 [MainMenu](../../../Assets/Scenes/MainMenu.unity) 把 `ButtonEnterEditor` 上 `OpenWebPageOnClick` 的 URL 改为 `https://你的域名/admin/questions`，保存场景。 |
 
 运行 `git grep -n 'seriousgame.polandcentral.cloudapp.azure.com' -- Assets/Scenes Assets/Scripts Assets/Editor Assets/Resources Assets/Tests` 可定位已保存的地址。若要运行在线 Play Mode 测试，四个已生成的测试场景也有各自的地址。Caddy 中的 `127.0.0.1:8787` 仍然指向服务器自身。
 

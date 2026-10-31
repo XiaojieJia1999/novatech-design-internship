@@ -19,12 +19,10 @@ The background is a 1920×1080 training center in warm corporate colors. Focal p
 - Sign panel: `Assets/Art/ConceptLearningHall/VFX/ConceptLearningPanel.png`
 - Central animation frames: `Assets/Art/ConceptLearningHall/VFX/ConceptNetworkDisplay_01.png` through `ConceptNetworkDisplay_04.png`
 - Animation assets: `Assets/Art/ConceptLearningHall/Animations/ConceptNetworkDisplayLoop.anim` and `ConceptNetworkDisplay.controller`
-- Installation/validation: `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`
-- Incremental enhancement for both halls: `Assets/Editor/EnhanceHubBlinkGuidance.cs`
+- Scene validation and camera preview: `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`.
 
 Editor menus:
 
-- `Tools/Concept Learning/Install GameScene2 Concept Learning Center Art`: rebuilds the art hierarchy in the open GameScene2, after checking protected functional objects.
 - `Tools/Concept Learning/Validate GameScene2 Concept Learning Center`: checks six glow targets, four destination scenes, Marry result flow, sign fonts/parenting, new collisions, and cleanup of old objects.
 - `Tools/Concept Learning/Capture GameScene2 Concept Center Preview`: captures a 1920 x 1080 main-camera preview to `Temp/Coplay/GameScene2_ConceptLearningCenter_camera.png`.
 - `Tools/Concept Learning/Preview All GameScene2 Guidance`: activates all six guidance lights together in Play Mode only, for visual inspection.
@@ -41,7 +39,7 @@ Environment art is grouped under `NovaTechConceptLearningCenterArt`; Marry's sig
 
 The six actual progression-guidance graphics live outside the art root, as `ConceptLearningGuidanceVisual` children of existing functional objects. Their original `ObjectBlinker` components therefore continue receiving Yarn and cross-scene requests.
 
-Marry's sign is at `ResultTrigger/MarryReviewSign/SignPanel/SignText`. Character, sign, and guidance graphics move/show/hide with `ResultTrigger`; persistent `MarryProgressionVisibility` remains outside that root. Installation reuses the existing child sign. Full rebuilding still resets the character's default position and moves the sign with it.
+Marry's sign is at `ResultTrigger/MarryReviewSign/SignPanel/SignText`. The sign and guidance graphics move and appear with `ResultTrigger`. The persistent `MarryProgressionVisibility` component lives outside that root.
 
 The six targets use `blinkSpeed = 1.95`, maximum glow alpha `0.82`, maximum 2D light intensity `1.85`, outer radius `1.42`, and peak scale expansion `16%`. A small glow remains at the trough rather than disappearing; marker and outer ring expand together at the peak to make the next entrance readable against warm surroundings. `pulseScaleAmount` and `minGlowAlpha` are `ObjectBlinker` Inspector parameters, defaulting to zero in other scenes.
 
@@ -65,4 +63,4 @@ Check that all six guidance visuals are visible without obscuring doorways, the 
 
 Walls and furniture are baked into one raster background. Moving architectural elements requires editing/regenerating the background and updating `NavigationColliders` together; do not move only collisions. Signs, central animation, six guidance graphics, player, Marry, entrances, and exit are separate Inspector-editable objects.
 
-See the [results feedback module](results-and-transcripts.md) for Marry's stage visibility and sign-off. Full art installation rebuilds the art hierarchy and resets default character positions; routine adjustments should edit existing objects directly.
+Adjust sign positions on the existing scene objects. Marry's stage visibility and sign-off are described in the [results feedback module](results-and-transcripts.md).

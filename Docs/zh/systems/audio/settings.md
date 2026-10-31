@@ -21,7 +21,7 @@
 
 每个键独立遵循“已有 PlayerPrefs 优先，没有该键才读共享默认值”。改变资源不会覆盖玩家已保存的选择，也不会清除云端故障回退记录。设置面板、场景 Controller、启动预热、大厅预加载和故障通知读取同一来源，直接进入房间也适用。
 
-在带 `GameAudioSettingsPanel` 的对象 Inspector 中，通过 **Shared First-launch Voice Defaults** 调整资源；也可使用 **Tools → Audio → Edit Shared Voice Defaults**。Toggle 的 `Is On`、Slider 的 `Value` 仅是界面状态，不能代替共享默认值。创建工具只在资源缺失时创建，不覆盖已有资源或场景。`DialogueTtsController.enableTts` 和 `volume` 在启动时从偏好或共享资源初始化。
+在带 `GameAudioSettingsPanel` 的对象 Inspector 中，通过 **Shared First-launch Voice Defaults** 调整资源。也可使用 **Tools → Audio → Edit Shared Voice Defaults** 选中同一资源，缺失时菜单才会创建它。Toggle 的 `Is On` 和 Slider 的 `Value` 表示控件状态，首次启动的人声偏好取自共享资源。`DialogueTtsController.enableTts` 和 `volume` 从已保存偏好或共享默认值初始化。
 
 ## 控件与运行时协作
 
@@ -62,7 +62,7 @@
 
 ## 编辑器与音效边界
 
-可编辑模式控件位于 [TtsModeControls.prefab](../../../../Assets/Resources/UI/Audio/TtsModeControls.prefab)，通知位于 [TtsAvailabilityNotice.prefab](../../../../Assets/Resources/UI/Audio/TtsAvailabilityNotice.prefab)。修改时保留原窗口、音量控件及手动布局，避免用设置工具重建整套 UI。
+在 [TtsModeControls.prefab](../../../../Assets/Resources/UI/Audio/TtsModeControls.prefab) 调整模式控件，在 [TtsAvailabilityNotice.prefab](../../../../Assets/Resources/UI/Audio/TtsAvailabilityNotice.prefab) 调整通知。编辑 `GameScene` 已保存的设置窗口时，核对 `GameAudioSettingsPanel` 的控件引用、背景音乐与人声音量滑块以及原有布局。
 
 `AttemptsHeartDisplay` 的两个 `PlayLostAttemptSound` 入口及底层 `PlayClip` 仅在 Play Mode 创建音效对象。编辑模式可以预览心形，不应产生 `LostAttemptSound` 残留。`ConceptDevelopmentMethodVisualValidation` 检查直接调用和完整答错预览前后的活动场景根对象集合。
 

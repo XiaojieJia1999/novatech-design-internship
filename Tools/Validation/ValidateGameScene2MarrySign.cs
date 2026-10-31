@@ -1,13 +1,14 @@
 using System;
 using System.Linq;
-using System.Reflection;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Run through Coplay execute_script in Edit Mode; never touches player saves.
 public static class ValidateGameScene2MarrySign
 {
+    private const string ScenePath = "Assets/Scenes/GameScene2.unity";
     private const string SnapshotKey = "GameScene2.MarryReviewSign.WorldSnapshot";
 
     [Serializable]
@@ -21,8 +22,18 @@ public static class ValidateGameScene2MarrySign
 
     public static string Execute()
     {
-        CaptureBefore();
-        return ValidateAfter();
+        Require(!EditorApplication.isPlayingOrWillChangePlaymode, "Exit Play Mode before checking the sign.");
+        Scene scene = EditorSceneManager.OpenPreviewScene(ScenePath);
+        try
+        {
+            ValidateHierarchy(scene);
+            ExerciseVisibilityAndMovement(scene);
+            return "PASS: unique nested sign, external visibility binding, hide/show and joint movement in the saved scene.";
+        }
+        finally
+        {
+            EditorSceneManager.ClosePreviewScene(scene);
+        }
     }
 
     public static string CaptureBefore()
@@ -39,7 +50,7 @@ public static class ValidateGameScene2MarrySign
             rendererSettings = renderers.Select(r => EditorJsonUtility.ToJson(r)).ToArray()
         };
         SessionState.SetString(SnapshotKey, JsonUtility.ToJson(snapshot));
-        return $"Before: sceneDirty={scene.isDirty}; parent={sign.parent.name}; " +
+        return $"Before: sceneDirty={scene.isDirty}; parent={sign.parent?.name}; " +
                $"transforms={transforms.Length}; renderers={renderers.Length}; " +
                $"worldPosition={sign.position}; worldScale={sign.lossyScale}";
     }
@@ -47,33 +58,15 @@ public static class ValidateGameScene2MarrySign
     public static string ValidateAfter()
     {
         Scene scene = RequireScene();
-        Transform result = FindUnique(scene, "ResultTrigger");
+        ValidateHierarchy(scene);
         Transform sign = FindUnique(scene, "MarryReviewSign");
-        Require(sign.parent == result, "The sign must be a direct child of ResultTrigger.");
-        Require(sign.gameObject.activeSelf, "The sign must be enabled locally to follow Marry's visibility.");
-
-        Transform visibility = FindUnique(scene, "MarryProgressionVisibility");
-        Require(!visibility.IsChildOf(result), "The visibility controller must remain outside ResultTrigger.");
-        var controller = visibility.GetComponent<MarryProgressionVisibility>();
-        Require(controller != null, "Marry visibility controller is missing.");
-        var serialized = new SerializedObject(controller);
-        Require(serialized.FindProperty("visibilityRoot").objectReferenceValue == result.gameObject,
-            "Marry visibility must still target the complete ResultTrigger.");
-
-        // Exercise only the sign installer, not the full scene-art rebuild.
-        MethodInfo installer = typeof(SetupGameScene2NovaTechConceptArt).GetMethod("EnsureMarryReviewSign",
-            BindingFlags.NonPublic | BindingFlags.Static);
-        Require(installer != null, "The sign installer is missing.");
-        for (int pass = 0; pass < 2; pass++)
-            installer.Invoke(null, new object[] { scene, result, null });
-        Require(FindUnique(scene, "MarryReviewSign") == sign, "The installer did not reuse the existing sign.");
 
         Snapshot snapshot = JsonUtility.FromJson<Snapshot>(SessionState.GetString(SnapshotKey, ""));
-        Require(snapshot != null, "Call CaptureBefore before reparenting.");
+        Require(snapshot != null, "Call CaptureBefore first.");
         Transform[] transforms = sign.GetComponentsInChildren<Transform>(true);
         Renderer[] renderers = sign.GetComponentsInChildren<Renderer>(true);
         Require(transforms.Length == snapshot.transformIds.Length && renderers.Length == snapshot.rendererIds.Length,
-            "Reparenting must not recreate or remove sign content.");
+            "Existing sign transforms or renderers were added or removed.");
         for (int index = 0; index < transforms.Length; index++)
         {
             Require(transforms[index].GetInstanceID() == snapshot.transformIds[index], "A sign transform was replaced.");
@@ -88,6 +81,30 @@ public static class ValidateGameScene2MarrySign
                 $"Visual settings changed for {renderers[index].name}.");
         }
 
+        return "PASS: sign hierarchy, world transforms and tracked component settings match the captured scene.";
+    }
+
+    private static void ValidateHierarchy(Scene scene)
+    {
+        Transform result = FindUnique(scene, "ResultTrigger");
+        Transform sign = FindUnique(scene, "MarryReviewSign");
+        Require(sign.parent == result, "The sign must be a direct child of ResultTrigger.");
+        Require(sign.gameObject.activeSelf, "The sign must be enabled locally to follow Marry's visibility.");
+
+        Transform visibility = FindUnique(scene, "MarryProgressionVisibility");
+        Require(!visibility.IsChildOf(result), "The visibility controller must remain outside ResultTrigger.");
+        var controller = visibility.GetComponent<MarryProgressionVisibility>();
+        Require(controller != null, "Marry visibility controller is missing.");
+        var serialized = new SerializedObject(controller);
+        Require(serialized.FindProperty("visibilityRoot").objectReferenceValue == result.gameObject,
+            "Marry visibility must still target the complete ResultTrigger.");
+    }
+
+    private static void ExerciseVisibilityAndMovement(Scene scene)
+    {
+        Transform result = FindUnique(scene, "ResultTrigger");
+        Transform sign = FindUnique(scene, "MarryReviewSign");
+        Transform[] transforms = sign.GetComponentsInChildren<Transform>(true);
         bool originalActive = result.gameObject.activeSelf;
         Vector3 originalPosition = result.position;
         Vector3 originalSignPosition = sign.position;
@@ -107,16 +124,13 @@ public static class ValidateGameScene2MarrySign
             result.position = originalPosition;
             result.gameObject.SetActive(originalActive);
         }
-        return "PASS: one nested sign; world transforms and renderer settings preserved; " +
-               "hide/show and joint movement verified; external visibility controller binding preserved; " +
-               "sign installer reuses the existing sign on repeated calls.";
     }
 
     private static Scene RequireScene()
     {
         Require(!EditorApplication.isPlayingOrWillChangePlaymode, "Exit Play Mode before checking the sign.");
         Scene scene = SceneManager.GetActiveScene();
-        Require(scene.path == "Assets/Scenes/GameScene2.unity", "Open GameScene2 first.");
+        Require(scene.path == ScenePath, "Open GameScene2 first.");
         return scene;
     }
 

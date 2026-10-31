@@ -8,7 +8,7 @@
 
 `Assets/Scripts/SaveSystem/MainMenuSaveSlotController.cs` 在运行时绑定 Continue、New Game 和 Load Game，根据存档是否存在启用 Continue 和 Load Game，并同步文字灰度。它也为运行时创建的存档卡片、Prev 和 Next 设置状态色。固定按钮的位置、尺寸、文案和字号保存在场景中。
 
-在 MainMenu 的主 `Canvas` 下选择 `ButtonContinueGame`、`ButtonEnterGame`（New Game）、`ButtonLoadGame`、`ButtonEnterEditor` 或 `ButtonExit`。通过 Inspector 调整 Image、Button 的 Color Tint、Outline 和文字子对象，在 `Canvas/ExitConfirmPanel` 调整退出确认界面。需要重新配置存档界面时，`Assets/Editor/SetupMainMenuSaveSlots.cs` 的 `Tools/MainMenu/Setup Save Slots` 会配置菜单按钮、`Canvas/LoadGamePanel` 和存档控制器引用，并保存 MainMenu。它会重新设置相关按钮的位置和样式。
+在 MainMenu 的主 `Canvas` 下选择 `ButtonContinueGame`、`ButtonEnterGame`（New Game）、`ButtonLoadGame`、`ButtonEnterEditor` 或 `ButtonExit`。通过 Inspector 调整 Image、Button Color Tint、Outline 和文字子对象，在 `Canvas/ExitConfirmPanel` 调整退出确认界面。存档列表和删除确认位于 `Canvas/LoadGamePanel`，更改布局或按钮引用后，通过实际的 Continue、Load 和取消操作核对绑定。
 
 ## Enter Editor 网页入口
 
@@ -20,7 +20,7 @@
 
 该脚本只接受有效的绝对 HTTP/HTTPS 地址；无效地址输出警告。修改入口时直接编辑 Inspector 的 Url 字段，并确保按钮没有同时绑定旧的 `LoadScene()`。网页使用现有管理员登录，Unity 不保存或填写凭据；点击入口本身不会创建题目或触发 AI。网络与服务可用性决定网页能否访问。
 
-`Assets/Editor/CreateMainMenuScene.cs` 会把空场景写入 `Assets/Scenes/MainMenu.unity`，再创建基础菜单和 Enter Editor 网页绑定。只有要完整重建基础主菜单时才使用该工具。题库功能见 [题库管理与 AI 生成](../../backend/question-library.md)。
+在按钮的 Inspector 中核对 On Click 的目标组件与 `OpenWebPage()` 方法。题库页面的编辑、审核和发布流程见[题库管理与 AI 生成](../../backend/question-library.md)。
 
 ## 验证
 

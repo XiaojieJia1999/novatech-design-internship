@@ -88,7 +88,7 @@ When a current line, first line, or room opening waits longer than the default 0
 
 Overlapping waits register separately; completing one does not hide another. Completion, failure, timeout, and skipping release the corresponding wait. Disabling voice, ending dialogue, or disabling the component clears waits, and destroying a controller clears its UI. Brief waits do not flash the indicator.
 
-Edit the RectTransform, Image, TMP, and root component of [DialogueLoadingIndicator.prefab](../../../../Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab) to adjust layout, font, delay, and animation. It uses the project's default English TMP font. **Tools/Audio/Create Dialogue Loading Indicator** only creates missing resources. **Validate Dialogue Loading Indicator** checks state and previews three resolutions without overwriting manual changes.
+Edit the RectTransform, Image, TMP, and root component on [DialogueLoadingIndicator.prefab](../../../../Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab) to adjust layout, font, delay, and animation. The indicator uses the project's default English TMP font. After editing, run **Tools/Audio/Validate Dialogue Loading Indicator** to check its states and preview it at three resolutions.
 
 ## Speakers and Key Entry Points
 

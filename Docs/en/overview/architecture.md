@@ -107,7 +107,7 @@ Also check that:
 
 | Location | Purpose and boundaries |
 |---|---|
-| `Assets/Editor` | Scene authoring, resource exports, build checks, and validation commands for maintainers. Some Setup tools rebuild scenes or call an Upgrade helper. Check the module guide before using them. |
+| `Assets/Editor` | Recurring maintenance tasks such as baking offline speech after dialogue changes, regenerating avatar animation assets, editing voice settings and checking Windows builds. |
 | `Assets/Editor/Tests` | Edit Mode and Play Mode validation. Some tools temporarily switch scenes or test slots, or change preferences; use their cleanup/restoration entry points. |
 | `Assets/Tests` | Validation probes. Check conditional compilation and callers; a folder name alone does not determine build behavior. |
 | `Tools/Validation` | Specialized checks executed dynamically through Coplay or run offline. Some depend on specific older snapshots and cannot all serve as general regression entry points. |

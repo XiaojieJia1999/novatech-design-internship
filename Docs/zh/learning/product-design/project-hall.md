@@ -46,7 +46,7 @@
 - `CorporateSignage`：Day 06–10 和 Main Office 出口标牌。每块标牌均采用 `Panel/Text` 父子结构，例如 `SignPanel/SignText` 和 `ExitPanel/ExitText`。Marry 项目评审标牌现归属角色功能根节点，不在环境美术树内。
 - `AnimatedDisplays/ProjectStatusDisplay`：暖木框四帧项目流程屏，同时是可选的 Product Design Project Report 终端。玩家碰撞后可选择打开当前 Working Draft 或 Final Approved 报告；该交互不改变 Next Step。
 
-项目报告本体是 `Dialogue System/Canvas/ProductDesignProjectReportPanel` 下的可编辑 Scene UI。面板使用深色 NovaTech header、浅灰报告纸面、青绿色状态强调和最终 technical approval 红色公章；运行时默认隐藏，选择打开报告后显示。Card、文字区、滚动区、公章和按钮都可以直接在 Scene 中微调，增量安装菜单为 `Tools/Product Design/Setup Project Report Terminal`，再次运行不会覆盖已经存在的布局和视觉参数。
+项目报告本体是 `Dialogue System/Canvas/ProductDesignProjectReportPanel` 下的可编辑 Scene UI。面板使用深色 NovaTech header、浅灰报告纸面、青绿色状态强调和最终 technical approval 红色公章；运行时默认隐藏，选择打开报告后显示。Card、文字区、滚动区、公章和按钮都可以直接在 Scene 中微调。
 - `GuidanceSystem`：入口与出口的低强度环境状态条。
 - `NavigationColliders`：保留四条场景边界与 `SharedProjectTable`，其 `Walls` 子节点另有 12 段与背景墙面相符的静态 `BoxCollider2D`。
 
@@ -65,27 +65,19 @@
 维护方式：
 
 - 在 Inspector 中展开 `NavigationColliders/Walls`，直接调整各墙段的位置与 `BoxCollider2D.Size`。墙面属于背景图片，调整背景建筑或角色碰撞尺寸后，应重新检查碰撞对齐和门洞净空。
-- 增量菜单 `Tools > Product Design > Add Missing GameSceneProject Wall Colliders` 只补缺失墙段；不重置已有同名对象的手动调整。执行前保存场景副本至 `Temp/SceneBackups/GameSceneProject_before_wall_colliders_*.unity`，只保存当前 GameSceneProject。
-- 原有完整美术安装流程也已调用同一墙体创建方法，未来明确重建美术时不会再次漏掉这些碰撞。日常修复应使用增量菜单，避免完整重建覆盖其他手动调整。
+- 移动墙段后检查六个门洞的净空，并单独核对交互触发区与墙体 Collider 的位置。
 
 验证工具 `Tools/Validation/ValidateGameSceneProjectWalls.cs` 可通过 Coplay 执行 `Execute`。它在独立 Unity Preview Scene 的 `PhysicsScene2D` 中复制现有碰撞体，用当前玩家胶囊按 `5 units/s`、`0.02 s` 步长模拟，检查全部 17 个导航碰撞的阻挡、6 个门洞的穿越，以及从出生点到 8 个交互目标的连通性。预览场景在 finally 中关闭，不运行场景跳转、对话或存档脚本。
 
 `Capture` 输出碰撞叠图：绿色为墙体，青色为边界/桌面。快照、叠图与报告输出到 `DesignReferences/GameSceneProject/WallCollisions/`；临时物理检查不运行场景跳转、对话或存档脚本。
 
-## 功能根节点与旧对象兼容
+## 功能根节点与入口位置
 
 Marry 标牌位于 `ResultTrigger/MarryReviewSign/ReviewPanel/ReviewText`，与角色和 `NovaTechGuidanceVisual` 一起移动及显隐。常驻 `MarryProgressionVisibility` 必须位于该隐藏根之外，`visibleStage` 为 ProductDesign、`visibilityRoot` 指向完整 `ResultTrigger`；不能因调整环境层级而拆开这组绑定。
 
-安装器识别并清理以下旧环境对象；当前层级不再依赖它们：
+五个入口根节点持有现有 `SceneControl`、Collider 和 `ObjectBlinker`，发光标记由其 `NovaTechGuidanceVisual` 子对象显示。调整美术时，应将阻挡通行的墙体碰撞和负责交互的触发区分开维护。
 
-- 根节点旧地板 `Floor_0`，以及根节点 `Square`、`Square (1)`、`Square (2)`、`Square (3)`。
-- 五个关卡房间下旧的 `Square` / `Square (...)` 图形与 `Text (TMP)` 文本对象。
-- `ResultTrigger` 下旧的 `Text (TMP)`。
-- 五个入口触发器和 `ExitTrigger` 上不再使用的旧 `SpriteRenderer`；发光仍由各自的 `NovaTechGuidanceVisual` 子对象显示。
-
-清理工具使用入口名称白名单保护五个 `Enter...Trigger`，并在待删除旧根对象意外包含 `ObjectBlinker` 时拒绝删除。未识别的房间子对象不会自动清除，而会保留并输出警告，避免误删后续手工内容。旧资源文件本身没有删除，清理范围仅限当前场景中确认无用的对象和组件。
-
-安装工具的入口与角色默认位置如下；已有 Scene 的手动位置优先，不应为对齐此表而重新运行全量安装：
+当前已保存场景的世界坐标如下。部分入口位于房间根节点下，其 Inspector 本地坐标与表中数值不同。手动调整后，以实际 Transform 为准，并在 Play Mode 检查玩家接近目标时的指引方向。
 
 | 目标 | 位置 | 导视方向 |
 |---|---:|---|
@@ -94,7 +86,7 @@ Marry 标牌位于 `ResultTrigger/MarryReviewSign/ReviewPanel/ReviewText`，与�
 | Day 08 Function Modeling | `(5.05, 2.82)` | 向上 |
 | Day 09 Concept Development | `(4.86, -2.13)` | 向右 |
 | Day 10 Test & Review | `(-4.86, -2.13)` | 向左 |
-| Marry Project Review | `(1.65, -0.15)` | 从下方向上 |
+| Marry Project Review | `(1.44, -0.96)` | 从下方向上 |
 | Main Office Exit | `(0.00, -4.02)` | 向下 |
 | Engineer 初始位置 | `(-0.85, -2.72)` | — |
 
@@ -114,21 +106,19 @@ Marry 标牌位于 `ResultTrigger/MarryReviewSign/ReviewPanel/ReviewText`，与�
 - 只调整底板可视范围：修改 Panel 上 SpriteRenderer 的 Size；如果希望文字也等比例变化，应调整 Transform Scale。
 - 五个关卡标牌的 TextMeshPro `Font Size` 为 `42`，Marry 与 Main Office 标牌为 `40`；底板与文字区域也相应扩大。Text 子对象使用适合世界空间文字的局部缩放（关卡 `0.038`、Marry `0.035`、出口 `0.037`），因此 Inspector 中保留 40+ 的标准字号，同时在游戏世界中得到可控且清晰的实际尺寸。
 
-已有场景可执行 `Tools > Product Design > Upgrade Corporate Signage Editing`，只升级七块标牌的层级和尺寸，不重建背景、导视或其他场景对象。Marry 的升级入口现在从 `ResultTrigger` 查找标牌；若仍使用旧环境父节点，则先保持世界变换将唯一现有标牌移入 `ResultTrigger`，避免新层级导致查找异常。该升级菜单会调整七块标牌层级和尺寸，执行前应检查现有手动设置。
+移动标牌后，用相机预览检查文字，在 Play Mode 跟随对应触发器验证指引。Marry 的 `MarryReviewSign` 应与 `ResultTrigger` 一起移动和隐藏，显隐控制器仍在该根节点外。
 
-## 安装与维护
+## 相机与引导预览
 
-安装工具：`Assets/Editor/SetupGameSceneProjectNovaTechArt.cs`
+`Assets/Editor/SetupGameSceneProjectNovaTechArt.cs` 提供现有场景的预览入口。
 
-1. 在非 Play Mode 下打开 `Assets/Scenes/GameSceneProject.unity`。
-2. 执行 `Tools > Product Design > Install Creative Studio Project Practice Art`。
-3. 工具先校验所有受保护对象和必要组件；不满足条件时停止，不写入场景。
-4. 工具完整重建 `NovaTechProjectPracticeArt` 范围，并按“功能根节点与旧对象兼容”规则移除已确认的历史对象后保存场景；重新运行会覆盖该视觉根节点下的手工微调。Marry 标牌会在环境清理前移出该树，并由 `EnsureMarryReviewSign` 复用，保留现有子树的文字和样式，不再创建独立或重复标牌；首次没有标牌时先按默认世界大小创建，再保持世界变换挂到角色下面，兼容 `ResultTrigger` 的非单位缩放。完整重建仍会把角色移回工具默认位置，标牌随角色移动，因此不能把完整重建当作保持场景位置的增量修复。
-5. 在 Play Mode 中可执行 `Tools > Product Design > Preview Creative Studio Entrance Blink`，预览第一入口的实际光效。
+1. 打开 `Assets/Scenes/GameSceneProject.unity`。在 Edit Mode 调用 `OpenPreview()`，可选中地板背景并在 Scene 视图定位。
+2. `CaptureGameCameraPreview()` 将主相机画面输出为 `Temp/Coplay` 下的 PNG，然后恢复原渲染目标。
+3. 在 Play Mode 选择 `Tools > Product Design > Preview Creative Studio Entrance Blink`，预览第一个入口；这次预览会先停止其他正在闪烁的目标。
 
 ## 验证方法
 
-`Tools/Validation/ValidateGameSceneProjectMarrySign.cs.Execute` 在打开 GameSceneProject 的编辑态检查标牌层级、外部显隐绑定、隐藏/恢复、共同移动，以及重复安装不复制标牌。临时 active 和移动在 finally 中恢复，但编辑器可能将场景标为未保存；`SaveCurrentScene` 是独立的显式保存步骤。需要比较定向调整前后状态时，使用 `CaptureBefore` / `ValidateAfter`，不要以重新运行完整美术安装代替检查。
+`Tools/Validation/ValidateGameSceneProjectMarrySign.cs` 在 Edit Mode 检查已保存的场景。`Execute()` 打开临时 Preview Scene，检查唯一标牌的父子层级和外部显隐绑定，验证隐藏、显示和共同移动后关闭预览。若要比较已打开的 GameSceneProject 在定向调整前后的标牌与组件状态，修改前调用 `CaptureBefore()`，修改后调用 `ValidateAfter()`。
 
 维护后核对：
 

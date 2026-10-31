@@ -107,7 +107,7 @@ dotnet build .\Assembly-CSharp-Editor.csproj --no-restore
 
 | 位置 | 用途与边界 |
 |---|---|
-| `Assets/Editor` | 维护人员使用的场景制作工具、资源导出、构建检查和验证命令。部分 Setup 会重建场景或调用 Upgrade，使用前先看对应模块说明。 |
+| `Assets/Editor` | 后续维护会用到的工具，例如在对白改动后重新生成离线语音、生成角色动画资源、编辑语音设置，以及检查 Windows 构建。 |
 | `Assets/Editor/Tests` | 编辑态和 Play Mode 专项验证；部分工具会临时切场景、切测试槽或调整偏好，需使用其清理／恢复入口。 |
 | `Assets/Tests` | 验证辅助探针；检查条件编译和调用方，不能仅根据文件夹名称判断构建行为。 |
 | `Tools/Validation` | 通过 Coplay 动态执行或离线运行的专项检查，部分依赖特定旧快照，不能全部作为通用回归入口。 |

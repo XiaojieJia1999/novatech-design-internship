@@ -25,7 +25,7 @@
 | `Assets/Scripts/Dialogue/Runtime/ChangeDialoguePosition.cs` | 复用 `SetDialogueSpeaker` 命令，窗口跟随工作人员或玩家；结束后还原先前位置 |
 | `Assets/Scripts/Audio/DialogueTtsController.cs` | 复用已有音频引擎、缓存、候选预加载、音色、加载提示和取消流程 |
 | `Assets/Resources/Audio/KokoroVoices.json` | 工作人员的可编辑离线音色表，Maya 沿用既有映射 |
-| `Assets/Editor/SetupOfficeSmallTalk.cs` | 通过原生编辑器 API 定向绑定已有组件，移除旧独立气泡，不重建大厅 |
+| `Assets/Scenes/GameScene.unity` | 保存工作人员锚点、Yarn 节点、触发距离及大厅 `Dialogue System` 的引用。 |
 
 场景仍使用原来的 `Dialogue System`。位置绑定使用 `ChangeDialoguePosition` 组件，引用原 Line Presenter、Options Presenter、Canvas 和八位工作人员／You。没有增加第二个 Runner、语音播放器或新的对话 UI。
 
@@ -59,14 +59,14 @@ Evan: One step at a time. The coffee helps. #line:office_smalltalk_evan_3
 选中 `OfficeSmallTalk/StaffProfiles/<姓名>`：
 
 - **Speaker Anchor**：现有坐席对象。
-- **Display Name**：配置标签及编辑器首次绑定时使用的说话人映射；实际字幕名字以 Yarn 台词中的角色名为准。
+- **Display Name**：工作人员的配置标签。玩家实际看到的字幕角色名由 Yarn 台词决定；调整人物锚点时同时核对 `ChangeDialoguePosition` 的角色映射。
 - **Start Node**：对应 Yarn 起始节点。
 - **Greeting Radius / Leave Radius**：开始和退出距离，退出距离至少等于开始距离。
 - **Repeat Cooldown**：两次开场最短间隔。
 
 台词、角色标签和 line ID 在 Yarn 文件中编辑。窗口样式继续编辑原 Yarn Line Presenter；角色位置映射位于 `Dialogue System/ChangeDialoguePosition`。
 
-菜单 `Tools > GameScene > Bind Staff Small Talk to Existing Yarn` 用于首次接入或修复缺失绑定。已有节点、锚点、距离、冷却、引用、角色位置映射和 UI 值不会被重置。操作前保存编辑器场景副本；日常无需重复运行安装菜单。
+在 `GameScene` 的 Inspector 中检查每个 `OfficeSmallTalkSpeaker` 的锚点、起始节点、触发距离和冷却，再核对 `OfficeSmallTalkController` 与现有 Runner 的引用。逐个走近再离开工作人员，确认字幕位置随当前说话人切换，离开后能取消寒暄且主线对话仍可正常开始。
 
 ## 验证
 

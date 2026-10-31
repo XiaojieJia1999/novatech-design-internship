@@ -45,7 +45,7 @@ Level 6-10 的评分说明位于 Opening 之后、正式玩法之前；Level 7 �
 
 会话、正式结果和单项复习分别使用 `product_design_sessions.json`、`product_design_results.json` 与 `training_review.json`。字段与状态转换集中说明在 [数据保存与会话说明](results-and-sessions.md)，新阶段应接入相同的边界。
 
-评分说明不使用共享 Prefab。Level 6-10 的每个 Scene 都直接保存一套 `ProductDesignScoringExplanationCanvas`、`ProductDesignScoringExplanationHost`、外壳、人物区、左下 `Next`、独立的右上 `Hide/Show` 和该关固定评分内容。扩展新 Lab 时，应在新场景内建立自己的直接节点并填写该关文案，而不是向共享 `levels` 列表追加数据；运行时不得从 Resources 实例化评分 UI，也不得依赖 `ConceptTeachingPlayer` 或其他 ConceptLearning 组件。场景节点存在后，安装工具不会重建它，因此后续可以在该 Scene 中独立调整 RectTransform、文字和样式。
+评分说明不使用共享 Prefab。Level 6-10 的每个 Scene 都直接保存一套 `ProductDesignScoringExplanationCanvas`、`ProductDesignScoringExplanationHost`、外壳、人物区、左下 `Next`、独立的右上 `Hide/Show` 和该关固定评分内容。扩展新 Lab 时，应在新场景内建立自己的直接节点并填写该关文案，而不是向共享 `levels` 列表追加数据；运行时不得从 Resources 实例化评分 UI，也不得依赖 `ConceptTeachingPlayer` 或其他 ConceptLearning 组件。在对应场景中直接调整 RectTransform、文字和样式。
 
 Coordinator 需要配置专属评分 Yarn 节点，并把 `scoringExplanationHost` 显式绑定到本场景 Host；播放前调用 `ProductDesignScoringExplanationPresenter.Prepare(host, levelId, dialogueRunner)`。该调用保留 Runner 原有 presenter，并补齐 `ProductDesignScoringDialoguePresenter`。评分 Yarn 必须保留准确的 speaker 标注，并用 `ShowProductDesignScoringExplanation` / `HideProductDesignScoringExplanation` 控制本场景面板：导师行显示 Scene 中配置的导师 Sprite，`You` 行显示玩家当前选择的大头像，speaker name 和正文随每行刷新。Next 直接进入下一句；Hide 只临时隐藏主面板和 Next、保留 Show，不推进对话。Coordinator 只在完整 Yarn node 返回后写入一次性完成状态，不会因按钮点击提前完成。不要把 Level 2-5 的 `concept_room_scoring` 或 ConceptTeaching Yarn 命令用于产品设计。
 

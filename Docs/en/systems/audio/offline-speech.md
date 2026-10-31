@@ -129,7 +129,8 @@ Unity's **Bake Kokoro Selected Offline Bundle** and **Bake Kokoro Room Openings 
 - `ValidateFiniteSpeech.cs`: certificate names, submission phrases, both cache sources, and keys after renaming.
 - `ValidateAssessmentBundleSpeech.cs`: regression cases from production builders and actual Yarn.
 - `Tools/CoplayRoomTts.cs`: read-only scene/node scope and hall catalog.
-- `SetupOfflineTts.BuildSmokeTest()`: an independent Windows build with an isolated product identifier, local model, and localhost cloud mock, validating caches, queues, cancellation, first lines, and offline network guards. A full build must not overwrite unsaved scenes. After resource-reference changes, incremental script compilation alone is insufficient.
+- `SetupOfflineTts.BuildSmokeTest()` builds a separate Windows player with an isolated product identifier, the local model, and a localhost cloud mock to check caches, queues, cancellation, first lines, and offline network guards. Resolve unsaved scenes before a full build. Resource-reference changes require a full build.
+- `OfflineTtsBuildCheck` checks the model, worker, fallback UI, and room catalog's Yarn references before a Windows x64 build. `SetupOfflineTts` registers Editor hooks to stop the local speech worker on assembly reload and on leaving Play Mode.
 
 Real-flow entry points are `Level1PlayValidation.BeginOfflineVoice()`, `FullConceptLabsPlayValidation.BeginOfflineVoice()`, and `HRSingleModuleCertificatePlayValidation.BeginOfflineVoice()`. Open only MainMenu, remain in Edit Mode, and execute sequentially. Manage each with its `Status()` and `Stop()`. Tests use Temp saves and restore preferences and Editor state. Reports must check flow PASS, `voice.complete`, zero cloud requests, unchanged real-save hashes, and cleanup together.
 

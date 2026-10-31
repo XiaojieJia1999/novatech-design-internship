@@ -40,7 +40,7 @@
 
 `Arrangement/SittingHuman/sittingFigures-Photoroom_0` 使用独立透明图片 `Assets/parts/sittingFigures-Photoroom_0-HandFixed.png`，其他七个坐席继续使用 `Assets/parts/sittingFigures-Photoroom.png` 图集。独立图片保留连接衣袖的两只手。
 
-该图片为 1180 × 1333，导入为 Sprite / Multiple（一个有效切片）、Full Rect、Bilinear、Uncompressed、无 mipmap、保留 alpha。PPU 为 233.20158，中心切片裁去少量透明边，Sprite 尺寸为 5.06 × 5.71 Unity 单位。更换显示资源时保留对象名称、Transform、排序、碰撞体和寒暄引用，不需要运行大厅安装器。
+该图片为 1180 × 1333，导入为 Sprite / Multiple（一个有效切片）、Full Rect、Bilinear、Uncompressed、无 mipmap、保留 alpha。PPU 为 233.20158，中心切片裁去少量透明边，Sprite 尺寸为 5.06 × 5.71 Unity 单位。更换显示资源时核对对象名称、Transform、排序、碰撞体和寒暄引用。
 
 ## 墙面与地面边界
 
@@ -62,7 +62,7 @@
 | 右上方 HR 入口 | `HR DEPARTMENT` | `Assets/Yarn/ProductDesignResult/ProductDesignResult.yarn`：前往 HR Department 完成最终认证 |
 | 左上方打印机区域 | `LIBRARY` | `Assets/Yarn/ConceptTranscriptPrinter.yarn` 和概念训练结果对话：main office 的 library printer |
 
-标牌文字保存在 `CorporateSignage` 下的 `SignText.text`；`PolishGameSceneMainOffice.cs` 提供初次安装默认值。场景内部的 SignPanel 名、入口对象名、目标场景、Yarn 节点与指令不更名；既有对话、存档和导航绑定无需迁移。Meeting Room、Staff Kitchen、Reception 的标牌不变。不要再用课程或活动名称替换这五个导航地点名。
+标牌文字保存在 `CorporateSignage` 下的 `SignText.text`。可直接编辑玩家看到的文字，并保留 SignPanel 和入口对象的名称、目标场景、Yarn 节点及命令，这些值由对话、存档和导航使用。Meeting Room、Staff Kitchen 和 Reception 保留现有标牌；五个导航地点使用地点名。
 
 入口根对象、位置、缩放、碰撞体、SceneControl、门禁值以及用于 Yarn/blink 寻址的名称均保留：
 
@@ -77,16 +77,12 @@
 
 ## 编辑与工具
 
-工具文件为 `Assets/Editor/PolishGameSceneMainOffice.cs`，菜单位于 `Tools > GameScene`：
+在 `GameScene` 的 Hierarchy 中选择现有对象，通过 Inspector 调整墙角、分区地面和标牌。标牌文字位于 `SignPanel/SignText`；调整入口指引的大小和方向时编辑 `MainOfficeGuidanceVisual` 子对象。移动装饰后应分别检查墙地接缝、通道与碰撞体，核对玩家仍能走到原入口。
 
-- `Install Warm Main Office Art (Once)`：只允许在打开的 GameScene、Edit Mode 下安装一次。若已经存在美术根对象会拒绝执行，避免覆盖后续手调。安装前保存当前编辑器状态副本，并在功能状态变化时回滚 Unity Undo 分组。
-- `Validate Warm Main Office Art`：检查四个目标场景、入口图标绑定、打印机动画引用、缺失脚本和装饰碰撞体。
-- `Capture Warm Main Office Preview`：输出 1920 × 1080 主相机预览；此图不含 Screen Space Overlay UI。
-- `Align Existing Office Walls and Floors`：由 `Assets/Editor/AlignGameSceneMainOfficeSurfaces.cs` 提供，根据当前装饰墙的位置对齐地面和墙角，只在显式选择该命令时执行。运行前自动备份当前场景；不修改碰撞体、角色、家具和 UI。初次使用安装器创建布局后也可单独执行此命令。
+`PolishGameSceneMainOffice` 提供两个检查入口：
 
-日常调整直接编辑 Hierarchy 中的上述对象及 Inspector。修改标牌时展开 SignPanel/SignText。调整指引大小和方向时只改 `MainOfficeGuidanceVisual`，不要改入口根对象。不要为再次摆放而删除美术根对象并重跑安装器。
-
-对齐命令会重新适配装饰墙接头和分区地面，因此手动微调这些表面之后，仅在确实需要再次统一边界时运行。它不自动同步碰撞体；需要改变房间通道时应另外检查游戏导航。历史预览位于 `DesignReferences/GameScene/`，当前视觉效果应以实际场景为准。
+- `Tools/GameScene/Validate Warm Main Office Art`：检查四个目标场景、入口图标绑定、打印机动画引用、缺失脚本和装饰碰撞体。
+- `Tools/GameScene/Capture Warm Main Office Preview`：输出 1920 × 1080 主相机预览。Screen Space Overlay UI 需在 Game View 中另行检查。
 
 ## 验证
 

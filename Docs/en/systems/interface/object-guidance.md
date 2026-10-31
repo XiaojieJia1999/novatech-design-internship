@@ -21,7 +21,7 @@ Object blinking highlights the next interactive target, such as a room entrance,
 - `BlinkGlow` is a child of the visual target, keeping the glow aligned with independent position, rotation, or scale.
 - `BlinkLight2D` remains a child of the interaction root but is initialized at the visual target's world position.
 
-`GameSceneProject` uses this mechanism to retain original interaction objects for entrances, Marry's review point, and the exit, while displaying the glow on generated `NovaTechGuidanceVisual` ground markers. Yarn command names and calls for `StartBlink`, `StopBlink`, and `RequestBlinkInScene` are unchanged.
+In `GameSceneProject`, the interaction roots for entrances, Marry's review point, and the exit hold the trigger and flow components. Their glow targets are `NovaTechGuidanceVisual` ground markers. Inspect each `ObjectBlinker`'s `visualTarget` reference in Unity. Yarn controls the guidance through `StartBlink`, `StopBlink`, and `RequestBlinkInScene`.
 
 ## Flow
 

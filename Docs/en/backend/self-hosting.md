@@ -113,7 +113,7 @@ In a **full game clone** at the same Git revision, update the following settings
 | --- | --- |
 | Dialogue and preloading | Use `https://YOUR-DOMAIN/tts` for the `ttsEndpoint` on dialogue controllers in the 15 gameplay scenes, all four `endpoint` entries in the [room speech catalog](../../../Assets/Resources/Audio/RoomEntryTtsCatalog.asset), and `DefaultTtsEndpoint` in [DialogueTtsController.cs](../../../Assets/Scripts/Audio/DialogueTtsController.cs). |
 | Published questions | Set only `baseUrl` in [RemoteQuizSettings.json](../../../Assets/Resources/Training/RemoteQuizSettings.json) to `https://YOUR-DOMAIN`. Preserve the room IDs and curriculum contracts. The client requires HTTPS. If you regenerate settings, update the URL written by the [curriculum exporter](../../../Tools/TTSBackendPython/export_quiz_curriculum.py). |
-| Web editor | In [MainMenu](../../../Assets/Scenes/MainMenu.unity), set the `OpenWebPageOnClick` URL on `ButtonEnterEditor` to `https://YOUR-DOMAIN/admin/questions`. If you regenerate the main menu, update the default in [CreateMainMenuScene.cs](../../../Assets/Editor/CreateMainMenuScene.cs). |
+| Web editor | In [MainMenu](../../../Assets/Scenes/MainMenu.unity), set the `OpenWebPageOnClick` URL on `ButtonEnterEditor` to `https://YOUR-DOMAIN/admin/questions` and save the scene. |
 
 Use `git grep -n 'seriousgame.polandcentral.cloudapp.azure.com' -- Assets/Scenes Assets/Scripts Assets/Editor Assets/Resources Assets/Tests` to find stored URLs. The four generated Play Mode test scenes also have endpoints if you run their online tests. Leave the server's `127.0.0.1:8787` proxy target local.
 

@@ -10,13 +10,15 @@ using UnityEngine.UI;
 
 public static class ValidateDialogueLoadingIndicator
 {
+    private const string PrefabPath = "Assets/Resources/UI/DialogueLoading/DialogueLoadingIndicator.prefab";
+    private const string ExpectedLabel = "Loading...";
     private static readonly MethodInfo UpdateVisual = typeof(DialogueLoadingIndicator)
         .GetMethod("UpdateVisual", BindingFlags.Instance | BindingFlags.NonPublic);
 
     [MenuItem("Tools/Audio/Validate Dialogue Loading Indicator")]
     public static void Execute()
     {
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SetupDialogueLoadingIndicator.PrefabPath);
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
         Require(prefab != null, "Loading prefab is missing.");
         Scene previewScene = EditorSceneManager.NewPreviewScene();
         GameObject instance = UnityEngine.Object.Instantiate(prefab);
@@ -34,7 +36,7 @@ public static class ValidateDialogueLoadingIndicator
             Require(panel.type == Image.Type.Sliced && panel.sprite.border.x > 0f,
                 "Loading panel must have nine-slice borders to preserve its corners.");
             TMP_Text label = instance.GetComponentInChildren<TMP_Text>(true);
-            Require(label.text == SetupDialogueLoadingIndicator.Label, "Loading label changed.");
+            Require(label.text == ExpectedLabel, "Loading label changed.");
             foreach (char c in label.text)
                 Require(label.font.HasCharacter(c), "Font is missing character " + (int)c);
 
@@ -131,7 +133,7 @@ public static class ValidateDialogueLoadingIndicator
             TMP_Text label = view.GetComponentInChildren<TMP_Text>();
             label.ForceMeshUpdate(true, true);
             Require(!label.isTextOverflowing, "Loading label overflows at " + width + "x" + height);
-            Require(label.textInfo.characterCount == SetupDialogueLoadingIndicator.Label.Length,
+            Require(label.textInfo.characterCount == ExpectedLabel.Length,
                 "The complete English loading label did not render.");
             camera.Render();
             RenderTexture.active = target;

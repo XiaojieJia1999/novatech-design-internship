@@ -94,7 +94,7 @@ flowchart TD
 
 `InternEngineer_*` 是玩家角色资源，不能代替 Sofia 等 NPC。Nick 图集还包含玩家切片，维护时需保留其他切片、`.meta` GUID 和场景引用。姓名限制与头像配置见 [玩家 Avatar 选择](../interface/avatar-selection.md)。
 
-`Assets/Editor/SetupHRModuleCertificates.cs` 的 `Execute()` / `Tools/Ending/Add Optional HR Module Certificates` 提供增量配置，保留已安装 UI 和模块内容。`SetupHRDepartmentEnding` 属于较大范围的场景创建工具；`SetupNpcSprites` 仍依赖缺失的旧 `Npc_Nick.png` 并会写入 Prefab 和场景。维护现有布局时应优先检查实际绑定，不运行这些旧工具重置内容。
+在 `HRDepartment` 场景中检查 `HREndingCertificateController` 的证书配置、服务列表与证书卡引用。要更换岗位图像，编辑对应 NPC 的 SpriteRenderer，保留人物锚点和 Yarn 角色绑定。更改模块名称后，核对服务列表、证书卡正文与语音导出是否使用同一显示名。
 
 ## 验证方法与覆盖边界
 

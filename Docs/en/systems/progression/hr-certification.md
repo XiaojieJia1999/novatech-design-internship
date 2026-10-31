@@ -94,7 +94,7 @@ The module-name sentence uses `line:tts_hr_module_certificate`. `Assets/Editor/H
 
 `InternEngineer_*` resources are player characters and must not replace NPCs such as Sofia. Nick's atlas also contains player slices; preserve the other slices, `.meta` GUID, and scene references when maintaining it. See [Player Avatar Selection](../interface/avatar-selection.md) for name restrictions and avatar configuration.
 
-`Execute()` / `Tools/Ending/Add Optional HR Module Certificates` in `Assets/Editor/SetupHRModuleCertificates.cs` provides incremental setup that preserves installed UI and module content. `SetupHRDepartmentEnding` is a broader scene-creation tool. `SetupNpcSprites` still depends on the missing older `Npc_Nick.png` and writes Prefabs and scenes. When maintaining the current layout, inspect actual bindings first and do not run these older tools to reset content.
+In `HRDepartment`, inspect the certificate configuration, service-list references, and certificate-card references on `HREndingCertificateController`. To change an NPC's image, edit its SpriteRenderer and retain its character anchor and Yarn speaker binding. After changing a module name, confirm that the service list, card text, and speech export all use the same display name.
 
 ## Validation Methods and Coverage Boundaries
 

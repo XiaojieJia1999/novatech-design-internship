@@ -21,8 +21,6 @@ Assets/Scenes/ProjectIntroductionRoom.unity. The scene already contains the back
 - Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
 - Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs
 - Assets/Scripts/Core/Game/GameManager.cs
-- Assets/Editor/SetupProjectIntroductionRoom.cs
-- Assets/Editor/UpgradeProjectIntroductionVisualWorkspace.cs
 - Assets/Editor/Tests/ProjectIntroductionVisualWorkspaceValidation.cs
 
 ## Component responsibilities
@@ -35,7 +33,7 @@ Assets/Scenes/ProjectIntroductionRoom.unity. The scene already contains the back
 | Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | Reuse Level 7's red/gray attempt hearts and wrong-answer shattering sound. |
 | Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs | Check prerequisite concept-understanding badges or locally signed results to decide whether Project Introduction can start. |
 | Assets/Scripts/Core/Game/GameManager.cs | Manage global scores, progress, Dashboard text, badge unlocking, and badge popups. |
-| Assets\Editor\SetupProjectIntroductionRoom.cs | Create the room and provide a targeted menu that updates only Part 5 attempt UI without rebuilding the scene. |
+| `Assets/Scenes/ProjectIntroductionRoom.unity` | Stores the Part 5 attempt display and its controller bindings. Check the StepBar and `AttemptsHeartDisplay` in the Inspector. |
 
 ## Runtime flow
 
@@ -65,7 +63,7 @@ Each Part 5 concept question allows 3 attempts. On a new question, `currentAttem
 
 Scoring retains the existing multiple-selection rules and adopts Level 7's third-attempt multiplier: a completely correct first or second attempt earns 100% credit; a completely correct third attempt earns 50%; a third attempt that still includes incorrect concepts earns 0%. If the third attempt only omits correct concepts without selecting incorrect ones, partial credit by correct-item count is multiplied by `thirdAttemptScoreMultiplier`, default 0.5. Final question credits are still averaged by question count into a total of 10 points and written with `GameManager.SetProjectIntroductionScore`.
 
-`CaptureSessionStateJson` saves the current question's `currentAttempts` and `currentLostAttempts`, preserving selections, remaining red hearts, and feedback phase when the session resumes. Hearts appear only during Part 5 questions and their feedback and hide automatically in other Parts. `ProjectIntroductionPanel/ProjectIntroductionWorkspace/StepBar/AttemptsText`, `AttemptsHeartDisplay`, assets, dimensions, colors, spacing, and volume are adjustable in the scene Inspector. To recreate or rebind this UI, open `ProjectIntroductionRoom` and run `Tools/Product Design/Setup Project Introduction Attempts UI`. This menu changes only the StepBar and controller references; it does not rebuild the room.
+`CaptureSessionStateJson` saves the current question's `currentAttempts` and `currentLostAttempts`, preserving selections, remaining red hearts, and feedback phase when the session resumes. Hearts appear only during Part 5 questions and their feedback and hide automatically in other Parts. `ProjectIntroductionPanel/ProjectIntroductionWorkspace/StepBar/AttemptsText`, `AttemptsHeartDisplay`, assets, dimensions, colors, spacing, and volume are adjustable in the scene Inspector. If the hearts fail to update, check the controller's attempt-display reference and the StepBar bindings here.
 
 ## Teaching dialogue in targeted review
 
@@ -85,9 +83,9 @@ Part 6's `Concept recall result` displays, for every project problem, `Your sele
 
 ## Native illustrated workspace for the six Parts
 
-`ProjectIntroductionWorkspaceView` uses three editable scene layouts: `Overview` (image and reading area), `Question` (situational evidence and concept options), and `Collection` (content cards with thumbnails). The old `ContentScrollView` and `VisualFrame` remain as compatibility fallbacks when new components are not bound, but upgraded scenes do not display both versions simultaneously. The panel retains its single main advance button. Image enlargement contains only the image, title, and close button, without repeating body text or adding flow buttons.
+`ProjectIntroductionWorkspaceView` uses three editable scene layouts: `Overview` (image and reading area), `Question` (situational evidence and concept options), and `Collection` (content cards with thumbnails). The old `ContentScrollView` and `VisualFrame` remain as compatibility fallbacks when new components are not bound, and the bound workspace shows only its own layout. The panel retains its single main advance button. Image enlargement contains only the image, title, and close button, without repeating body text or adding flow buttons.
 
-Image action buttons consistently use `Enlarge` and `Close`, without appending `image`, as in other levels. Overview, question pages, card templates, and the enlargement layer all use these labels. The scene and `UpgradeProjectIntroductionVisualWorkspace` generator agree.
+Image action buttons consistently use `Enlarge` and `Close`, without appending `image`, as in other levels. Overview, question pages, card templates, and the enlargement layer all use these labels.
 
 | Part | Presentation |
 |---|---|
@@ -100,7 +98,7 @@ Image action buttons consistently use `Enlarge` and `Close`, without appending `
 
 `ProjectIntroductionCardView` is a native scene template; runtime only clones cards according to data. Unity LayoutGroup allocates image, text, and scrolling-area widths, and body height is measured against actual width. Title font size/weight, thumbnail size, card spacing, reading-area proportions, and button position are adjustable in the Inspector. Long text scrolls while the bottom main button stays visible. If an optional image is missing, its image area collapses and text remains visible.
 
-Assessment evidence uses `IllustratedEvidenceRow` beneath the question title: a situational image in the left column and Problem / Evidence / Design challenge on the right. The entire evidence area scrolls, while concept choices remain separate at the far right. The image column uses a preferred height of about 380 and does not stretch with longer body text, avoiding large horizontal blank areas. The upgrade tool migrates the former full-row image into this native horizontal layout; repeated execution preserves an already adjusted new row. The heart container enables `childControlWidth` / `childControlHeight` and uses the existing `heartSize` and `heartSpacing` in `AttemptsHeartDisplay`, preventing default 100-pixel RectTransforms from expanding the StepBar.
+Assessment evidence uses `IllustratedEvidenceRow` beneath the question title: a situational image in the left column and Problem / Evidence / Design challenge on the right. The entire evidence area scrolls, while concept choices remain separate at the far right. The image column uses a preferred height of about 380 and does not stretch with longer body text, avoiding large horizontal blank areas. The heart container enables `childControlWidth` / `childControlHeight` and uses the existing `heartSize` and `heartSpacing` in `AttemptsHeartDisplay`, preventing default 100-pixel RectTransforms from expanding the StepBar.
 
 Project content continues to come from `Assets/Resources/ProductDesign/project_introduction.json`:
 
@@ -113,7 +111,7 @@ Project content continues to come from `Assets/Resources/ProductDesign/project_i
 
 Resource paths are relative to any `Resources/` directory and omit extensions. When replacing the project, retain paths and replace PNGs, or change JSON paths, stable IDs, and content. No controller branches based on project names, characters, or question indices are needed. Assessment images show only problems and observable evidence; concept names and answers appear after submission in feedback. Scoring, three attempts, session restoration, and formal/individual-review Yarn boundaries remain unchanged.
 
-After opening the existing scene, run `Tools/Product Design/Upgrade Level 6 Illustrated Workspace` if needed. The tool upgrades only this panel, creates no scene, changes no room characters/dialogue, and does not save automatically. When a new workspace already exists, it calls `ApplyTargetedRepair` to add `TextWrappingModes.Normal` and `TextOverflowModes.Overflow` to body text and cards, migrate any unupgraded question evidence row, and repair the native heart layout. Other manual sizes, positions, colors, and bindings are preserved. Native text must not depend on project-wide TMP defaults, or long paragraphs may become clipped single lines. Full creation through `SetupProjectIntroductionRoom.Execute` also calls the same upgrade process. Workspace files are `UpgradeProjectIntroductionVisualWorkspace.cs`, `ProjectIntroductionWorkspaceView.cs`, and `ProjectIntroductionCardView.cs`; enlargement uses shared `ProductDesignIllustrationView.cs`.
+In `ProjectIntroductionRoom`, inspect the existing workspace's `ProjectIntroductionWorkspaceView`, `ProjectIntroductionCardView` templates, and shared `ProductDesignIllustrationView` enlargement overlay. Check that body text and card labels explicitly use `TextWrappingModes.Normal` and `TextOverflowModes.Overflow`. Inspect the evidence row and the StepBar layout at the actual page width, then open and close a Part 5 image and submit answers to confirm that the hearts and feedback still update.
 
 `Tools/Training/Validate Level 6 Illustrated Workspace` checks all six Parts, image references, thumbnail enlargement, first display after hiding, restoration of five questions, the 10-point total, and the third-attempt 50% rule in a disposable preview scene. It outputs 1080p / 720p screenshots to `LocalBackups/Level67VisualUpgrade_20261006/QA/Level6`. Validation saves neither formal scores nor the preview scene. Actual Yarn speech and player interactions still need a Play Mode walkthrough.
 
@@ -125,7 +123,7 @@ Editable artwork configuration is `DesignReferences/Level67Visuals/manifest.json
 
 For maintenance, replace PNGs at the same paths while preserving `.meta`, or change JSON image paths. To regenerate this artwork set, first change labels, types, or resource paths in the manifest, then run `node Tools/Level67Visuals/render-visuals.cjs`. Running the script after manually editing exported SVGs overwrites them, so lasting edits belong in the manifest or offline drawing functions. A new project can supply its own images without reusing airport-related drawing types. Runtime needs Sprites loadable through `Resources.Load<Sprite>`. Existing assets use `Multiple` mode with a single slice covering the complete 1280 × 720 image and have passed loading validation. New replacements should use `Sprite (2D and UI)` / `Single` with Mip Maps disabled, keeping annotations clear and avoiding splitting one diagram into multiple pieces. If retaining an existing slice while changing image dimensions, also adjust the full-image slice bounds.
 
-`node Tools/Level67Visuals/validate-assets.cjs` checks JSON image references, artwork coverage, image dimensions, and unintended changes to original assessment fields, writing `DesignReferences/Level67Visuals/asset-validation.json`. This checks artwork and data, not Unity scene layout, interaction, or Yarn. The check uses original JSON snapshots under `LocalBackups/Level67VisualUpgrade_20261006` as the visual-migration baseline. When question content is intentionally changed later, review the differences before updating the comparison strategy.
+Check the JSON image references against the committed SVG and PNG assets, then inspect the six Parts in the Level 6 Illustrated Workspace validation. When changing artwork, compare question IDs, correct options and scores with the intended content independently of the resized images.
 
 ### Conceptual accuracy
 

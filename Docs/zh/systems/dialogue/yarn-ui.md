@@ -14,15 +14,12 @@ Yarn 对话 UI 使用深色背景提高文字可读性。 `Line Presenter/Backgr
 
 | 路径 | 说明 |
 |---|---|
-| `Assets/Editor/UpdateYarnDialogueBackgroundOpacity.cs` | 扫描 `Assets/Scenes` 中所有场景，查找每个 `DialogueRunner` 下的 Yarn Presenter 背景并同步 alpha。 |
 | `Dialogue System/Canvas/Line Presenter/Background` | Yarn 台词背景框。 |
 | `Dialogue System/Canvas/Options Presenter/Background` | Yarn 选项背景框。 |
 
 ## 使用方式
 
-单个场景的背景直接在 Inspector 调整。只有需要统一全部场景时，才使用 `Tools/Dialogue/Update Yarn Dialogue Background Opacity`：它遍历 `Assets/Scenes`，以 `OpenSceneMode.Single` 逐个打开场景，将匹配的 Presenter 背景 alpha 设为 `0.95`，保存发生变化的场景并刷新资源。
-
-该工具会覆盖匹配背景的手工透明度，并切换当前编辑场景；运行前须保留未保存调整和需要保留的局部样式。它不是只读验证，也不应为修复一个复制的对话框而默认批量执行。
+在受影响的场景或共享 Prefab 中选择 Line Presenter 和 Options Presenter 各自的 `Background`。在 Image 的 Color 中编辑 alpha，默认样式为 `0.95`。单个房间的局部样式保存在场景实例的 override 上，共享样式在对应 Prefab 上调整。修改后分别预览一句台词和一组选项，确认保留的颜色、透明度与文字对比度符合预期。
 
 ## 验证要点
 

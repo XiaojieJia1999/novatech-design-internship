@@ -53,8 +53,10 @@ ESC 依次交给对话历史、RESET 确认、当前退出确认和统一暂停�
 
 弹窗使用 Screen Space Overlay、1920×1080 Scale With Screen Size 和 sorting order 32767。HRDepartment 不属于这十关配置，保留自身 ESC 行为。
 
-## 编辑工具与验证
+## 场景绑定与验证
 
-`Assets/Editor/SetupTrainingRoomExitConfirmations.cs` 的菜单 `Tools/Game-based Learning/Level 1-10/Install Exit Confirmations` 增量补齐实例、绑定 Escape 并清理 ConferenceRoom/Engineer 的重复 Escape，不重建房间；有未保存场景时停止。`Validate Exit Confirmations` 检查十关的实例数量、引用及返回目标。`RunPlayModeSmoke()` 在当前代表关卡检查冻结、恢复和单次回调，不执行真实退出。
+在十个房间的 Inspector 中确认各有一个 `TrainingRoomExitConfirmDialog`，`Escape` 引用当前房间的弹窗，`sceneName` 对应上表的返回地点；检查 Confirm 和 Cancel 指向该实例。进入代表性房间分别点击 STAY 与 LEAVE，核对暂停后恢复和只返回一次。
+
+`Tools/Game-based Learning/Level 1-10/Validate Exit Confirmations` 检查共享 Prefab 和十个房间的实例、引用与返回目标。`SetupTrainingRoomExitConfirmations.RunPlayModeSmoke()` 在当前游玩的训练场景检查冻结、恢复和单次回调，不执行退出或写入玩家进度。
 
 实际运行仍需检查未完成时 ESC 只开窗、STAY 原地继续、LEAVE 单次返回、完成后直接返回、revision 未完成仍确认，以及 History / RESET / Pause 的输入优先级。确认离开保留稳定 checkpoint，当前未保存步骤按各模块恢复规则处理，见 [存档与读档系统](../save-and-load.md)。同时检查 Build Settings 的场景名称、Player tag、按钮 On Click 和门禁拒绝后的提示。

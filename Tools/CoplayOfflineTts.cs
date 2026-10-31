@@ -1,5 +1,4 @@
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -43,24 +42,10 @@ public static class CoplayOfflineTts
     public static string ValidateUi() => ValidateOfflineTtsUi.Execute();
     public static string ExportBaked() => ExportKokoroPrebake.Execute();
     public static string ExportRoomBaked() => ExportRoomKokoroPrebake.Execute();
-    public static string ClearPendingBuild()
-    {
-        if (EditorApplication.delayCall != null)
-            foreach (System.Delegate callback in EditorApplication.delayCall.GetInvocationList())
-                if (callback.Method.DeclaringType?.FullName.Contains("CoplayOfflineTts") == true
-                    && callback.Method.Name.Contains("ScheduleBuild"))
-                    EditorApplication.delayCall -= (EditorApplication.CallbackFunction)callback;
-        return "Cleared only this task's old build callback.";
-    }
     public static string Refresh()
     {
         AssetDatabase.Refresh();
         return "Asset refresh requested.";
-    }
-    public static string Execute()
-    {
-        SetupOfflineTts.Execute();
-        return "Offline voice controls installed without replacing existing scene layouts.";
     }
     public static string Inspect()
     {

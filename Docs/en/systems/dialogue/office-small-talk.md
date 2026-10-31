@@ -25,7 +25,7 @@ Each of the eight seated staff members in the center of the hall has three Engli
 | `Assets/Scripts/Dialogue/Runtime/ChangeDialoguePosition.cs` | Reuse `SetDialogueSpeaker`; the window follows staff/player and restores its previous position afterward. |
 | `Assets/Scripts/Audio/DialogueTtsController.cs` | Reuse audio engines, caches, candidate preloading, voices, loading indicators, and cancellation. |
 | `Assets/Resources/Audio/KokoroVoices.json` | Editable offline staff voice mapping; Maya retains her existing mapping. |
-| `Assets/Editor/SetupOfficeSmallTalk.cs` | Target existing components through native Editor APIs and remove old standalone bubbles without rebuilding the hall. |
+| `Assets/Scenes/GameScene.unity` | Stores staff anchors, Yarn nodes, trigger distances, and references to the hall's `Dialogue System`. |
 
 The scene retains its original `Dialogue System`. `ChangeDialoguePosition` binds the original Line Presenter, Options Presenter, Canvas, and eight staff members/You. No second Runner, speech player, or dialogue UI is added.
 
@@ -59,14 +59,14 @@ Human Voice, volume, and Voice engine settings remain authoritative; text still 
 Select `OfficeSmallTalk/StaffProfiles/<name>`:
 
 - **Speaker Anchor**: existing seated object.
-- **Display Name**: configuration label and speaker mapping used during first Editor binding; actual subtitle names come from Yarn speaker labels.
+- **Display Name**: the staff configuration label. Yarn lines supply the speaker name shown in subtitles. When changing a character anchor, also check that speaker's `ChangeDialoguePosition` mapping.
 - **Start Node**: corresponding Yarn start node.
 - **Greeting Radius / Leave Radius**: start/exit distances; exit radius must be at least the greeting radius.
 - **Repeat Cooldown**: minimum interval between openings.
 
 Edit dialogue, speaker labels, and line IDs in Yarn. Style the original Yarn Line Presenter; speaker-position mappings are on `Dialogue System/ChangeDialoguePosition`.
 
-`Tools > GameScene > Bind Staff Small Talk to Existing Yarn` supports first integration or missing-binding repair. Existing nodes, anchors, distances, cooldowns, references, speaker-position mappings, and UI values are not reset. Save an Editor scene copy before running it; routine use does not require rerunning setup.
+In the `GameScene` Inspector, check each `OfficeSmallTalkSpeaker`'s anchor, start node, trigger distances, and cooldown, then check `OfficeSmallTalkController` and its existing Runner. Walk up to each speaker and leave again. Check subtitle positioning, cancellation on departure, and the start of a subsequent story dialogue.
 
 ## Verification
 

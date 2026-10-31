@@ -26,7 +26,7 @@ HUD 本体采用手动卷帘设计，每次进入房间默认完整显示，不�
 
 验证时应在四个概念房间分别检查：进房后 HUD 默认完整显示；点击 `HIDE HUD ^` 后内容不淡出、整体上滑并只留下可点击的顶边拉手；收起过程开始后内容不能继续拦截点击，submodule 清单同时强制收起；点击 `SHOW HUD v` 后 HUD 完整展开并恢复交互；Yarn 台词、选项和教学全屏内容出现或结束均不得自动改变卷帘状态；展开 submodule 清单后，右侧 Scrollbar 始终可见且能拖动。再分别在 Yarn 台词、Yarn 选项、小游戏和 IoT 教学动画期间点击 `II`：计时及所有画面、声音和输入应停止；等待数秒后点 `RESUME`，计时不包含暂停时长，教学动画从原位置继续而不跳帧，恢复键不推进 Yarn。暂停/恢复前后的 `concept_room_sessions.json` 不应因按钮发生写入或状态变化。以上检查不要求修改或保存任何房间场景布局。
 
-Prefab 的颜色、字号、布局、行状态配色、卷帘距离、暂停按钮及暂停卡片仍可在 Unity Inspector 中编辑。共享 Prefab 根 `RectTransform.localScale` 必须保持非零；若它被保存为 `(0,0,0)`，运行时的 Screen Space Overlay Canvas 仍可能被 CanvasScaler 重算并显示，但 Prefab/Scene 视图会缩成一个不可编辑的点。菜单 `Repair HUD Scene Preview (Preserve Layout)` 只把这个根 Scale 修为 `(1,1,1)`、恢复 Scene Visibility、选中并聚焦 `SafeArea`，不改任何子节点布局或样式。`Assets/Editor/SetupConceptRoomStatusHud.cs` 的 Create/Install 菜单只创建共享 Prefab、补缺少的实例和 coordinator 引用，不重建已有场景内容；`Add Pause Controls (Preserve HUD Layout)` 只向当前 Prefab 增量加入缺少的 `PauseButton`、`PauseOverlay`、暂停卡片子节点、`ConceptRoomPauseController` 和引用，不改任何已经存在的 RectTransform、颜色、字号或卷帘值，也不保存四个房间场景；安装中断后只有部分暂停节点时可以安全重跑补齐。`Upgrade Status HUD to Curtain Accordion` 会替换整个视觉子树，只用于明确需要重建旧版 HUD 的情况，并会在重建后重新生成暂停控件；已有手动微调时仍不要运行该菜单。Repair Progress Fill 菜单只修复 0% 进度条几何。
+在共享 HUD 的 Prefab 上编辑颜色、字体、行状态、幕布、暂停按钮和暂停卡片。根 RectTransform 的 Scale 保持 `(1,1,1)`，以便在 Prefab 和 Scene 视图中看到控件。暂停部分检查 `PauseButton`、`PauseOverlay` 与 `ConceptRoomPauseController` 的绑定。
 
 HUD 展示的所有成绩数据都属于“当前这一轮房间 session”，不会读取历史 official/best score 充当本轮成绩：
 
@@ -45,7 +45,7 @@ HUD 展示的所有成绩数据都属于“当前这一轮房间 session”，�
 
 ### 审核后的针对性复习
 
-共享 UI 只保存在 `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab`，Level 2-10 九个房间均直接使用它。`TrainingReviewFlow` 引用新增的 `ReviewModeOverlay`、`ReviewContextOverlay`、`ReviewResultOverlay` 和原 HUD；列表模板仅增加 `Button`，原对象、布局和场景绑定保留。按钮标签、颜色、尺寸、模式说明和结果区域均可在 Prefab 中编辑；结果反馈区域支持滚动。`SetupTrainingReview.Execute()`（Tools > Game-based Learning > Review > Install Editable Review Controls）执行增量安装并验证九个场景引用，不重建原 HUD。
+共享 UI 只保存在 `Assets/Prefab/UI/ConceptRoomStatusHUD.prefab`，Level 2-10 九个房间均直接使用它。`TrainingReviewFlow` 引用新增的 `ReviewModeOverlay`、`ReviewContextOverlay`、`ReviewResultOverlay` 和原 HUD；列表模板仅增加 `Button`，原对象、布局和场景绑定保留。按钮标签、颜色、尺寸、模式说明和结果区域均可在 Prefab 中编辑；结果反馈区域支持滚动。`SetupTrainingReview.Validate()` 可检查九个房间的绑定。
 
 共用验证工具 `TrainingReviewIsolationValidation.Execute()` 检查独立 JSON、未完成单元、时间优先级、无效记录与跨 slot 拒绝；`TrainingReviewUiValidation` 提供可清理的临时 HUD 预览，并检查目录顺序、弱项状态、行点击和练习中切换。验证不写玩家存档。
 
@@ -108,7 +108,7 @@ Edit Mode 菜单 `Tools > Training > Validate Concept Targeted Review`（`Concep
 
 Review 重置撤销本次进房完成的所有单项新成绩及当前作答，恢复进入前的复习记录，然后保留 review 模式返回目录等待选择。它不是“重做当前项”。对话历史、音量和头像不回退。初始化尚未完成、门禁阻挡或快照不可用时按钮禁用。具体数据边界和恢复顺序见 [存档与读档系统](../../systems/save-and-load.md)。
 
-编辑器安装菜单：`Tools/Game-based Learning/Level 2-10/Add Visit Reset (Preserve HUD Layout)`，对应 `SetupTrainingRoomVisitReset.Execute`。只增量修改共享 HUD，不重建房间场景。验证首次/续学时在不同 submodule 保存后重置，确认计时、得分和提交次数回到入场值；完成单项复习后再重置，确认新成绩撤销且停在目录；检查取消、ESC、反复重置和已有暂停的互斥。
+用 `Tools/Game-based Learning/Level 2-10/Validate Visit Reset` 检查已保存的绑定。在新开与续学的会话中，分别于不同子模块检查点重置，确认入场时间、分数和提交记录恢复，新增复习结果清除且复习目录仍在。验证取消、Esc、重复重置以及与暂停的互斥。
 
 ## 房间进入条件
 

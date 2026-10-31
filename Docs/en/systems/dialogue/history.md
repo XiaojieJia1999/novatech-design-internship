@@ -89,7 +89,7 @@ DialogueHistorySystem
          └─ EmptyState
 ```
 
-`DialogueHistoryPanelView` stores Inspector references to filters, input fields, buttons, status text, and the blocking backdrop. Position, dimensions, colors, title, hierarchy, and control styling remain editable in Unity. The original 1240 × 760 panel, vertical scrollbar, and mouse-wheel operation remain supported. If the user has changed the panel, the upgrade tool preserves existing dimensions and styles.
+`DialogueHistoryPanelView` stores Inspector references to the filters, input fields, buttons, status text, and blocking backdrop. Position, size, colors, title, hierarchy, and control styling are editable in Unity. The reference panel size is 1240 × 760. Readers can browse records using the vertical scrollbar or mouse wheel.
 
 Shared resources:
 
@@ -100,13 +100,11 @@ The normal MainMenu path uses the scene panel. If no scene panel exists, the Man
 
 Canvas sorting order remains `25000`, below DashboardGuideOverlay's `30000`, so the tutorial's Done button remains usable. `historyLinePrefab` must be an independent Prefab containing TMP text, not the panel, Content, or an existing row inside the panel.
 
-### Incremental Upgrade Tool
+### Maintaining the panel and shared row template
 
-Use **Tools → Dialogue → Upgrade History Story Timeline**, implemented in `Assets/Editor/UpgradeDialogueHistoryTimeline.cs`.
+In `MainMenu`, inspect the history Manager's `HistoryPanel` reference. On `DialogueHistoryPanelView`, check `TimelineFilters`, `HistoryStatus`, `ModalBackdrop`, `ScrollView`, and the empty-state controls. When changing filter-bar height, adjust the `ScrollView`'s top spacing in the Inspector and confirm the first row remains readable.
 
-The tool requires an already bound Manager and history panel in MainMenu. It adds filters, status, empty state, and the blocking backdrop to existing objects without regenerating the whole panel. It adjusts the ScrollView's top space only when first adding the filter bar; later runs reuse controls and preserve subsequent layout adjustments. It updates MainMenu's row reference and saves shared Resources Prefabs, without rebuilding other scenes, then restores the originally active scene. Other existing panel children and unrelated manual settings should remain unchanged.
-
-`SetupDialogueHistoryScenePanel.cs` is the earlier basic installation tool for initial setup where no history structure exists. Upgrade existing panels with the incremental tool to avoid overwriting the current layout through the old setup flow.
+The shared panel and `HistoryLine.prefab` live in `Assets/Resources/UI/DialogueHistory/`. After changing row fonts or wrapping, check the row references used by the scene Manager and fallback panel. Open history both from MainMenu and after direct entry to a room to verify long lines, empty results, and scroll position.
 
 ## Recording and Input Isolation
 
@@ -171,7 +169,6 @@ Wrong versions, missing required arrays, or files belonging to another slot are 
 | `DialogueHistoryPersistence.cs` | v1/v2 reading, structured writing, backup recovery, and corruption protection. Internal path APIs support isolated Editor validation. |
 | `GameManager.cs` | Read-only `StoryDay`, retaining existing story progression and calendar locking. |
 | `GameSaveService.cs` | Bind the correct history slot for New Game, explicit loading, and automatic restoration. |
-| `UpgradeDialogueHistoryTimeline.cs` | Incrementally upgrade MainMenu UI and save editable shared Prefabs. |
 
 The Binder keeps forwarding static scene-load callbacks to the sole valid current instance. SubsystemRegistration clears static state; duplicate scene Managers/Binders exit; OnDisable/OnDestroy remove events and stop rebinding. This supports Play Mode with Domain Reload disabled.
 

@@ -7,13 +7,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Installs the shared HUD prefab directly in Levels 6-10, with product-specific scene overrides.
-/// Existing product-design HUD instances and their manual visual values are never rebuilt.
+/// Checks the shared HUD prefab and its scene-specific bindings in the five product design stages.
 /// </summary>
 public static class SetupProductDesignRoomStatusHud
 {
     private const string SourcePrefabPath = "Assets/Prefab/UI/ConceptRoomStatusHUD.prefab";
-    private const string InstanceName = "ProductDesignRoomStatusHUD";
     private const int HudSortingOrder = 100;
 
     private sealed class RoomConfig
@@ -36,30 +34,6 @@ public static class SetupProductDesignRoomStatusHud
         new RoomConfig("Assets/Scenes/ConceptDevelopmentRoom.unity", typeof(ConceptDevelopmentSessionCoordinator)),
         new RoomConfig("Assets/Scenes/ConceptTestRoom.unity", typeof(ConceptTestSessionCoordinator))
     };
-
-    [MenuItem("Tools/Product Design/Install Level 6-10 Session HUD")]
-    public static void Execute()
-    {
-        Scene originalScene = SceneManager.GetActiveScene();
-        string originalScenePath = originalScene.path;
-        if (originalScene.IsValid() && originalScene.isDirty)
-            throw new InvalidOperationException("Save the currently open scene before installing the Product Design HUD. No scene was changed.");
-
-        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SourcePrefabPath);
-        if (prefab == null)
-            throw new InvalidOperationException($"Could not load {SourcePrefabPath}.");
-        ValidateSharedPrefab(prefab);
-
-        foreach (RoomConfig room in Rooms)
-            InstallInRoom(room, prefab);
-
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
-        if (!string.IsNullOrWhiteSpace(originalScenePath))
-            EditorSceneManager.OpenScene(originalScenePath, OpenSceneMode.Single);
-
-        Debug.Log("SetupProductDesignRoomStatusHud: Levels 6-10 use the single shared HUD prefab; existing scene appearance preserved.");
-    }
 
     [MenuItem("Tools/Product Design/Validate Level 6-10 Session HUD")]
     public static void ValidateInstallation()
@@ -117,87 +91,6 @@ public static class SetupProductDesignRoomStatusHud
         {
             throw new InvalidOperationException($"Invalid shared HUD prefab at {SourcePrefabPath}.");
         }
-    }
-
-    private static void InstallInRoom(RoomConfig room, GameObject prefab)
-    {
-        Scene scene = EditorSceneManager.OpenScene(room.ScenePath, OpenSceneMode.Single);
-        Component coordinator = FindSceneComponent(scene, room.CoordinatorType);
-        if (coordinator == null)
-            throw new InvalidOperationException($"Could not find {room.CoordinatorType.Name} in {room.ScenePath}.");
-
-        ProductDesignRoomSessionRuntime runtime = coordinator.GetComponent<ProductDesignRoomSessionRuntime>();
-        if (runtime == null)
-            runtime = coordinator.gameObject.AddComponent<ProductDesignRoomSessionRuntime>();
-        AssignSessionRuntime(coordinator, runtime);
-
-        ProductDesignRoomStatusHudController hud = FindSceneComponent<ProductDesignRoomStatusHudController>(scene);
-        if (hud == null)
-        {
-            GameObject instance = PrefabUtility.InstantiatePrefab(prefab, scene) as GameObject;
-            if (instance == null)
-                throw new InvalidOperationException($"Could not instantiate the HUD in {room.ScenePath}.");
-            hud = ConfigureNewInstance(instance);
-        }
-        BindHudRuntime(hud, runtime);
-        ValidateHudRoot(hud.gameObject, room.ScenePath);
-
-        EditorUtility.SetDirty(coordinator);
-        EditorUtility.SetDirty(runtime);
-        EditorUtility.SetDirty(hud);
-        EditorSceneManager.MarkSceneDirty(scene);
-        EditorSceneManager.SaveScene(scene);
-    }
-
-    private static ProductDesignRoomStatusHudController ConfigureNewInstance(GameObject instance)
-    {
-        instance.name = InstanceName;
-        PrefabUtility.RecordPrefabInstancePropertyModifications(instance);
-        ConceptRoomStatusHudController conceptController = instance.GetComponent<ConceptRoomStatusHudController>();
-        if (conceptController != null)
-            UnityEngine.Object.DestroyImmediate(conceptController);
-        ProductDesignRoomStatusHudController hud = instance.AddComponent<ProductDesignRoomStatusHudController>();
-
-        Canvas canvas = instance.GetComponent<Canvas>();
-        canvas.overrideSorting = true;
-        canvas.sortingOrder = HudSortingOrder;
-        PrefabUtility.RecordPrefabInstancePropertyModifications(canvas);
-
-        // These are the three product-room defaults previously held by the separate prefab.
-        // Apply only on creation: later installs must retain custom names, text and sorting.
-        SetNewInstanceLabel(instance, "SafeArea/CurtainContent/MetricsDock/RoomCard/RoomName", "Project");
-        SetNewInstanceLabel(instance, "SafeArea/CurtainContent/SubmoduleDock/ExpandedSubmodulePanel/PanelTitle", "STEP MAP");
-        SetNewInstanceLabel(instance, "SafeArea/CurtainContent/SubmoduleDock/ExpandedSubmodulePanel/ListViewport/ListContent/SubmoduleRowTemplate/Title", "Step title");
-        return hud;
-    }
-
-    private static void SetNewInstanceLabel(GameObject root, string path, string value)
-    {
-        TMP_Text label = root.transform.Find(path)?.GetComponent<TMP_Text>();
-        if (label == null)
-            throw new InvalidOperationException($"The shared HUD is missing its default label at {path}.");
-        label.text = value;
-        PrefabUtility.RecordPrefabInstancePropertyModifications(label);
-    }
-
-    private static void AssignSessionRuntime(Component coordinator, ProductDesignRoomSessionRuntime runtime)
-    {
-        SerializedObject serializedCoordinator = new SerializedObject(coordinator);
-        SerializedProperty property = serializedCoordinator.FindProperty("sessionRuntime");
-        if (property == null)
-            throw new InvalidOperationException($"{coordinator.GetType().Name} has no serialized sessionRuntime field.");
-        property.objectReferenceValue = runtime;
-        serializedCoordinator.ApplyModifiedPropertiesWithoutUndo();
-    }
-
-    private static void BindHudRuntime(ProductDesignRoomStatusHudController hud, ProductDesignRoomSessionRuntime runtime)
-    {
-        if (hud == null)
-            throw new InvalidOperationException("The product-design HUD controller is missing.");
-        SerializedObject serializedHud = new SerializedObject(hud);
-        serializedHud.FindProperty("view").objectReferenceValue = hud.GetComponent<ConceptRoomStatusHudView>();
-        serializedHud.FindProperty("runtime").objectReferenceValue = runtime;
-        serializedHud.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void ValidateHudRoot(GameObject root, string context)

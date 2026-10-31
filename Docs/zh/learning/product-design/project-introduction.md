@@ -21,8 +21,6 @@ Assets/Scenes/ProjectIntroductionRoom.unity。场景已包含背景、导师、�
 - Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs
 - Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs
 - Assets/Scripts/Core/Game/GameManager.cs
-- Assets/Editor/SetupProjectIntroductionRoom.cs
-- Assets/Editor/UpgradeProjectIntroductionVisualWorkspace.cs
 - Assets/Editor/Tests/ProjectIntroductionVisualWorkspaceValidation.cs
 
 ## 组件职责
@@ -35,7 +33,7 @@ Assets/Scenes/ProjectIntroductionRoom.unity。场景已包含背景、导师、�
 | Assets/Scripts/Training/Shared/UI/AttemptsHeartDisplay.cs | 复用 Level 7 的红心/灰心机会显示和答错碎裂音效。 |
 | Assets/Scripts/Training/Shared/Prerequisites/LearningPrerequisiteGuard.cs | 检查概念理解前置徽章或本地已签字结果，决定 Project Introduction 是否能启动。 |
 | Assets/Scripts/Core/Game/GameManager.cs | 管理全局分数、进度、Dashboard 文本、徽章解锁和徽章弹窗。 |
-| Assets\Editor\SetupProjectIntroductionRoom.cs | 创建房间，并提供只更新 Part 5 机会 UI、不会重建场景的定向菜单。 |
+| `Assets/Scenes/ProjectIntroductionRoom.unity` | 保存 Part 5 机会显示及其控制器引用。在 Inspector 检查 StepBar 和 `AttemptsHeartDisplay`。 |
 
 ## 运行流程
 
@@ -65,7 +63,7 @@ Part 5 每道概念题有 3 次机会。进入新题时 `currentAttempts` 和 `c
 
 计分继续遵守原有多选规则，并采用 Level 7 的第三次机会倍率：第一或第二次完整答对获得该题 100% credit；第三次完整答对获得 50%；第三次仍包含错误概念获得 0%；第三次只漏选、没有错选时，先按正确项数量计算部分 credit，再乘 `thirdAttemptScoreMultiplier`，默认 0.5。各题最终 credit 仍按题数平均换算为总分 10 分，并写入 `GameManager.SetProjectIntroductionScore`。
 
-`CaptureSessionStateJson` 会保存当前题的 `currentAttempts` 和 `currentLostAttempts`，恢复会话后选择、剩余红心和反馈阶段保持一致。心形只在 Part 5 题目与题目反馈中显示，其他 Part 自动隐藏。场景中的 `ProjectIntroductionPanel/ProjectIntroductionWorkspace/StepBar/AttemptsText`、`AttemptsHeartDisplay`、资源、尺寸、颜色、间距和音量均可在 Inspector 调整。需要重新创建或绑定这部分 UI 时，打开 `ProjectIntroductionRoom` 后运行 `Tools/Product Design/Setup Project Introduction Attempts UI`；该菜单只修改 StepBar 和控制器引用，不重建房间。
+`CaptureSessionStateJson` 会保存当前题的 `currentAttempts` 和 `currentLostAttempts`，恢复会话后选择、剩余红心和反馈阶段保持一致。心形只在 Part 5 题目与题目反馈中显示，其他 Part 自动隐藏。场景中的 `ProjectIntroductionPanel/ProjectIntroductionWorkspace/StepBar/AttemptsText`、`AttemptsHeartDisplay`、资源、尺寸、颜色、间距和音量均可在 Inspector 调整。若红心不随提交更新，在本场景检查控制器的机会显示引用和 StepBar 绑定。
 
 ## 针对性复习中的教学对话
 
@@ -85,9 +83,9 @@ Part 6 的 `Concept recall result` 会为每个项目问题同时显示 `Your se
 
 ## 六个 Part 的原生图文工作区
 
-`ProjectIntroductionWorkspaceView` 使用场景内的三种可编辑布局：`Overview`（图片与阅读区）、`Question`（情境证据与概念选项）、`Collection`（带缩略图的内容卡片）。旧 `ContentScrollView` 和 `VisualFrame` 保留为没有绑定新组件时的兼容实现，但升级后的场景不同时显示它们。面板只有原来的一个主推进按钮，图片放大只有图片、标题和关闭按钮，不重复正文或增加流程按钮。
+`ProjectIntroductionWorkspaceView` 使用场景内的三种可编辑布局：`Overview`（图片与阅读区）、`Question`（情境证据与概念选项）、`Collection`（带缩略图的内容卡片）。旧 `ContentScrollView` 和 `VisualFrame` 保留为没有绑定新组件时的兼容实现，已绑定工作区的场景只显示当前布局。面板只有原来的一个主推进按钮，图片放大只有图片、标题和关闭按钮，不重复正文或增加流程按钮。
 
-图片操作按钮与其他关卡统一为 `Enlarge` 和 `Close`，不附加 `image`。概览、问题页、内容卡片模板及放大层均使用这组文字；场景与 `UpgradeProjectIntroductionVisualWorkspace` 生成工具保持一致。
+图片操作按钮与其他关卡统一为 `Enlarge` 和 `Close`，不附加 `image`。概览、问题页、内容卡片模板及放大层均使用这组文字。
 
 | Part | 呈现方式 |
 |---|---|
@@ -100,7 +98,7 @@ Part 6 的 `Concept recall result` 会为每个项目问题同时显示 `Your se
 
 `ProjectIntroductionCardView` 是场景原生模板，运行时只按数据复制卡片；图片、文字和滚动区域的宽度由 Unity LayoutGroup 分配，正文按实际宽度计算高度。标题字号与字重、缩略图尺寸、卡片间隔、阅读区占比和按钮位置都可在 Inspector 调整。长正文滚动，底部主按钮保持可见；缺少可选图片时收起对应图片区并继续展示文字。
 
-评估题的证据区在题目标题下使用 `IllustratedEvidenceRow`：左列情境图，右列 Problem / Evidence / Design challenge，整个证据区可滚动，概念选择仍在最右侧独立显示。图片列使用约 380 的首选高度，不跟随较长正文一起拉高，避免横向大面积空白。升级工具会将原先的整行图片迁移到此原生水平布局，重复执行保留已经调整过的新行布局。心形容器启用 `childControlWidth` / `childControlHeight`，实际采用 `AttemptsHeartDisplay` 中既有的 `heartSize` 与 `heartSpacing`，避免默认 100 像素 RectTransform 撑出 StepBar。
+评估题的证据区在题目标题下使用 `IllustratedEvidenceRow`：左列情境图，右列 Problem / Evidence / Design challenge，整个证据区可滚动，概念选择仍在最右侧独立显示。图片列使用约 380 的首选高度，不跟随较长正文一起拉高，避免横向大面积空白。心形容器启用 `childControlWidth` / `childControlHeight`，实际采用 `AttemptsHeartDisplay` 中既有的 `heartSize` 与 `heartSpacing`，避免默认 100 像素 RectTransform 撑出 StepBar。
 
 项目内容继续由 `Assets/Resources/ProductDesign/project_introduction.json` 提供：
 
@@ -113,7 +111,7 @@ Part 6 的 `Concept recall result` 会为每个项目问题同时显示 `Your se
 
 资源路径相对任一 `Resources/` 目录，不带扩展名。替换项目时可以保留路径替换 PNG，或修改 JSON 路径、稳定 ID 和内容；无需在控制器中加入按项目名称、人物或题目序号判断的分支。评估题图片只展示问题和可观察证据，概念名称与答案在提交后的反馈中显示；计分、三次机会、会话恢复以及正式和单项复习 Yarn 边界不变。
 
-打开现有场景后可运行 `Tools/Product Design/Upgrade Level 6 Illustrated Workspace`，工具只升级本面板，不新建场景、不修改房间人物或对话，也不自动保存；已有新工作区时调用 `ApplyTargetedRepair`，为正文与卡片补齐 `TextWrappingModes.Normal` 和 `TextOverflowModes.Overflow`，迁移尚未升级的题目证据行，并修复原生心形布局。其余手动尺寸、位置、颜色和绑定保留。原生文本不能依赖项目级 TMP 默认值，否则长段落可能变成被裁掉的单行。完整新建工具 `SetupProjectIntroductionRoom.Execute` 也调用同一升级过程。工作区文件为 `UpgradeProjectIntroductionVisualWorkspace.cs`、`ProjectIntroductionWorkspaceView.cs`、`ProjectIntroductionCardView.cs`，图片放大使用共享 `ProductDesignIllustrationView.cs`。
+在 `ProjectIntroductionRoom` 中检查现有工作区的 `ProjectIntroductionWorkspaceView`、卡片模板 `ProjectIntroductionCardView` 和共用放大层 `ProductDesignIllustrationView`。正文和卡片文字应显式使用 `TextWrappingModes.Normal` 与 `TextOverflowModes.Overflow`。按实际页面宽度检查证据行和 StepBar，再在 Part 5 放大并关闭图片、提交答案，确认红心和反馈随操作更新。
 
 运行 `Tools/Training/Validate Level 6 Illustrated Workspace` 可在一次性预览场景中检查六个 Part、所有图片引用、缩略图放大、隐藏后首次显示、五题恢复、10 分总分和第三次 50% 规则，并输出 1080p / 720p 截图到 `LocalBackups/Level67VisualUpgrade_20261006/QA/Level6`。验证不保存正式成绩，不保存预览场景；实际 Yarn 语音与玩家操作仍应在 Play Mode 走查。
 
@@ -125,7 +123,7 @@ Level 6 配置 21 张 1280 × 720 PNG：1 张项目边界图、7 张目标图、
 
 维护时可直接替换同路径 PNG 并保留 `.meta`，或修改 JSON 图片路径。若需重新生成这一套图稿，先修改 manifest 中的标签、类型或资源路径，再运行 `node Tools/Level67Visuals/render-visuals.cjs`；手动修改导出的 SVG 后再次执行该脚本会覆盖 SVG，因此需要长期保留的修改应落在 manifest 或离线绘图函数中。全新项目也可直接提供自己的图片，不必沿用机场相关图稿类型。运行时需要能够通过 `Resources.Load<Sprite>` 加载的 Sprite：现有资源使用 `Multiple` 模式下单个覆盖整张 1280 × 720 图片的切片，已通过加载验证。新建替换资源建议使用 `Sprite (2D and UI)` / `Single`，关闭 Mip Maps，避免把一张示意图切成多块并保留清晰标注；若保留现有切片但改变图片尺寸，需要同步调整完整切片范围。
 
-`node Tools/Level67Visuals/validate-assets.cjs` 检查 JSON 图片引用、图稿覆盖、图片尺寸以及原评估字段是否意外改变，输出 `DesignReferences/Level67Visuals/asset-validation.json`。这是图稿与数据检查，不能替代 Unity 场景布局、交互和 Yarn 的验证。该检查使用 `LocalBackups/Level67VisualUpgrade_20261006` 下的原始 JSON 快照作为视觉迁移的比较基线；以后有意调整题目内容时，应审查差异后再更新比较策略。
+将 JSON 中的图片引用与随工程保存的 SVG、PNG 逐项核对，再用 Level 6 Illustrated Workspace 验证查看六个 Part。替换图稿时单独核对题目 ID、正确选项和分值，不用图片尺寸代替题目内容检查。
 
 ### 概念准确性
 

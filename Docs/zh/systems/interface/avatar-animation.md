@@ -19,7 +19,7 @@
 - `Assets/Resources/Avatars/Animation/InternEngineer_*_Idle_*.anim` 和 `InternEngineer_*_Walk_*.anim`：方向动画 clips。
 - `Assets/Editor/SetupDirectionalAvatarAnimations.cs`：重新导入 sheet、切片、命名子 sprite，并生成 clips/controller。
 - `Assets/Editor/PlayerAvatarGeometryTools.cs`：根据源 PNG 的不透明像素校准脚底，验证脚底基线与动画 Sprite 引用。
-- `Assets/Editor/SetupPlayerAvatarSceneBindings.cs`：把玩家 prefab、候选 avatar prefab 和场景 Player 对象绑定到 RuntimeSheets 的默认 sprite 与方向 Animator Controller。
+- 玩家 Prefab 与场景 Player 的 `SpriteRenderer` 和 `Animator` 引用默认方向 Sprite 与对应角色的 Animator Controller，可在 Inspector 中核对。
 - `Assets/Prefab/Engineer.prefab`、`Assets/Prefab/Engineer_HD.prefab`、`Assets/Resources/Avatars/Prefabs/InternEngineer_01.prefab` 至 `InternEngineer_05.prefab`：7 个玩家 prefab 的可编辑碰撞体配置。
 - `Assets/Scripts/Player/Avatar/PlayerAvatarApplier.cs`：只从方向 sheet 加载玩家 avatar sprite。
 - `Assets/Scripts/Player/PlayerController2D.cs`：根据移动向量更新 `isMoving`、`facingDirection` 和横向镜像。
@@ -60,12 +60,9 @@
 
 不要对运行时 sheet 重新自动 Slice 并使用默认名称覆盖现有切片。这样可能把子 sprite 改成 `InternEngineer_01_Directional_sheet_0` 等 Unity 默认名称，并改变 fileID；现有 animation clips 和运行时代码需要 `Avatar_InternEngineer_01_Idle_Down_0` 这类项目命名，引用失效会导致角色不可见或动画不播放。
 
-需要完整重建动画或修复缺失切片时，按顺序运行：
+需要完整重建方向动画或修复缺失切片时，运行 `Tools/Avatar/Generate Directional Avatar Animations`。该命令配置 5 张 sheet 的 195 个 `Avatar_...` 子 Sprite，对同名切片复用现有 SpriteRect 和 spriteID，仅为缺失切片建立新 ID，并应用脚底校准。它会重建 clips/controller；只调整脚底时使用上面的脚底对齐入口。
 
-1. `Tools/Avatar/Generate Directional Avatar Animations`
-2. `Tools/Avatar/Setup Player Avatar Scene Bindings`
-
-第一步配置 5 张 sheet 的 195 个 `Avatar_...` 子 sprite，对同名切片复用现有 SpriteRect 和 spriteID，仅为缺失切片创建新的 ID，并应用同一脚底校准。它会重建方向 clips/controller，因此已有动画编辑需要保留时应使用上面的脚底对齐入口。第二步会重新配置玩家 prefab、候选 avatar prefab 和场景 Player 的默认 sprite/controller 绑定；仅校准脚底不需要运行这一步。
+生成后，在玩家 Prefab、五个候选 Avatar Prefab 和场景 Player 的 Inspector 中检查默认 Sprite 和 Animator Controller。若个别实例引用缺失，只补上该角色对应的方向资源，再验证所有方向的动画与碰撞体。
 
 ## 验证
 

@@ -19,12 +19,10 @@
 - 标牌面板：`Assets/Art/ConceptLearningHall/VFX/ConceptLearningPanel.png`
 - 中央动画帧：`Assets/Art/ConceptLearningHall/VFX/ConceptNetworkDisplay_01.png` 到 `ConceptNetworkDisplay_04.png`
 - 动画资源：`Assets/Art/ConceptLearningHall/Animations/ConceptNetworkDisplayLoop.anim` 和 `ConceptNetworkDisplay.controller`
-- 安装与验证工具：`Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`
-- 两大厅增量增强工具：`Assets/Editor/EnhanceHubBlinkGuidance.cs`
+- 场景检查与相机预览使用 `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`。
 
 编辑器菜单：
 
-- `Tools/Concept Learning/Install GameScene2 Concept Learning Center Art`：在已打开的 GameScene2 中重建美术层级；执行前会检查受保护功能对象。
 - `Tools/Concept Learning/Validate GameScene2 Concept Learning Center`：检查六个发光目标、四个目标场景、Marry result flow、标牌字号/父子关系、新碰撞和旧对象清理结果。
 - `Tools/Concept Learning/Capture GameScene2 Concept Center Preview`：从主相机输出 1920 x 1080 预览到 `Temp/Coplay/GameScene2_ConceptLearningCenter_camera.png`。
 - `Tools/Concept Learning/Preview All GameScene2 Guidance`：仅在 Play Mode 中同时启动六处引导光，用于视觉检查。
@@ -41,7 +39,7 @@
 
 六个真正参与剧情引导的发光图形不在视觉根节点下，而是作为原功能对象的 `ConceptLearningGuidanceVisual` 子节点存在。这样可以继续由原对象上的 `ObjectBlinker` 接收 Yarn 和跨场景请求。
 
-Marry 标牌位于 `ResultTrigger/MarryReviewSign/SignPanel/SignText`。角色、标牌和引导子图形随 `ResultTrigger` 一起移动及显隐；常驻的 `MarryProgressionVisibility` 控制器仍位于该根节点之外。安装工具会复用已有子标牌；完整重建工具仍会重置角色到默认位置，标牌也会随角色移动。
+Marry 的标牌位于 `ResultTrigger/MarryReviewSign/SignPanel/SignText`。标牌和引导图形随 `ResultTrigger` 一起移动、显隐。常驻的 `MarryProgressionVisibility` 位于这个根节点之外。
 
 GameScene2 的六个目标现在使用 `blinkSpeed = 1.95`、最大光晕透明度 `0.82`、最大 2D 灯光强度 `1.85`、外半径 `1.42`，峰值尺寸扩张为 `16%`。提示在低谷仍保留少量光晕，不会完全消失；峰值时标记本体和外圈同步放大，使暖色背景中的下一步入口更容易辨认。`pulseScaleAmount` 和 `minGlowAlpha` 均为 `ObjectBlinker` 的 Inspector 参数，其他场景默认值为零。
 
@@ -65,4 +63,4 @@ GameScene2 的六个目标现在使用 `blinkSpeed = 1.95`、最大光晕透明�
 
 背景中的墙体和家具属于单张栅格图，若需要移动这些建筑元素，应重新生成或编辑背景，并同步调整 `NavigationColliders`；不要只移动碰撞而不修改可见背景。标牌、中央动画、六个引导图形、玩家、Marry、入口和出口均为独立对象，可以直接在 Unity Inspector 中微调。
 
-Marry 的阶段显隐及签字规则见 [结果反馈模块](results-and-transcripts.md)。完整美术安装会重建美术层级并重设角色默认位置；日常调整应直接编辑现有对象。
+在现有场景对象上调整标牌位置。Marry 的阶段显隐与签字逻辑见[结果反馈模块](results-and-transcripts.md)。

@@ -2,7 +2,7 @@
 
 **中文** · [English](../../../en/learning/product-design/concept-development.md)
 
-[运行流程](#%E8%BF%90%E8%A1%8C%E6%B5%81%E7%A8%8B) · [数据来源与实现方法结构](#%E6%95%B0%E6%8D%AE%E6%9D%A5%E6%BA%90%E4%B8%8E%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%B3%95%E7%BB%93%E6%9E%84) · [替换内容与增量安装](#%E6%9B%BF%E6%8D%A2%E5%86%85%E5%AE%B9%E4%B8%8E%E5%A2%9E%E9%87%8F%E5%AE%89%E8%A3%85) · [验证项目](#%E9%AA%8C%E8%AF%81%E9%A1%B9%E7%9B%AE)
+[运行流程](#%E8%BF%90%E8%A1%8C%E6%B5%81%E7%A8%8B) · [数据来源与实现方法结构](#%E6%95%B0%E6%8D%AE%E6%9D%A5%E6%BA%90%E4%B8%8E%E5%AE%9E%E7%8E%B0%E6%96%B9%E6%B3%95%E7%BB%93%E6%9E%84) · [替换内容与检查绑定](#%E6%9B%BF%E6%8D%A2%E5%86%85%E5%AE%B9%E4%B8%8E%E6%A3%80%E6%9F%A5%E7%BB%91%E5%AE%9A) · [验证项目](#%E9%AA%8C%E8%AF%81%E9%A1%B9%E7%9B%AE)
 
 ## 功能说明
 
@@ -19,7 +19,6 @@ Assets/Scenes/ConceptDevelopmentRoom.unity。场景已包含实验室背景、�
 - Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentData.cs
 - Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentWorkspaceView.cs
 - Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMethodVisualViewer.cs
-- Assets/Editor/UpgradeConceptDevelopmentWorkspace.cs
 
 ## 组件职责
 
@@ -31,7 +30,6 @@ Assets/Scenes/ConceptDevelopmentRoom.unity。场景已包含实验室背景、�
 | Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentWorkspaceView.cs | 绑定场景中的原生表格、图文审阅和专家报告模板，按 JSON 填充内容并调整行高；不判断答案或计分。 |
 | Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentMethodVisualViewer.cs | 保留 Step 1 方法图库；为概念工作区提供独立的架构详情和纯图片放大层，并管理弹层焦点与背景交互。 |
 | Assets/Scripts/Training/ProductDesign/Stages/ConceptDevelopment/ConceptDevelopmentScopeView.cs | 在 Step 1 方法图区上方显示当前子功能及 Purpose，可展开其余功能说明；浏览方法不改变说明或展开状态。 |
-| Assets/Editor/UpgradeConceptDevelopmentWorkspace.cs | 向既有 Level 9 场景增量安装整合工作区和纯图片放大层，保存可由 Inspector 编辑的对象、布局和引用。 |
 
 ## 对应 Yarn
 
@@ -135,7 +133,7 @@ Step 1 与 Step 3 合计满分 10 分。结束后写入 ConceptDevelopmentScore�
 
 `ProductDesignScoringExplanationCanvas` / Host / 外壳 / Level 9 内容直接保存在场景中，不是运行时从 Resources 注入的 Prefab。`FeedbackPanel` 使用深青蓝色；新工作区和旧滚动区背景统一为深灰蓝，viewport 为透明。Level9 gameplay Canvas 使用 `sortingOrder: 40`，共享 HUD 使用 `overrideSorting` 与 `sortingOrder: 100`，评分 Canvas 使用 `120`，详情与纯图片放大层使用 `180`。`ConceptDevelopmentSessionCoordinator.expertEvaluationNode` 继续绑定 `ProductDesign_ConceptDevelopment_ExpertEvaluation`，对话、计分、检查点和尝试心形规则不变。
 
-`Assets/Editor/SetupConceptDevelopmentRoom.cs` 仍用于显式全量生成房间；面板整合使用 `UpgradeConceptDevelopmentWorkspace` 的增量升级入口，不执行全量房间生成器。升级保留既有层级和绑定，只增加工作区、纯图弹层与必要的背景样式，不修改其他关卡。
+`ConceptDevelopmentRoom` 保存面板层级、整合工作区和纯图片弹层。在 Edit Mode 选中小游戏控制器，一起检查 `methodVisualViewer`、`scopeView` 和 `workspaceView`；这些引用将现有界面与本关数据及阶段转换连接起来。
 
 ## 数据来源与实现方法结构
 
@@ -241,7 +239,7 @@ Step 1 有图时隐藏图文卡片下的原 `ContentText`，完整方法原理�
 
 `ConceptDevelopmentMinigameController` 分别通过 `scopeView`、`methodVisualViewer` 和 `workspaceView` 引用展示组件。场景直接保存以下 Unity UI 对象：
 
-- `ContentScrollView/Viewport/Content/SubfunctionScope`：Step 1 共享功能卡，在图库前显示。`FunctionHeader` 保存功能标题与展开按钮，`Purpose` 为默认摘要，`FunctionDetails` 为可收起正文。它与整个方法图区（图片加右侧方法说明）受同一父 VerticalLayoutGroup 控制宽度，展开或收起均保持左右外边界相同；正文左内边距对齐 ImageFrame（当前 16），右内边距对齐 CopyAndControls（当前 20）。安装工具读取现有图区边距，不把屏幕宽度写成固定像素值。原生 VerticalLayoutGroup/HorizontalLayoutGroup 根据当前文字宽度计算高度，收起后不保留正文空白；字体、内边距、间距与按钮宽度可在 Inspector 调整。
+- `ContentScrollView/Viewport/Content/SubfunctionScope`：Step 1 共享功能卡，在图库前显示。`FunctionHeader` 保存功能标题与展开按钮，`Purpose` 为默认摘要，`FunctionDetails` 为可收起正文。它与整个方法图区（图片加右侧方法说明）受同一父 VerticalLayoutGroup 控制宽度，展开或收起均保持左右外边界相同；正文左内边距对齐 ImageFrame（当前 16），右内边距对齐 CopyAndControls（当前 20）。原生 VerticalLayoutGroup/HorizontalLayoutGroup 根据当前文字宽度计算高度，收起后不保留正文空白；字体、内边距、间距与按钮宽度可在 Inspector 调整。
 - `ContentScrollView/Viewport/Content/MethodVisualGallery`：继续用于 Step 1，显示等比例插图、方法名称、caption、Previous method / Next method 和 Enlarge & details；浏览按钮明确带 method，避免与底部流程 Next 混淆。有图时隐藏原 `ContentText`。图片左上方的独立标题带显示 `Implementation method` 与当前序号/方法总数（如 `1 / 4`），序号随浏览更新并沿用当题随机显示顺序；右侧仅显示方法名称，不再重复 `[n]` 编号，名称上移填补原计数位置。ImageFrame 的原生 VerticalLayoutGroup 为标题带预留空间，窄窗口换行时图片顺延，不遮挡图片内容；标题文字通过查看器的 implementationMethodLabel 调整，位置与边距由 Inspector 中的布局组件控制。更换项目时继续由 JSON 方法列表提供名称、图片及总数，无需按项目改写代码。维护时检查全部 48 个方法的编号、名称和图片一致，并检查宽窄窗口下标题不遮挡图片。
 - `IntegratedConceptWorkspace/MorphologyWorkspace`：原生图文方法表，`FunctionRowTemplate` 按 JSON 的子功能及正确方法生成行；每行的方法区从 `MorphologyMethodTileTemplate` 复制缩略图和名称单元。
 - `IntegratedConceptWorkspace/ConceptReviewWorkspace`：架构图、Enlarge diagram、右侧独立滚动的 ArchitectureDetails；不另建概念 Previous / Next。
@@ -252,7 +250,7 @@ Step 1 有图时隐藏图文卡片下的原 `ContentText`，完整方法原理�
 
 图片框、字体、颜色、锚点、边距、模板与按钮引用都可在场景和 Inspector 中编辑。`ConceptDevelopmentWorkspaceView` 按数据复制已保存的行模板，并根据文字量和可用宽度计算行高；`rowMinimumHeight`、单元格 padding、各表列权重和隔行底色为可调字段。运行时不按项目名称或题号构造专属布局。旧方法图库和四个答案 Toggle 保持原用途。
 
-Step 1 的功能标题与图片左上方 `Implementation method · 1 / 4` 同为 38 号加粗，左边缘对齐；右侧具体方法名称保持 34 号加粗，形成低一级的标题。字号与粗体保存在场景的 TMP 组件中，安装工具使用相同默认值。功能标题的前缀由 `ConceptDevelopmentScopeView.functionNameLabel` 控制，默认 `Function name`，可在 Inspector 替换或清空；实际功能名仍来自 JSON。方法标题的前缀继续由 `implementationMethodLabel` 控制，序号随方法浏览更新。
+Step 1 的功能标题与图片左上方 `Implementation method · 1 / 4` 同为 38 号加粗，左边缘对齐；右侧具体方法名称保持 34 号加粗，形成低一级的标题。字号与粗体保存在场景的 TMP 组件中。功能标题的前缀由 `ConceptDevelopmentScopeView.functionNameLabel` 控制，默认 `Function name`，可在 Inspector 替换或清空；实际功能名仍来自 JSON。方法标题的前缀继续由 `implementationMethodLabel` 控制，序号随方法浏览更新。
 
 Morphological Box 的图文布局单独调整，不改 Review、Step 3 比较表和报告页。功能列占约 20%，右侧方法区占约 80%；宽屏中方法按两列排列，窄窗口下同一功能的方法改为上下排列，避免名称被挤成四五行或词内断行。数量来自 JSON，而不是在场景或脚本中固定两个方法槽。当前项目仍显示 12 个功能、24 个可行方法。每项只显示一张 144×96 的等比例缩略图及 `method.name`，行内上下边距为 8，行间距为 4，方法间距为 8。行高按实际方法数量、名称换行及图片高度计算，不为缺少的项目保留空槽。
 
@@ -264,15 +262,15 @@ Box 由 `morphologyTileMinimumWidth`（默认 480）决定是否减少列数，�
 
 阶段切换先清理旧图和工作区动态行；对话暂停、结束练习或父面板停用时关闭弹层。Step 1 单张图片缺失时保留条目和完整文字详情，全无图时使用文字回退。新 Review 缺图时仍保留右侧完整说明、显示无图提示并禁用 Enlarge diagram；Step 3 即使架构图缺失仍可查阅文字。未绑定工作区时控制器保留旧文本界面作为兼容回退。所有图片继续等比例完整显示，不裁切机构与连线。
 
-### 替换内容与增量安装
+### 替换内容与检查绑定
 
 更换项目时，可保留上述目录、文件名和 `.meta` 文件，直接替换对应 PNG，并同步修改 JSON 文案和 caption。Unity 中确认图片以 **Sprite (2D and UI)**、**Single** 模式导入；必要时重新导入。若使用其他目录或文件名，只需更新相应 `visual.imageResourcePath`。可以为后续子功能的 methods 添加同样的可选字段，无需新增针对该项目的游戏代码。Resources 素材随游戏构建打包，运行时不包含发布后动态加载外部内容包的能力。
 
-编辑器工具 `Assets/Editor/SetupConceptDevelopmentMethodVisuals.cs` 的菜单为 **Tools → Product Design → Install Level 9 Method Illustrations**。在 Edit Mode 打开 ConceptDevelopmentRoom 后执行，只新增图文区域、放大层及控制器引用并保存场景，不调用全量房间生成器，也不重建原场景对象。控制器已有浏览器引用时直接返回并保留现有调整；发现同名但未绑定的节点时停止安装，提示先检查或绑定，避免重复覆盖。工具中的 `ImportIllustrations()` 可将该素材目录中的 PNG 重新导入为单张 Sprite。
+在场景 Inspector 检查 `methodVisualViewer` 是否指向现有图库。分别浏览有图和无图的方法，再打开并关闭 Enlarge & details，检查图片、标题、缺图回退及焦点恢复，确认浏览没有改变已选答案。
 
-共享功能卡的增量安装工具为 `Assets/Editor/UpgradeConceptDevelopmentScope.cs`，菜单 **Tools → Product Design → Install Level 9 Shared Function Scope**。它只创建功能卡并绑定 `scopeView`；已有有效绑定时直接返回，保留手工布局设置，存在同名未绑定节点时停止。运行时组件只负责填充数据与展开收起，不重建该 UI 层级。
+`scopeView` 应指向现有 Step 1 功能卡。运行时组件填入当前子功能和 Purpose，并展开或收起详细说明。按目标视口宽度检查功能卡与下方图片列、文字列的对齐。
 
-工作区增量升级菜单为 **Tools → Product Design → Upgrade Level 9 Integrated Workspace**，对应 `Assets/Editor/UpgradeConceptDevelopmentWorkspace.cs`。仅在 Edit Mode 执行；工具打开或使用既有 ConceptDevelopmentRoom，只增量安装工作区、纯图片弹层与绑定，并保存该场景。已有 `workspaceView` 绑定时保留现有工作区；发现同名未绑定对象则停止并提示检查，避免重复创建或覆盖手动调整。旧 `SetupConceptDevelopmentMethodVisuals` 负责基础图库，此升级工具负责 Step 2/3 整合布局，两者均不需要修改项目知识数据。
+`workspaceView` 绑定现有 Step 2 生成区以及 Step 3 比较表、报告表。改动引用后，依次检查三个步骤，打开放大层并关闭，确认回到原工作区且输入状态恢复。
 
 ### 首次布局与验证边界
 
@@ -321,6 +319,6 @@ Level 9 的方法、图示和指标比较应与 Level 2-5 实际教学内容保�
 
 验证全部 12 题、48 个方法在随机顺序下与选择卡的编号、名称和图片一致；逐张浏览及放大、关闭后，原有选择、心形、分数和会话 JSON 应保持不变。检查图文卡片下没有重复的纯文字正文，功能卡保留题目 context，方法详情保留完整方法说明，并沿用 JSON 术语表展开首次出现的缩写。提交反馈与正确提交后的 idea tree 保留，是否展示 idea tree 由已提交的正确选择决定，与得分系数无关；错误用尽机会不额外公开答案。检查不同宽高比图片不被拉伸，以及缺失一张图片、全部无图时的回退。进入下一子功能、Step 2/3、导师对话或结束针对性练习后，不应残留上题插图或放大层。
 
-**Tools → Training → Validate Level 9 Method Illustrations**（`Assets/Editor/Tests/ConceptDevelopmentMethodVisualValidation.cs`）使用一次性 Preview Scene 检查场景绑定、素材与方法匹配、浏览与答题状态隔离、缺图回退、阶段切换、反馈、会话恢复和评分隔离。工作区重设计后的验证应同时覆盖原生表格内容、唯一推进按钮、架构与指标分工、纯图片弹层及背景 Selectable 恢复。旧的 `whole-level-*.png` 预览对应升级前布局，不作为新界面的验收截图。
+**Tools → Training → Validate Level 9 Method Illustrations**（`Assets/Editor/Tests/ConceptDevelopmentMethodVisualValidation.cs`）使用一次性 Preview Scene 检查场景绑定、素材与方法匹配、浏览与答题状态隔离、缺图回退、阶段切换、反馈、会话恢复和评分隔离。同时检查原生表格内容、唯一推进按钮、架构与指标的展示分工、纯图片弹层及背景 Selectable 的恢复。布局验收使用当前场景截图。
 
 **Tools → Training → Validate Level 9 Function Scope**（`Assets/Editor/Tests/ConceptDevelopmentScopeValidation.cs`）在实际场景的临时副本中检查 12 个功能、48 个方法：默认仅显示 Purpose、按钮展开收起、下一功能重置、方法浏览与放大期间 scope 不变、详情中不重复 scope，以及 Step 2/3 隐藏。测试另覆盖缺图、缺查看器、缺 scope 绑定时的完整文字回退，检查答题状态与正式分数不变；首次显示、1920/960/1920 宽度变化后的布局通过一次正常 Canvas 更新采样，不在采样前强制重建子树或 TMP 网格。人工检查时应先读功能标题和 Purpose，再展开其余四段、切换方法并查看 Enlarge & details，确认无重复功能说明且收起不留空白。该验证不写入玩家存档或保存场景。

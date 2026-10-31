@@ -19,7 +19,7 @@ Runtime avatars, previews, default Prefab Sprites, and scene Player bindings use
 - `Assets/Resources/Avatars/Animation/InternEngineer_*_Idle_*.anim` and `InternEngineer_*_Walk_*.anim`: directional animation clips.
 - `Assets/Editor/SetupDirectionalAvatarAnimations.cs`: reimport sheets, slice/name child Sprites, and generate clips/controllers.
 - `Assets/Editor/PlayerAvatarGeometryTools.cs`: align feet from opaque source-PNG pixels and validate foot baselines and animation Sprite references.
-- `Assets/Editor/SetupPlayerAvatarSceneBindings.cs`: bind player Prefabs, selectable avatar Prefabs, and scene Player objects to RuntimeSheets default Sprites and directional Animator Controllers.
+- The player Prefabs and scene Player objects reference their default directional Sprite and character-specific Animator Controller through `SpriteRenderer` and `Animator`. Inspect these bindings in Unity.
 - `Assets/Prefab/Engineer.prefab`, `Assets/Prefab/Engineer_HD.prefab`, and `Assets/Resources/Avatars/Prefabs/InternEngineer_01.prefab` through `InternEngineer_05.prefab`: editable collider configuration for seven player Prefabs.
 - `Assets/Scripts/Player/Avatar/PlayerAvatarApplier.cs`: load avatar Sprites only from directional sheets.
 - `Assets/Scripts/Player/PlayerController2D.cs`: update `isMoving`, `facingDirection`, and horizontal mirroring from movement vectors.
@@ -60,12 +60,9 @@ Alignment changes only existing slices' vertical pivots and Custom alignment, ch
 
 Do not automatically Slice runtime sheets again using default names. This can rename child Sprites to Unity defaults such as `InternEngineer_01_Directional_sheet_0` and change fileIDs. Existing clips and runtime code require project names such as `Avatar_InternEngineer_01_Idle_Down_0`; broken references can make characters invisible or stop animation.
 
-To rebuild animations fully or repair missing slices, run in order:
+To regenerate directional animations or repair missing slices, run `Tools/Avatar/Generate Directional Avatar Animations`. It configures the 195 `Avatar_...` child Sprites across five sheets, reuses existing SpriteRects and spriteIDs for matching names, creates new IDs only for missing slices, and applies foot alignment. It rebuilds clips/controllers. For pivot-only work, use the foot-alignment command above.
 
-1. `Tools/Avatar/Generate Directional Avatar Animations`
-2. `Tools/Avatar/Setup Player Avatar Scene Bindings`
-
-The first step configures 195 `Avatar_...` child Sprites across five sheets, reuses existing SpriteRects and spriteIDs for matching names, creates IDs only for missing slices, and applies the same foot alignment. It rebuilds directional clips/controllers; use foot alignment alone when existing animation edits must remain. The second step reconfigures default Sprite/controller bindings on player Prefabs, selectable avatar Prefabs, and scene Players. Foot-only alignment does not require this step.
+After generation, inspect the default Sprite and Animator Controller on the player Prefabs, the five selectable Avatar Prefabs, and scene Players. Restore only missing references to the corresponding character's directional assets, then verify animations and colliders in all directions.
 
 ## Verification
 

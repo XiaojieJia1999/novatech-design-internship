@@ -129,7 +129,8 @@ Unity 的 **Bake Kokoro Selected Offline Bundle** 和 **Bake Kokoro Room Opening
 - `ValidateFiniteSpeech.cs`：证书名、提交短句、两种缓存来源与改名后的键。
 - `ValidateAssessmentBundleSpeech.cs`：生产构造器与实际 Yarn 的回归案例。
 - `Tools/CoplayRoomTts.cs`：只读场景/节点范围及大厅 catalog。
-- `SetupOfflineTts.BuildSmokeTest()`：独立 Windows 包，使用隔离产品标识、本地模型和 localhost 云端模拟，验证缓存、队列、取消、首句、离线网络守卫。完整构建前不能覆盖未保存场景；资源引用改变后不能只增量编译脚本。
+- `SetupOfflineTts.BuildSmokeTest()`：独立 Windows 包，使用隔离产品标识、本地模型和 localhost 云端模拟，验证缓存、队列、取消、首句及离线网络守卫。完整构建前须处理未保存场景；资源引用改变后需执行完整构建。
+- `OfflineTtsBuildCheck` 在 Windows x64 构建前检查模型、worker、语音回退 UI 和房间 catalog 的 Yarn 引用。`SetupOfflineTts` 注册编辑器钩子，在程序集重载或退出 Play Mode 时关闭本地语音 worker。
 
 真实流程入口为 `Level1PlayValidation.BeginOfflineVoice()`、`FullConceptLabsPlayValidation.BeginOfflineVoice()`、`HRSingleModuleCertificatePlayValidation.BeginOfflineVoice()`。只打开 MainMenu、保持 Edit Mode，顺序执行；用对应 `Status()` 和 `Stop()` 管理。测试使用 Temp 存档并恢复偏好与编辑器状态，报告需同时检查流程 PASS、`voice.complete`、云端请求为零、真实存档哈希一致及清理结果。
 

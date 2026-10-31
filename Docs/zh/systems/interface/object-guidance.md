@@ -21,7 +21,7 @@
 - `BlinkGlow` 创建为视觉目标的子对象，因此目标有独立位置、旋转或缩放时，光晕仍能准确贴合。
 - `BlinkLight2D` 仍创建在交互根对象下，但初始化到视觉目标的世界位置。
 
-`GameSceneProject` 使用该机制让入口、Marry 评审点和出口的原交互对象保持不变，同时把发光显示在新生成的 `NovaTechGuidanceVisual` 地面标记上。Yarn 命令 `StartBlink`、`StopBlink` 和 `RequestBlinkInScene` 的名称与调用方式没有变化。
+在 `GameSceneProject` 中，入口、Marry 评审点和出口的交互根对象保存触发与流程组件，发光目标指向 `NovaTechGuidanceVisual` 地面标记。可在 Inspector 中查看每个 `ObjectBlinker` 的 `visualTarget` 引用。Yarn 通过 `StartBlink`、`StopBlink` 和 `RequestBlinkInScene` 控制提示。
 
 ## 流程说明
 

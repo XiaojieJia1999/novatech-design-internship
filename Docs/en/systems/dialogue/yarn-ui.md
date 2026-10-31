@@ -14,15 +14,12 @@ Yarn dialogue scenes containing a `DialogueRunner`. Background styling is stored
 
 | Path | Description |
 |---|---|
-| `Assets/Editor/UpdateYarnDialogueBackgroundOpacity.cs` | Scan all scenes under `Assets/Scenes`, find Yarn Presenter backgrounds under each `DialogueRunner`, and synchronize alpha. |
 | `Dialogue System/Canvas/Line Presenter/Background` | Yarn line background panel. |
 | `Dialogue System/Canvas/Options Presenter/Background` | Yarn option background panel. |
 
 ## Usage
 
-Adjust an individual scene's background directly in the Inspector. Use `Tools/Dialogue/Update Yarn Dialogue Background Opacity` only when all scenes need the same styling. It visits `Assets/Scenes`, opens scenes one at a time with `OpenSceneMode.Single`, sets matching Presenter background alpha to `0.95`, saves changed scenes, and refreshes assets.
-
-This tool overwrites manual opacity on matching backgrounds and changes the open editing scene. Preserve unsaved adjustments and any local styles you need before running it. It is not read-only validation and should not be run in bulk by default to fix one copied dialogue panel.
+In the affected scene or shared Prefab, select `Background` under both the Line Presenter and the Options Presenter. Edit the alpha channel of the Image's Color. The default style uses `0.95`. Use scene-instance overrides for room-specific styling and the corresponding Prefab for shared styling. Preview a line and an options group to check the resulting color, opacity, and text contrast.
 
 ## Verification
 
