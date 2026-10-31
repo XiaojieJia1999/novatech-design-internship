@@ -14,6 +14,6 @@ Both editions use the same paths. Use the language link at the top of any curren
 | [维护线上语音和题库服务](zh/backend/README.md) | [Maintain the online speech and question services](en/backend/README.md) |
 | [可选：从新服务器开始部署并验证自己的后端](zh/backend/self-hosting.md) | [Optional: reproduce and verify the backend on a fresh server](en/backend/self-hosting.md) |
 
-玩家使用游戏配置的线上服务即可，无需自行部署后端。题库管理员可从主菜单的 **Enter Editor** 或[在线题库管理页](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions)进入。
+游戏只需安装一次。默认使用已配置的线上服务，Windows 玩家也可在同一客户端中启用离线模式。题库管理员可从主菜单的 **Enter Editor** 打开[在线题库管理页](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions)。
 
-Players use the service configured in the game without deploying a backend. Question administrators can open **Enter Editor** from the main menu or go directly to [online question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions).
+Install the game once. It uses the configured online service by default, and Windows players can enable offline mode in the same client. Question administrators can use **Enter Editor** in the main menu to open [online question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions).

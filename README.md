@@ -28,15 +28,11 @@ Each save slot keeps its own progress and dialogue history. The Dashboard shows 
 3. In Unity Hub, choose **Add** and select the folder containing `Assets`, `Packages`, and `ProjectSettings`. Let Unity finish importing assets, resolving packages, and compiling scripts. A fresh checkout needs access to the configured package sources, including the Coplay Git dependency. The project includes its customized Yarn Spinner 3.1.3 package under `Packages/dev.yarnspinner.unity`.
 4. Open `Assets/Scenes/MainMenu.unity`, enter **Play Mode**, and choose **New Game**. Choose an avatar and display name, then follow the opening dialogue into the office. Use a new test slot when trying the game with existing saves on the same computer.
 
-## Choose how to run the game
+The same game runs online and offline. By default it requests character speech and published concept-lab questions from the project's Azure service. On Windows, enable **Offline mode** in the game's audio settings to use bundled questions and local Kokoro speech. Progress, scores and save slots stay on the player's computer. [Audio settings](Docs/en/systems/audio/settings.md)
 
-| Your goal | What you need |
-| --- | --- |
-| Play using the existing service | Follow the Unity setup above and select **New Game**. The shipped client already requests character WAVs and published concept-lab questions from Azure. **Enter Editor** opens its question editor for authorized administrators. [Hosted service](Docs/en/backend/README.md) |
-| Play offline on Windows | Finish the first project import and download the LFS model. Enable **Offline mode** in the game's audio settings, or disconnect before starting Play Mode to test from the first scene. Local question sets and Kokoro speech are included. [Offline settings](Docs/en/systems/audio/settings.md) |
-| Operate your own question library or speech service | Follow the optional Ubuntu guide, publish a template set, then point your game clone at your HTTPS domain and rebuild it. [中文自建说明](Docs/zh/backend/self-hosting.md) · [English self-hosting guide](Docs/en/backend/self-hosting.md) |
+## Optional: host your own backend
 
-Game progress, scores and save slots stay on the player's computer in all three cases.
+Playing requires no server setup. If you want to manage an independent question library or supply your own cloud speech, the Ubuntu guide covers deploying the backend and connecting your game to it. Administrators of the existing service can open its question editor through **Enter Editor** in the main menu. [中文自建说明](Docs/zh/backend/self-hosting.md) · [English self-hosting guide](Docs/en/backend/self-hosting.md) · [Existing Azure service](Docs/en/backend/README.md)
 
 ## Find the implementation
 

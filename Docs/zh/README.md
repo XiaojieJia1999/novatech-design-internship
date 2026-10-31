@@ -8,9 +8,11 @@
 
 1. 安装 Git、Git LFS 和 Unity Editor **6000.3.6f1**。在 Windows x64 上先运行 `git lfs install`，从 GitHub 克隆项目，在克隆目录运行 `git lfs pull`。核对 `Assets/StreamingAssets/TTS/Kokoro/model.int8.onnx` 的大小为 **114,203,756 字节**。
 2. 在 Unity Hub 添加包含 `Assets`、`Packages` 和 `ProjectSettings` 的目录，等首次联网导入资源、解析依赖并完成编译。
-3. 打开 `Assets/Scenes/MainMenu.unity`，进入 Play Mode，选择 **New Game**。默认客户端已连接现有服务。要验收完全离线游玩，可在导入完成后断网再启动，或在游戏声音设置中勾选 **Offline mode**，用新存档槽进入概念房间检查内置题组与本地语音。[离线设置](systems/audio/settings.md)
+3. 打开 `Assets/Scenes/MainMenu.unity`，进入 Play Mode，选择 **New Game**。
 
-游戏无需自建后端。需要自己的管理员账号、题库或云语音时，按[新服务器部署指南](backend/self-hosting.md)操作。
+同一个客户端默认从项目现有的 Azure 服务获取角色语音和已发布的概念实验室题组。在 Windows 上，勾选游戏声音设置中的 **Offline mode** 即可使用内置题组和本地 Kokoro 语音。两种情况下，进度和成绩都保存在玩家电脑上。[声音与离线设置](systems/audio/settings.md)
+
+玩游戏无需部署服务器。要独立运营题库或云语音服务，请看[可选的自建后端指南](backend/self-hosting.md)。
 
 ## 学习活动与游戏系统
 
