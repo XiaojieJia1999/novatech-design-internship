@@ -92,7 +92,23 @@ The fixed buffer does not cover arbitrary names; the actual first line still per
 
 Reaching the total timeout, speech failure, disabling voice, or switching to cloud releases the opening wait and continues the original single-line flow. Stopping dialogue, starting a new session, or unloading cancels the old startup. Node completion does not clear room tasks. Leaving the room, disabling voice, or switching to cloud stops background tasks; Avatar changes rebuild the plan. A background error stops the current attempt to avoid an error loop. Pregeneration does not accelerate the model itself; first visits or rapid skipping may still require waits.
 
-## Selecting and updating bundled recordings
+## Export manifests and bake audio in Unity
+
+Choose a command from **Tools → Audio** according to which recordings you want to ship. Both bake commands require Python 3 accessible as `py -3` or `python` on the Windows development machine and use the project's Kokoro worker. The Unity Console shows progress. Working files and logs are under `Library/KokoroFullBake/Work`.
+
+| Task | Menu | Result |
+|---|---|---|
+| List every fixed line that can be synthesized ahead of time | **Export All Fixed Dialogue Candidates** | Scans imported English dialogue and writes `Tools/OfflineTts/PrebakeManifest.json`. Only the manifest is written. |
+| Ship recordings for every fixed-dialogue candidate | **Bake All Fixed Dialogue for Build** | Refreshes the full candidate list, then writes recordings to `Assets/StreamingAssets/TTS/Prebaked`. The next build includes these WAVs. The selected bundle's size budget does not apply to this bake. |
+| See what's included in the smaller release | **Export Selected Bundle Manifest** | Reads the existing catalog, baseline and assessment selection, checks the selected WAVs and byte budget, and writes `Tools/OfflineTts/RoomPrebakeManifest.json`. Only the manifest is written. |
+| Ship only the selected recordings with the Windows player | **Bake Selected Bundle Audio** | Runs the same bundle manifest check, then processes the WAVs in `Assets/StreamingAssets/TTS/Prebaked` using that manifest. On success, it archives recordings outside the selection. |
+| Stop an active bake | **Stop Audio Bake** | Lets in-flight synthesis finish and keeps completed recordings for reuse on the next run. |
+
+**Ship all fixed dialogue.** After adding a line, save the `.yarn` file and wait for Unity to finish importing it. To check eligibility, run **Export All Fixed Dialogue Candidates** and search the manifest for the English text. To ship every candidate, run **Bake All Fixed Dialogue for Build** directly. It refreshes the candidate list, reuses existing recordings, and fills in missing WAVs. Once the whole batch succeeds, it archives recordings whose keys have dropped out of the list. Then build the Windows player. To listen to a specific line, find its `key` in the manifest and open the matching WAV in `Assets/StreamingAssets/TTS/Prebaked`.
+
+**Switch back to the selected bundle.** The current catalog has 6,481 voice/text combinations. The selected manifest lists 612. **Export Selected Bundle Manifest** and **Bake Selected Bundle Audio** use the same keys, and the export checks the size budget. Exporting the list alone leaves the audio files in place. After a full bake, run **Bake Selected Bundle Audio** and wait for the unselected recordings to be archived under `Temp/KokoroInstall/PrebakeArchive` before building the smaller player. If a selected WAV is missing, the export reports the missing file and stops. Prepare that recording using the maintenance workflow below before running the selected bake.
+
+## Maintaining the selected bundle
 
 Complete candidates, budget selection, and actual packaged files are managed separately:
 
@@ -100,16 +116,16 @@ Complete candidates, budget selection, and actual packaged files are managed sep
 - `AssessmentPrebakeCandidates.json`: question-library candidates and their sources.
 - `AssessmentBundleBaseline.json`: baseline fixed recordings that must be retained.
 - `AssessmentBundleSelection.json`: byte budget, mandatory keys, first-question coverage requirement, and selected question-library keys.
-- `RoomPrebakeManifest.json`: final room selection.
+- `RoomPrebakeManifest.json`: selected bundle manifest.
 - `Assets/StreamingAssets/TTS/Prebaked/manifest.json`: actual bundled entries, which must match the WAV set.
 
 The current selection retains 438 baseline keys and 21 exact regression keys. `requireAllFirstQuestions=true` requires all 159 first prompts across the three local versions of 53 multiple-choice questions in the four rooms. `maxBundleBytes=160000000` counts WAV files plus the bundled manifest, excluding the model, worker, and overall game. Missing coverage or excess size must fail rather than silently removing a question-library version. Actual count and size are determined by current manifests and files, not historical builds.
 
 Normal fixed-line selection takes openings first, then expands within node scope to the current `bakedRoomLineLimit=14`; it does not simulate an actual route. Runtime still waits for only five lines. HR, with `bakeAllFixedLines=true`, retains all fixed candidates in the configured scope. Frequent lines are selected when the same role/text appears in at least three distinct nodes, up to twenty lines; these are not player behavior statistics.
 
-Export reads compiled Yarn text and the official markup parser to identify roles and expands `You` across five Avatars. Finite certificate names come from `moduleCertificates[].displayName` in saved scenes; submission phrases come from production presenters, and questions come from local data variants. Arbitrary names, scores, and unintegrated variables are not enumerated, and placeholders are not baked. `assessmentKeys` are recorded separately from certificate/submission `finiteKeys`.
+The candidate exporter reads compiled English Yarn dialogue. It skips raw lines containing `{` or `[`. Ordinary fixed lines use the speaker's voice, and `You` expands to five Avatar voices. Some variable lines have known values that the exporter can enumerate separately. Certificate names come from `moduleCertificates[].displayName` in saved scenes, submission phrases come from the feedback presenter, and assessment lines come from local question variants. Arbitrary player names and scores are resolved during play. The manifest records `assessmentKeys` separately from certificate and submission `finiteKeys`.
 
-### Maintenance workflow
+### Maintenance workflow for changing the bundle selection
 
 1. Save the source material to include and wait for Unity import/compilation to finish. Do not save other unsaved scenes on the user's behalf. After changing the worker/shared cache key, run `Publish-Kokoro.ps1` first; models need not be downloaded again.
 2. Update exact regression cases through `ValidateAssessmentBundleSpeech.ExportRegressionCases()`. The tool currently uses `LocalBackups/OfflineBundleExpansion-20261020/regression-cases.json`; this path remains an implementation input, not merely an old log.
@@ -120,9 +136,7 @@ Export reads compiled Yarn text and the official markup parser to identify roles
 
 The selection script reserves 500,000 bytes for the manifest and still checks actual total bytes at the end. The default working directory `LocalBackups/OfflineBundleExpansion-20261020` stores checkpoints and the baseline. Do not remove current tool dependencies while cleaning backups. `--stop-file` stops after the current request; remove the signal file before resuming.
 
-In Unity, use **Tools → Audio → Bake Kokoro Selected Offline Bundle** to generate missing WAVs for the lines selected within the bundle budget. Existing recordings are reused. To export just the room dialogue manifest, choose **Export Kokoro Room Openings and Frequent Dialogue** from the same menu. During a bake, **Stop Kokoro Bake** stops after the current line finishes.
-
-When run directly, `Bake-Kokoro.ps1` follows the supplied manifest. Passing the full candidate list may process every candidate. With `-SelectedOnly`, the script archives unselected WAVs and their `.meta` files only after the entire run succeeds. This option cannot be combined with `-MaxLines` or `-ProjectPath`.
+When run directly, `Bake-Kokoro.ps1` writes recordings for the supplied manifest to the bundle directory. With `-SelectedOnly`, the script archives unselected WAVs and their `.meta` files only after the entire run succeeds. This option cannot be combined with `-MaxLines` or `-ProjectPath`.
 
 ## Build checks and offline listening
 

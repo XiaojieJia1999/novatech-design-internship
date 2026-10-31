@@ -2,7 +2,7 @@ param([int]$MaxLines = 0, [string]$ProjectPath = '', [string]$StopFile = '', [st
 $ErrorActionPreference = 'Stop'
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 if (!$ManifestPath) { $ManifestPath = Join-Path $PSScriptRoot 'PrebakeManifest.json' }
-if (!(Test-Path -LiteralPath $manifestPath)) { throw 'In Unity, run Tools > Audio > Export Kokoro Fixed Dialogue first.' }
+if (!(Test-Path -LiteralPath $manifestPath)) { throw "Bake manifest was not found: $manifestPath. Use Tools > Audio > Export All Fixed Dialogue Candidates for the full catalog, or Export Selected Bundle Manifest for the selected list." }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 if ($SelectedOnly -and ($MaxLines -gt 0 -or $ProjectPath)) { throw 'SelectedOnly requires the complete selected manifest, without a line or project filter.' }
 if (@($manifest.entries).Count -eq 0) { throw 'The bake manifest is empty.' }
@@ -39,6 +39,11 @@ function Read-WorkerResponse {
 $completed = 0
 $started = $false
 $watch = [Diagnostics.Stopwatch]::StartNew()
+# Share the first-byte lock with the Unity bake menus before changing the bundle.
+$lockDirectory = Join-Path $root 'Library/KokoroFullBake'
+[IO.Directory]::CreateDirectory($lockDirectory) | Out-Null
+$bundleLock = [IO.File]::Open((Join-Path $lockDirectory 'bake.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::ReadWrite)
+try { $bundleLock.Lock(0, 1) } catch { $bundleLock.Dispose(); throw "Could not lock the audio bundle. Check for another running bake: $_" }
 try {
     $started = $process.Start()
     if (!$started) { throw 'Could not start the offline bake worker.' }
@@ -86,16 +91,20 @@ try {
         }
     }
 } finally {
-    if ($started -and !$process.HasExited) {
-        $process.StandardInput.Close()
-        if (!$process.WaitForExit(5000)) { $process.Kill(); $process.WaitForExit() }
+    try {
+        if ($started -and !$process.HasExited) {
+            $process.StandardInput.Close()
+            if (!$process.WaitForExit(5000)) { $process.Kill(); $process.WaitForExit() }
+        }
+        $process.Dispose()
+        $catalogPath = Join-Path $PSScriptRoot 'PrebakeManifest.json'
+        $catalog = if (Test-Path -LiteralPath $catalogPath) { Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json } else { $manifest }
+        $allEntries = @(@($catalog.entries) + @($manifest.entries) | Group-Object key | ForEach-Object { $_.Group[0] })
+        $available = @($allEntries | Where-Object { Test-Path -LiteralPath (Join-Path $destination ($_.key + '.wav')) })
+        @{ modelVersion=$manifest.modelVersion; totalCandidates=$allEntries.Count; entries=$available } |
+            ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $destination 'manifest.json') -Encoding utf8
+        Write-Host "Bundled coverage: $($available.Count)/$($allEntries.Count) voice/text pairs."
+    } finally {
+        $bundleLock.Dispose()
     }
-    $process.Dispose()
-    $catalogPath = Join-Path $PSScriptRoot 'PrebakeManifest.json'
-    $catalog = if (Test-Path -LiteralPath $catalogPath) { Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json } else { $manifest }
-    $allEntries = @(@($catalog.entries) + @($manifest.entries) | Group-Object key | ForEach-Object { $_.Group[0] })
-    $available = @($allEntries | Where-Object { Test-Path -LiteralPath (Join-Path $destination ($_.key + '.wav')) })
-    @{ modelVersion=$manifest.modelVersion; totalCandidates=$allEntries.Count; entries=$available } |
-        ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $destination 'manifest.json') -Encoding utf8
-    Write-Host "Bundled coverage: $($available.Count)/$($allEntries.Count) voice/text pairs."
 }

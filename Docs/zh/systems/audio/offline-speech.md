@@ -92,7 +92,23 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 
 达到总超时、语音失败、关人声或切云端时释放开场等待，继续原单句流程；停止对话、新会话或卸载取消旧启动。节点结束不清空房间任务，离房、关人声或切云端停止后台任务；Avatar 改变重建计划。后台错误停止本轮尝试，避免错误循环。预生成不加快模型本身，首次访问或快速跳过仍可能等待。
 
-## 随包录音选择与更新
+## 在 Unity 中导出清单和生成录音
+
+在 Unity 的 **Tools → Audio** 菜单中，根据录音的用途选择命令。烘焙需要开发者的 Windows 电脑能通过 `py -3` 或 `python` 启动 Python 3，工具会使用项目自带的 Kokoro worker。Unity Console 显示进度，工作文件和日志位于 `Library/KokoroFullBake/Work`。
+
+| 想做什么 | 菜单 | 结果 |
+|---|---|---|
+| 查看所有可以提前合成的固定台词 | **Export All Fixed Dialogue Candidates** | 重新扫描已导入的英文对白，写入 `Tools/OfflineTts/PrebakeManifest.json`。只导出清单。 |
+| 让全部固定台词录音随游戏发布 | **Bake All Fixed Dialogue for Build** | 自动刷新全量候选清单，再将录音写入 `Assets/StreamingAssets/TTS/Prebaked`。下次构建会包含这些 WAV。全量模式不使用精选包的体积预算。 |
+| 查看精简发布包选中了哪些录音 | **Export Selected Bundle Manifest** | 读取已有候选清单、基线和考核选择，检查已选 WAV 与体积预算，写入 `Tools/OfflineTts/RoomPrebakeManifest.json`。只导出清单。 |
+| 让 Windows 游戏只包含精选录音 | **Bake Selected Bundle Audio** | 先执行同一项随包清单检查，再按该清单处理 `Assets/StreamingAssets/TTS/Prebaked` 中的 WAV。成功后把清单之外的录音移入归档。 |
+| 停止正在运行的烘焙 | **Stop Audio Bake** | 等待已开始的合成请求结束，保留已完成的录音。再次执行烘焙可复用这些文件。 |
+
+**全量发布。** 新增台词后，保存 `.yarn` 文件，等 Unity 完成导入。如果只想确认新台词是否成为候选，运行 **Export All Fixed Dialogue Candidates**，在清单里搜索英文原文。要发布全部固定台词，直接运行 **Bake All Fixed Dialogue for Build**，无需先点 Export。工具会复用已有录音，补齐缺少的 WAV，整批成功后归档已不在候选清单内的旧录音。此时再构建 Windows Player。可以按清单里的 `key` 在 `Assets/StreamingAssets/TTS/Prebaked` 中找到对应 WAV 试听。
+
+**切回精选发布。** 当前全量清单有 6,481 个“台词＋音色”组合，精选清单有 612 个。**Export Selected Bundle Manifest** 和 **Bake Selected Bundle Audio** 使用同一组键，体积检查发生在导出精选清单时。单独导出不会移走任何 WAV。若此前做过全量烘焙，要恢复较小的安装包，运行 **Bake Selected Bundle Audio**，待未选录音归档到 `Temp/KokoroInstall/PrebakeArchive` 后再构建。如果已选 WAV 缺失，导出会指出缺少的文件并停止。先按下方维护流程准备录音，再执行精选烘焙。
+
+## 精选随包录音的选择与更新
 
 完整候选、预算选择、实际打包文件分开管理：
 
@@ -100,16 +116,16 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 - `AssessmentPrebakeCandidates.json`：题库候选及来源。
 - `AssessmentBundleBaseline.json`：必须保留的固定录音基线。
 - `AssessmentBundleSelection.json`：字节预算、必选键、首次题干覆盖要求和已选题库键。
-- `RoomPrebakeManifest.json`：最终房间选择。
+- `RoomPrebakeManifest.json`：精选随包清单。
 - `Assets/StreamingAssets/TTS/Prebaked/manifest.json`：实际随包条目，应与 WAV 集合一致。
 
 当前选择保留 438 个基线键及 21 个精确回归键，`requireAllFirstQuestions=true`，要求四房间 53 道选择题的三种本地版本共 159 个首次题干全部覆盖。`maxBundleBytes=160000000` 计算 WAV 加随包 manifest，不包括模型、worker 或整个游戏；缺失或超预算应失败，不能静默删掉某题库版本。实际数量与容量以当前清单和文件为准，不能由历史构建包推断。
 
 普通固定选择先取开场，再按节点范围扩展到当前 `bakedRoomLineLimit=14`，不会模拟实际路线；运行时仍只等五条。`bakeAllFixedLines=true` 的 HR 保留配置范围内全部固定候选。高频按同角色/文本至少三个不同节点、最多二十条筛选，不是玩家行为统计。
 
-导出按编译 Yarn 文本及官方 markup 解析器取得角色，为 `You` 展开五个 Avatar；有限证书名来自保存场景的 `moduleCertificates[].displayName`，提交短句来自生产 presenter，题库来自本地数据变体。任意姓名、成绩和未接入的变量不枚举，不烘焙占位符。`assessmentKeys` 与证书/提交短句的 `finiteKeys` 分开记录。
+候选导出器读取编译后的英文 Yarn 台词。遇到含 `{` 或 `[` 的原文会跳过，普通固定台词按角色分配音色，`You` 会展开为五个 Avatar 的音色。证书名、提交短句和考核台词另有明确的数据来源，可以分别从保存场景的 `moduleCertificates[].displayName`、提交反馈组件和本地题库变体取得实际朗读文本。任意玩家姓名和运行时成绩仍在游玩时解析。`assessmentKeys` 与证书或提交短句的 `finiteKeys` 分开记录。
 
-### 维护流程
+### 修改随包选择的维护流程
 
 1. 保存本次要纳入的源资料，等待 Unity 完成导入编译。不要代存其他未保存场景。修改 worker/共享缓存键后先运行 `Publish-Kokoro.ps1`，无需重新下载模型。
 2. 通过 `ValidateAssessmentBundleSpeech.ExportRegressionCases()` 更新精确回归案例；当前工具使用 `LocalBackups/OfflineBundleExpansion-20261020/regression-cases.json`，这个路径仍是实现输入，不只是旧日志。
@@ -120,9 +136,7 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 
 选择脚本预留 500,000 字节给清单，最终仍检查实际总字节。默认工作目录 `LocalBackups/OfflineBundleExpansion-20261020` 保存断点和基线；不能在清理备份时把当前工具依赖一并删除。`--stop-file` 在当前请求结束后停止，恢复前移除信号文件。
 
-在 Unity 中，使用 **Tools → Audio → Bake Kokoro Selected Offline Bundle** 为预算选中的台词生成缺少的 WAV，已有录音会被复用。只需导出房间台词清单时，使用同一菜单下的 **Export Kokoro Room Openings and Frequent Dialogue**。烘焙期间可用 **Stop Kokoro Bake** 在当前句完成后停止。
-
-直接运行 `Bake-Kokoro.ps1` 时，生成范围由传入的清单决定，传入完整候选清单可能会处理全部候选。使用 `-SelectedOnly` 时，脚本在整份清单成功生成后才归档未选中的 WAV 及其 `.meta` 文件。该选项不能与 `-MaxLines` 或 `-ProjectPath` 联用。
+直接运行 `Bake-Kokoro.ps1` 会把传入清单的录音写入随包目录。使用 `-SelectedOnly` 时，脚本在整份清单成功处理后才归档未选中的 WAV 及其 `.meta` 文件。该选项不能与 `-MaxLines` 或 `-ProjectPath` 联用。
 
 ## 构建检查与离线试听
 

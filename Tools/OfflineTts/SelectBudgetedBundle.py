@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from contextlib import nullcontext
 import hashlib
 import json
 import os
@@ -18,7 +19,7 @@ import sys
 import uuid
 
 sys.dont_write_bytecode = True
-from BakeExpandedBundle import atomic_json, entries_from, now, read_json, valid_wave, within
+from BakeExpandedBundle import atomic_json, bundle_lock, entries_from, now, read_json, valid_wave, within
 
 PROJECT = Path(__file__).resolve().parents[2]
 BUNDLE = within(PROJECT, PROJECT / "Assets/StreamingAssets/TTS/Prebaked")
@@ -304,13 +305,14 @@ def main():
     operation = "archive-final" if args.archive_final else "apply" if args.apply else "dry-run"
     report = dict(operation=operation, started=now())
     try:
-        contract = load_contract()
-        report.update(maxBundleBytes=contract[0]["maxBundleBytes"],
-                      requireAllFirstQuestions=contract[0].get("requireAllFirstQuestions", False))
-        if args.archive_final:
-            archive(*contract, report)
-        else:
-            select(*contract, report, apply=args.apply)
+        with (nullcontext() if args.dry_run else bundle_lock(PROJECT)):
+            contract = load_contract()
+            report.update(maxBundleBytes=contract[0]["maxBundleBytes"],
+                          requireAllFirstQuestions=contract[0].get("requireAllFirstQuestions", False))
+            if args.archive_final:
+                archive(*contract, report)
+            else:
+                select(*contract, report, apply=args.apply)
         code = 0
     except Exception as error:
         report.update(status="failed", error=f"{type(error).__name__}: {error}")

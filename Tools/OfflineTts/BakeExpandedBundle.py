@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Incrementally bake selected Kokoro speech with the shipped offline worker.
+"""Bake Kokoro speech with the shipped offline worker.
 
-Existing valid bundle files and exact-key player-cache files are reused. Player
-cache files are read only. Only missing selected keys are generated; unrelated
-bundle recordings are never deleted. No network or cloud service is used.
+Incremental jobs add recordings. Full and selected release jobs also archive
+recordings outside their manifest after every requested WAV has passed validation.
 """
 from __future__ import annotations
 
 import argparse
 import array
+from contextlib import contextmanager
 import datetime as dt
 import hashlib
 import io
@@ -37,11 +37,13 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def atomic_json(path, value):
+def atomic_json(path, value, max_bytes=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
     try:
         temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if max_bytes is not None and temporary.stat().st_size > max_bytes:
+            raise ValueError("Selected release manifest exceeds its reserved byte budget")
         os.replace(temporary, path)
     finally:
         if temporary.exists():
@@ -134,6 +136,77 @@ def copy_atomic(source, target):
     finally:
         if temporary.exists():
             temporary.unlink()
+
+
+@contextmanager
+def bundle_lock(project):
+    """The OS releases this lock even if the editor or baking process crashes."""
+    path = within(project, project / "Library/KokoroFullBake/bake.lock")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as handle:
+        handle.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise RuntimeError("Another Kokoro bundle bake is already running") from error
+        yield
+
+
+def restore_archived_wave(source, target):
+    # Return the original asset and its GUID when possible. Moving it avoids keeping
+    # another complete audio copy each time the author switches the release scope.
+    source_meta = source.with_suffix(".wav.meta")
+    target_meta = target.with_suffix(".wav.meta")
+    moved_meta = source_meta.is_file() and not target_meta.exists()
+    if moved_meta:
+        source_meta.rename(target_meta)
+    try:
+        os.replace(source, target)
+    except BaseException:
+        if moved_meta:
+            target_meta.rename(source_meta)
+        raise
+
+
+def finalize_release(bundle, selected, archive, should_stop, write_manifest):
+    """Move only hash-named WAVs and their Unity metadata. Roll back a partial move."""
+    moves = []
+    for wav in bundle.glob("*.wav"):
+        key = wav.stem.upper()
+        if not re.fullmatch(r"[0-9A-F]{64}", key):
+            raise ValueError(f"Unexpected WAV in release directory; left untouched: {wav}")
+        if key in selected:
+            continue
+        for source in (wav, wav.with_suffix(".wav.meta")):
+            if source.exists():
+                if source.is_symlink() or source.resolve().parent != bundle or not source.is_file():
+                    raise ValueError(f"Unsafe recording path: {source}")
+                moves.append((source, archive / source.name))
+    if moves:
+        archive.mkdir(parents=True, exist_ok=False)
+    moved = []
+    try:
+        for source, target in moves:
+            if should_stop():
+                raise InterruptedError("Stop file detected; completed recordings retained")
+            source.rename(target)
+            moved.append((source, target))
+        if should_stop():
+            raise InterruptedError("Stop file detected; completed recordings retained")
+        if {wav.stem.upper() for wav in bundle.glob("*.wav")} != selected.keys():
+            raise RuntimeError("Final WAV inventory differs from the release manifest")
+        write_manifest(selected)
+    except BaseException:
+        for source, target in reversed(moved):
+            if not source.exists():
+                target.rename(source)
+        raise
+    return sum(source.suffix.lower() == ".wav" for source, _ in moved)
 
 
 def prepare_worker(project, work):
@@ -244,9 +317,12 @@ class Worker:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", default="Tools/OfflineTts/RoomPrebakeManifest.json")
+    release = parser.add_mutually_exclusive_group()
+    release.add_argument("--full-bundle", action="store_true", help="Publish exactly the complete fixed-dialogue candidate manifest")
+    release.add_argument("--selected-bundle", action="store_true", help="Publish exactly the room/budget selection manifest")
+    parser.add_argument("--manifest", help="Input manifest for incremental jobs (default: room/budget selection)")
     parser.add_argument("--workers", type=int, default=2, help="Hidden native workers (default: 2; each uses up to 2 CPU threads)")
-    parser.add_argument("--work-dir", default="LocalBackups/OfflineBundleExpansion-20261020")
+    parser.add_argument("--work-dir", help="Working files and logs only. Audio is written to StreamingAssets/TTS/Prebaked")
     parser.add_argument("--cache-dir", default="C:/Users/51710/AppData/LocalLow/DefaultCompany/Game-based learning/TTS/Kokoro-v1")
     parser.add_argument("--request-timeout", type=float, default=300)
     parser.add_argument("--startup-timeout", type=float, default=180)
@@ -258,21 +334,45 @@ def main():
     if not 1 <= args.workers <= 8 or args.request_timeout <= 0 or args.startup_timeout <= 0:
         parser.error("workers must be 1..8 and timeouts must be positive")
     project = Path(__file__).resolve().parents[2]
-    work = within(project, project / args.work_dir)
+    official_manifest = "Tools/OfflineTts/" + ("PrebakeManifest.json" if args.full_bundle else "RoomPrebakeManifest.json")
+    if args.full_bundle or args.selected_bundle:
+        if args.manifest and (project / args.manifest).resolve() != (project / official_manifest).resolve():
+            parser.error("A release job must use its official full or selected manifest")
+        if args.prepare_only or args.reuse_only:
+            parser.error("Use --prepare-only and --reuse-only with incremental jobs only")
+    try:
+        with bundle_lock(project):
+            return bake(project, args, official_manifest)
+    except RuntimeError as error:
+        print(str(error), file=sys.stderr)
+        return 1
+
+
+def bake(project, args, official_manifest):
+    release = args.full_bundle or args.selected_bundle
+    default_work = "Library/KokoroFullBake/Work" if release else "LocalBackups/OfflineBundleExpansion-20261020"
+    work = within(project, project / (args.work_dir or default_work))
+    if release and (project / "Assets").resolve() in (work, *work.parents):
+        raise ValueError("Release work files must be outside Assets")
     stop_file = within(project, project / args.stop_file) if args.stop_file else None
     bundle = within(project, project / "Assets/StreamingAssets/TTS/Prebaked")
-    manifest_path = (project / args.manifest).resolve()
+    archive_root = within(project, project / "Temp/KokoroInstall/PrebakeArchive")
+    manifest_path = (project / (args.manifest or official_manifest)).resolve()
     manifest_bytes = manifest_path.read_bytes()
     manifest = json.loads(manifest_bytes.decode("utf-8-sig"))
     selected = entries_from(manifest)
     source_hash = hashlib.sha256(manifest_bytes).hexdigest()
     version = manifest["modelVersion"]
     all_entries = {}
+    release_keys = set(selected)
     for source in (bundle / "manifest.json", project / "Tools/OfflineTts/PrebakeManifest.json"):
         if source.is_file():
             catalog = read_json(source)
-            if catalog.get("modelVersion") == version:
-                all_entries.update(entries_from(catalog))
+            if catalog.get("modelVersion") == version and (source.name != "manifest.json" or catalog.get("entries")):
+                entries = entries_from(catalog)
+                all_entries.update(entries)
+                if release and source.name == "PrebakeManifest.json":
+                    release_keys.update(entries)
     all_entries.update(selected)
     run = work / "runs" / (dt.datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8])
     run.mkdir(parents=True, exist_ok=False)
@@ -291,11 +391,24 @@ def main():
         atomic_json(work / "status.json", state)
         if force_print:
             print(json.dumps(state, ensure_ascii=False), flush=True)
-    def write_bundle_manifest():
-        available = [entry for key, entry in sorted(all_entries.items()) if valid_wave(bundle / (key + ".wav"))]
-        atomic_json(bundle / "manifest.json", dict(modelVersion=version, totalCandidates=len(all_entries), entries=available))
+    def write_bundle_manifest(verified=None):
+        available = ([entry for key, entry in sorted(all_entries.items()) if valid_wave(bundle / (key + ".wav"))]
+                     if verified is None else [verified[key] for key in sorted(verified)])
+        byte_count = sum(path.stat().st_size for path in bundle.glob("*.wav"))
+        total = len(release_keys) if verified is not None else len(all_entries)
+        reserve = None
+        if verified is not None:
+            if hashlib.sha256(manifest_path.read_bytes()).hexdigest() != source_hash:
+                raise RuntimeError("Release manifest changed during bake; rerun with current manifest")
+            if args.selected_bundle and "budget" in manifest:
+                # A corrupt selected WAV may have been replaced with a larger valid file.
+                budget = manifest["budget"]
+                reserve = budget["bundledManifestReserveBytes"]
+                if byte_count + reserve > budget["maxBundleBytes"]:
+                    raise ValueError("Selected release WAVs plus manifest reserve exceed the byte budget")
+        atomic_json(bundle / "manifest.json", dict(modelVersion=version, totalCandidates=total, entries=available), reserve)
         state["bundledEntries"] = len(available)
-        state["bundledBytes"] = sum(path.stat().st_size for path in bundle.glob("*.wav"))
+        state["bundledBytes"] = byte_count
     stopped, graceful_stop, worker_lock = threading.Event(), threading.Event(), threading.Lock()
     workers, threads = [], []
     copied_or_generated = False
@@ -305,27 +418,49 @@ def main():
         return graceful_stop.is_set()
     try:
         report()
-        executable = prepare_worker(project, work)
-        state["workerExecutable"] = str(executable)
+        if not release:
+            executable = prepare_worker(project, work)
+            state["workerExecutable"] = str(executable)
         missing = []
+        archived = {}
+        if release and archive_root.is_dir():
+            # Switching back to the full release can reuse WAVs archived by a selected release.
+            directories = sorted((path for path in archive_root.iterdir() if path.is_dir() and not path.is_symlink()),
+                                 key=lambda path: path.stat().st_mtime_ns, reverse=True)
+            for directory in directories:
+                for wav in directory.glob("*.wav"):
+                    if wav.stem.upper() in selected and not wav.is_symlink():
+                        archived.setdefault(wav.stem.upper(), []).append(wav)
         last_report = time.monotonic()
         for key, entry in selected.items():
+            if should_stop():
+                raise InterruptedError("Stop file detected; completed recordings retained")
             target = bundle / (key + ".wav")
             if valid_wave(target):
                 state["existing"] += 1
-            elif cache is not None and valid_wave(cache / (key + ".wav")):
-                state["reusable"] += 1
-                if not args.prepare_only:
-                    copy_atomic(cache / (key + ".wav"), target)
-                    state["copied"] += 1
-                    copied_or_generated = True
             else:
-                missing.append(entry)
+                archived_sources = archived.get(key, [])
+                sources = archived_sources + ([cache / target.name] if cache else [])
+                source = next((path for path in sources if valid_wave(path)), None)
+                if source is None:
+                    missing.append(entry)
+                else:
+                    state["reusable"] += 1
+                    if not args.prepare_only:
+                        if source in archived_sources:
+                            restore_archived_wave(source, target)
+                        else:
+                            copy_atomic(source, target)
+                        state["copied"] += 1
+                        copied_or_generated = True
             if time.monotonic() - last_report >= 10:
                 state["scanned"] = state["existing"] + state["reusable"] + len(missing)
                 report(True)
                 last_report = time.monotonic()
         state["missing"] = state["remaining"] = len(missing)
+        if missing and release:
+            executable = prepare_worker(project, work)
+            state["workerExecutable"] = str(executable)
         state["status"] = "prepared" if args.prepare_only else "reused" if args.reuse_only else "generating"
         report(True)
         if args.prepare_only:
@@ -408,17 +543,19 @@ def main():
                     last_report = time.monotonic()
         if failure:
             raise RuntimeError(failure)
-        if graceful_stop.is_set() and state["remaining"]:
-            write_bundle_manifest()
-            state.update(status="interrupted", finished=now(), error="Stop file detected; completed recordings retained")
-            report(True)
-            return 130
+        if should_stop():
+            raise InterruptedError("Stop file detected; completed recordings retained")
         if hashlib.sha256(manifest_path.read_bytes()).hexdigest() != source_hash:
             raise RuntimeError("Selected manifest changed during bake; generated files retained, rerun with current manifest")
         invalid = [key for key in selected if not valid_wave(bundle / (key + ".wav"))]
         if invalid:
             raise RuntimeError(f"Final validation found {len(invalid)} missing/invalid selected recordings")
-        write_bundle_manifest()
+        if release:
+            archive = within(project, archive_root / run.name)
+            count = finalize_release(bundle, selected, archive, should_stop, write_bundle_manifest)
+            state.update(archivedWavs=count, archiveDirectory=str(archive) if count else None)
+        else:
+            write_bundle_manifest()
         state.update(status="complete", remaining=0, finished=now())
         report(True)
         return 0
@@ -430,7 +567,9 @@ def main():
             worker.close()
         for thread in threads:
             thread.join(timeout=10)
-        state.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed",
+        interrupted = isinstance(error, (KeyboardInterrupt, InterruptedError))
+        state.update(status="interrupted" if interrupted else "failed",
+                     remaining=len(selected) - state["existing"] - state["copied"] - state["generated"],
                      error=f"{type(error).__name__}: {error}", finished=now())
         try:
             if copied_or_generated:
@@ -438,7 +577,7 @@ def main():
         except Exception as manifest_error:
             state["manifestError"] = str(manifest_error)
         report(True)
-        return 130 if isinstance(error, KeyboardInterrupt) else 1
+        return 130 if interrupted else 1
 
 
 if __name__ == "__main__":

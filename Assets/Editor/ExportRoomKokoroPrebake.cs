@@ -204,7 +204,7 @@ public static class ExportRoomKokoroPrebake
         public readonly HashSet<string> nodes = new HashSet<string>(StringComparer.Ordinal);
     }
 
-    [MenuItem("Tools/Audio/Export Kokoro Room Openings and Frequent Dialogue")]
+    [MenuItem("Tools/Audio/Export Selected Bundle Manifest", false, 101)]
     public static void Export() => Debug.Log(Execute());
 
     public static string Execute()

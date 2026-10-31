@@ -11,72 +11,105 @@ using Yarn.Unity;
 public static class ExportKokoroPrebake
 {
     public const string SubmissionDataSource = "Assets/Scripts/Training/ConceptLearning/Session/ConceptMiniGameFeedbackPresenter.cs";
+    private const string AudioMenu = "Tools/Audio/";
+    private const string SelectedBakeMenu = AudioMenu + "Bake Selected Bundle Audio";
+    private const string FullBakeMenu = AudioMenu + "Bake All Fixed Dialogue for Build";
+    private const string StopMenu = AudioMenu + "Stop Audio Bake";
+    private const string BakeScript = "Tools/OfflineTts/BakeExpandedBundle.py";
     private static Process bakeProcess;
     private static readonly ConcurrentQueue<string> BakeOutput = new ConcurrentQueue<string>();
-    private const string StopFile = "Temp/KokoroInstall/stop-editor-bake";
+    private static string stopFile;
 
-    [MenuItem("Tools/Audio/Bake Kokoro Selected Offline Bundle")]
-    public static void BakeAll()
-    {
-        if (bakeProcess != null || EditorApplication.isPlaying) return;
-        StartBake(ExportRoomKokoroPrebake.Execute(), ExportRoomKokoroPrebake.ManifestPath, true);
-    }
+    [MenuItem(SelectedBakeMenu, false, 120)]
+    public static void BakeSelectedBundle() => StartBake(false);
 
-    private static void StartBake(string summary, string manifestPath, bool selectedOnly = false)
+    [MenuItem(FullBakeMenu, false, 121)]
+    public static void BakeFullBundle() => StartBake(true);
+
+    [MenuItem(SelectedBakeMenu, true)]
+    [MenuItem(FullBakeMenu, true)]
+    private static bool CanBake() => bakeProcess == null && !EditorApplication.isPlayingOrWillChangePlaymode;
+
+    private static void StartBake(bool fullBundle)
     {
-        string details = selectedOnly
-            ? "\nExisting audio is reused. After successful generation, unselected recordings are moved out of the build folder into Temp/KokoroInstall/PrebakeArchive. Continue?"
-            : "\nExisting audio is reused. Generating missing voices can take hours and increases the build size. Continue?";
-        if (!EditorUtility.DisplayDialog("Bake offline dialogue", summary
-            + details, "Bake", "Cancel")) return;
-        Directory.CreateDirectory(Path.GetDirectoryName(StopFile));
-        if (File.Exists(StopFile)) File.Delete(StopFile);
-        var start = new System.Diagnostics.ProcessStartInfo("pwsh.exe")
-        {
-            Arguments = "-NoProfile -File \"" + Path.GetFullPath("Tools/OfflineTts/Bake-Kokoro.ps1")
-                + "\" -ManifestPath \"" + Path.GetFullPath(manifestPath)
-                + "\" -StopFile \"" + Path.GetFullPath(StopFile) + "\"" + (selectedOnly ? " -SelectedOnly" : string.Empty),
-            WorkingDirectory = Path.GetFullPath("."),
-            UseShellExecute = false, CreateNoWindow = true,
-            WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden,
-            RedirectStandardOutput = true, RedirectStandardError = true
-        };
+        if (!CanBake()) return;
+        string details = fullBundle
+            ? "Refresh the full candidate list and include every fixed dialogue recording in the next build. This can take hours and increase the size of the game."
+            : "Use the current budgeted selection for the next build. A successful bake moves recordings outside that selection to the archive.";
+        if (!EditorUtility.DisplayDialog(fullBundle ? "Bake all fixed dialogue for build" : "Bake selected bundle audio",
+            details + "\n\nExisting recordings are reused. Wait for the bake to finish before building.", "Bake", "Cancel")) return;
+
+        bool workerStarted = false;
         try
         {
+            // Each mode refreshes its own manifest before the worker reads it.
+            Debug.Log(fullBundle ? Execute() : ExportRoomKokoroPrebake.Execute());
+            string stopDirectory = Path.GetFullPath("Temp/KokoroInstall");
+            Directory.CreateDirectory(stopDirectory);
+            // A new editor session must not clear a stop request from an earlier domain reload.
+            stopFile = Path.Combine(stopDirectory, "stop-editor-bake-" + Guid.NewGuid().ToString("N"));
+            string arguments = "-u \"" + Path.GetFullPath(BakeScript) + "\" "
+                + (fullBundle ? "--full-bundle" : "--selected-bundle")
+                + " --stop-file \"" + stopFile + "\" --cache-dir \""
+                + Path.Combine(Application.persistentDataPath, "TTS/Kokoro-v1") + "\"";
+            var start = new System.Diagnostics.ProcessStartInfo("py.exe", "-3 " + arguments)
+            {
+                WorkingDirectory = Path.GetFullPath("."), UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
             bakeProcess = new Process { StartInfo = start };
             bakeProcess.OutputDataReceived += (_, args) => { if (args.Data != null) BakeOutput.Enqueue(args.Data); };
             bakeProcess.ErrorDataReceived += (_, args) => { if (args.Data != null) BakeOutput.Enqueue(args.Data); };
-            bakeProcess.Start();
+            try { bakeProcess.Start(); }
+            catch (System.ComponentModel.Win32Exception error) when (error.NativeErrorCode == 2)
+            {
+                start.FileName = "python.exe";
+                start.Arguments = arguments;
+                bakeProcess.Start();
+            }
+            workerStarted = true;
             bakeProcess.BeginOutputReadLine();
             bakeProcess.BeginErrorReadLine();
             EditorApplication.update += PollBake;
-            Debug.Log("Offline bake started. Progress is reported in the Console. Use Tools/Audio/Stop Kokoro Bake to stop after the current line.");
+            Debug.Log("Audio bake started. Follow progress in the Console. Use " + StopMenu + " to keep completed recordings and stop.");
         }
         catch (Exception exception)
         {
+            if (workerStarted) StopBake();
             bakeProcess?.Dispose();
             bakeProcess = null;
+            stopFile = null;
+            if (exception is System.ComponentModel.Win32Exception)
+                Debug.LogError("The audio bake needs Python 3 for Windows. Install it with the py launcher or add python.exe to PATH.");
             Debug.LogException(exception);
         }
     }
 
-    [MenuItem("Tools/Audio/Stop Kokoro Bake")]
+    [MenuItem(StopMenu, false, 140)]
     public static void StopBake()
     {
-        if (bakeProcess != null) File.WriteAllText(StopFile, "stop");
+        if (bakeProcess != null && stopFile != null) File.WriteAllText(stopFile, "stop");
     }
+
+    [MenuItem(StopMenu, true)]
+    private static bool CanStopBake() => bakeProcess != null;
 
     private static void PollBake()
     {
+        bool finished = bakeProcess != null && bakeProcess.HasExited;
+        if (finished) bakeProcess.WaitForExit(); // Flush both redirected streams before draining the final messages.
         while (BakeOutput.TryDequeue(out string output)) Debug.Log("Kokoro bake: " + output);
-        if (bakeProcess == null || !bakeProcess.HasExited) return;
+        if (!finished) return;
         int exitCode = bakeProcess.ExitCode;
         bakeProcess.Dispose();
         bakeProcess = null;
         EditorApplication.update -= PollBake;
+        if (File.Exists(stopFile)) File.Delete(stopFile);
+        stopFile = null;
         AssetDatabase.Refresh();
-        if (exitCode == 0) Debug.Log("Offline bake finished. Completed audio will be included in the next Windows build.");
-        else Debug.LogError("Offline bake failed. Check the Console output; already completed audio is retained.");
+        if (exitCode == 0) Debug.Log("Audio bake finished. Recordings in Assets/StreamingAssets/TTS/Prebaked will ship with the next build.");
+        else if (exitCode == 130) Debug.LogWarning("Audio bake stopped. Completed recordings are retained. Run the intended bake to completion before building.");
+        else Debug.LogError("Audio bake failed. Check the Console output and run the intended bake to completion before building.");
     }
 
     [InitializeOnLoadMethod]
@@ -114,7 +147,7 @@ public static class ExportKokoroPrebake
         public string[] keys;
     }
 
-    [MenuItem("Tools/Audio/Export Kokoro Fixed Dialogue")]
+    [MenuItem(AudioMenu + "Export All Fixed Dialogue Candidates", false, 100)]
     public static void Export() => Debug.Log(Execute());
 
     public static string Execute()
