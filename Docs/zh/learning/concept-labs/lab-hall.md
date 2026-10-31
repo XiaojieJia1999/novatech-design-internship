@@ -12,19 +12,15 @@
 
 背景为 1920×1080 暖色企业培训中心。四区分别以 CPS 控制台、IoT 传感器台、Mechatronics 机械臂工作台、Big Data 分析桌与服务器作为视觉焦点。中央四帧 Concept Network Display 循环点亮概念节点；地面引导由原 `ObjectBlinker` 驱动，组合暖色光晕与轻微尺寸呼吸。导航碰撞覆盖可见墙体、工作台、服务器、中央图台及出口花盆。
 
-## 资源与编辑器工具
+## 美术资源与预览
 
 - 背景：`Assets/Art/ConceptLearningHall/Backgrounds/GameScene2_ConceptLearningCenter_Partitioned_Background.png`
 - 引导标记：`Assets/Art/ConceptLearningHall/VFX/ConceptLearningGuidance.png`
 - 标牌面板：`Assets/Art/ConceptLearningHall/VFX/ConceptLearningPanel.png`
 - 中央动画帧：`Assets/Art/ConceptLearningHall/VFX/ConceptNetworkDisplay_01.png` 到 `ConceptNetworkDisplay_04.png`
 - 动画资源：`Assets/Art/ConceptLearningHall/Animations/ConceptNetworkDisplayLoop.anim` 和 `ConceptNetworkDisplay.controller`
-- 相机和引导预览入口位于 `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`。
 
-可用的预览菜单
-
-- `Tools/Concept Learning/Capture GameScene2 Concept Center Preview`：从主相机输出 1920 x 1080 预览到 `Temp/Coplay/GameScene2_ConceptLearningCenter_camera.png`。
-- `Tools/Concept Learning/Preview All GameScene2 Guidance`：仅在 Play Mode 中同时启动六处引导光，用于视觉检查。
+打开 `Assets/Scenes/GameScene2.unity`，在 Scene 视图检查 `NovaTechConceptLearningCenterArt` 下的背景、标牌和中央显示屏，再在 1920 × 1080 的 Game 视图检查主相机的取景。六个功能根节点各有一个 `ObjectBlinker`；在 Inspector 展开其 `ConceptLearningGuidanceVisual` 子对象，检查显示目标。进入 Play Mode，沿当前任务提示走向对应入口、Marry 或出口，观察指引脉冲是否出现在实际触发区。
 
 ## 可编辑场景层级
 

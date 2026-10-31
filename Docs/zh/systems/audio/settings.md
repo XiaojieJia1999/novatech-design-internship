@@ -10,7 +10,7 @@
 
 ## 设置来源
 
-首次启动人声设置统一读取 [GameAudioSettingsDefaults.asset](../../../../Assets/Resources/Audio/GameAudioSettingsDefaults.asset)。当前资源为：
+要更改整个项目的首次启动人声设置，在 Unity 的 Project 窗口选择共享资源，在 Inspector 中编辑并保存以下四项。[GameAudioSettingsDefaults.asset](../../../../Assets/Resources/Audio/GameAudioSettingsDefaults.asset)
 
 | 设置 | 未保存偏好时的值 |
 |---|---|
@@ -19,9 +19,9 @@
 | Offline Mode | 关闭 |
 | Voice Engine | Cloud |
 
-每个键独立遵循“已有 PlayerPrefs 优先，没有该键才读共享默认值”。改变资源不会覆盖玩家已保存的选择，也不会清除云端故障回退记录。设置面板、场景 Controller、启动预热、大厅预加载和故障通知读取同一来源，直接进入房间也适用。
+游戏分别读取每一项设置的 PlayerPrefs 记录。某项已有玩家保存值时优先使用该值，缺少该键时才读取共享资源。因此，已有玩家可能只在部分设置上看到新的默认值。场景直接启动、预热、大厅预加载和云端故障通知也遵循这个规则。云端故障记录独立保存。
 
-在带 `GameAudioSettingsPanel` 的对象 Inspector 中，通过 **Shared First-launch Voice Defaults** 调整资源。也可使用 **Tools → Audio → Edit Shared Voice Defaults** 选中同一资源，缺失时菜单才会创建它。Toggle 的 `Is On` 和 Slider 的 `Value` 表示控件状态，首次启动的人声偏好取自共享资源。`DialogueTtsController.enableTts` 和 `volume` 从已保存偏好或共享默认值初始化。
+资源路径为 `Assets/Resources/Audio/GameAudioSettingsDefaults.asset`。Inspector 对应字段是 `humanVoiceEnabled`、`humanVoiceVolume`、`offlineMode` 和 `voiceEngine`。场景中 Toggle 的 `Is On` 和 Slider 的 `Value` 表示控件状态。`DialogueTtsController.enableTts` 和 `volume` 在初始化时读取偏好或共享默认值。
 
 ## 控件与运行时协作
 

@@ -43,7 +43,7 @@ Playing requires no server setup. If you want to manage an independent question 
 | `Assets/Yarn`, `Assets/Resources` | Dialogue and commands, question data, teaching content, and settings. |
 | `Tools/TTSBackendPython` | FastAPI source for dialogue speech, question administration, and the published question API. |
 | `Assets/StreamingAssets/TTS`, `Tools/OfflineTts` | Bundled speech resources, the Windows worker, its source, and build tools. |
-| `Assets/Editor`, `Tools/Validation` | Offline voice baking, asset authoring, scene previews and Windows build checks. |
+| `Assets/Editor` | Bake offline speech, bind Yarn dialogue to highlight regions on teaching prefabs, and check speech resources when building the Windows player. [Editor script inventory](Docs/en/tools/unity-editor-scripts.md) |
 
 For a walkthrough of how a room loads, runs an activity, saves a result, and hands it to the reviewer, start with the [script architecture](Docs/en/overview/architecture.md), [concept-learning guide](Docs/en/learning/concept-labs/README.md), and [product-design architecture](Docs/en/learning/product-design/README.md).
 

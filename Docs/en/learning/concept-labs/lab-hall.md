@@ -12,19 +12,15 @@ The near-vertical overhead layout places CPS upper-left, IoT upper-right, Mechat
 
 The background is a 1920×1080 training center in warm corporate colors. Focal points are a CPS console, IoT sensor bench, Mechatronics robot-arm workbench, and Big Data analytics desk/server. The central four-frame Concept Network Display cycles through illuminated concept nodes. Existing `ObjectBlinker` drives ground guidance with warm glow and gentle scale breathing. Navigation collisions cover visible walls, workbenches, servers, the central display table, and exit planters.
 
-## Resources and Editor Tools
+## Art assets and scene preview
 
 - Background: `Assets/Art/ConceptLearningHall/Backgrounds/GameScene2_ConceptLearningCenter_Partitioned_Background.png`
 - Guidance marker: `Assets/Art/ConceptLearningHall/VFX/ConceptLearningGuidance.png`
 - Sign panel: `Assets/Art/ConceptLearningHall/VFX/ConceptLearningPanel.png`
 - Central animation frames: `Assets/Art/ConceptLearningHall/VFX/ConceptNetworkDisplay_01.png` through `ConceptNetworkDisplay_04.png`
 - Animation assets: `Assets/Art/ConceptLearningHall/Animations/ConceptNetworkDisplayLoop.anim` and `ConceptNetworkDisplay.controller`
-- Camera and guidance preview commands are in `Assets/Editor/SetupGameScene2NovaTechConceptArt.cs`.
 
-Preview menus
-
-- `Tools/Concept Learning/Capture GameScene2 Concept Center Preview`: captures a 1920 x 1080 main-camera preview to `Temp/Coplay/GameScene2_ConceptLearningCenter_camera.png`.
-- `Tools/Concept Learning/Preview All GameScene2 Guidance`: activates all six guidance lights together in Play Mode only, for visual inspection.
+Open `Assets/Scenes/GameScene2.unity` and inspect the background, signs and central display under `NovaTechConceptLearningCenterArt` in the Scene view. Check the main camera framing at 1920 × 1080 in the Game view. Each of the six functional roots has an `ObjectBlinker`. Expand its `ConceptLearningGuidanceVisual` child and inspect the visual target. In Play Mode, follow the current task to the indicated lab entrance, Marry or the exit and check that the pulse appears at the actual trigger.
 
 ## Editable Scene Hierarchy
 

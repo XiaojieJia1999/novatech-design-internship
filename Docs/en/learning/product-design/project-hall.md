@@ -110,11 +110,9 @@ After moving a sign, inspect the camera view and follow its named trigger in Pla
 
 ## Camera and Guidance Previews
 
-`Assets/Editor/SetupGameSceneProjectNovaTechArt.cs` provides previews of the saved scene.
-
-1. Open `Assets/Scenes/GameSceneProject.unity`. In Edit Mode, `OpenPreview()` selects the floor background and frames it in the Scene view.
-2. `CaptureGameCameraPreview()` renders the Main Camera to a PNG under `Temp/Coplay` and restores its previous render target.
-3. In Play Mode, choose `Tools > Product Design > Preview Creative Studio Entrance Blink` to preview the first entrance; the command stops other active blinks for that preview.
+1. Open `Assets/Scenes/GameSceneProject.unity`, select `NovaTechProjectPracticeArt/Background/NovaTechProjectFloor` in the Hierarchy and frame it in the Scene view. Check the floor, signs and doorways together.
+2. At 1920 × 1080 in the Game view, check the main camera framing, sign text and route markers. To adjust a guidance effect, select the corresponding entrance root and inspect its `ObjectBlinker` and visual target.
+3. Enter the project hall from the main office with a test slot. The first product-design assignment directs the player to `EnterProjectIntroductionTrigger`. From a later checkpoint, follow the current assignment and check that the indicated entrance or Marry blinks and triggers the expected interaction.
 
 ## Verification
 

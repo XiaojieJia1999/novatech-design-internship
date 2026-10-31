@@ -17,8 +17,6 @@ Runtime avatars, previews, default Prefab Sprites, and scene Player bindings use
 - `Assets/Resources/Avatars/Directional/RuntimeSheets/InternEngineer_*_Directional_sheet.png` and `.meta`: current runtime sheets and per-frame pivots. Foot alignment changes import data only, preserving PNG pixels.
 - `Assets/Resources/Avatars/Animation/InternEngineer_*.controller`: directional Animator Controllers.
 - `Assets/Resources/Avatars/Animation/InternEngineer_*_Idle_*.anim` and `InternEngineer_*_Walk_*.anim`: directional animation clips.
-- `Assets/Editor/SetupDirectionalAvatarAnimations.cs`: reimport sheets, slice/name child Sprites, and generate clips/controllers.
-- `Assets/Editor/PlayerAvatarGeometryTools.cs`: align feet from opaque source-PNG pixels and validate foot baselines and animation Sprite references.
 - The player Prefabs and scene Player objects reference their default directional Sprite and character-specific Animator Controller through `SpriteRenderer` and `Animator`. Inspect these bindings in Unity.
 - `Assets/Prefab/Engineer.prefab`, `Assets/Prefab/Engineer_HD.prefab`, and `Assets/Resources/Avatars/Prefabs/InternEngineer_01.prefab` through `InternEngineer_05.prefab`: editable collider configuration for seven player Prefabs.
 - `Assets/Scripts/Player/Avatar/PlayerAvatarApplier.cs`: load avatar Sprites only from directional sheets.
@@ -33,9 +31,7 @@ Runtime avatars, previews, default Prefab Sprites, and scene Player bindings use
 
 ## Foot Baseline and Collider
 
-Each slice's vertical pivot is calculated from the lowest valid source-PNG pixel with `alpha >= 128`, placing that pixel's bottom edge at local `y = 0`. This aligns Down, Up, Side, and all animation frames across five avatars; left movement retains horizontal mirroring of Side. Horizontal pivots remain unchanged to avoid side-to-side jitter from recentering each frame's silhouette.
-
-Alignment preserves PNGs, slice rects, names, spriteIDs, and fileIDs. It does not change character Transforms or rebuild clips/controllers. Lowest-pixel detection ignores translucent edges below the threshold; current art needs no separate shadow exclusion. The tool reports errors for slices without valid pixels or outside source-image bounds.
+The existing slices place the vertical pivot at the bottom edge of the lowest source pixel with `alpha >= 128`, so the feet meet local `y = 0`. More transparent edge pixels do not set the baseline. Down, Up and Side animations share this baseline across all five avatars. Left movement mirrors Side, and a consistent horizontal pivot keeps the character from shifting left or right between frames.
 
 All seven Prefabs use `CapsuleCollider2D`:
 
@@ -49,24 +45,16 @@ The capsule bottom is at local `y = 0`, matching the foot baseline. At existing 
 
 Players in `GameScene`, `GameScene2`, `GameSceneProject`, `HRDepartment`, and `Room1` inherit collider settings from shared `Engineer.prefab`. The shared Prefab supplies the collider, while scene-instance positions, scales, and other manual settings remain individual.
 
-## Generation and Repair
+## Maintaining slices and animations
 
-For foot alignment only, run in Edit Mode:
-
-1. `Tools/Avatar/Align Directional Sprite Feet`
-2. `Tools/Avatar/Validate Directional Sprite Feet`
-
-Alignment changes only existing slices' vertical pivots and Custom alignment, checks name/fileID correspondence before and after import, and automatically validates. Already aligned sheets are not rewritten. If a sheet's fileIDs change on import, its original `.meta` is restored and an error is reported.
-
-Do not automatically Slice runtime sheets again using default names. This can rename child Sprites to Unity defaults such as `InternEngineer_01_Directional_sheet_0` and change fileIDs. Existing clips and runtime code require project names such as `Avatar_InternEngineer_01_Idle_Down_0`; broken references can make characters invisible or stop animation.
-
-To regenerate directional animations or repair missing slices, run `Tools/Avatar/Generate Directional Avatar Animations`. It configures the 195 `Avatar_...` child Sprites across five sheets, reuses existing SpriteRects and spriteIDs for matching names, creates new IDs only for missing slices, and applies foot alignment. It rebuilds clips/controllers. For pivot-only work, use the foot-alignment command above.
-
-After generation, inspect the default Sprite and Animator Controller on the player Prefabs, the five selectable Avatar Prefabs, and scene Players. Restore only missing references to the corresponding character's directional assets, then verify animations and colliders in all directions.
+1. Select the avatar’s `*_Directional_sheet.png` in the Project window. Check that Texture Type is `Sprite (2D and UI)`, Sprite Mode is `Multiple` and Pixels Per Unit is `900`, then open the Sprite Editor. Each sheet has 39 existing slices in 13 columns and three rows.
+2. To adjust only the feet, set the existing slice’s Pivot to `Custom`, keep X and move Y to the foot baseline above. Preserve the slice rectangle and name, for example `Avatar_InternEngineer_01_Idle_Down_0`. Editing the original slice preserves the subasset referenced by the clip. Automatically reslicing the entire sheet can change names or fileIDs.
+3. Inspect the avatar’s Idle and Walk clips in the Animation window. If a frame is missing, expand that avatar’s sheet and restore the correct directional Sprite on the `SpriteRenderer.Sprite` track at the affected key. Open the corresponding Controller in the Animator window and check the Motion in each of its six states and the `isMoving` and `facingDirection` transition conditions.
+4. Inspect `SpriteRenderer.Sprite` and `Animator.Controller` on the player Prefabs, the five selectable avatar Prefabs and the player scene instances. Rebind a missing reference to the directional asset for that particular avatar.
 
 ## Verification
 
-`Validate Directional Sprite Feet` checks all 195 Sprites with a maximum foot error of `0.01` pixels. It also confirms all 30 expected clips exist without duplicates and each contains exactly one Sprite curve. Each Idle clip has 12 keys, Walk_Down/Walk_Up 10 each, and Walk_Side 8, totaling 320. Every key must reference a measured sheet Sprite whose name matches avatar, animation, and direction. Per-frame dimensions and foot errors are written to `Temp/AvatarGeometry/frame-measurements.csv`.
+The five avatars have 195 Sprites and 30 clips, each with one Sprite track. Each Idle clip has 12 keys, Walk_Down and Walk_Up have 10 each, and Walk_Side has eight, for 320 keys in total. Scrub each clip and check that its keys use Sprites for the same avatar and direction. Watch the foot baseline when changing direction or mirroring the character.
 
 In GameScene, select each of the five avatars and verify:
 

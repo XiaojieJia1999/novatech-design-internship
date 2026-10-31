@@ -17,8 +17,6 @@
 - `Assets/Resources/Avatars/Directional/RuntimeSheets/InternEngineer_*_Directional_sheet.png` 及 `.meta`：当前运行时方向动画 sheet 与逐帧 pivot；脚底校准只修改导入数据，PNG 像素保持不变。
 - `Assets/Resources/Avatars/Animation/InternEngineer_*.controller`：方向 Animator Controller。
 - `Assets/Resources/Avatars/Animation/InternEngineer_*_Idle_*.anim` 和 `InternEngineer_*_Walk_*.anim`：方向动画 clips。
-- `Assets/Editor/SetupDirectionalAvatarAnimations.cs`：重新导入 sheet、切片、命名子 sprite，并生成 clips/controller。
-- `Assets/Editor/PlayerAvatarGeometryTools.cs`：根据源 PNG 的不透明像素校准脚底，验证脚底基线与动画 Sprite 引用。
 - 玩家 Prefab 与场景 Player 的 `SpriteRenderer` 和 `Animator` 引用默认方向 Sprite 与对应角色的 Animator Controller，可在 Inspector 中核对。
 - `Assets/Prefab/Engineer.prefab`、`Assets/Prefab/Engineer_HD.prefab`、`Assets/Resources/Avatars/Prefabs/InternEngineer_01.prefab` 至 `InternEngineer_05.prefab`：7 个玩家 prefab 的可编辑碰撞体配置。
 - `Assets/Scripts/Player/Avatar/PlayerAvatarApplier.cs`：只从方向 sheet 加载玩家 avatar sprite。
@@ -33,9 +31,7 @@
 
 ## 脚底基线与碰撞体
 
-每个切片根据源 PNG 中 `alpha >= 128` 的最低有效像素计算纵向 pivot，使该像素的底边位于角色局部坐标 `y = 0`。这同时统一 5 套 avatar 的 Down、Up、Side 方向及各动画帧的脚底；向左时沿用 Side 的横向镜像。横向 pivot 保持原值，避免逐帧按轮廓重新居中导致左右晃动。
-
-校准保留 PNG、切片 rect、名称、spriteID 和 fileID，不改角色 Transform，也不重建 clips/controller。最低像素检测忽略低于阈值的透明边缘；当前素材不需要单独剔除阴影。无有效像素或切片超出源图范围时工具会报错。
+现有切片的纵向 pivot 对齐源 PNG 中 `alpha >= 128` 的最低有效像素的底边，使脚底位于角色局部坐标 `y = 0`。低于该阈值的半透明边缘不计入基线。5 套角色的 Down、Up、Side 动画共用这条基线；向左时镜像 Side。横向 pivot 保持一致，避免角色随每一帧的轮廓左右晃动。
 
 上述 7 个 prefab 统一使用 `CapsuleCollider2D`：
 
@@ -49,24 +45,16 @@
 
 `GameScene`、`GameScene2`、`GameSceneProject`、`HRDepartment`、`Room1` 中的玩家继承共享 `Engineer.prefab` 的碰撞体配置。碰撞体由共享 prefab 提供；场景实例的位置、缩放和其他手动设置分别保留。
 
-## 生成与修复
+## 维护切片与动画
 
-只需要校准脚底时，在 Edit Mode 运行：
-
-1. `Tools/Avatar/Align Directional Sprite Feet`
-2. `Tools/Avatar/Validate Directional Sprite Feet`
-
-对齐入口仅更新现有切片的纵向 pivot 与 Custom alignment，检查导入前后的名称/fileID 对应关系，并自动执行验证。已经对齐的 sheet 不会重复写入；如果某张 sheet 导入后 fileID 变化，会恢复该 sheet 的原 `.meta` 并报错。
-
-不要对运行时 sheet 重新自动 Slice 并使用默认名称覆盖现有切片。这样可能把子 sprite 改成 `InternEngineer_01_Directional_sheet_0` 等 Unity 默认名称，并改变 fileID；现有 animation clips 和运行时代码需要 `Avatar_InternEngineer_01_Idle_Down_0` 这类项目命名，引用失效会导致角色不可见或动画不播放。
-
-需要完整重建方向动画或修复缺失切片时，运行 `Tools/Avatar/Generate Directional Avatar Animations`。该命令配置 5 张 sheet 的 195 个 `Avatar_...` 子 Sprite，对同名切片复用现有 SpriteRect 和 spriteID，仅为缺失切片建立新 ID，并应用脚底校准。它会重建 clips/controller；只调整脚底时使用上面的脚底对齐入口。
-
-生成后，在玩家 Prefab、五个候选 Avatar Prefab 和场景 Player 的 Inspector 中检查默认 Sprite 和 Animator Controller。若个别实例引用缺失，只补上该角色对应的方向资源，再验证所有方向的动画与碰撞体。
+1. 在 Project 中选中对应角色的 `*_Directional_sheet.png`，确认 Texture Type 为 `Sprite (2D and UI)`、Sprite Mode 为 `Multiple`、Pixels Per Unit 为 `900`，再打开 Sprite Editor。每张表有 13 列 × 3 行，共 39 个已有切片。
+2. 只调整脚底时，在现有切片上将 Pivot 设为 `Custom`，保留 X，仅将 Y 调到上述脚底基线。保持现有切片的矩形和名字，例如 `Avatar_InternEngineer_01_Idle_Down_0`。直接修改原切片能保留动画所用的子资源引用；重新自动切整张表可能产生其他名称或 fileID。
+3. 在 Animation 窗口查看对应角色的 Idle 与 Walk clip。需要修复丢失的帧时，展开同一张角色表，将正确方向的 Sprite 放回 `SpriteRenderer.Sprite` 轨道的对应关键帧。在 Animator 窗口打开同一角色的 Controller，检查六个状态各自绑定的 Motion，以及 `isMoving` 和 `facingDirection` 的过渡条件。
+4. 在玩家 Prefab、五个候选角色 Prefab 和场景内玩家实例上检查默认 `SpriteRenderer.Sprite` 与 `Animator.Controller`。发现缺失时只重连该对象对应角色的方向资源。
 
 ## 验证
 
-`Validate Directional Sprite Feet` 检查全部 195 个 Sprite，允许的脚底误差不超过 `0.01` 像素；同时确认 30 个预期 clip 全部存在且无重复，每个 clip 恰有一条 Sprite 曲线。每个 Idle clip 应有 12 个 key，Walk_Down/Walk_Up 各 10 个，Walk_Side 为 8 个，总计 320 个；每个 key 必须引用已测量的 sheet Sprite，名称中的 avatar、动画和方向必须匹配。逐帧尺寸和脚底误差写入 `Temp/AvatarGeometry/frame-measurements.csv`。
+五套角色共有 195 个 Sprite 和 30 个 clip，各 clip 使用一条 Sprite 轨道。每个 Idle clip 有 12 个关键帧，Walk_Down 和 Walk_Up 各 10 个，Walk_Side 有 8 个，共 320 个。逐帧预览时，确认每个关键帧引用同一角色和方向的 Sprite；特别留意切换方向或镜像后脚底是否突然抬起。
 
 进入 GameScene，分别选择 5 个 avatar 后检查：
 

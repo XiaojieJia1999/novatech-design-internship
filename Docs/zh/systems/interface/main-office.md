@@ -75,11 +75,11 @@
 
 每个入口的 `ObjectBlinker.visualTarget` 绑定自己的显示子对象 SpriteRenderer；原入口图形隐藏。闪烁使用奶油色高亮、金色光晕及 12% 的图标缩放脉冲，动画只影响显示子对象，不缩放入口或碰撞体。该绑定是大厅场景配置，不要求覆盖其他场景的共享入口。
 
-## 编辑与工具
+## 场景编辑与预览
 
 在 `GameScene` 的 Hierarchy 中选择现有对象，通过 Inspector 调整墙角、分区地面和标牌。标牌文字位于 `SignPanel/SignText`；调整入口指引的大小和方向时编辑 `MainOfficeGuidanceVisual` 子对象。移动装饰后应分别检查墙地接缝、通道与碰撞体，核对玩家仍能走到原入口。
 
-在 `GameScene` 为活动场景时，`Tools/GameScene/Capture Warm Main Office Preview` 将主相机的 1920 × 1080 画面输出为 `GameScene_MainOffice_FinalCamera.png`。日历、侧栏等 Screen Space Overlay UI 在 Game View 中检查。
+打开 `Assets/Scenes/GameScene.unity`，在 Game 视图设为 1920 × 1080，检查主相机中的入口和指引是否与地面贴合、标牌文字是否可读。进入 Play Mode 后展开侧栏，确认日历、侧栏等 Screen Space Overlay 界面不会挡住玩家需要查看的入口和提示。
 
 ## 验证
 

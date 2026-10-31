@@ -10,7 +10,7 @@ This document covers setting sources, the interface, and background music rules.
 
 ## Setting sources
 
-First-launch voice settings all read [GameAudioSettingsDefaults.asset](../../../../Assets/Resources/Audio/GameAudioSettingsDefaults.asset). The current resource contains:
+To change project-wide first-launch voice settings, select the shared asset in Unity’s Project window, edit the four fields in the Inspector and save the asset. [GameAudioSettingsDefaults.asset](../../../../Assets/Resources/Audio/GameAudioSettingsDefaults.asset)
 
 | Setting | Value when no preference is saved |
 |---|---|
@@ -19,9 +19,9 @@ First-launch voice settings all read [GameAudioSettingsDefaults.asset](../../../
 | Offline Mode | Off |
 | Voice Engine | Cloud |
 
-Each key independently follows the rule: an existing PlayerPrefs value takes priority; the shared default is read only when that key is absent. Changing the resource does not overwrite saved player choices or clear the cloud-failure fallback record. The settings panel, scene Controller, startup warmup, hall preloader, and failure notice read the same source. This also applies when entering a room directly.
+The game reads PlayerPrefs separately for each setting. A saved value takes precedence for its key. When the key is absent, the game reads the shared asset. An existing installation can therefore use player choices for some settings and the revised defaults for others. Direct scene entry, startup warmup, hall preloading and cloud-failure notices follow the same rule. The cloud-failure record is stored separately.
 
-Adjust the resource through **Shared First-launch Voice Defaults** in the Inspector of an object with `GameAudioSettingsPanel`. **Tools → Audio → Edit Shared Voice Defaults** selects the same asset and creates it only if missing. A Toggle's `Is On` and a Slider's `Value` represent control state. First-launch voice preferences come from the shared asset. `DialogueTtsController.enableTts` and `volume` initialize from saved preferences or shared defaults.
+The asset is at `Assets/Resources/Audio/GameAudioSettingsDefaults.asset`. Its four serialized fields are `humanVoiceEnabled`, `humanVoiceVolume`, `offlineMode` and `voiceEngine`. A scene Toggle’s `Is On` and a Slider’s `Value` describe control state. `DialogueTtsController.enableTts` and `volume` initialize from the saved preferences or shared defaults.
 
 ## Controls and runtime coordination
 

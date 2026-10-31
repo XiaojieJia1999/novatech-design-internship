@@ -75,11 +75,11 @@ Entrance roots, positions, scales, colliders, SceneControl, gate values, and nam
 
 Each entrance's `ObjectBlinker.visualTarget` references its visual child's SpriteRenderer; the original entrance graphic is hidden. Blinking uses cream highlights, a gold glow, and a 12% icon-scale pulse. Animation affects only the visual child, not the entrance or collider. These bindings are hall-scene configuration and do not require overriding shared entrances in other scenes.
 
-## Editing and Tools
+## Editing and previewing the scene
 
 In the `GameScene` Hierarchy, select the existing objects and use the Inspector to adjust wall joints, zone floors, and signs. Sign text lives under `SignPanel/SignText`. Edit the `MainOfficeGuidanceVisual` child when changing an entrance marker's size or direction. After moving artwork, inspect wall/floor joints, walkable passages, and colliders separately, and confirm that the player can still reach the original entrances.
 
-With `GameScene` active, `Tools/GameScene/Capture Warm Main Office Preview` writes the main camera's 1920 × 1080 image to `GameScene_MainOffice_FinalCamera.png`. Inspect the calendar, sidebar, and other Screen Space Overlay UI in Game View.
+Open `Assets/Scenes/GameScene.unity`, set the Game view to 1920 × 1080 and check that each entrance marker lines up with the floor and that the signs are legible. In Play Mode, expand the sidebar and check the calendar and other Screen Space Overlay elements against the entrances and guidance the player needs to see.
 
 ## Verification
 

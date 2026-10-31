@@ -110,11 +110,9 @@ Marry 标牌位于 `ResultTrigger/MarryReviewSign/ReviewPanel/ReviewText`，与�
 
 ## 相机与引导预览
 
-`Assets/Editor/SetupGameSceneProjectNovaTechArt.cs` 提供现有场景的预览入口。
-
-1. 打开 `Assets/Scenes/GameSceneProject.unity`。在 Edit Mode 调用 `OpenPreview()`，可选中地板背景并在 Scene 视图定位。
-2. `CaptureGameCameraPreview()` 将主相机画面输出为 `Temp/Coplay` 下的 PNG，然后恢复原渲染目标。
-3. 在 Play Mode 选择 `Tools > Product Design > Preview Creative Studio Entrance Blink`，预览第一个入口；这次预览会先停止其他正在闪烁的目标。
+1. 打开 `Assets/Scenes/GameSceneProject.unity`，在 Hierarchy 中选中 `NovaTechProjectPracticeArt/Background/NovaTechProjectFloor`，在 Scene 视图聚焦该对象，并核对地板、标牌和门洞的位置。
+2. 在 Game 视图使用 1920 × 1080 检查主相机取景、文字大小和路线标识。要调整指引效果，选中对应入口根节点，在 Inspector 检查 `ObjectBlinker` 及其显示目标。
+3. 用测试槽从主办公室进入项目大厅。首次产品设计任务应引导至 `EnterProjectIntroductionTrigger`；从其他进度进入时，核对当前任务所指入口或 Marry 是否闪烁，到达后应触发相应交互。
 
 ## 验证方法
 

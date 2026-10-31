@@ -107,7 +107,7 @@ Also check that:
 
 | Location | Purpose and boundaries |
 |---|---|
-| `Assets/Editor` | Recurring maintenance tasks such as baking offline speech after dialogue changes, regenerating avatar animation assets, editing voice settings and checking Windows builds. See the [editor script inventory](../tools/unity-editor-scripts.md) for individual file responsibilities. |
+| `Assets/Editor` | Offline speech catalogs, baking and Windows build checks, plus the Inspectors and Yarn index used to bind dialogue to teaching-prefab highlights. See the [editor script inventory](../tools/unity-editor-scripts.md). |
 | `Tools/Validation` | Developer utilities for previewing certificate screens and capturing scene details in the editor. |
 | `Tools/TTSBackendPython` | `/tts` and the online question-library service, divided into API, question storage/generation, content contracts, diagnostics, and deployment. See the [backend documentation](../backend/speech-service.md). |
 | `Tools/PresentationRecording` | Actual recording, demonstration actions, manifest construction, composition, and media inspection, independent of the game build. See the [recording documentation](../tools/presentation-recording.md). |
