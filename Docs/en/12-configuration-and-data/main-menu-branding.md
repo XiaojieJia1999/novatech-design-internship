@@ -1,6 +1,6 @@
 # MainMenu Branding and Background
 
-[Chinese original](../../12_%E9%80%9A%E7%94%A8%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%95%B0%E6%8D%AE/MainMenu%E5%93%81%E7%89%8C%E4%B8%8E%E8%83%8C%E6%99%AF%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/12_%E9%80%9A%E7%94%A8%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%95%B0%E6%8D%AE/MainMenu%E5%93%81%E7%89%8C%E4%B8%8E%E8%83%8C%E6%99%AF%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Interface Composition
 

@@ -1,6 +1,6 @@
 # GameScene Main Office Art and Layout
 
-[Chinese original](../../11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/GameScene%E4%B8%BB%E5%A4%A7%E5%8E%85%E7%BE%8E%E6%9C%AF%E5%B8%83%E5%B1%80%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/GameScene%E4%B8%BB%E5%A4%A7%E5%8E%85%E7%BE%8E%E6%9C%AF%E5%B8%83%E5%B1%80%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Current Appearance and Scope
 
@@ -10,7 +10,7 @@ The scene includes warm oak flooring, zone rugs, editable walls, consistent room
 
 Hall art belongs to this scene under root `NovaTechMainOfficeArt`, not the cross-scene persistent `GameManager/Canvas`. Calendar, side menu, Dashboard, settings, history, Admin, and exit controls retain existing UI.
 
-Eight central seated staff provide ambient small talk that players can leave freely, under scene root `OfficeSmallTalk`. References bind existing seated objects without changing positions/colliders. It reuses Yarn dialogue, TTS, and history; see `GameScene工作人员寒暄对话说明.md` for lines, distances, bindings, and validation.
+Eight central seated staff provide ambient small talk that players can leave freely, under scene root `OfficeSmallTalk`. References bind existing seated objects without changing positions/colliders. It reuses Yarn dialogue, TTS, and history; see [Office small talk](office-small-talk.md) for lines, distances, bindings, and validation.
 
 ## Resources and Objects
 

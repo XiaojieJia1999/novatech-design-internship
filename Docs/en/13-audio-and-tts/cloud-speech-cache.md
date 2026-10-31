@@ -1,6 +1,6 @@
 # OpenAI Fixed-Speech Server Cache
 
-[Chinese original](../../13_%E9%9F%B3%E9%A2%91%E4%B8%8ETTS/OpenAI%E5%9B%BA%E5%AE%9A%E8%AF%AD%E9%9F%B3%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%BC%93%E5%AD%98.md)
+[中文](../../zh/13_%E9%9F%B3%E9%A2%91%E4%B8%8ETTS/OpenAI%E5%9B%BA%E5%AE%9A%E8%AF%AD%E9%9F%B3%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%BC%93%E5%AD%98.md) · **English**
 
 ## Purpose and module boundaries
 

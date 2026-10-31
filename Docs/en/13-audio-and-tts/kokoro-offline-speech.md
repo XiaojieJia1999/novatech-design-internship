@@ -1,6 +1,6 @@
 # Windows Kokoro Offline Speech
 
-[Chinese original](../../13_%E9%9F%B3%E9%A2%91%E4%B8%8ETTS/Kokoro%E7%A6%BB%E7%BA%BF%E8%AF%AD%E9%9F%B3%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/13_%E9%9F%B3%E9%A2%91%E4%B8%8ETTS/Kokoro%E7%A6%BB%E7%BA%BF%E8%AF%AD%E9%9F%B3%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Features and reading scope
 

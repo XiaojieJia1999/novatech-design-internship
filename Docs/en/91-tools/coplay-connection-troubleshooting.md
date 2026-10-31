@@ -1,6 +1,6 @@
 # Coplay MCP Connection Troubleshooting on Windows
 
-[Chinese original](../../91_%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/Coplay%20MCP%E8%BF%9E%E6%8E%A5%E6%8E%92%E6%9F%A5%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/91_%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/Coplay%20MCP%E8%BF%9E%E6%8E%A5%E6%8E%92%E6%9F%A5%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Connection Structure
 

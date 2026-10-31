@@ -1,6 +1,6 @@
 # Concept Development Room
 
-[Chinese original](../../../%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/04_ConceptDevelopmentRoom/ConceptDevelopment%E5%9C%BA%E6%99%AF%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../../zh/%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/04_ConceptDevelopmentRoom/ConceptDevelopment%E5%9C%BA%E6%99%AF%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Features
 

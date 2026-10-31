@@ -1,6 +1,6 @@
 # Project Introduction Room
 
-[Chinese original](../../../%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/01_ProjectIntroductionRoom/PROJECT_INTRODUCTION_ROOM_IMPLEMENTATION.md)
+[中文](../../../zh/%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/01_ProjectIntroductionRoom/PROJECT_INTRODUCTION_ROOM_IMPLEMENTATION.md) · **English**
 
 ## Features
 

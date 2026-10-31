@@ -1,6 +1,6 @@
 # GameScene2 Concept Learning Hall Art and Layout
 
-[Chinese original](../../05_Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4/GameScene2%E6%A6%82%E5%BF%B5%E5%AD%A6%E4%B9%A0%E5%A4%A7%E5%8E%85%E7%BE%8E%E6%9C%AF%E5%B8%83%E5%B1%80%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/05_Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4/GameScene2%E6%A6%82%E5%BF%B5%E5%AD%A6%E4%B9%A0%E5%A4%A7%E5%8E%85%E7%BE%8E%E6%9C%AF%E5%B8%83%E5%B1%80%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Scene Role
 

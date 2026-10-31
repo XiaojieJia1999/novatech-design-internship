@@ -1,6 +1,6 @@
 # Real-Time Dialogue TTS
 
-[Chinese original](../../10_%E9%80%9A%E7%94%A8%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F/DialogueRealtimeTts%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/10_%E9%80%9A%E7%94%A8%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F/DialogueRealtimeTts%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Functionality and Module Boundaries
 

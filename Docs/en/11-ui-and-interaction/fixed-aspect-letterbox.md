@@ -1,6 +1,6 @@
 # Fixed-Aspect Letterboxing
 
-[Chinese original](../../11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/FixedAspectLetterbox%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/FixedAspectLetterbox%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Functionality and Integration
 

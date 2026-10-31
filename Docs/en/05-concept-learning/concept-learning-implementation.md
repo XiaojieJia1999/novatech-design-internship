@@ -1,6 +1,6 @@
 # Concept Learning Training Rooms: Implementation
 
-[Chinese original](../../05_Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4/Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/05_Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4/Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Functionality
 
@@ -338,7 +338,7 @@ Read-only `GetSubmissionPreloadLines(YarnProject)` enumerates 45 audio combinati
 
 Feedback nodes do not enter the HUD teaching-progress denominator. The whole exchange belongs to the current objective; complete learning writes a checkpoint only after all objective content finishes. Exiting during feedback follows incomplete-submodule rollback. Targeted review waits through directly nested `IEnumerator`; switching/exiting reuses cleanup to release listeners and stop Yarn/TTS while keeping official scores/saves isolated.
 
-Question packs use `schemaVersion=3`; game, backend, and exported curriculum versions must match. Old packs/remote snapshots are incompatible. `RemoteQuizClient` requests version 3 and validates nonempty, length-limited, plain-text explanations for all three types. Old snapshots follow current validation/recovery rules; wording updates do not mass-convert player saves. Existing backend/cloud pack completion rules and deployment checks are in `Docs/91_工具说明/题库管理与AI生成.md`.
+Question packs use `schemaVersion=3`; game, backend, and exported curriculum versions must match. Old packs/remote snapshots are incompatible. `RemoteQuizClient` requests version 3 and validates nonempty, length-limited, plain-text explanations for all three types. Old snapshots follow current validation/recovery rules; wording updates do not mass-convert player saves. Existing backend/cloud pack completion rules and deployment checks are in [Question library and AI generation](../91-tools/question-library-and-ai-generation.md).
 
 `Tools/Training/Validate Concept Mini-game Feedback` (`ConceptMiniGameFeedbackValidation.Execute()`) checks all three types succeeding on attempts 1/2/3, failing three times, explanation consistency, unchanged scoring, variants/JSON persistence, four mentors, and compiled Yarn/TTS text. Also run targeted-review cancellation/isolation tests and real Unity serialization checks in `Tools/QuizVerification/prepare_checks.py`. Play-test success/exhausted branches, pause/exit/review-item switching during feedback, and exactly-once progression afterward. `Tools/QuizVerification/add_minigame_explanations.py` is now read-only validation of 78 local explanations; legacy `--write` is disabled. Author text belongs to question JSON, preventing old migration scripts from restoring oversized explanations.
 

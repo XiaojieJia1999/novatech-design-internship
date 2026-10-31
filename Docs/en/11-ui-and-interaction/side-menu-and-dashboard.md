@@ -1,6 +1,6 @@
 # GameScene Collapsible Side Menu
 
-[Chinese original](../../11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/GameScene%E4%BE%A7%E8%BE%B9%E6%94%B6%E7%BA%B3%E8%8F%9C%E5%8D%95%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/GameScene%E4%BE%A7%E8%BE%B9%E6%94%B6%E7%BA%B3%E8%8F%9C%E5%8D%95%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Functionality and Scene Structure
 

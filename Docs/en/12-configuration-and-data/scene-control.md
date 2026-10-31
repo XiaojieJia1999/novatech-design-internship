@@ -1,6 +1,6 @@
 # Unity Scene Control Configuration
 
-[Chinese original](../../12_%E9%80%9A%E7%94%A8%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%95%B0%E6%8D%AE/UnitySceneConfig%E6%94%B9%E5%8A%A8%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/12_%E9%80%9A%E7%94%A8%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%95%B0%E6%8D%AE/UnitySceneConfig%E6%94%B9%E5%8A%A8%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Component Responsibilities
 

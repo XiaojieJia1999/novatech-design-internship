@@ -1,6 +1,6 @@
 # MainMenu Button Styling
 
-[Chinese original](../../12_%E9%80%9A%E7%94%A8%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%95%B0%E6%8D%AE/MainMenu%E6%8C%89%E9%92%AE%E6%A0%B7%E5%BC%8F%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/12_%E9%80%9A%E7%94%A8%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%95%B0%E6%8D%AE/MainMenu%E6%8C%89%E9%92%AE%E6%A0%B7%E5%BC%8F%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Scene Styling and Runtime Responsibilities
 

@@ -2,7 +2,11 @@
 
 A Unity learning game about Industry 4.0 and engineering design. As a new intern at NovaTech, the player spends ten working days moving from an onboarding quiz through four concept labs to a five-stage design project. Mentors introduce the work, minigames assess it, and a technical review signs off each stage. The story ends with certification in the HR department.
 
-[English documentation](Docs/en/README.md) · [中文项目文档](Docs/README.md)
+[项目文档 / Documentation](Docs/README.md)
+
+| 中文 | English |
+| --- | --- |
+| [中文项目文档](Docs/zh/README.md) | [English documentation](Docs/en/README.md) |
 
 ## Play the internship
 

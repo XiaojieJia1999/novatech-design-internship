@@ -1,6 +1,6 @@
 # GameSceneProject: NovaTech Product-Design Internship Area Visuals
 
-[Chinese original](../../%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/GameSceneProject%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%A4%A7%E5%8E%85%E8%A7%86%E8%A7%89%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/GameSceneProject%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%A4%A7%E5%8E%85%E8%A7%86%E8%A7%89%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Scene Role
 

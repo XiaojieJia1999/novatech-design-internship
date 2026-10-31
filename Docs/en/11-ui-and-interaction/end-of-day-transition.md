@@ -1,6 +1,6 @@
 # End-of-Day Fadeout and Date Transition
 
-[Chinese original](../../11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/%E6%97%A5%E7%BB%88Fadeout%E4%B8%8E%E6%97%A5%E6%9C%9F%E8%BD%AC%E6%8D%A2%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/%E6%97%A5%E7%BB%88Fadeout%E4%B8%8E%E6%97%A5%E6%9C%9F%E8%BD%AC%E6%8D%A2%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Functionality
 

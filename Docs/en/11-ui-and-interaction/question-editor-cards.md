@@ -1,6 +1,6 @@
 # Question Editor Cards
 
-[Chinese original](../../11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/TableRowCard%E6%94%B9%E9%80%A0%E8%AE%B0%E5%BD%95.md)
+[中文](../../zh/11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/TableRowCard%E6%94%B9%E9%80%A0%E8%AE%B0%E5%BD%95.md) · **English**
 
 ## Functionality and Scope
 

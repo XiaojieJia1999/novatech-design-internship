@@ -2,7 +2,7 @@
 
 This folder is the backend source of truth in the project's Unity Version Control workspace. Azure runs the deployed application. Daily work happens locally; saving or checking in a file does not deploy it.
 
-This README owns the development and deployment workflow. Use [QUESTION_LIBRARY.md](QUESTION_LIBRARY.md) for the English question-editor guide, the [backend architecture document](../../Docs/91_工具说明/TTSBackendPython_README.md) for TTS internals and configuration, and the [quiz implementation document](../../Docs/91_工具说明/题库管理与AI生成.md) for curriculum contracts and game persistence.
+This README owns the development and deployment workflow. Use [QUESTION_LIBRARY.md](QUESTION_LIBRARY.md) for the English question-editor guide, the [backend architecture document](../../Docs/en/91-tools/python-backend.md) for TTS internals and configuration, and the [quiz implementation document](../../Docs/en/91-tools/question-library-and-ai-generation.md) for curriculum contracts and game persistence.
 
 ## Application structure
 
@@ -61,9 +61,9 @@ Tests validate configuration shape, nonempty/noncolliding normalized keys, strin
 
 Changing existing server profiles requires testing and deployment, not a Unity rebuild. Restart running games afterward: their in-memory clips do not know that server instructions changed. Kokoro uses its own configuration.
 
-The backend cache key includes actual model, voice, speaker, original text and instructions. New configurations choose new entries; existing WAVs are not deleted. The server validates complete PCM and normalized transcript identity before caching and performs no automatic synthesis retry. Client retries and offline fallback are documented in [Dialogue TTS](../../Docs/10_通用对话系统/DialogueRealtimeTts实现说明.md).
+The backend cache key includes actual model, voice, speaker, original text and instructions. New configurations choose new entries; existing WAVs are not deleted. The server validates complete PCM and normalized transcript identity before caching and performs no automatic synthesis retry. Client retries and offline fallback are documented in [Dialogue TTS](../../Docs/en/10-dialogue/dialogue-tts.md).
 
-Fixed cloud dialogue can be prepared separately with [CloudTts maintenance](../../Docs/13_音频与TTS/OpenAI固定语音服务器缓存.md). It reuses the normal route and limits. Generation, resuming a missing-audio batch and temporary quota changes need an explicit scope; historical batch approval is not standing permission. Ordinary deployment preserves the maintenance directories, and workers pause on changed inputs or service restarts.
+Fixed cloud dialogue can be prepared separately with [CloudTts maintenance](../../Docs/en/13-audio-and-tts/cloud-speech-cache.md). It reuses the normal route and limits. Generation, resuming a missing-audio batch and temporary quota changes need an explicit scope; historical batch approval is not standing permission. Ordinary deployment preserves the maintenance directories, and workers pause on changed inputs or service restarts.
 
 ## Question-library migrations
 
@@ -73,7 +73,7 @@ Normal deployment preserves running question data. Explicit, reviewed library ch
 deploy/Backend.ps1 -Action Deploy -LibraryMigration <prepared-json>
 ```
 
-Explanation migrations are prepared with `Tools/QuizVerification/prepare_explanation_migration.py`; `--shorten-existing` explicitly revises supported explanations. The `rebind_curriculum` mode proves that assessment and teaching bindings are compatible and only changes pack curriculum versions. Allowed fields and preparation details are in the [quiz implementation document](../../Docs/91_工具说明/题库管理与AI生成.md).
+Explanation migrations are prepared with `Tools/QuizVerification/prepare_explanation_migration.py`; `--shorten-existing` explicitly revises supported explanations. The `rebind_curriculum` mode proves that assessment and teaching bindings are compatible and only changes pack curriculum versions. Allowed fields and preparation details are in the [quiz implementation document](../../Docs/en/91-tools/question-library-and-ai-generation.md).
 
 Migration checks original library/catalog hashes, validates every pack, rejects concurrent edits and running generation, and preserves unrelated questions, answers, publication state, revisions, jobs and counters. Source and library activate together and roll back together on failure. The temporary `.quiz-explanation-upgrade` marker blocks admin writes until activation commits; reads and TTS remain available. Original data is kept in the protected release snapshot.
 

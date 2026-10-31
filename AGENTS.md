@@ -4,7 +4,7 @@
 
 When changing this Unity project, keep the Markdown documentation in sync with the implementation.
 
-Documentation is organized by feature module under `Docs/`. Prefer updating the existing module document that matches the affected scene, script, Yarn flow, prefab, resource, data file, configuration, or editor tooling.
+Documentation is organized by feature module in two parallel editions, `Docs/zh/` and `Docs/en/`. When a module changes, update the matching pages in both editions and keep their language links in sync. `Docs/README.md` is the bilingual entry point. Prefer updating the existing module document that matches the affected scene, script, Yarn flow, prefab, resource, data file, configuration, or editor tooling.
 
 Use the current module docs before creating new files. Create a new Markdown file when no suitable module document exists, or when the change documents a new system/subsystem that does not fit cleanly into an existing Markdown file. Place new docs in the most appropriate `Docs/` module folder.
 

@@ -1,6 +1,6 @@
 # Level 6-10 Persistence Flow and Implementation
 
-[Chinese original](../../%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/Level6-10%E6%95%B0%E6%8D%AE%E4%BF%9D%E5%AD%98%E6%B5%81%E7%A8%8B%E4%B8%8E%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/Level6-10%E6%95%B0%E6%8D%AE%E4%BF%9D%E5%AD%98%E6%B5%81%E7%A8%8B%E4%B8%8E%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Function
 

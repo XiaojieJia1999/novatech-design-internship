@@ -1,6 +1,6 @@
 # NovaTech Design Internship: Game Fact Pack for Thesis Section 5.3
 
-[Chinese original](../../00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/%E8%AE%BA%E6%96%875.3%E5%86%99%E4%BD%9C%E8%B5%84%E6%96%99_%E4%BA%A4%E4%BA%92%E7%95%8C%E9%9D%A2%E4%B8%8E%E6%8A%80%E6%9C%AF%E5%AE%9E%E7%8E%B0.md)
+[中文](../../zh/00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/%E8%AE%BA%E6%96%875.3%E5%86%99%E4%BD%9C%E8%B5%84%E6%96%99_%E4%BA%A4%E4%BA%92%E7%95%8C%E9%9D%A2%E4%B8%8E%E6%8A%80%E6%9C%AF%E5%AE%9E%E7%8E%B0.md) · **English**
 
 This document organizes the game's design and implementation information from three perspectives—Interaction Design, User Interface Design, and Technical Architecture and Implementation—to support thesis writing and engineering checks.
 

@@ -1,6 +1,6 @@
 # 5.3.2 User Interface Design
 
-[Chinese original](../../00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/%E8%AE%BA%E6%96%875.3.2_User_Interface_Design_%E6%A0%B8%E6%9F%A5%E7%A8%BF.md)
+[中文](../../zh/00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/%E8%AE%BA%E6%96%875.3.2_User_Interface_Design_%E6%A0%B8%E6%9F%A5%E7%A8%BF.md) · **English**
 
 The interface of *NovaTech Design Internship* combines a two-dimensional company environment with displays for dialogue, instructional material, learning tasks and overall game status. The main menu provides the entry screen, while the company scenes show the places and characters associated with the internship. Within these scenes, dialogue and teaching displays bring written and visual learning content onto the screen. Task workspaces provide areas for answers or representations of technical systems, and the Dashboard presents information that extends across individual activities. The company view and teaching display illustrate the distinction between the spatial environment and the content presented over it (Figures 5.X2 and 5.X3).
 

@@ -1,6 +1,6 @@
 # Concept Room Results Feedback Module
 
-[Chinese original](../../05_Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4/ConceptRoomResult%E5%8F%8D%E9%A6%88%E6%A8%A1%E5%9D%97%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/05_Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4/ConceptRoomResult%E5%8F%8D%E9%A6%88%E6%A8%A1%E5%9D%97%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Functionality
 

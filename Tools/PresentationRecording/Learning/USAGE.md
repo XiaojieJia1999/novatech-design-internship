@@ -2,7 +2,7 @@
 
 [LearningCaptureActions.cs](../LearningCaptureActions.cs) is external Coplay source. Invoke named public static methods on `LearningCaptureActions`; do not import it into Assets. It stages real tasks through production handlers without editing scene files or assigning invented results.
 
-Use the [recording module guide](../../../Docs/91_工具说明/Unity演示录屏说明.md) for clone registration and the overall recording workflow, and the [composition guide](../Composition/README.md) for speech-safe trims and output validation.
+Use the [recording module guide](../../../Docs/en/91-tools/unity-presentation-recording.md) for clone registration and the overall recording workflow, and the [composition guide](../Composition/README.md) for speech-safe trims and output validation.
 
 ## Before recording
 

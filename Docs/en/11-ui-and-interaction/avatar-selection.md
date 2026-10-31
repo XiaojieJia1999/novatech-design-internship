@@ -1,6 +1,6 @@
 # Player Avatar Selection
 
-[Chinese original](../../11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/PlayerAvatar%E9%80%89%E6%8B%A9%E7%B3%BB%E7%BB%9F%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/PlayerAvatar%E9%80%89%E6%8B%A9%E7%B3%BB%E7%BB%9F%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Functionality
 

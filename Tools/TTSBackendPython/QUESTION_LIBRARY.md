@@ -1,6 +1,6 @@
 # Question Library and Manual AI Generation
 
-This is the English administration and editing guide. The [implementation document](../../Docs/91_工具说明/题库管理与AI生成.md) owns API, curriculum compatibility, persistence and configuration details; [README.md](README.md) owns deployment.
+This is the English administration and editing guide. The [implementation document](../../Docs/en/91-tools/question-library-and-ai-generation.md) owns API, curriculum compatibility, persistence and configuration details; [README.md](README.md) owns deployment.
 
 Open [Question administration](https://seriousgame.polandcentral.cloudapp.azure.com/admin/questions) with the existing administrator account. Keep credentials outside source control.
 

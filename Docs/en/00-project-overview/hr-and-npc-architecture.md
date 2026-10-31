@@ -1,6 +1,6 @@
 # HR Ending and NPC Architecture
 
-[Chinese original](../../00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/HR%E7%BB%93%E5%B0%BE%E4%B8%8ENPC%E5%8A%9F%E8%83%BD%E6%9E%B6%E6%9E%84%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/HR%E7%BB%93%E5%B0%BE%E4%B8%8ENPC%E5%8A%9F%E8%83%BD%E6%9E%B6%E6%9E%84%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Roles and Service Scope
 

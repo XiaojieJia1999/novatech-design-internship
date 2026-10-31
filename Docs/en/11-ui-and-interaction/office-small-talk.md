@@ -1,6 +1,6 @@
 # GameScene Office Small Talk
 
-[Chinese original](../../11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/GameScene%E5%B7%A5%E4%BD%9C%E4%BA%BA%E5%91%98%E5%AF%92%E6%9A%84%E5%AF%B9%E8%AF%9D%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/GameScene%E5%B7%A5%E4%BD%9C%E4%BA%BA%E5%91%98%E5%AF%92%E6%9A%84%E5%AF%B9%E8%AF%9D%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Player Experience
 

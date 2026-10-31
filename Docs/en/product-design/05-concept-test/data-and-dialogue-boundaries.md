@@ -1,6 +1,6 @@
 # Concept Test Data and Dialogue Boundaries
 
-[Chinese original](../../../%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/conceptTest/ConceptTest%E6%95%B0%E6%8D%AE%E4%B8%8E%E5%AF%B9%E8%AF%9D%E8%BE%B9%E7%95%8C%E8%AF%B4%E6%98%8E.md)
+[中文](../../../zh/%E4%BA%A7%E5%93%81%E8%AE%BE%E8%AE%A1%E5%85%B3%E5%8D%A1/conceptTest/ConceptTest%E6%95%B0%E6%8D%AE%E4%B8%8E%E5%AF%B9%E8%AF%9D%E8%BE%B9%E7%95%8C%E8%AF%B4%E6%98%8E.md) · **English**
 
 Project-specific requirements, test options, test results, failure introduction, diagnostic steps, and final engineering conclusions are read from `Assets/Resources/ProductDesign/concept_test.json`. This file is self-contained at runtime, but its 12 canonical requirement IDs, order, names, priorities, and targets must match the current Level 7-9 requirement set. Current `contentVersion` is 2, and the selected solution is Level 9's expert `Concept C: Balanced Hybrid Feedback System`.
 

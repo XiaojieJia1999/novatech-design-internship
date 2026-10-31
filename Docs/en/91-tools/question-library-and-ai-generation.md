@@ -1,6 +1,6 @@
 # Level 2–5 Question Library and AI Set Generation
 
-[Chinese original](../../91_%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/%E9%A2%98%E5%BA%93%E7%AE%A1%E7%90%86%E4%B8%8EAI%E7%94%9F%E6%88%90.md)
+[中文](../../zh/91_%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/%E9%A2%98%E5%BA%93%E7%AE%A1%E7%90%86%E4%B8%8EAI%E7%94%9F%E6%88%90.md) · **English**
 
 ## Functionality and Documentation Responsibilities
 

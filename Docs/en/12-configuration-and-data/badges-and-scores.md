@@ -1,6 +1,6 @@
 # Badges, Scores, and Dashboard
 
-[Chinese original](../../12_%E9%80%9A%E7%94%A8%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%95%B0%E6%8D%AE/%E5%BE%BD%E7%AB%A0%E4%B8%8E%E7%A7%AF%E5%88%86%E7%B3%BB%E7%BB%9F%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/12_%E9%80%9A%E7%94%A8%E9%85%8D%E7%BD%AE%E4%B8%8E%E6%95%B0%E6%8D%AE/%E5%BE%BD%E7%AB%A0%E4%B8%8E%E7%A7%AF%E5%88%86%E7%B3%BB%E7%BB%9F%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## System Responsibilities
 

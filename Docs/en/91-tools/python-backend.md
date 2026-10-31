@@ -1,6 +1,6 @@
 # Python TTS Backend
 
-[Chinese original](../../91_%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/TTSBackendPython_README.md)
+[中文](../../zh/91_%E5%B7%A5%E5%85%B7%E8%AF%B4%E6%98%8E/TTSBackendPython_README.md) · **English**
 
 ## Functionality and Documentation Responsibilities
 

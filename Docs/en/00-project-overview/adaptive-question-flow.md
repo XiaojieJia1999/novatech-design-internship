@@ -1,6 +1,6 @@
 # Adaptive Onboarding Question Flow
 
-[Chinese original](../../00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/AdaptiveQuestionFlow_README.md)
+[中文](../../zh/00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/AdaptiveQuestionFlow_README.md) · **English**
 
 ## Function and Entry Points
 

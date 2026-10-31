@@ -1,6 +1,6 @@
 # Story and Learning Flow
 
-[Chinese original](../../00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/%E6%95%85%E4%BA%8B%E6%A1%86%E6%9E%B6.md)
+[中文](../../zh/00_%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88/%E6%95%85%E4%BA%8B%E6%A1%86%E6%9E%B6.md) · **English**
 
 ## Learning Path
 

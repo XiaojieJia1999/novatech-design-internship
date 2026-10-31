@@ -1,6 +1,6 @@
 # Player Avatar Directional Animation
 
-[Chinese original](../../11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/PlayerAvatar%E6%96%B9%E5%90%91%E5%8A%A8%E7%94%BB%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md)
+[中文](../../zh/11_%E9%80%9A%E7%94%A8UI%E4%B8%8E%E4%BA%A4%E4%BA%92/PlayerAvatar%E6%96%B9%E5%90%91%E5%8A%A8%E7%94%BB%E5%AE%9E%E7%8E%B0%E8%AF%B4%E6%98%8E.md) · **English**
 
 ## Current Resources
 

@@ -1,6 +1,6 @@
 # Project Documentation
 
-[Chinese original](../README.md)
+[中文](../zh/README.md) · **English**
 
 This English edition contains complete translations of all 50 current module documents. The Chinese edition is retained separately. Historical archives remain in Chinese; existing English tool guides are linked in their original locations.
 
@@ -56,5 +56,5 @@ Level 1–10 remains in some directories, scripts, and badge numbers. Player int
 - Existing scene/Prefab Inspector values are editable content. Documented defaults must not automatically overwrite manual adjustments. Read the scope of Setup, Upgrade, and Fix tools before use.
 - Locate key entries by type/method name rather than copying entire code files or maintaining fragile function line-number tables. Current project files are authoritative for paths.
 - Verification sections describe checks and their limits. Historical passes do not establish current validity; run reports remain in tool output locations.
-- [Existing historical archives](../05_Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4/99_%E5%8E%86%E5%8F%B2%E5%8F%98%E6%9B%B4%E8%AE%B0%E5%BD%95) are for tracing history only. `LocalBackups`, `DesignReferences`, build outputs, and third-party package documents are not current functional specifications.
+- [Existing historical archives](../zh/05_Level2-5%E8%AE%AD%E7%BB%83%E6%88%BF%E9%97%B4/99_%E5%8E%86%E5%8F%B2%E5%8F%98%E6%9B%B4%E8%AE%B0%E5%BD%95) are for tracing history only. `LocalBackups`, `DesignReferences`, build outputs, and third-party package documents are not current functional specifications.
 - [Thesis Writing Material](00-project-overview/thesis-section-5.3-interface-and-implementation.md) and [UI Design Review](00-project-overview/thesis-section-5.3.2-ui-design-review.md) support research writing. Implementation facts should agree with module documents; feature demonstrations are not validation of learning effectiveness.
