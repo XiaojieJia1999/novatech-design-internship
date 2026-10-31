@@ -427,15 +427,21 @@ public class YarnJsonLoader : MonoBehaviour
         foreach (var question in questionList.questions)
         {
             if (question == null) continue;
-            var project = dialogueRunner.YarnProject;
-            yield return YarnTtsText.Resolve(project, "line:tts_onboarding_question", question.questionText);
-            yield return YarnTtsText.Resolve(project, "line:tts_onboarding_answer_a", question.optionA);
-            yield return YarnTtsText.Resolve(project, "line:tts_onboarding_answer_b", question.optionB);
-            yield return YarnTtsText.Resolve(project, "line:tts_onboarding_answer_c", question.optionC);
-            yield return YarnTtsText.Resolve(project, "line:tts_onboarding_feedback_correct", question.correctFeedback);
-            foreach (string feedback in new[] { question.wrongFeedbackA, question.wrongFeedbackB, question.wrongFeedbackC })
-                yield return YarnTtsText.Resolve(project, "line:tts_onboarding_feedback_wrong", feedback);
+            foreach (var line in GetQuestionPreloadLines(dialogueRunner.YarnProject, question))
+                yield return line;
         }
+    }
+
+    // The editor uses these same spoken templates with the bundled bank, independently of player progress.
+    public static IEnumerable<RoomTtsPreloadPlan.Line> GetQuestionPreloadLines(YarnProject project, YarnQuestionData question)
+    {
+        yield return YarnTtsText.Resolve(project, "line:tts_onboarding_question", question.questionText);
+        yield return YarnTtsText.Resolve(project, "line:tts_onboarding_answer_a", question.optionA);
+        yield return YarnTtsText.Resolve(project, "line:tts_onboarding_answer_b", question.optionB);
+        yield return YarnTtsText.Resolve(project, "line:tts_onboarding_answer_c", question.optionC);
+        yield return YarnTtsText.Resolve(project, "line:tts_onboarding_feedback_correct", question.correctFeedback);
+        foreach (string feedback in new[] { question.wrongFeedbackA, question.wrongFeedbackB, question.wrongFeedbackC })
+            yield return YarnTtsText.Resolve(project, "line:tts_onboarding_feedback_wrong", feedback);
     }
 
     private void PreloadQuestionSpeech(YarnQuestionData question)

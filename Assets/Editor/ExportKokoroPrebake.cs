@@ -11,6 +11,7 @@ using Yarn.Unity;
 public static class ExportKokoroPrebake
 {
     public const string SubmissionDataSource = "Assets/Scripts/Training/ConceptLearning/Session/ConceptMiniGameFeedbackPresenter.cs";
+    private const string ManifestPath = "Tools/OfflineTts/PrebakeManifest.json";
     private const string AudioMenu = "Tools/Audio/";
     private const string SelectedBakeMenu = AudioMenu + "Bake Selected Bundle Audio";
     private const string FullBakeMenu = AudioMenu + "Bake All Fixed Dialogue for Build";
@@ -35,7 +36,7 @@ public static class ExportKokoroPrebake
         if (!CanBake()) return;
         string details = fullBundle
             ? "Refresh the full candidate list and include every fixed dialogue recording in the next build. This can take hours and increase the size of the game."
-            : "Use the current budgeted selection for the next build. A successful bake moves recordings outside that selection to the archive.";
+            : "Include the first 20 fixed dialogue lines per room and all authored local question audio. A successful bake archives recordings outside that selection.";
         if (!EditorUtility.DisplayDialog(fullBundle ? "Bake all fixed dialogue for build" : "Bake selected bundle audio",
             details + "\n\nExisting recordings are reused. Wait for the bake to finish before building.", "Bake", "Cancel")) return;
 
@@ -152,6 +153,13 @@ public static class ExportKokoroPrebake
 
     public static string Execute()
     {
+        var manifest = RefreshCatalog();
+        return $"Exported {manifest.entries.Length} unique voice/text pairs, including {manifest.assessmentSources.Length} local question bindings; skipped {manifest.skippedDynamicOrMarkup} raw dynamic/markup lines. {ManifestPath}";
+    }
+
+    // Both release modes use this fresh catalog so reworded questions and new variants enter both lists.
+    internal static Manifest RefreshCatalog()
+    {
         KokoroVoiceCatalog.Reload();
         var entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
         var parser = new Yarn.Markup.LineParser();
@@ -183,7 +191,7 @@ public static class ExportKokoroPrebake
         foreach (var entry in HRCertificateSpeechCatalog.ReadConfiguredRooms())
             Add(entries, entry.line.Text, entry.line.Speaker, AssetDatabase.GetAssetPath(entry.project),
                 entry.line.LineId, entry.scene);
-        var assessments = ConceptAssessmentSpeechCatalog.ReadConfiguredRooms();
+        var assessments = ConceptAssessmentSpeechCatalog.ReadLocalQuestions();
         foreach (var entry in assessments)
             Add(entries, entry.line.Text, entry.line.Speaker, entry.projectPath, entry.line.LineId, entry.dataSource);
         var assessmentSources = assessments.GroupBy(entry => string.Join("\n", entry.scene, entry.projectPath,
@@ -199,12 +207,11 @@ public static class ExportKokoroPrebake
             }).ToArray();
         var manifest = new Manifest { entries = entries.Values.ToArray(), skippedDynamicOrMarkup = skipped,
             assessmentSources = assessmentSources };
-        const string destination = "Tools/OfflineTts/PrebakeManifest.json";
-        File.WriteAllText(destination, JsonUtility.ToJson(manifest, true));
-        return $"Exported {entries.Count} unique voice/text pairs, including {assessmentSources.Length} assessment bindings; skipped {skipped} raw dynamic/markup lines. {destination}";
+        File.WriteAllText(ManifestPath, JsonUtility.ToJson(manifest, true));
+        return manifest;
     }
 
-    private static IEnumerable<string> VoiceKeys(string text, string speaker)
+    internal static IEnumerable<string> VoiceKeys(string text, string speaker)
     {
         string[] speakers = string.Equals(speaker, "You", StringComparison.OrdinalIgnoreCase)
             ? new[] { "Alex", "Ben", "Mia", "Noah", "Emma" } : new[] { speaker };

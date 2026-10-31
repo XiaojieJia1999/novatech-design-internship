@@ -80,7 +80,8 @@ Returning to the menu, leaving the configured scope, disabling voice/preloading,
 | `initialDelaySeconds` / `betweenRequestsSeconds` | Initial background delay of 1 second; 0.1 seconds between requests. |
 | `priorityNodes`, `nodePrefixes`, `additionalNodes` | Limit node scope for each scene. |
 | `playerNameLineIds` | Two name templates for each of the four rooms. |
-| `bakedOpeningNodes`, `bakedRoomLineLimit`, `bakeAllFixedLines` | Affect editor bundle selection only, without changing runtime waits. |
+| `bakedOpeningNodes` | Opening nodes to read first when selecting room dialogue for the build. |
+| `bakedRoomLineLimit` | Currently selects the first 20 fixed lines per room. Onboarding and lab assessment audio is counted separately. |
 
 At runtime, the scene creates its own `Room Speech Preloader`. Change JSON for persistent adjustments; scenes need no rebuild. Fixed/question-library background generation runs only with Kokoro and voice enabled. Name candidates use the Controller separately and can use the currently selected cloud or local backend.
 
@@ -94,54 +95,32 @@ Reaching the total timeout, speech failure, disabling voice, or switching to clo
 
 ## Export manifests and bake audio in Unity
 
-Choose a command from **Tools → Audio** according to which recordings you want to ship. Both bake commands require Python 3 accessible as `py -3` or `python` on the Windows development machine and use the project's Kokoro worker. The Unity Console shows progress. Working files and logs are under `Library/KokoroFullBake/Work`.
+Choose the recordings to ship from **Tools → Audio**. Both bake commands require Python 3 accessible as `py -3` or `python` on the Windows development machine. The Unity Console shows progress. Working files and logs are under `Library/KokoroFullBake/Work`.
 
-| Task | Menu | Result |
-|---|---|---|
-| List every fixed line that can be synthesized ahead of time | **Export All Fixed Dialogue Candidates** | Scans imported English dialogue and writes `Tools/OfflineTts/PrebakeManifest.json`. Only the manifest is written. |
-| Ship recordings for every fixed-dialogue candidate | **Bake All Fixed Dialogue for Build** | Refreshes the full candidate list, then writes recordings to `Assets/StreamingAssets/TTS/Prebaked`. The next build includes these WAVs. The selected bundle's size budget does not apply to this bake. |
-| See what's included in the smaller release | **Export Selected Bundle Manifest** | Reads the existing catalog, baseline and assessment selection, checks the selected WAVs and byte budget, and writes `Tools/OfflineTts/RoomPrebakeManifest.json`. Only the manifest is written. |
-| Ship only the selected recordings with the Windows player | **Bake Selected Bundle Audio** | Runs the same bundle manifest check, then processes the WAVs in `Assets/StreamingAssets/TTS/Prebaked` using that manifest. On success, it archives recordings outside the selection. |
-| Stop an active bake | **Stop Audio Bake** | Lets in-flight synthesis finish and keeps completed recordings for reuse on the next run. |
+| Menu | What it does |
+|---|---|
+| **Export All Fixed Dialogue Candidates** | Refreshes `Tools/OfflineTts/PrebakeManifest.json` with fixed dialogue and speech that can be resolved from the built-in question banks. |
+| **Export Selected Bundle Manifest** | Refreshes `Tools/OfflineTts/RoomPrebakeManifest.json` so you can inspect the selection before generating any recordings. |
+| **Bake All Fixed Dialogue for Build** | Refreshes the full catalog, reuses existing recordings, and generates missing WAVs for the next build. |
+| **Bake Selected Bundle Audio** | Runs the same export as **Export Selected Bundle Manifest**, then reuses or generates the recordings in that manifest. You can run Bake directly. |
+| **Stop Audio Bake** | Stops after in-flight synthesis finishes. Run the same Bake command again to reuse the completed recordings. |
 
-**Ship all fixed dialogue.** After adding a line, save the `.yarn` file and wait for Unity to finish importing it. To check eligibility, run **Export All Fixed Dialogue Candidates** and search the manifest for the English text. To ship every candidate, run **Bake All Fixed Dialogue for Build** directly. It refreshes the candidate list, reuses existing recordings, and fills in missing WAVs. Once the whole batch succeeds, it archives recordings whose keys have dropped out of the list. Then build the Windows player. To listen to a specific line, find its `key` in the manifest and open the matching WAV in `Assets/StreamingAssets/TTS/Prebaked`.
+### What the selected and full bundles include
 
-**Switch back to the selected bundle.** The current catalog has 6,481 voice/text combinations. The selected manifest lists 612. **Export Selected Bundle Manifest** and **Bake Selected Bundle Audio** use the same keys, and the export checks the size budget. Exporting the list alone leaves the audio files in place. After a full bake, run **Bake Selected Bundle Audio** and wait for the unselected recordings to be archived under `Temp/KokoroInstall/PrebakeArchive` before building the smaller player. If a selected WAV is missing, the export reports the missing file and stops. Prepare that recording using the maintenance workflow below before running the selected bake.
+- **Room dialogue.** The selected bundle takes up to the first 20 distinct speaker/text pairs in each [configured room](../../../../Assets/Resources/Audio/RoomTtsPreload.json). It reads opening nodes first, followed by priority nodes and the other nodes in scope. Rooms with fewer than 20 eligible lines contribute them all. A line spoken by `You` takes one of those places and produces five avatar recordings. The full bundle includes every fixed-dialogue candidate. At runtime, `openingLineCount` separately controls how many lines the game waits for when a conversation starts.
+- **Built-in questions.** Both bundles include onboarding prompts, answer options, and correct and incorrect feedback. Both also include every authored local assessment variant in the Mechatronics, IoT, CPS, and Big Data concept labs, including spoken multiple-choice questions, answers, retry prompts and feedback, and the submissions and feedback that can be resolved for other minigames. Question audio does not count toward the 20 room lines. Neither bundle has a size cap. The number of recordings depends on the distinct text and voice settings.
+- **Content resolved during play.** The exporter reads the banks and scene bindings saved in the project. A player's question-bank overrides, questions obtained from the server later, and lines that depend on a player's name or running score are resolved at runtime. The regular Yarn scan skips raw lines containing `{` or `[`. For supported question templates, the exporter substitutes the built-in question data to obtain the spoken text.
 
-## Maintaining the selected bundle
+### Check a changed question or line before shipping
 
-Complete candidates, budget selection, and actual packaged files are managed separately:
-
-- `Tools/OfflineTts/PrebakeManifest.json`: complete candidates.
-- `AssessmentPrebakeCandidates.json`: question-library candidates and their sources.
-- `AssessmentBundleBaseline.json`: baseline fixed recordings that must be retained.
-- `AssessmentBundleSelection.json`: byte budget, mandatory keys, first-question coverage requirement, and selected question-library keys.
-- `RoomPrebakeManifest.json`: selected bundle manifest.
-- `Assets/StreamingAssets/TTS/Prebaked/manifest.json`: actual bundled entries, which must match the WAV set.
-
-The current selection retains 438 baseline keys and 21 exact regression keys. `requireAllFirstQuestions=true` requires all 159 first prompts across the three local versions of 53 multiple-choice questions in the four rooms. `maxBundleBytes=160000000` counts WAV files plus the bundled manifest, excluding the model, worker, and overall game. Missing coverage or excess size must fail rather than silently removing a question-library version. Actual count and size are determined by current manifests and files, not historical builds.
-
-Normal fixed-line selection takes openings first, then expands within node scope to the current `bakedRoomLineLimit=14`; it does not simulate an actual route. Runtime still waits for only five lines. HR, with `bakeAllFixedLines=true`, retains all fixed candidates in the configured scope. Frequent lines are selected when the same role/text appears in at least three distinct nodes, up to twenty lines; these are not player behavior statistics.
-
-The candidate exporter reads compiled English Yarn dialogue. It skips raw lines containing `{` or `[`. Ordinary fixed lines use the speaker's voice, and `You` expands to five Avatar voices. Some variable lines have known values that the exporter can enumerate separately. Certificate names come from `moduleCertificates[].displayName` in saved scenes, submission phrases come from the feedback presenter, and assessment lines come from local question variants. Arbitrary player names and scores are resolved during play. The manifest records `assessmentKeys` separately from certificate and submission `finiteKeys`.
-
-### Maintenance workflow for changing the bundle selection
-
-1. Save the source material to include and wait for Unity import/compilation to finish. Do not save other unsaved scenes on the user's behalf. After changing the worker/shared cache key, run `Publish-Kokoro.ps1` first; models need not be downloaded again.
-2. Update exact regression cases through `ValidateAssessmentBundleSpeech.ExportRegressionCases()`. The tool currently uses `LocalBackups/OfflineBundleExpansion-20261020/regression-cases.json`; this path remains an implementation input, not merely an old log.
-3. Call `ExportRoomKokoroPrebake.PrepareBudgeted()` to generate candidates and the priority manifest. `PreparePriorityBake()` can refresh the priority set separately.
-4. Generate incrementally with `BakeExpandedBundle.py --manifest Tools/OfflineTts/AssessmentPriorityBakeManifest.json --workers 2`. First inspect with `--prepare-only`, or use `--reuse-only` to copy only existing valid caches. Missing entries call only the local worker. The default is two hidden workers, each with at most two CPU threads; player caches are copied, not moved. Check `--cache-dir` on another computer because its default is a developer-machine path.
-5. Run `SelectBudgetedBundle.py --dry-run` to check budget and mandatory coverage, then `--apply` to write the selection. After `FinalizeBudgeted()`, run `--archive-final` to archive known unselected WAV files and matching meta files, write a compact bundled manifest, and check baseline hashes. Apply/archive is refused while synthesizers are running.
-6. Build after confirming that manifests, actual files, and production-service reads agree. A normal Unity Build only copies existing resources; it does not bake, select against a budget, or update an old EXE/ZIP automatically.
-
-The selection script reserves 500,000 bytes for the manifest and still checks actual total bytes at the end. The default working directory `LocalBackups/OfflineBundleExpansion-20261020` stores checkpoints and the baseline. Do not remove current tool dependencies while cleaning backups. `--stop-file` stops after the current request; remove the signal file before resuming.
-
-When run directly, `Bake-Kokoro.ps1` writes recordings for the supplied manifest to the bundle directory. With `-SelectedOnly`, the script archives unselected WAVs and their `.meta` files only after the entire run succeeds. This option cannot be combined with `-MaxLines` or `-ProjectPath`.
+1. Save the edited Yarn, question data or scene binding and wait for Unity to finish importing it. For example, the [built-in onboarding question bank](../../../../Assets/Resources/Questions/questions.json) contains `What is the best description of mechatronics?`. You can search for that text in both manifests.
+2. To inspect what will ship, export the relevant manifest, search for the prompt or an answer, and note its `key` in `entries`. In the selected manifest, `rooms[].fixedLineIds` lists the fixed lines chosen for each room and `assessmentSources` identifies the source of the question audio. To prepare the build, run the corresponding Bake command and wait for completion in the Console. Exporting a manifest leaves the audio files in place.
+3. Listen to `<key>.wav` under `Assets/StreamingAssets/TTS/Prebaked`. Its `manifest.json` lists the recordings available to the build. To change release scope, let the corresponding Bake finish. It archives recordings outside the new scope in `Temp/KokoroInstall/PrebakeArchive`. Then build the Windows player so Unity copies the resulting files.
 
 ## Build checks and offline listening
 
 - `Tools/OfflineTts/Test-Kokoro.ps1` checks the local worker, UTF-8 text, voices, WAV output, cache keys, and process exit.
-- Use the bundle-selection workflow above to check mandatory lines, the budget, and the manifest. Listen to selected WAVs, especially certificate names, submission phrases, and the first questions in all four rooms. With `logRequests` on, play those lines in game and compare the bundled keys with the audio you hear. Change the player name to check the new cache key.
+- Sample an onboarding answer, two local variants of the same lab question, and a retry response. Enable `logRequests`, play those lines in the game, and compare the bundled keys with the recordings you hear.
 - `OfflineTtsBuildCheck` checks the worker, model, fallback UI, and room catalog's Yarn references before a Windows x64 build. Rebuild the full player when resource references change. `SetupOfflineTts` stops the local worker before an Editor assembly reload and on leaving Play Mode.
 
 Start from the main menu with a separate save slot, select Kokoro, and enable voice. Listen during onboarding, concept lab questions, and HR certificate issuance. Check the first line, continuous playback, skipping, and leaving a room with both cached and newly synthesized speech. Offline mode should produce no cloud requests, and disabling voice should leave no late audio. An uncached long first line can fall back to text if its queue wait times out. To check history persistence, return to the main menu, Continue the same slot, and open History.

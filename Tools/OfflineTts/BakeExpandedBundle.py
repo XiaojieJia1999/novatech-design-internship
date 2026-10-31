@@ -37,13 +37,11 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def atomic_json(path, value, max_bytes=None):
+def atomic_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
     try:
         temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        if max_bytes is not None and temporary.stat().st_size > max_bytes:
-            raise ValueError("Selected release manifest exceeds its reserved byte budget")
         os.replace(temporary, path)
     finally:
         if temporary.exists():
@@ -319,8 +317,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     release = parser.add_mutually_exclusive_group()
     release.add_argument("--full-bundle", action="store_true", help="Publish exactly the complete fixed-dialogue candidate manifest")
-    release.add_argument("--selected-bundle", action="store_true", help="Publish exactly the room/budget selection manifest")
-    parser.add_argument("--manifest", help="Input manifest for incremental jobs (default: room/budget selection)")
+    release.add_argument("--selected-bundle", action="store_true", help="Publish the room openings and local assessments listed in the selected manifest")
+    parser.add_argument("--manifest", help="Input manifest for incremental jobs (default: selected room manifest)")
     parser.add_argument("--workers", type=int, default=2, help="Hidden native workers (default: 2; each uses up to 2 CPU threads)")
     parser.add_argument("--work-dir", help="Working files and logs only. Audio is written to StreamingAssets/TTS/Prebaked")
     parser.add_argument("--cache-dir", default="C:/Users/51710/AppData/LocalLow/DefaultCompany/Game-based learning/TTS/Kokoro-v1")
@@ -363,16 +361,26 @@ def bake(project, args, official_manifest):
     selected = entries_from(manifest)
     source_hash = hashlib.sha256(manifest_bytes).hexdigest()
     version = manifest["modelVersion"]
+    full_path = project / "Tools/OfflineTts/PrebakeManifest.json"
+    full = manifest
+    if not args.full_bundle:
+        full = read_json(full_path) if full_path.is_file() else {}
+    full_entries = entries_from(full) if full.get("modelVersion") == version else {}
+    if release:
+        if not selected.keys() <= full_entries.keys() or not isinstance(full.get("assessmentSources"), list):
+            raise RuntimeError("Refresh both manifests in Unity: the release must use entries from the full local catalog.")
+        # A stale room manifest must never silently publish only part of the local question bank.
+        assessment_keys = {key.upper() for source in full["assessmentSources"] for key in source["keys"]}
+        if not assessment_keys <= selected.keys():
+            raise RuntimeError("Local assessment voices are missing from the release manifest. Re-export it in Unity.")
+
     all_entries = {}
-    release_keys = set(selected)
-    for source in (bundle / "manifest.json", project / "Tools/OfflineTts/PrebakeManifest.json"):
-        if source.is_file():
-            catalog = read_json(source)
-            if catalog.get("modelVersion") == version and (source.name != "manifest.json" or catalog.get("entries")):
-                entries = entries_from(catalog)
-                all_entries.update(entries)
-                if release and source.name == "PrebakeManifest.json":
-                    release_keys.update(entries)
+    previous_path = bundle / "manifest.json"
+    if previous_path.is_file():
+        previous = read_json(previous_path)
+        if previous.get("modelVersion") == version and previous.get("entries"):
+            all_entries.update(entries_from(previous))
+    all_entries.update(full_entries)
     all_entries.update(selected)
     run = work / "runs" / (dt.datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:8])
     run.mkdir(parents=True, exist_ok=False)
@@ -395,18 +403,10 @@ def bake(project, args, official_manifest):
         available = ([entry for key, entry in sorted(all_entries.items()) if valid_wave(bundle / (key + ".wav"))]
                      if verified is None else [verified[key] for key in sorted(verified)])
         byte_count = sum(path.stat().st_size for path in bundle.glob("*.wav"))
-        total = len(release_keys) if verified is not None else len(all_entries)
-        reserve = None
-        if verified is not None:
-            if hashlib.sha256(manifest_path.read_bytes()).hexdigest() != source_hash:
-                raise RuntimeError("Release manifest changed during bake; rerun with current manifest")
-            if args.selected_bundle and "budget" in manifest:
-                # A corrupt selected WAV may have been replaced with a larger valid file.
-                budget = manifest["budget"]
-                reserve = budget["bundledManifestReserveBytes"]
-                if byte_count + reserve > budget["maxBundleBytes"]:
-                    raise ValueError("Selected release WAVs plus manifest reserve exceed the byte budget")
-        atomic_json(bundle / "manifest.json", dict(modelVersion=version, totalCandidates=total, entries=available), reserve)
+        total = len(full_entries) if verified is not None else len(all_entries)
+        if verified is not None and hashlib.sha256(manifest_path.read_bytes()).hexdigest() != source_hash:
+            raise RuntimeError("Release manifest changed during bake; rerun with current manifest")
+        atomic_json(bundle / "manifest.json", dict(modelVersion=version, totalCandidates=total, entries=available))
         state["bundledEntries"] = len(available)
         state["bundledBytes"] = byte_count
     stopped, graceful_stop, worker_lock = threading.Event(), threading.Event(), threading.Lock()

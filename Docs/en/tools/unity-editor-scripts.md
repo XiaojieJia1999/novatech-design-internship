@@ -6,13 +6,13 @@ The seven scripts in `Assets/Editor` support two workflows. Five prepare offline
 
 ## Offline speech and the Windows build
 
-In **Tools → Audio**, **Bake All Fixed Dialogue for Build** prepares recordings for every fixed-dialogue candidate for the next build. Use **Bake Selected Bundle Audio** for a smaller release. After it succeeds, the build directory contains only the selected recordings. To inspect either list, use **Export All Fixed Dialogue Candidates** or **Export Selected Bundle Manifest**. [Offline speech workflow](../systems/audio/offline-speech.md#export-manifests-and-bake-audio-in-unity)
+Under **Tools → Audio**, **Export Selected Bundle Manifest** lists the first 20 fixed lines per room and the spoken content of all built-in onboarding and lab questions. **Bake Selected Bundle Audio** refreshes that same manifest and generates any missing recordings. To ship every fixed-dialogue candidate and all built-in question audio, use **Bake All Fixed Dialogue for Build**. Neither release scope has a size cap. [Offline speech workflow](../systems/audio/offline-speech.md#export-manifests-and-bake-audio-in-unity)
 
 | File | Function |
 | --- | --- |
 | [ExportKokoroPrebake.cs](../../../Assets/Editor/ExportKokoroPrebake.cs) | Exports fixed-dialogue candidates and provides the menus for baking all or selected recordings for the build and stopping a bake. |
-| [ExportRoomKokoroPrebake.cs](../../../Assets/Editor/ExportRoomKokoroPrebake.cs) | Checks room dialogue, assessment recordings, and the byte budget, then exports the manifest used by the bundle bake, `Tools/OfflineTts/RoomPrebakeManifest.json`. |
-| [ConceptAssessmentSpeechCatalog.cs](../../../Assets/Editor/ConceptAssessmentSpeechCatalog.cs) | Supplies the speech exporter with spoken assessment and feedback lines and their origins by reading the concept-room scenes, question variants and Yarn. |
+| [ExportRoomKokoroPrebake.cs](../../../Assets/Editor/ExportRoomKokoroPrebake.cs) | Selects fixed lines for each room, adds every built-in question audio key, and writes `Tools/OfflineTts/RoomPrebakeManifest.json`. |
+| [ConceptAssessmentSpeechCatalog.cs](../../../Assets/Editor/ConceptAssessmentSpeechCatalog.cs) | Reads the onboarding and concept-lab scene bindings, built-in banks and Yarn templates to identify spoken prompts, answers and feedback and their sources for both manifests. |
 | [HRCertificateSpeechCatalog.cs](../../../Assets/Editor/HRCertificateSpeechCatalog.cs) | Supplies local and cloud speech exporters with HR certificate dialogue by substituting each module’s configured display name into its Yarn line. |
 | [SetupOfflineTts.cs](../../../Assets/Editor/SetupOfflineTts.cs) | Shuts down the Kokoro worker on Play Mode exit and assembly reload. Before a Windows player build it checks the speech assets, audio settings controls and room Yarn references. |
 

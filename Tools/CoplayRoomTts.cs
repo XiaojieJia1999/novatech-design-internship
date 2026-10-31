@@ -62,20 +62,37 @@ public static class CoplayRoomTts
     {
         if (EditorApplication.isPlaying || EditorApplication.isCompiling) throw new Exception("Editor is busy.");
         var manifest = JsonUtility.FromJson<ExportRoomKokoroPrebake.Manifest>(System.IO.File.ReadAllText(ExportRoomKokoroPrebake.ManifestPath));
-        if (manifest.modelVersion != KokoroCacheKey.ModelVersion || manifest.openingLineCount != 5)
-            throw new Exception("Wrong model or opening batch size.");
+        var catalog = JsonUtility.FromJson<ExportKokoroPrebake.Manifest>(System.IO.File.ReadAllText("Tools/OfflineTts/PrebakeManifest.json"));
+        if (manifest.modelVersion != KokoroCacheKey.ModelVersion || catalog.modelVersion != manifest.modelVersion)
+            throw new Exception("The room manifest and full catalog must use the current model.");
         var config = RoomTtsPreloadSettings.Load();
-        if (manifest.rooms.Length != config.rooms.Length || manifest.rooms.Any(room => room.fixedLines != 5))
-            throw new Exception("A room does not have five fixed opening lines.");
-        var keys = manifest.entries.Select(entry => entry.key).ToHashSet(StringComparer.Ordinal);
-        if (keys.Count != manifest.entries.Length || manifest.rooms.Any(room => room.keys.Any(key => !keys.Contains(key))))
-            throw new Exception("Duplicate or missing selected key.");
+        if (manifest.roomFixedLineLimit != Mathf.Clamp(config.bakedRoomLineLimit, 0, 100) || manifest.rooms.Length != config.rooms.Length ||
+            !manifest.rooms.Select(room => room.scene).ToHashSet().SetEquals(config.rooms.Select(room => room.scene)) ||
+            manifest.rooms.Any(room => room.fixedLines != room.fixedLineIds.Length || room.fixedLines > manifest.roomFixedLineLimit))
+            throw new Exception("Invalid fixed-dialogue room coverage.");
+        var selected = manifest.entries.Select(entry => entry.key).ToHashSet(StringComparer.Ordinal);
+        var full = catalog.entries.Select(entry => entry.key).ToHashSet(StringComparer.Ordinal);
+        var assessment = catalog.assessmentSources.SelectMany(source => source.keys).ToHashSet(StringComparer.Ordinal);
+        if (!assessment.SetEquals(manifest.assessmentSources.SelectMany(source => source.keys)) ||
+            !selected.SetEquals(manifest.rooms.SelectMany(room => room.keys).Concat(assessment)) ||
+            !selected.IsSubsetOf(full) || selected.Count != manifest.entries.Length)
+            throw new Exception("Selected keys must cover the room openings and every local assessment in the full catalog.");
+        foreach (var room in manifest.rooms)
+        {
+            var roomAssessments = catalog.assessmentSources.Where(source => System.IO.Path.GetFileNameWithoutExtension(source.scene) == room.scene);
+            if (!room.assessmentKeys.ToHashSet(StringComparer.Ordinal).SetEquals(roomAssessments.SelectMany(source => source.keys)))
+                throw new Exception("Local assessment coverage differs for " + room.scene);
+        }
         string directory = System.IO.Path.Combine(Application.streamingAssetsPath, "TTS/Prebaked");
-        var files = System.IO.Directory.GetFiles(directory, "*.wav");
-        if (files.Length != keys.Count || files.Any(file => !keys.Contains(System.IO.Path.GetFileNameWithoutExtension(file))))
-            throw new Exception("Bundled recordings do not exactly match the selected manifest.");
+        var files = System.IO.Directory.GetFiles(directory, "*.wav").Select(System.IO.Path.GetFileNameWithoutExtension).ToHashSet(StringComparer.Ordinal);
+        bool fullBuild = files.SetEquals(full);
+        if (!fullBuild && !files.SetEquals(selected))
+            throw new Exception("Finish a selected or full bake before validating the published WAVs.");
+        var bundled = JsonUtility.FromJson<ExportKokoroPrebake.Manifest>(System.IO.File.ReadAllText(System.IO.Path.Combine(directory, "manifest.json")));
+        if (!files.SetEquals(bundled.entries.Select(entry => entry.key)))
+            throw new Exception("The published file inventory differs from its manifest.");
         long total = 0;
-        foreach (var entry in manifest.entries)
+        foreach (var entry in bundled.entries)
         {
             if (entry.key != KokoroCacheKey.Compute(entry.text, entry.speakerId, entry.speed)
                 || entry.text.Contains("{") || entry.text.Contains("[")) throw new Exception("Invalid fixed text or cache key.");
@@ -88,8 +105,7 @@ public static class CoplayRoomTts
             if (!audible) throw new Exception("Silent bundled recording: " + entry.key);
             total += wav.Length;
         }
-        return $"ROOM_BUNDLE_FILES_PASS rooms={manifest.rooms.Length} files={keys.Count} MiB={total / 1048576.0:F2}; "
-            + "all cache keys valid, no unresolved variables, non-silent PCM, five fixed opening lines per room.";
+        return $"ROOM_BUNDLE_FILES_PASS rooms={manifest.rooms.Length} files={files.Count} fullBuild={fullBuild} MiB={total / 1048576.0:F2}";
     }
 
     public static string Validate()

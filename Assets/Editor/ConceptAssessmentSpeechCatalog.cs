@@ -25,11 +25,11 @@ public static class ConceptAssessmentSpeechCatalog
         public RoomTtsPreloadPlan.Line line;
     }
 
-    public static Entry[] ReadScene(Scene scene, string scenePath)
+    private static Entry[] ReadConceptRoom(Scene scene, string scenePath)
     {
-        if (!Scenes.Contains(Path.GetFileNameWithoutExtension(scenePath))) return Array.Empty<Entry>();
         var roots = scene.GetRootGameObjects();
         var coordinators = roots.SelectMany(root => root.GetComponentsInChildren<RoomSessionCoordinator>(true)).ToArray();
+        if (coordinators.Length == 0 && !Scenes.Contains(Path.GetFileNameWithoutExtension(scenePath))) return Array.Empty<Entry>();
         var loaders = roots.SelectMany(root => root.GetComponentsInChildren<TrainingDataLoader>(true)).ToArray();
         if (coordinators.Length != 1 || loaders.Length != 1)
             throw new InvalidOperationException("Expected one assessment coordinator and training data loader: " + scenePath);
@@ -96,6 +96,42 @@ public static class ConceptAssessmentSpeechCatalog
         return entries.ToArray();
     }
 
+    private static IEnumerable<Entry> ReadOnboarding(YarnJsonLoader loader, string scenePath)
+    {
+        var project = loader.dialogueRunner?.YarnProject;
+        var asset = Resources.Load<TextAsset>(loader.jsonResourcePath);
+        if (project == null || asset == null)
+            throw new InvalidOperationException("Missing onboarding Yarn project or bundled question bank: " + scenePath);
+        var questions = JsonUtility.FromJson<YarnQuestionList>(asset.text)?.questions;
+        if (questions == null || questions.Count == 0)
+            throw new InvalidOperationException("Empty onboarding question bank: " + loader.jsonResourcePath);
+        string dataSource = AssetDatabase.GetAssetPath(asset);
+        string projectPath = AssetDatabase.GetAssetPath(project);
+        foreach (var question in questions)
+        {
+            if (question == null || string.IsNullOrWhiteSpace(question.questionText))
+                throw new InvalidOperationException("Missing onboarding question text: " + dataSource);
+            bool foundQuestion = false;
+            foreach (var line in YarnJsonLoader.GetQuestionPreloadLines(project, question))
+            {
+                // An optional empty feedback field has no spoken line.
+                if (line == null) continue;
+                foundQuestion |= line.LineId == "line:tts_onboarding_question";
+                yield return new Entry { project = project, projectPath = projectPath, dataSource = dataSource,
+                    scene = scenePath, roomId = Path.GetFileNameWithoutExtension(scenePath), objectiveId = question.concept,
+                    taskId = question.id.ToString(System.Globalization.CultureInfo.InvariantCulture), line = line };
+            }
+            if (!foundQuestion) throw new InvalidOperationException("Unresolved onboarding question " + question.id + ": " + dataSource);
+        }
+    }
+
+    public static Entry[] ReadScene(Scene scene, string scenePath)
+    {
+        var onboarding = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<YarnJsonLoader>(true))
+            .SelectMany(loader => ReadOnboarding(loader, scenePath));
+        return ReadConceptRoom(scene, scenePath).Concat(onboarding).ToArray();
+    }
+
     public static Entry[] ReadScene(string scenePath)
     {
         var scene = EditorSceneManager.OpenPreviewScene(scenePath);
@@ -103,12 +139,10 @@ public static class ConceptAssessmentSpeechCatalog
         finally { EditorSceneManager.ClosePreviewScene(scene); }
     }
 
-    public static Entry[] ReadConfiguredRooms()
+    public static Entry[] ReadLocalQuestions()
     {
-        var scenes = AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes" })
-            .Select(AssetDatabase.GUIDToAssetPath).ToArray();
-        return RoomTtsPreloadSettings.Load().rooms.Where(profile => Scenes.Contains(profile.scene))
-            .Select(profile => scenes.Single(path => Path.GetFileNameWithoutExtension(path) == profile.scene))
-            .Distinct().SelectMany(ReadScene).ToArray();
+        // Question banks belong to their saved scenes, independently of room-opening limits.
+        return AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes" }).Select(AssetDatabase.GUIDToAssetPath)
+            .OrderBy(path => path, StringComparer.Ordinal).SelectMany(ReadScene).ToArray();
     }
 }

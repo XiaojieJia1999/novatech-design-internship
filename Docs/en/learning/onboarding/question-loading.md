@@ -14,6 +14,8 @@ See [Adaptive Question Flow](README.md) for selection rules, and [Concept Statis
 
 This override is not owned by a save slot, so switching slots does not switch question banks. Complete answer results still go to the active slot. If Resources edits do not change the questions shown, first check for a local override. See [Question Editor Cards](../../tools/local-question-editor.md) for local editing.
 
+The full and selected speech bakes both read the built-in Resources bank configured in the scene. They include the prompts, spoken A/B/C answers, and correct and incorrect feedback. To ship an edited question, save the built-in bank, wait for Unity to import it, then run the appropriate Bake command. A player's persistent question-bank override applies during play only. [Offline speech workflow](../../systems/audio/offline-speech.md#export-manifests-and-bake-audio-in-unity)
+
 ## Startup and Answer Flow
 
 1. `Awake()` resolves the DialogueRunner and disables any automatic startup retained in the scene.

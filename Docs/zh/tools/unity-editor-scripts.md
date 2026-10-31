@@ -6,13 +6,13 @@
 
 ## 离线语音与 Windows 构建
 
-在 **Tools → Audio** 中，**Bake All Fixed Dialogue for Build** 把所有固定台词候选的录音放入下次构建。需要较小的发布包时，运行 **Bake Selected Bundle Audio**，成功后只留下精选清单中的录音。要单独查看清单，分别使用 **Export All Fixed Dialogue Candidates** 或 **Export Selected Bundle Manifest**。[离线语音制作流程](../systems/audio/offline-speech.md#在-unity-中导出清单和生成录音)
+在 **Tools → Audio** 中，**Export Selected Bundle Manifest** 可以查看各房间的前 20 条固定台词，以及内置入职题和实验室考核的全部语音。**Bake Selected Bundle Audio** 会刷新同一份清单，补齐缺少的录音。要发布所有固定对白和本地题库语音，直接用 **Bake All Fixed Dialogue for Build**。两种范围都没有体积上限。[离线语音制作流程](../systems/audio/offline-speech.md#在-unity-中导出清单和生成录音)
 
 | 文件 | 功能 |
 | --- | --- |
 | [ExportKokoroPrebake.cs](../../../Assets/Editor/ExportKokoroPrebake.cs) | 导出固定对白的候选清单，提供全量随包烘焙、精选随包烘焙和停止烘焙的菜单。 |
-| [ExportRoomKokoroPrebake.cs](../../../Assets/Editor/ExportRoomKokoroPrebake.cs) | 检查房间对白、考核语音和体积预算，导出随包烘焙使用的清单 `Tools/OfflineTts/RoomPrebakeManifest.json`。 |
-| [ConceptAssessmentSpeechCatalog.cs](../../../Assets/Editor/ConceptAssessmentSpeechCatalog.cs) | 供语音导出器调用。从概念实验室的场景、题库变体和 Yarn 读取会实际说出的题目与反馈，保留其台词来源。 |
+| [ExportRoomKokoroPrebake.cs](../../../Assets/Editor/ExportRoomKokoroPrebake.cs) | 按房间选择固定对白，合并全部本地题库的语音键，写入 `Tools/OfflineTts/RoomPrebakeManifest.json`。 |
+| [ConceptAssessmentSpeechCatalog.cs](../../../Assets/Editor/ConceptAssessmentSpeechCatalog.cs) | 从入职和概念实验室的场景绑定、内置题库及 Yarn 模板读取题干、作答和反馈，为两个语音清单保留题目来源。 |
 | [HRCertificateSpeechCatalog.cs](../../../Assets/Editor/HRCertificateSpeechCatalog.cs) | 供本地和云端语音导出器调用。读取 HR 证书的模块显示名，代入 Yarn 证书台词，得到各模块的实际播报文本。 |
 | [SetupOfflineTts.cs](../../../Assets/Editor/SetupOfflineTts.cs) | 退出 Play Mode 或重载程序集时关闭本地 Kokoro worker。构建 Windows Player 前检查语音资源、设置控件和房间 Yarn 引用。 |
 

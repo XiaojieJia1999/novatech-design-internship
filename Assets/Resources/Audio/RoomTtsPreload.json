@@ -1,9 +1,8 @@
 {
   "enabled": true,
   "openingLineCount": 5,
-  "bakedRoomLineLimit": 14,
+  "bakedRoomLineLimit": 20,
   "bakedFrequentMinNodes": 3,
-  "bakedFrequentLineLimit": 20,
   "openingTimeoutSeconds": 60.0,
   "initialDelaySeconds": 1.0,
   "betweenRequestsSeconds": 0.1,
@@ -23,6 +22,6 @@
     { "scene": "ConceptDevelopmentRoom", "priorityNodes": ["ProductDesign_ConceptDevelopment_Open", "ProductDesign_ConceptDevelopment_ScoringExplanation"], "nodePrefixes": ["ProductDesign_ConceptDevelopment_"], "additionalNodes": [] },
     { "scene": "ConceptTestRoom", "priorityNodes": ["ProductDesign_ConceptTest_Open", "ProductDesign_ConceptTest_ScoringExplanation"], "nodePrefixes": ["ProductDesign_ConceptTest_"], "additionalNodes": [] },
     { "scene": "GameSceneProject", "priorityNodes": ["ProductDesign_Result"], "nodePrefixes": [], "additionalNodes": ["ProductDesign_ProjectReportTerminal"] },
-    { "scene": "HRDepartment", "priorityNodes": ["HR_FinalReview"], "nodePrefixes": ["HR_"], "additionalNodes": [], "bakeAllFixedLines": true }
+    { "scene": "HRDepartment", "priorityNodes": ["HR_FinalReview"], "nodePrefixes": ["HR_"], "additionalNodes": [] }
   ]
 }

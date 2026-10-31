@@ -80,7 +80,8 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 | `initialDelaySeconds` / `betweenRequestsSeconds` | 后台首次延迟 1 秒，逐请求间隔 0.1 秒。 |
 | `priorityNodes`、`nodePrefixes`、`additionalNodes` | 限定各场景节点范围。 |
 | `playerNameLineIds` | 四房间各两句姓名模板。 |
-| `bakedOpeningNodes`、`bakedRoomLineLimit`、`bakeAllFixedLines` | 只影响编辑器随包选择，不改变运行时等待。 |
+| `bakedOpeningNodes` | 指定生成精选随包录音时优先读取的开场节点。 |
+| `bakedRoomLineLimit` | 当前每个房间选前 20 条固定台词，入职题和实验室考核语音另计。 |
 
 运行时创建场景所属的 `Room Speech Preloader`，持久调整应改 JSON，不需重建场景。固定/题库后台生成仅在 Kokoro 且人声开启时运行；姓名候选单独走 Controller，可使用当前选择的云端或本地后端。
 
@@ -94,54 +95,32 @@ Kokoro 为 Windows x64 游戏提供本地英文语音，无需玩家安装 Pytho
 
 ## 在 Unity 中导出清单和生成录音
 
-在 Unity 的 **Tools → Audio** 菜单中，根据录音的用途选择命令。烘焙需要开发者的 Windows 电脑能通过 `py -3` 或 `python` 启动 Python 3，工具会使用项目自带的 Kokoro worker。Unity Console 显示进度，工作文件和日志位于 `Library/KokoroFullBake/Work`。
+在 **Tools → Audio** 中选择要随游戏发布的录音范围。烘焙在 Windows 开发机上运行，需要能通过 `py -3` 或 `python` 启动 Python 3。进度显示在 Unity Console，工作文件和日志保存在 `Library/KokoroFullBake/Work`。
 
-| 想做什么 | 菜单 | 结果 |
-|---|---|---|
-| 查看所有可以提前合成的固定台词 | **Export All Fixed Dialogue Candidates** | 重新扫描已导入的英文对白，写入 `Tools/OfflineTts/PrebakeManifest.json`。只导出清单。 |
-| 让全部固定台词录音随游戏发布 | **Bake All Fixed Dialogue for Build** | 自动刷新全量候选清单，再将录音写入 `Assets/StreamingAssets/TTS/Prebaked`。下次构建会包含这些 WAV。全量模式不使用精选包的体积预算。 |
-| 查看精简发布包选中了哪些录音 | **Export Selected Bundle Manifest** | 读取已有候选清单、基线和考核选择，检查已选 WAV 与体积预算，写入 `Tools/OfflineTts/RoomPrebakeManifest.json`。只导出清单。 |
-| 让 Windows 游戏只包含精选录音 | **Bake Selected Bundle Audio** | 先执行同一项随包清单检查，再按该清单处理 `Assets/StreamingAssets/TTS/Prebaked` 中的 WAV。成功后把清单之外的录音移入归档。 |
-| 停止正在运行的烘焙 | **Stop Audio Bake** | 等待已开始的合成请求结束，保留已完成的录音。再次执行烘焙可复用这些文件。 |
+| 菜单 | 用途 |
+|---|---|
+| **Export All Fixed Dialogue Candidates** | 更新全量清单 `Tools/OfflineTts/PrebakeManifest.json`，包括固定对白和能从本地题库提前确定的语音。 |
+| **Export Selected Bundle Manifest** | 更新精选清单 `Tools/OfflineTts/RoomPrebakeManifest.json`，可以在录音生成前查看范围。 |
+| **Bake All Fixed Dialogue for Build** | 刷新全量清单，复用已有录音，生成缺少的 WAV，供下一次游戏构建使用。 |
+| **Bake Selected Bundle Audio** | 先执行与 **Export Selected Bundle Manifest** 相同的导出，再按精选清单复用或生成录音。无需提前点击 Export。 |
+| **Stop Audio Bake** | 等待已开始的合成请求结束后停止。再次运行同一项 Bake 可以复用已完成的录音。 |
 
-**全量发布。** 新增台词后，保存 `.yarn` 文件，等 Unity 完成导入。如果只想确认新台词是否成为候选，运行 **Export All Fixed Dialogue Candidates**，在清单里搜索英文原文。要发布全部固定台词，直接运行 **Bake All Fixed Dialogue for Build**，无需先点 Export。工具会复用已有录音，补齐缺少的 WAV，整批成功后归档已不在候选清单内的旧录音。此时再构建 Windows Player。可以按清单里的 `key` 在 `Assets/StreamingAssets/TTS/Prebaked` 中找到对应 WAV 试听。
+### 精选包和全量包各包含什么
 
-**切回精选发布。** 当前全量清单有 6,481 个“台词＋音色”组合，精选清单有 612 个。**Export Selected Bundle Manifest** 和 **Bake Selected Bundle Audio** 使用同一组键，体积检查发生在导出精选清单时。单独导出不会移走任何 WAV。若此前做过全量烘焙，要恢复较小的安装包，运行 **Bake Selected Bundle Audio**，待未选录音归档到 `Temp/KokoroInstall/PrebakeArchive` 后再构建。如果已选 WAV 缺失，导出会指出缺少的文件并停止。先按下方维护流程准备录音，再执行精选烘焙。
+- **房间对白**。精选包按 [房间配置](../../../../Assets/Resources/Audio/RoomTtsPreload.json) 依次取开场节点、优先节点和范围内其他节点的固定英文台词。每个房间最多取前 20 条不同的“说话人＋文本”，不足 20 条就全部选入。同一句 `You` 台词占一个名额，但会生成五个角色音色的录音。全量包包含全部固定台词候选，不受房间前 20 条的限制。游戏进入对话时等待的开场条数由 `openingLineCount` 单独控制。
+- **本地题库**。精选包和全量包均收录入职题库的题干、选项回答及正误反馈，也收录机电、物联网、CPS、大数据四个概念实验室本地考核的全部预设版本，包括选择题的题干、作答、重试及反馈，以及其他小游戏可确定的提交和反馈。这些语音不占房间的 20 条名额。两种包都没有体积上限，录音数量按实际文本和音色去重。
+- **运行时内容**。导出器读取随项目保存的题库及场景绑定。玩家电脑上的自定义题库、之后从服务端取得的题目、需要玩家姓名或本轮成绩才能确定的台词，在游玩时解析。普通 Yarn 台词含 `{` 或 `[` 时会跳过原文，已支持的题库模板则通过实际题库数据展开。
 
-## 精选随包录音的选择与更新
+### 改题或改台词后如何确认随包
 
-完整候选、预算选择、实际打包文件分开管理：
-
-- `Tools/OfflineTts/PrebakeManifest.json`：完整候选。
-- `AssessmentPrebakeCandidates.json`：题库候选及来源。
-- `AssessmentBundleBaseline.json`：必须保留的固定录音基线。
-- `AssessmentBundleSelection.json`：字节预算、必选键、首次题干覆盖要求和已选题库键。
-- `RoomPrebakeManifest.json`：精选随包清单。
-- `Assets/StreamingAssets/TTS/Prebaked/manifest.json`：实际随包条目，应与 WAV 集合一致。
-
-当前选择保留 438 个基线键及 21 个精确回归键，`requireAllFirstQuestions=true`，要求四房间 53 道选择题的三种本地版本共 159 个首次题干全部覆盖。`maxBundleBytes=160000000` 计算 WAV 加随包 manifest，不包括模型、worker 或整个游戏；缺失或超预算应失败，不能静默删掉某题库版本。实际数量与容量以当前清单和文件为准，不能由历史构建包推断。
-
-普通固定选择先取开场，再按节点范围扩展到当前 `bakedRoomLineLimit=14`，不会模拟实际路线；运行时仍只等五条。`bakeAllFixedLines=true` 的 HR 保留配置范围内全部固定候选。高频按同角色/文本至少三个不同节点、最多二十条筛选，不是玩家行为统计。
-
-候选导出器读取编译后的英文 Yarn 台词。遇到含 `{` 或 `[` 的原文会跳过，普通固定台词按角色分配音色，`You` 会展开为五个 Avatar 的音色。证书名、提交短句和考核台词另有明确的数据来源，可以分别从保存场景的 `moduleCertificates[].displayName`、提交反馈组件和本地题库变体取得实际朗读文本。任意玩家姓名和运行时成绩仍在游玩时解析。`assessmentKeys` 与证书或提交短句的 `finiteKeys` 分开记录。
-
-### 修改随包选择的维护流程
-
-1. 保存本次要纳入的源资料，等待 Unity 完成导入编译。不要代存其他未保存场景。修改 worker/共享缓存键后先运行 `Publish-Kokoro.ps1`，无需重新下载模型。
-2. 通过 `ValidateAssessmentBundleSpeech.ExportRegressionCases()` 更新精确回归案例；当前工具使用 `LocalBackups/OfflineBundleExpansion-20261020/regression-cases.json`，这个路径仍是实现输入，不只是旧日志。
-3. 调用 `ExportRoomKokoroPrebake.PrepareBudgeted()`，生成候选及优先清单；`PreparePriorityBake()` 可单独刷新优先集合。
-4. 用 `BakeExpandedBundle.py --manifest Tools/OfflineTts/AssessmentPriorityBakeManifest.json --workers 2` 增量生成。先用 `--prepare-only` 检查，或 `--reuse-only` 仅复制已有有效缓存；缺失项只调用本地 worker。默认两个隐藏 worker，每个最多两个 CPU 线程，玩家缓存只复制不移动。换电脑时核对 `--cache-dir`，默认值是开发机路径。
-5. 执行 `SelectBudgetedBundle.py --dry-run` 检查预算与必选覆盖，再用 `--apply` 写选择。调用 `FinalizeBudgeted()` 后执行 `--archive-final`，归档未选中的已知 WAV 和同名 meta、写紧凑随包清单并核对基线哈希。合成器运行中拒绝 apply/archive。
-6. 验证清单、实际文件和生产服务读取一致后 Build。普通 Unity Build 只复制已有资源，不自动烘焙、筛预算或更新旧 EXE/ZIP。
-
-选择脚本预留 500,000 字节给清单，最终仍检查实际总字节。默认工作目录 `LocalBackups/OfflineBundleExpansion-20261020` 保存断点和基线；不能在清理备份时把当前工具依赖一并删除。`--stop-file` 在当前请求结束后停止，恢复前移除信号文件。
-
-直接运行 `Bake-Kokoro.ps1` 会把传入清单的录音写入随包目录。使用 `-SelectedOnly` 时，脚本在整份清单成功处理后才归档未选中的 WAV 及其 `.meta` 文件。该选项不能与 `-MaxLines` 或 `-ProjectPath` 联用。
+1. 保存修改的 Yarn、题库资源或场景绑定，等 Unity 完成导入。例如[内置入职题库](../../../../Assets/Resources/Questions/questions.json)中的 `What is the best description of mechatronics?`，在精选和全量清单里都能按英文正文找到。
+2. 要检查范围，可导出对应清单，查找题干或选项并记下 `entries` 中的 `key`。精选清单的 `rooms[].fixedLineIds` 列出每个房间选中的固定台词，`assessmentSources` 保留题库语音的来源。要发布时，直接运行对应的 Bake，等 Console 报告完成。清单导出本身不会修改随包录音。
+3. 在 `Assets/StreamingAssets/TTS/Prebaked` 中打开该键对应的 `<key>.wav` 试听。`manifest.json` 记录实际随包录音，Unity Build 会复制此时的文件。切换到另一种发布范围后，先把对应的 Bake 跑完，工具会将超出新范围的录音归档到 `Temp/KokoroInstall/PrebakeArchive`，然后再构建 Windows Player。
 
 ## 构建检查与离线试听
 
 - `Tools/OfflineTts/Test-Kokoro.ps1` 可单独检查本地 worker、UTF-8 文本、音色、WAV、缓存键及进程退出。
-- 用上面的选包流程检查必选台词、预算和 manifest。抽听已选 WAV，尤其是证书名、提交短句和四个房间的首题。打开 `logRequests` 后，再从游戏中播放这些台词，核对命中 bundled 的键和实际音频。更换姓名后用新键检查缓存。
+- 核对入职题的一条作答、概念实验室同一题的不同版本，以及其中一条重试反馈。打开 `logRequests` 后，在游戏中播放这些台词，核对命中 bundled 的键与实际音频。
 - `OfflineTtsBuildCheck` 在 Windows x64 构建前检查 worker、模型、离线提示 UI 和房间 catalog 的 Yarn 引用。资源引用有变化时重新构建完整播放器。`SetupOfflineTts` 在编辑器程序集重载前和退出 Play Mode 时关闭本地 worker。
 
 用独立存档槽从主菜单进入游戏，选择 Kokoro 并打开人声，依次试听入职对话、概念实验室题目和 HR 发证。在有缓存和首次合成两种情况下检查首句、连续播放、跳过和离开房间。离线模式下不应出现云端请求，关闭语音后不应有迟到的声音。未缓存的长首句可能在队列超时后降为文字。若要核对历史写盘，回到主菜单后从同一槽 Continue 并打开 History。

@@ -12,7 +12,6 @@ public sealed class RoomTtsPreloadProfile
     public string[] nodePrefixes = Array.Empty<string>();
     public string[] additionalNodes = Array.Empty<string>();
     public string[] bakedOpeningNodes = Array.Empty<string>();
-    public bool bakeAllFixedLines;
     public string[] playerNameLineIds = Array.Empty<string>();
 
     public bool Includes(string node)
@@ -31,9 +30,8 @@ public sealed class RoomTtsPreloadSettings
 {
     public bool enabled = true;
     [Range(0, 12)] public int openingLineCount = 5;
-    [Range(0, 100)] public int bakedRoomLineLimit;
+    [Range(0, 100)] public int bakedRoomLineLimit = 20;
     [Min(2)] public int bakedFrequentMinNodes = 3;
-    [Min(0)] public int bakedFrequentLineLimit = 20;
     [Min(0.1f)] public float openingTimeoutSeconds = 60f;
     public float initialDelaySeconds = 1f;
     public float betweenRequestsSeconds = 0.1f;
