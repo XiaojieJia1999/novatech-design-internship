@@ -14,6 +14,12 @@
 
 当玩家不清楚下一步时，Dashboard 的 **Task** 显示当前大任务，**Next Step** 指向具体的人、入口或操作。签字推动实习日历。已签字关卡可以重玩，最近一次表现和历史最好成绩分别保留。[成绩与徽章](systems/progression/badges-and-scores.md) · [存档与读档](systems/save-and-load.md)
 
+## 下载 Windows 游戏直接游玩
+
+[下载 Windows 64 位游戏（约 511 MiB）](https://github.com/livy365/novatech-design-internship/releases/tag/windows-2026-11-01)。登录有权访问此私有仓库的账号，在发布页的 **Assets** 中下载 `Game-final.version.zip`。
+
+完整解压压缩包后，运行根目录的 `Game starter.bat`，或 `build/Game-based learning.exe`，并保留同目录中的文件和子文件夹。这个现成构建可直接游玩，无需安装 Unity、Git 或 Git LFS。
+
 ## 从新克隆运行游戏
 
 1. 在 Windows x64 上安装 Git、Git LFS 和 Unity Editor **6000.3.6f1**。运行 `git lfs install`，从 GitHub 克隆后在项目目录运行 `git lfs pull`。离线模型 `Assets/StreamingAssets/TTS/Kokoro/model.int8.onnx` 应为 **114,203,756 字节**。

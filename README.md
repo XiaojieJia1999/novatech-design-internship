@@ -20,6 +20,12 @@ NovaTech is a ten-day engineering internship played in Unity. Nick asks the inte
 
 The Dashboard's **Next Step** tells the intern where to go after a lesson or review. The first nine sign-offs advance the story calendar. The tenth opens the route to HR. Each save slot keeps its own progress and dialogue history. [Story and learning flow](Docs/en/overview/internship-flow.md) · [Save and load](Docs/en/systems/save-and-load.md)
 
+## Download and play on Windows
+
+[Download the Windows 64-bit build (about 511 MiB)](https://github.com/livy365/novatech-design-internship/releases/tag/windows-2026-11-01). Sign in with an account that has access to this private repository, then download `Game-final.version.zip` from the release's **Assets**.
+
+Extract the complete archive to a folder and run `Game starter.bat` at its root, or `build/Game-based learning.exe`. Keep the extracted folders and supporting files together. This ready-to-play build requires no Unity, Git or Git LFS installation.
+
 ## Run the project in Unity
 
 1. Install **Unity Editor 6000.3.6f1** through Unity Hub. Use Windows x64 for the bundled offline speech engine and Windows Player builds. Install Git and Git LFS, then run `git lfs install` before cloning.

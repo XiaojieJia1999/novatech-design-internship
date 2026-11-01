@@ -14,6 +14,12 @@ Your first assignment at NovaTech is a knowledge check with Nick. Next, choose t
 
 The Dashboard's **Task** names the current assignment. **Next Step** points to a person, entrance, or action. Sign-offs advance the internship calendar. Replaying a signed-off level updates the latest attempt while preserving the official best score. [Scores and badges](systems/progression/badges-and-scores.md) · [Save and load](systems/save-and-load.md)
 
+## Download and play on Windows
+
+[Download the Windows 64-bit build (about 511 MiB)](https://github.com/livy365/novatech-design-internship/releases/tag/windows-2026-11-01). Sign in with an account that has access to this private repository, then download `Game-final.version.zip` from the release's **Assets**.
+
+Extract the complete archive to a folder and run `Game starter.bat` at its root, or `build/Game-based learning.exe`. Keep the extracted folders and supporting files together. This ready-to-play build requires no Unity, Git or Git LFS installation.
+
 ## Run the game from a fresh clone
 
 1. Install Git, Git LFS, and Unity Editor **6000.3.6f1** on Windows x64. Run `git lfs install` before cloning, then `git lfs pull` inside the clone. The offline model at `Assets/StreamingAssets/TTS/Kokoro/model.int8.onnx` should be **114,203,756 bytes**.

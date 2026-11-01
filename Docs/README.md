@@ -4,6 +4,10 @@
 
 You join NovaTech for a two-week engineering internship. Start with Nick's onboarding quiz, choose the order of four concept labs, then use what you learned to design a baggage-handling system. After the final technical review, visit HR for certification.
 
+[下载 Windows 64 位游戏（约 511 MiB）](https://github.com/livy365/novatech-design-internship/releases/tag/windows-2026-11-01)。登录有权访问此私有仓库的账号，在发布页的 **Assets** 中下载 `Game-final.version.zip`。完整解压后，运行根目录的 `Game starter.bat`，或 `build/Game-based learning.exe`，并保留同目录中的文件和子文件夹。直接游玩无需安装 Unity、Git 或 Git LFS。
+
+[Download the Windows 64-bit game (about 511 MiB)](https://github.com/livy365/novatech-design-internship/releases/tag/windows-2026-11-01). Sign in with an account that has access to this private repository and download `Game-final.version.zip` from the release's **Assets**. Extract the complete archive and run `Game starter.bat` at its root, or `build/Game-based learning.exe`, keeping the folders and supporting files together. Playing this build requires no Unity, Git or Git LFS installation.
+
 | 中文 | English |
 | --- | --- |
 | [中文文档首页](zh/README.md) | [English documentation home](en/README.md) |
